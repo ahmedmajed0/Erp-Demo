@@ -1,0 +1,50 @@
+﻿using Common.Enumerations.Organization;
+using Domains.Entities.Accounting.ChartOfAccount;
+using Domains.Entities.Base;
+using Domains.Entities.Category;
+using Domains.Entities.Inventory;
+using Domains.Entities.Product;
+using Domains.Entities.Tax;
+using Domains.Entities.Unit;
+using Domains.Entities.Warehouse;
+using Domains.Entities.Warehouse.WarehouseTransfer;
+using Domains.Identity;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Domains.Entities.Organization
+{
+    public class TbOrganization : BaseEntity
+    {
+        public string Name { get; set; } = null!;
+        //Relationships
+        public Guid ClientId { get; set; }
+        public Guid OrganizationSectorId { get; set; }
+        public Guid OrganizationSizeId { get; set; }
+        public OrganizationStatus OrganizationStatus { get; set; }
+        public string? District { get; set; }
+        public string? CommercialRegistrationNo { get; set; }
+        public string? VATNumber { get; set; }
+        public string? ImagePath { get; set; }
+        public DateTime? FiscalYearStartDate { get; set; }
+        public DateTime? LockDate { get; set; }
+
+        public virtual TbClient? Client { get; set; }
+        public virtual TbOrganizationSize? OrganizationSize { get; set; }
+        public virtual TbOrganizationSector? OrganizationSector { get; set; }
+        public virtual ICollection<TbTax> Taxes { get; set; } = new HashSet<TbTax>();
+        public virtual ICollection<TbUnit> Units { get; set; } = new HashSet<TbUnit>();
+        public virtual ICollection<TbBranch> Branches { get; set; } = new HashSet<TbBranch>();
+        public virtual ICollection<TbProduct> Products { get; set; } = new HashSet<TbProduct>();
+        public virtual ICollection<TbWarehouseTransfer> WarehouseTransfers { get; set; } = new HashSet<TbWarehouseTransfer>();
+        public virtual ICollection<TbCategory> Categories { get; set; } = new HashSet<TbCategory>();
+        public virtual ICollection<TbWarehouse> Warehouses { get; set; } = new HashSet<TbWarehouse>();
+        public virtual ICollection<TbInventory> Inventories { get; set; } = new HashSet<TbInventory>();
+        public virtual ICollection<TbSubscription> Subscriptions { get; set; } = new HashSet<TbSubscription>();
+        public virtual ICollection<TbChartOfAccount> ChartOfAccounts { get; set; } = new HashSet<TbChartOfAccount>();
+
+    }
+}

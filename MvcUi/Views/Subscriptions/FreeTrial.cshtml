@@ -1,0 +1,102 @@
+﻿@model Shared.DTOs.Subscription.FreePlanSubscripeDto
+
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="text-center">Create New Account</h3>
+                </div>
+                <div class="card-body">
+                    <form role="form" asp-controller="Subscriptions" asp-action="SubscribeFreePlan" method="post">
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <h5>Personal Information</h5>
+                                <div class="form-group">
+                                    <label asp-for="Client.FirstName" class="control-label"></label>
+                                    <input asp-for="Client.FirstName" class="form-control" />
+                                    <span asp-validation-for="Client.FirstName" class="text-danger"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label asp-for="Client.LastName" class="control-label"></label>
+                                    <input asp-for="Client.LastName" class="form-control" />
+                                    <span asp-validation-for="Client.LastName" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h5>Contact Information</h5>
+                                <div class="form-group">
+                                    <label asp-for="Client.Email" class="control-label"></label>
+                                    <input asp-for="Client.Email" class="form-control" />
+                                    <span asp-validation-for="Client.Email" class="text-danger"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label asp-for="Client.PhoneNumber" class="control-label"></label>
+                                    <div class="input-group">
+                                        <select asp-for="Client.PhoneCode" class="form-control" style="max-width: 100px;">
+                                            <option value="+966">+966</option>
+                                            <!-- Add more country codes as needed -->
+                                        </select>
+                                        <input asp-for="Client.PhoneNumber" class="form-control" />
+                                    </div>
+                                    <span asp-validation-for="Client.PhoneNumber" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <h5>Security</h5>
+                                <div class="form-group">
+                                    <label asp-for="Client.Password" class="control-label"></label>
+                                    <input asp-for="Client.Password" type="password" class="form-control" />
+                                    <span asp-validation-for="Client.Password" class="text-danger"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label asp-for="Client.PasswordConfirmation" class="control-label"></label>
+                                    <input asp-for="Client.PasswordConfirmation" type="password" class="form-control" />
+                                    <span asp-validation-for="Client.PasswordConfirmation" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h5>Organization Information</h5>
+                                <div class="form-group">
+                                    <label asp-for="Organization.Name" class="control-label"></label>
+                                    <input asp-for="Organization.Name" class="form-control" />
+                                    <span asp-validation-for="Organization.Name" class="text-danger"></span>
+                                </div>
+                                <div class="form-group" data-select2-id="7">
+                                    <label for="exampleInputName1">Organizatio Sector</label>
+                                    <select class="js-example-basic-single select2-hidden-accessible" asp-for="Organization.OrganizationSectorId" asp-items="@(new SelectList(ViewBag.OrganizationSectors, "Id", "Name"))" style="width:100%" data-select2-id="4" tabindex="-1" aria-hidden="true">
+                                        <option class="text-muted" value="">Select Sector</option>
+                                    </select>
+                                    <span asp-validation-for="Organization.OrganizationSectorId" class="text-danger"></span>
+                                </div>
+                                <div class="form-group" data-select2-id="7">
+                                    <label for="exampleInputName1">Organizatio Size</label>
+                                    <select class="js-example-basic-single select2-hidden-accessible" asp-for="Organization.OrganizationSizeId" asp-items="@(new SelectList(ViewBag.OrganizationSizes, "Id", "Name"))" style="width:100%" data-select2-id="4" tabindex="-1" aria-hidden="true">
+                                        <option class="text-muted" value="">Select Size</option>
+                                    </select>
+                                    <span asp-validation-for="Organization.OrganizationSizeId" class="text-danger"></span>
+                                </div>
+                                <!-- Add more organization fields as needed -->
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">Start Your 14-Day Free Trial</button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

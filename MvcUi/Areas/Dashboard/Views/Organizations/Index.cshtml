@@ -1,0 +1,134 @@
+﻿
+
+@model IEnumerable<OrganizationDto>
+
+<div class="container-xxl flex-grow-1 container-p-y">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4 class="fw-bold py-3 mb-4">
+                <span class="text-muted fw-light">@ErpResources.Organizations /</span> @ErpResources.MyOrganizations
+            </h4>
+        </div>
+    </div>
+
+    <!-- Organization Cards -->
+    <div class="row g-4">
+        @foreach (var organization in Model)
+        {
+            <div class="col-xl-4 col-lg-6 col-md-6">
+                <div class="card h-100">
+                    <!-- Enhanced Card Header with Larger Logo -->
+                    <div class="card-header d-flex align-items-center bg-primary text-white p-4">
+                        <div class="d-flex align-items-center w-100">
+                            <!-- Larger Organization Logo -->
+                            <div class="avatar avatar-xl me-3" style="width: 80px; height: 80px;">
+                                @if (!string.IsNullOrEmpty(organization.ImagePath))
+                                {
+                                    <img src="/Uploads/Logo/@organization.ImagePath"
+                                         alt="@organization.Name"
+                                         class="rounded-circle border border-3 border-white w-100 h-100 object-fit-cover">
+                                }
+                                else
+                                {
+                                    <span class="avatar-initial rounded-circle bg-white text-primary d-flex align-items-center justify-content-center"
+                                          style="width: 80px; height: 80px; font-size: 2rem;">
+                                        @organization.Name.Substring(0, 1).ToUpper()
+                                    </span>
+                                }
+                            </div>
+                            <div class="flex-grow-1">
+                                <h5 class="card-title mb-0 text-white text-truncate">@organization.Name</h5>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="card-body pt-4">
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-3 d-flex align-items-center">
+                                <span class="badge badge-center bg-label-primary me-3" style="min-width: 32px;">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><path fill="currentColor" d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2S2 6.477 2 12s4.477 10 10 10m5.457-12.543L11 15.914l-4.207-4.207l1.414-1.414L11 13.086l5.043-5.043z" /></svg>
+                                </span>
+                                <div class="d-flex align-items-center w-100">
+                                    <small class="text-muted me-2" style="min-width: 80px;">@ErpResources.CommercialRegistrationNo:</small>
+                                    <span class="fw-medium text-truncate">@organization.CommercialRegistrationNo 436457567856876</span>
+                                </div>
+                            </li>
+                            <li class="mb-3 d-flex align-items-center">
+                                <span class="badge badge-center bg-label-primary me-3" style="min-width: 32px;">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><path fill="currentColor" d="M17 3h4a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h4V1h2v2h6V1h2zM4 9v10h16V9zm2 2h2v2H6zm5 0h2v2h-2zm5 0h2v2h-2z" /></svg>
+                                </span>
+                                <div class="d-flex align-items-center w-100">
+                                    <small class="text-muted me-2" style="min-width: 80px;">@ErpResources.FiscalYearStartDate:</small>
+                                    <span class="fw-medium">@organization.FiscalYearStartDate?.ToString("yyyy/M/d") 2025/5/7</span>
+                                </div>
+                            </li>
+                            <li class="d-flex align-items-center">
+                                <span class="badge badge-center bg-label-primary me-3" style="min-width: 32px;">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><path fill="currentColor" d="M18.364 17.364L12 23.728l-6.364-6.364a9 9 0 1 1 12.728 0M12 13a2 2 0 1 0 0-4a2 2 0 0 0 0 4" /></svg>
+                                </span>
+                                <div class="d-flex align-items-center w-100">
+                                    <small class="text-muted me-2" style="min-width: 80px;">@ErpResources.District:</small>
+                                    <span class="fw-medium text-truncate">@organization.District </span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Card Footer -->
+                    <div class="card-footer bg-transparent border-top d-flex justify-content-between pt-3 pb-3">
+                        <a asp-controller="Organizations" asp-action="Details" asp-route-id="@organization.Id"
+                           class="btn btn-primary waves-effect waves-light">
+                            <i class="mdi mdi-open-in-new me-1"></i> @ErpResources.EditOrganization
+                        </a>
+                        <a asp-controller="Organizations" asp-action="SwitchOrganization" asp-route-id="@organization.Id"
+                           class="btn btn-outline-primary waves-effect">
+                            <i class="mdi mdi-view-dashboard me-1"></i> @GeneralResources.Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Add New Organization Card -->
+        <div class="col-xl-4 col-lg-6 col-md-6">
+            <div class="card h-100">
+                <div class="card-body text-center d-flex flex-column justify-content-center align-items-center py-5">
+                    <div class="avatar avatar-xxl mb-4 bg-label-primary rounded-circle" style="width: 80px; height: 80px;">
+                        <span class="avatar-initial rounded-circle d-flex align-items-center justify-content-center">
+                            <i class="mdi mdi-plus mdi-36px"></i>
+                        </span>
+                    </div>
+                    <h5 class="card-title text-primary mb-3">@ErpResources.AddNewFacility</h5>
+                    <p class="card-text text-muted mb-4 px-3">@ErpResources.ClickHereCreateFacility</p>
+                    <a asp-controller="Organizations" asp-action="Create" class="btn btn-primary waves-effect waves-light">
+                        <i class="mdi mdi-plus me-1"></i> @ErpResources.AddFacility
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <script>
+            $(document).ready(function () {
+                alert.Success2('@Html.Raw(Html.Encode(TempData["SuccessMessage"].ToString()).Replace("'", "\\'"))', '');
+            });
+        </script>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <script>
+            $(document).ready(function () {
+                alert.Error2('@Html.Raw(Html.Encode(TempData["ErrorMessage"].ToString()).Replace("'", "\\'"))', '');
+            });
+        </script>
+    }
+}

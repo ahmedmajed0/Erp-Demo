@@ -1,0 +1,89 @@
+﻿@section Styles {
+    <link rel="stylesheet" href="~/Dashboard/app/css/package/package.css" />
+}
+
+@model List<PlansWithFieldsDto>
+
+<div class="container-xxl flex-grow-1 container-p-y">
+    <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">@GeneralResources.Packages /</span> @ErpResources.PackageMangement</h4>
+
+    <div class="pricing-container">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var packageWithFields in Model)
+            {
+                <div class="pricing-card">
+                    <div class="decoration"></div>
+                    <div class="card-header">
+                        <h3>@packageWithFields.Plan.Name</h3>
+                    </div>
+
+                    <div class="price">
+                        <span class="currency">ر.س</span>
+                        <span>@packageWithFields.Plan.MonthlyPrice.ToString("N2")</span>
+                        <span class="period">/ 30</span>
+                    </div>
+
+                    <a class="btn btn-info" asp-controller="User" asp-action="Register">
+                        @ActionsResources.Subscribe
+                    </a>
+
+
+                    @if (packageWithFields.PlanFields != null && packageWithFields.PlanFields.Any())
+                    {
+                        <ul class="features-list">
+                            @foreach (var field in packageWithFields.PlanFields)
+                            {
+                                <li>
+                                    @field.Name
+                                    <span class="check-icon">✓</span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            }
+        }
+
+    </div>
+
+
+</div>
+
+
+@section Scripts {
+    <script>
+        function editPackage(packageId) {
+            if (packageId) {
+                window.location.href = '@Url.Action("Details", "Packages")' + '/' + packageId;
+            }
+        }
+
+        function deletePackage(packageId) {
+            if (packageId) {
+                alert.DeleteConfirmation(function (result) {
+                    if (result) {
+                        // Redirect to delete action with the Id
+                         window.location.href = '@Url.Action("Delete", "Packages")' + '/' + packageId;
+                    }
+                });
+            }
+        }
+
+        // Add hover effects and animations
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.pricing-card');
+
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                    this.style.transition = 'transform 0.3s ease';
+                });
+
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        });
+    </script>
+}

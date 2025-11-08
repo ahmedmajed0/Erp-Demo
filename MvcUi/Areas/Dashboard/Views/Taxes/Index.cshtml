@@ -1,0 +1,180 @@
+﻿@section Styles {
+
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css" />
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css" />
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css" />
+    <!-- BoxIcons (for bx bx-search) -->
+    <!-- OR Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+
+    <link href="~/pages/datatable/css/customdatatable.css" rel="stylesheet" />
+
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">@GeneralResources.Taxes</h5>
+        </div>
+        <hr />
+
+        <div class="card-body">
+            <div class="row">
+                <div class="col-6">
+                    <form id="searchForm" class="d-flex justify-content-start align-items-center mb-4">
+                        <div class="input-group input-group-merge" style="width:35%; margin-left:30px">
+                            <input type="text" id="searchInput" class="form-control" placeholder="@ActionsResources.Search" />
+                            <button type="submit" class="btn btn-danger d-flex align-items-center justify-content-center border-0 rounded-end">
+                                <i class="fas fa-search text-white m-0"></i>
+                            </button>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-2">
+                            <label class="col-form-label">@GeneralResources.Show:</label>
+                            <select id="pageSizeSelect" class="form-select form-select-sm" style="width: 80px;">
+                                <option value="10">10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="col-6 text-end">
+                    <div class="d-flex justify-content-end">
+                        <div class="dropdown">
+                            <button class="btn btn-info dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-download me-1"></i>@GeneralResources.Export
+                            </button>
+                            <ul class="dropdown-menu" aria-labelledby="exportDropdown" id="exportButtons">
+                                <!-- DataTables buttons will be inserted here -->
+                            </ul>
+                        </div>
+                        <button type="button" style="color: #fff; margin:0px 10px 0px; background-color: #13bd8a;"
+                                class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addNewTaxModal">
+                            <i class="fas fa-plus me-1"></i>@ActionsResources.Add
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add New Tax Modal -->
+            <div class="modal fade" id="addNewTaxModal" tabindex="-1" aria-hidden="true"
+                 data-add-title="@ErpResources.AddNewTax"
+                 data-edit-title="@ErpResources.EditTax">
+                <div class="modal-dialog modal-dialog-centered1 modal-simple modal-add-new-cc">
+                    <div class="modal-content">
+                        <div class="modal-body p-0">
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            <div class="text-center mb-6">
+                                <h4 class="mb-2">@ErpResources.AddNewTax</h4>
+                            </div>
+                            <form id="addNewTaxForm" class="row g-5">
+                                <input type="hidden" id="taxId" name="taxId" />
+                                <div class="col-12 form-control-validation">
+                                    <div class="input-group input-group-merge">
+                                        <div class="form-floating form-floating-outline">
+                                            <input id="taxNameAr"
+                                                   name="taxNameAr"
+                                                   class="form-control"
+                                                   type="text"
+                                                   placeholder="@ErpResources.TaxNameAr"
+                                                   required />
+                                            <label for="taxNameAr">@FormResources.ArabicTitle</label>
+                                        </div>
+                                    </div>
+                                    <div class="invalid-feedback">@ValidationResources.FieldRequired</div>
+                                </div>
+                                <div class="col-12 form-control-validation">
+                                    <div class="input-group input-group-merge">
+                                        <div class="form-floating form-floating-outline">
+                                            <input id="taxNameEn"
+                                                   name="taxNameEn"
+                                                   class="form-control"
+                                                   type="text"
+                                                   placeholder="@ErpResources.TaxNameEn"
+                                                   required />
+                                            <label for="taxNameEn">@FormResources.EnglishTitle</label>
+                                        </div>
+                                    </div>
+                                    <div class="invalid-feedback">@ValidationResources.FieldRequired</div>
+                                </div>
+                                <div class="col-12 form-control-validation">
+                                    <div class="input-group input-group-merge">
+                                        <div class="form-floating form-floating-outline">
+                                            <input id="taxRate"
+                                                   name="taxRate"
+                                                   class="form-control"
+                                                   type="number"
+                                                   step="0.01"
+                                                   min="0"
+                                                   max="100"
+                                                   placeholder="@ErpResources.TaxRate"
+                                                   required />
+                                            <label for="taxRate">@ErpResources.TaxRate</label>
+                                        </div>
+                                    </div>
+                                    <div class="invalid-feedback">@ValidationResources.FieldRequired</div>
+                                </div>
+                                <div class="col-12 text-center">
+                                    <button type="submit" class="btn btn-primary me-3">@ActionsResources.Save</button>
+                                    <button type="button"
+                                            class="btn btn-outline-secondary btn-reset"
+                                            data-bs-dismiss="modal"
+                                            aria-label="Close">
+                                        @ActionsResources.Cancel
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="table-responsive card-datatable">
+                <table id="taxesTable" class="table table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="sorting" style="width: 35%;">@FormResources.Name</th>
+                            <th class="sorting" style="width: 25%;">@ErpResources.TaxRate</th>
+                            <th class="no-sort" style="width: 20%;">@FormResources.Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataTableBody" class="table-border-bottom-0"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination Footer -->
+        <div class="card-footer d-flex flex-column flex-md-row justify-content-between align-items-center">
+            <nav aria-label="Page navigation">
+                <ul id="paginationList" class="pagination mb-0">
+                    <!-- Pagination will be inserted here by JS -->
+                </ul>
+            </nav>
+            <div class="text-muted mb-2 mb-md-0">
+                @GeneralResources.Show <span id="startItem">1</span> @GeneralResources.to <span id="endItem">10</span> @GeneralResources.of
+                <span id="totalRecords">0</span> @GeneralResources.entries
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>
+        // Initialize resource strings
+        var resources = {
+            addTitle: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.AddNewTax))',
+            editTitle: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.EditTax))',
+            SaveBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Save))'
+        };
+    </script>
+
+    <script src="~/Dashboard/assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js"></script>
+    <script src="~/Dashboard/assets/js/modal-add-new-cc.js"></script>
+    <script src="~/Pages/Taxes/Taxes.js"></script>
+}

@@ -1,0 +1,22 @@
+﻿using Domains.Entities.Base;
+using Domains.Entities.Organization;
+using Domains.Entities.Product;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Domains.Entities.Tax
+{
+    public class TbTax : BaseEntity
+    {
+        public string NameAr { get; set; } = null!;
+        public string NameEn { get; set; } = null!;
+        public decimal Rate { get; set; }
+        public Guid OrganizationId { get; set; }
+
+        // Relationships
+        public virtual TbOrganization? Organization { get; set; } 
+    }
+}

@@ -1,0 +1,84 @@
+﻿using Common.Enumerations.Accounting;
+using Common.Enumerations.Inventory;
+using Common.Enumerations.Transfer;
+using Resources;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Common.Extensions
+{
+    public static class EnumExtensions
+    {
+        public static string GetDisplayName(this Enum enumValue)
+        {
+            return enumValue.GetType()
+                .GetMember(enumValue.ToString())
+                .First()
+                .GetCustomAttribute<DisplayAttribute>()
+                ?.GetName() ?? enumValue.ToString();
+        }
+
+        // Specific methods for your enums using resource files
+        public static string GetLocalizedName(this AccountCategory category)
+        {
+            return category switch
+            {
+                AccountCategory.Assets => ErpResources.Assets,
+                AccountCategory.Liabilities => ErpResources.Liabilities,
+                AccountCategory.Equity => ErpResources.Equity,
+                AccountCategory.Revenue => ErpResources.Revenue,
+                AccountCategory.Expenses => ErpResources.Expenses,
+                _ => category.ToString()
+            };
+        }
+
+        public static string GetLocalizedName(this AccountNature nature)
+        {
+            return nature switch
+            {
+                AccountNature.Debit => ErpResources.Debit,
+                AccountNature.Credit => ErpResources.Credit,
+                _ => nature.ToString()
+            };
+        }
+
+        public static string GetLocalizedName(this TransferStatus status)
+        {
+            return status switch
+            {
+                TransferStatus.InProgress => GeneralResources.InProgress,
+                TransferStatus.Cancelled => GeneralResources.Cancelled,
+                TransferStatus.Received => GeneralResources.Received,
+                _ => status.ToString()
+            };
+        }
+
+        public static string GetLocalizedName(this AccountStatus status)
+        {
+            return status switch
+            {
+                AccountStatus.Active => ErpResources.Active,
+                AccountStatus.Archived => ErpResources.Archive,
+                _ => status.ToString()
+            };
+        }
+
+
+        public static string GetLocalizedName(this TransactionType type)
+        {
+            return type switch
+            {
+                TransactionType.OpeneingBalance => ErpResources.OpeningBalance,
+                TransactionType.Purchase => ErpResources.Purchase,
+                TransactionType.ManualAdding => ErpResources.ManualAdd,
+                TransactionType.ManualRemoving => ErpResources.ManualRemove,
+                _ => type.ToString()
+            };
+        }
+    }
+}

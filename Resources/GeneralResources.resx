@@ -1,0 +1,504 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Notifications" xml:space="preserve">
+    <value>الإشعارات</value>
+  </data>
+  <data name="SeeAllNotifications" xml:space="preserve">
+    <value>عرض جميع الإشعارات</value>
+  </data>
+  <data name="Dashboard" xml:space="preserve">
+    <value>لوحة التحكم</value>
+  </data>
+  <data name="GeneralPages" xml:space="preserve">
+    <value>الصفحات العامة</value>
+  </data>
+  <data name="Countries" xml:space="preserve">
+    <value>الدول</value>
+  </data>
+  <data name="Areas" xml:space="preserve">
+    <value>المناطق</value>
+  </data>
+  <data name="UserPages" xml:space="preserve">
+    <value>صفحات المستخدم</value>
+  </data>
+  <data name="Admins" xml:space="preserve">
+    <value>مديرون</value>
+  </data>
+  <data name="SettingsPages" xml:space="preserve">
+    <value>صفحات الإعدادات</value>
+  </data>
+  <data name="GeneralSettings" xml:space="preserve">
+    <value>الإعدادات العامة</value>
+  </data>
+  <data name="AboutUs" xml:space="preserve">
+    <value>معلومات عنا</value>
+  </data>
+  <data name="ContactUs" xml:space="preserve">
+    <value>اتصل بنا</value>
+  </data>
+  <data name="Blogs" xml:space="preserve">
+    <value>المدونات</value>
+  </data>
+  <data name="Country" xml:space="preserve">
+    <value>الدولة</value>
+  </data>
+  <data name="Amenity" xml:space="preserve">
+    <value>مرفق</value>
+  </data>
+  <data name="Area" xml:space="preserve">
+    <value>المنطقة</value>
+  </data>
+  <data name="YouTubeVideo" xml:space="preserve">
+    <value>فديو يوتيوب</value>
+  </data>
+  <data name="YouTubeVideoLink" xml:space="preserve">
+    <value>رابط فديو يوتيوب</value>
+  </data>
+  <data name="Media" xml:space="preserve">
+    <value>الوسائط</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>الإعدادت</value>
+  </data>
+  <data name="Pages" xml:space="preserve">
+    <value>الصفحات</value>
+  </data>
+  <data name="Page" xml:space="preserve">
+    <value>الصفحة</value>
+  </data>
+  <data name="Article" xml:space="preserve">
+    <value>المقال</value>
+  </data>
+  <data name="Articles" xml:space="preserve">
+    <value>المقالات</value>
+  </data>
+  <data name="Services" xml:space="preserve">
+    <value>الخدمات</value>
+  </data>
+  <data name="ServicesRequests" xml:space="preserve">
+    <value>طلبات الخدمات</value>
+  </data>
+  <data name="ServiceRequest" xml:space="preserve">
+    <value>طلب الخدمة</value>
+  </data>
+  <data name="Sliders" xml:space="preserve">
+    <value>السلايدر</value>
+  </data>
+  <data name="Testimonials" xml:space="preserve">
+    <value>شهادات نعتز بها</value>
+  </data>
+  <data name="Testimonial" xml:space="preserve">
+    <value>شهادة العميل</value>
+  </data>
+  <data name="Service" xml:space="preserve">
+    <value>الخدمة</value>
+  </data>
+  <data name="ShowInHomePage" xml:space="preserve">
+    <value>عرض فى الصفحة الرئيسية</value>
+  </data>
+  <data name="By" xml:space="preserve">
+    <value>بواسطة</value>
+  </data>
+  <data name="Blog" xml:space="preserve">
+    <value>مدونة</value>
+  </data>
+  <data name="OurServices" xml:space="preserve">
+    <value>خدماتنا</value>
+  </data>
+  <data name="Banner" xml:space="preserve">
+    <value>البانر</value>
+  </data>
+  <data name="Statistics" xml:space="preserve">
+    <value>إحصائيات</value>
+  </data>
+  <data name="ReadMore" xml:space="preserve">
+    <value>إقرأ المزيد</value>
+  </data>
+  <data name="City" xml:space="preserve">
+    <value>المدينة</value>
+  </data>
+  <data name="Cities" xml:space="preserve">
+    <value>المدن</value>
+  </data>
+  <data name="Users" xml:space="preserve">
+    <value>المستخدمين</value>
+  </data>
+  <data name="User" xml:space="preserve">
+    <value>المستخدم</value>
+  </data>
+  <data name="TermsAndConditions" xml:space="preserve">
+    <value>الشروط والأحكام</value>
+  </data>
+  <data name="Items" xml:space="preserve">
+    <value>العناصر</value>
+  </data>
+  <data name="Categories" xml:space="preserve">
+    <value>الفئات</value>
+  </data>
+  <data name="Attributes" xml:space="preserve">
+    <value>الصفات</value>
+  </data>
+  <data name="Units" xml:space="preserve">
+    <value>الوحدات</value>
+  </data>
+  <data name="PersonalInformation" xml:space="preserve">
+    <value>المعلومات الشخصية</value>
+  </data>
+  <data name="AccountDetails" xml:space="preserve">
+    <value>تفاصيل الحساب</value>
+  </data>
+  <data name="WalletInformation" xml:space="preserve">
+    <value>معلومات المحفظة</value>
+  </data>
+  <data name="CommissionsAndEarns" xml:space="preserve">
+    <value>العمولات &amp; الأرباح</value>
+  </data>
+  <data name="PaymentMethod" xml:space="preserve">
+    <value>طريقة الدفع</value>
+  </data>
+  <data name="PaymentMethods" xml:space="preserve">
+    <value>طرق الدفع</value>
+  </data>
+  <data name="Messages" xml:space="preserve">
+    <value>الرسائل</value>
+  </data>
+  <data name="Orders" xml:space="preserve">
+    <value>الطلبات</value>
+  </data>
+  <data name="Needsupport" xml:space="preserve">
+    <value>هل تحتاج إلى دعم؟</value>
+  </data>
+  <data name="SortBy" xml:space="preserve">
+    <value>فرز حسب</value>
+  </data>
+  <data name="Cheapest" xml:space="preserve">
+    <value>الأرخص</value>
+  </data>
+  <data name="MostExpensive" xml:space="preserve">
+    <value>الأغلى</value>
+  </data>
+  <data name="HighestRated" xml:space="preserve">
+    <value>الأعلى تقييمًا</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>جاري التحميل</value>
+  </data>
+  <data name="Customers" xml:space="preserve">
+    <value>العملاء</value>
+  </data>
+  <data name="Governorates" xml:space="preserve">
+    <value>المحافظات</value>
+  </data>
+  <data name="UserManagement" xml:space="preserve">
+    <value>إدارة المستخدمين</value>
+  </data>
+  <data name="Images" xml:space="preserve">
+    <value>الصور</value>
+  </data>
+  <data name="HaveAccount" xml:space="preserve">
+    <value>هل لديك حساب بالفعل؟</value>
+  </data>
+  <data name="Image" xml:space="preserve">
+    <value>الصورة</value>
+  </data>
+  <data name="All" xml:space="preserve">
+    <value>الكل</value>
+  </data>
+  <data name="NotAvailable" xml:space="preserve">
+    <value>غير موجود</value>
+  </data>
+  <data name="TicketsLeft" xml:space="preserve">
+    <value>تذاكر متبقية! احجز مقعدك</value>
+  </data>
+  <data name="Booked" xml:space="preserve">
+    <value>تم الحجز</value>
+  </data>
+  <data name="ContinueToPayment" xml:space="preserve">
+    <value>متابعة الدفع</value>
+  </data>
+  <data name="BookNow" xml:space="preserve">
+    <value>احجز الآن</value>
+  </data>
+  <data name="InvitationLink" xml:space="preserve">
+    <value>رابط الدعوة</value>
+  </data>
+  <data name="LinkCopiedSuccessfully" xml:space="preserve">
+    <value>تم نسخ الرابط بنجاح</value>
+  </data>
+  <data name="TicketPrice" xml:space="preserve">
+    <value>سعر التذكرة</value>
+  </data>
+  <data name="PaymentMethodRequired" xml:space="preserve">
+    <value>طريقة الدفع مطلوبة</value>
+  </data>
+  <data name="Apply" xml:space="preserve">
+    <value>تطبيق</value>
+  </data>
+  <data name="NoEventsFound" xml:space="preserve">
+    <value>لم يتم العثور على أي أحداث</value>
+  </data>
+  <data name="BookingSuccessful" xml:space="preserve">
+    <value>تم الحجز بنجاح</value>
+  </data>
+  <data name="BookingFailed" xml:space="preserve">
+    <value>فشل الحجز</value>
+  </data>
+  <data name="CouponApplied" xml:space="preserve">
+    <value>تم تطبيق كود الخصم بنجاح! لقد وفرت</value>
+  </data>
+  <data name="Success" xml:space="preserve">
+    <value>تم</value>
+  </data>
+  <data name="PleaseEnterCouponCode" xml:space="preserve">
+    <value>الرجاء إدخال كود الخصم</value>
+  </data>
+  <data name="CouponAppliedSuccessfully" xml:space="preserve">
+    <value>تم تطبيق القسيمة بنجاح!</value>
+  </data>
+  <data name="InvalidCouponCode" xml:space="preserve">
+    <value>كود خصم غير صالح</value>
+  </data>
+  <data name="FailedApplyCoupon" xml:space="preserve">
+    <value>فشل في تطبيق كود الخصم</value>
+  </data>
+  <data name="Leads" xml:space="preserve">
+    <value>العملاء المحتملين</value>
+  </data>
+  <data name="Unpaid" xml:space="preserve">
+    <value>غير مدفوع</value>
+  </data>
+  <data name="SponsorName" xml:space="preserve">
+    <value>اسم المسوق</value>
+  </data>
+  <data name="BusinessPoints" xml:space="preserve">
+    <value>النقاط</value>
+  </data>
+  <data name="IncomePointsSettings" xml:space="preserve">
+    <value>إعدادات نقاط الدخل</value>
+  </data>
+  <data name="IncomeSales" xml:space="preserve">
+    <value>دخل المبيعات</value>
+  </data>
+  <data name="EnterIncomeSales" xml:space="preserve">
+    <value> من فضلك ادخل دخل المبيعات</value>
+  </data>
+  <data name="EquivalentPoints" xml:space="preserve">
+    <value>النقاط المكافئة</value>
+  </data>
+  <data name="EquivalentDollars" xml:space="preserve">
+    <value>الدولارات المكافئة</value>
+  </data>
+  <data name="EnterOutcomePoints" xml:space="preserve">
+    <value>من فضلك أدخل نقاط الخروج</value>
+  </data>
+  <data name="When" xml:space="preserve">
+    <value>موعد الحدث</value>
+  </data>
+  <data name="Where" xml:space="preserve">
+    <value>عنوان الحدث</value>
+  </data>
+  <data name="Select" xml:space="preserve">
+    <value>اختر</value>
+  </data>
+  <data name="BookingFor" xml:space="preserve">
+    <value>الحجز ل</value>
+  </data>
+  <data name="Withdraw" xml:space="preserve">
+    <value>سحب</value>
+  </data>
+  <data name="Transfer" xml:space="preserve">
+    <value>تحويل</value>
+  </data>
+  <data name="WithdrawalTransactionFees" xml:space="preserve">
+    <value>يوجد رسوم معاملات يتم خصمها من مبلغ السحب</value>
+  </data>
+  <data name="RequestSentSuccessfully" xml:space="preserve">
+    <value>تم إرسال الطلب بنجاح</value>
+  </data>
+  <data name="EnterPasswordForWallet" xml:space="preserve">
+    <value>أدخل كلمة المرور للمحفظة</value>
+  </data>
+  <data name="EnterAmount" xml:space="preserve">
+    <value>أدخل المبلغ</value>
+  </data>
+  <data name="Packages" xml:space="preserve">
+    <value>الباقات</value>
+  </data>
+  <data name="Unit" xml:space="preserve">
+    <value>وحدة القياس</value>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>عرض</value>
+  </data>
+  <data name="Export" xml:space="preserve">
+    <value>تصدير</value>
+  </data>
+  <data name="to" xml:space="preserve">
+    <value>إلى </value>
+  </data>
+  <data name="of" xml:space="preserve">
+    <value>من</value>
+  </data>
+  <data name="entries" xml:space="preserve">
+    <value>السجلات</value>
+  </data>
+  <data name="Tax" xml:space="preserve">
+    <value>الضريبة</value>
+  </data>
+  <data name="Taxes" xml:space="preserve">
+    <value>الضرائب</value>
+  </data>
+  <data name="BackToList" xml:space="preserve">
+    <value>العودة إلى القائمة</value>
+  </data>
+  <data name="First" xml:space="preserve">
+    <value>الأول</value>
+  </data>
+  <data name="Last" xml:space="preserve">
+    <value>الأخير</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>التالي</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>السابق</value>
+  </data>
+  <data name="Pending" xml:space="preserve">
+    <value>معلق</value>
+  </data>
+  <data name="Cancelled" xml:space="preserve">
+    <value>ملغي</value>
+  </data>
+  <data name="Completed" xml:space="preserve">
+    <value>مكتمل</value>
+  </data>
+  <data name="InProgress" xml:space="preserve">
+    <value>جاري التنفيذ</value>
+  </data>
+  <data name="Received" xml:space="preserve">
+    <value>تم الاستلام</value>
+  </data>
+  <data name="NoResultsFound" xml:space="preserve">
+    <value>لم يتم العثور على نتائج</value>
+  </data>
+  <data name="CurrentCulture" xml:space="preserve">
+    <value>ar</value>
+  </data>
+</root>

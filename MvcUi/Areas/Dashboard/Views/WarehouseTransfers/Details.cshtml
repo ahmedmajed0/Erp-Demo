@@ -1,0 +1,404 @@
+﻿@using Common.Enumerations.Transfer
+@using Shared.DTOs.Warehouse.WarehouseTransfer
+@section Styles {
+@*     <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/select2/select2.css" />
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/bootstrap-select/bootstrap-select.css" /> *@
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .field-header {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .field-row {
+            border: 1px solid #e9ecef;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            background-color: #fff;
+        }
+
+            .field-row:hover {
+                background-color: #f8f9fa;
+            }
+
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .is-invalid {
+            border-color: #dc3545 !important;
+        }
+
+        .alert {
+            margin-bottom: 1rem;
+        }
+
+        .form-select.is-invalid {
+            border-color: #dc3545;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath d='m5.8 3.6.4.4.4-.4M5.8 8.4l.4-.4.4.4'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right .75rem center;
+            background-size: 16px 12px;
+        }
+
+        #transferItemsContainer {
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid #e9ecef;
+            border-radius: 5px;
+            padding: 15px;
+        }
+
+        .section-divider {
+            border-top: 2px solid #e9ecef;
+            margin: 2rem 0 1.5rem 0;
+            padding-top: 1.5rem;
+        }
+
+        .section-title {
+            color: #495057;
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .required-asterisk {
+            color: #dc3545;
+        }
+
+        .form-section {
+            margin-bottom: 2rem;
+        }
+
+            .form-section:last-child {
+                margin-bottom: 0;
+            }
+
+        .transfer-summary {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .warehouse-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 12px;
+            background: #e7f3ff;
+            border: 1px solid #b3d7ff;
+            border-radius: 6px;
+            color: #0056b3;
+            font-weight: 500;
+        }
+
+        .transfer-arrow {
+            color: #28a745;
+            font-size: 1.5rem;
+            margin: 0 15px;
+        }
+    </style>
+}
+
+@model WarehouseTransferFormDto
+
+<!-- Content -->
+<div class="container-xxl flex-grow-1 container-p-y">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header text-white d-flex justify-content-between align-items-center mb-4 py-3">
+                    <div class="d-flex align-items-center">
+                        <h5 class="card-title mb-0 fw-semibold">@ErpResources.WarehouseTransfers</h5>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <form id="formValidationExamples" role="form" method="post" asp-controller="WarehouseTransfers"
+                         asp-action="@(Model.WarehouseTransfer?.Id == Guid.Empty ? "Create" : "Update")"
+                         class="row g-4">
+
+                        <!-- Hidden fields for tracking -->
+                        <input type="hidden" asp-for="WarehouseTransfer.Id" />
+                        <input type="hidden" asp-for="WarehouseTransfer.OrganizationId" />
+
+                        <!-- SECTION 1: Transfer Information -->
+                        <div class="col-12 form-section">
+                            <h6 class="section-title">
+                                <i class="fas fa-info-circle"></i>
+                                @ErpResources.TransferDetails
+                            </h6>
+
+                            <div class="row g-3">
+                                <!-- Transfer Date -->
+                                <div class="col-md-6">
+                                    <div class="form-floating form-floating-outline">
+                                        <select asp-for="WarehouseTransfer.SourceId"
+                                                asp-items="@(new SelectList(Model.Warehouses, "Id", "Name"))"
+                                                class="form-select" >
+                                                <option value="">@ErpResources.SelectWarehouse</option>
+                                        </select>
+                                        <label for="sourceWarehouse" class="form-label">@ErpResources.FromWarehouse <span class="required-asterisk">*</span></label>
+                                    </div>
+                                    <span asp-validation-for="WarehouseTransfer.SourceId" class="text-danger small"></span>
+                                </div>
+
+                                <!-- Destination Warehouse -->
+                                <div class="col-md-6">
+                                    <div class="form-floating form-floating-outline">
+                                        <select asp-for="WarehouseTransfer.DestinationId"
+                                                asp-items="@(new SelectList(Model.Warehouses, "Id", "Name"))"
+                                                class="form-select">
+                                            <option value="">@ErpResources.SelectWarehouse</option>
+                                        </select>
+                                        <label for="destinationWarehouse" class="form-label">@ErpResources.ToWarehouse <span class="required-asterisk">*</span></label>
+                                    </div>
+                                    <span asp-validation-for="WarehouseTransfer.DestinationId" class="text-danger small"></span>
+                                </div>
+
+
+                                <div class="col-md-6">
+                                    <div class="form-floating form-floating-outline">
+                                        <input class="form-control" asp-for="WarehouseTransfer.TransferDateUTC"
+                                               type="date" id="transferDate" />
+                                        <label for="WarehouseTransfer_TransferDate">@ErpResources.TransferDate <span class="required-asterisk">*</span></label>
+                                    </div>
+                                    <span asp-validation-for="WarehouseTransfer.TransferDateUTC" class="text-danger small"></span>
+                                </div>
+
+
+
+                                <div class="col-6">
+                                    <div class="form-floating form-floating-outline">
+                                        <textarea class="form-control h-px-90"
+                                                  placeholder="@FormResources.Notes..."></textarea>
+                                        <label for="WarehouseTransfer_Notes">@FormResources.Notes</label>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="row g-3">
+                                        <!-- Send Only -->
+                                        <div class="col-md-6">
+                                            <div class="card border border-danger-subtle shadow-sm p-3 h-100">
+                                                <div class="form-check">
+                                                    <input asp-for="WarehouseTransfer.Status"
+                                                           class="form-check-input"
+                                                           type="radio"
+                                                           value="@TransferStatus.InProgress"
+                                                           id="statusPending">
+                                                    <label class="form-check-label fw-bold text-danger" for="statusPending">
+                                                        <i class="bi bi-box-arrow-right me-1"></i> @ErpResources.SendOnly
+                                                    </label>
+                                                    <div class="small text-muted mt-2">
+                                                        @ErpResources.Transfer_SendOnly_Description
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Send and Receive -->
+                                        <div class="col-md-6">
+                                            <div class="card border border-success-subtle shadow-sm p-3 h-100">
+                                                <div class="form-check">
+                                                    <input asp-for="WarehouseTransfer.Status"
+                                                           class="form-check-input"
+                                                           type="radio"
+                                                           value="@TransferStatus.Received"
+                                                           id="statusCompleted"
+                                                           checked>
+                                                    <label class="form-check-label fw-bold text-success" for="statusCompleted">
+                                                        <i class="bi bi-arrow-left-right me-1"></i> @ErpResources.SendAndReceive
+                                                    </label>
+                                                    <div class="small text-muted mt-2">
+                                                        @ErpResources.Transfer_SendAndReceive_Description
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+
+
+
+
+
+                            </div>
+                        </div>
+
+
+
+                        <!-- SECTION 3: Transfer Items Section (exactly like inventory section) -->
+                        <div class="col-12 form-section section-divider" id="transferItemsSection">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-light mb-7">
+                                    <h6 class="section-title mb-0">
+                                        <i class="fas fa-boxes"></i>
+                                        @ErpResources.TransferredProducts
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <!-- Add New Item Button -->
+                                    @if (Model.WarehouseTransfer.Id == Guid.Empty)
+                                    {
+                                        <div class="mb-3">
+                                            <button type="button" class="btn btn-success" id="addTransferItemBtn">
+                                                <i class="fas fa-plus"></i> @ErpResources.AddProduct
+                                            </button>
+                                        </div>
+                                    }
+
+
+                                    <!-- Transfer Items Container -->
+                                    <div id="transferItemsContainer">
+                                        <!-- Header Row -->
+                                        <div class="row field-header mb-2">
+                                            <div class="col-md-3">
+                                                <strong>@ErpResources.Product2</strong>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <strong>@ErpResources.Quantity</strong>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <strong>@ErpResources.QuantityinWarehouse <strong class="d-none warehouse-source-name">{src-warehouse-name}</strong> </strong>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <strong>@ErpResources.QuantityinWarehouse <strong class="d-none warehouse-dest-name">{dest-warehouse-name}</strong></strong>
+                                            </div>
+                                        </div>
+
+                                        <!-- Existing Transfer Items -->
+                                        @if (Model.Items != null && Model.Items.Any())
+                                        {
+                                            @for (int i = 0; i < Model.Items.Count(); i++)
+                                            {
+                                                <div class="row field-row mb-2" data-index="@i">
+                                                    <div class="col-md-3">
+                                                        <select asp-for="Items[@i].ProductId" class="form-select product-select" data-index="@i">
+                                                            <option value="">@ErpResources.SelectProduct</option>
+                                                            @foreach (var product in Model.Products)
+                                                            {
+                                                                <option value="@product.Id" >@product.Title</option>
+                                                            }
+                                                        </select>
+                                                        <input asp-for="Items[@i].Id" type="hidden" />
+                                                        <span asp-validation-for="Items[@i].ProductId" class="text-danger small"></span>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <input asp-for="Items[@i].Quantity" class="form-control" type="number" step="0.01" placeholder="0.00" />
+                                                        <span asp-validation-for="Items[@i].Quantity" class="text-danger small"></span>
+                                                    </div>
+
+                                                    <div class="col-md-3">
+                                                        <input type="text" class="form-control source-qty" readonly />
+                                                    </div>
+
+
+                                                        <div class="col-md-3 d-flex">
+                                                            <input type="text" class="form-control dest-qty" readonly />
+                                                            @if (Model.WarehouseTransfer.Id == Guid.Empty)
+                                                            {
+                                                                <button type="button" class="btn btn-sm btn-danger remove-transfer-item-btn m-1">
+                                                                    <i class="fas fa-trash"></i> @ActionsResources.Delete
+                                                                </button>
+                                                            }
+                                                        </div>
+      
+
+
+                                                </div>
+                                            }
+                                        }
+                                    </div>
+
+                                    <!-- Template for new transfer item (hidden) -->
+                                    <div id="transferItemTemplate" class="row field-row mb-2" style="display: none;">
+                                        <div class="col-md-3">
+                                            <select name="Items[INDEX].ProductId" class="form-select product-select" data-index="INDEX">
+                                                <option value="">@ErpResources.SelectProduct</option>
+                                                @foreach (var product in Model.Products)
+                                                {
+                                                    <option value="@product.Id" >@product.Title</option>
+                                                }
+                                            </select>
+                                            <input name="Items[INDEX].Id" type="hidden" value="00000000-0000-0000-0000-000000000000" />
+                                        </div>
+                                        <div class="col-md-3">
+                                            <input name="Items[INDEX].Quantity" class="form-control" type="number" step="0.01" placeholder="0.00" />
+                                        </div>
+                                        <div class="col-md-3">
+                                            <input type="text" class="form-control source-qty" readonly />
+                                        </div>
+
+
+                                            <div class="col-md-3 d-flex">
+                                                <input type="text" class="form-control dest-qty" readonly />
+                                            @if (Model.WarehouseTransfer.Id == Guid.Empty)
+                                            {
+                                                <button type="button" class="btn btn-sm btn-danger remove-transfer-item-btn m-1">
+                                                    <i class="fas fa-trash"></i> @ActionsResources.Delete
+                                                </button>
+                                            }
+                                            </div>
+
+ @*                                        <div class="col-md-3 d-flex justify-content-between">
+                                            <input type="text" class="form-control dest-qty" readonly />
+                                            <button type="button" class="btn btn-sm btn-danger remove-transfer-item-btn m-1">
+                                                <i class="fas fa-trash"></i> @ActionsResources.Delete
+                                            </button>
+                                        </div> *@
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (Model.WarehouseTransfer.Id == null || Model.WarehouseTransfer.Id == Guid.Empty)
+                        {
+                            <!-- Form Actions -->
+                            <div class="col-12 form-control-validation section-divider">
+                                <div class="d-flex gap-2">
+                                    <button type="submit" name="submitButton" class="btn btn-primary px-4">
+                                        <i class="fas fa-save"></i> @ActionsResources.SaveChanges
+                                    </button>
+                                    <a href="@Url.Action("Index", "WarehouseTransfers")" class="btn btn-outline-secondary px-4">
+                                        <i class="fas fa-times"></i> @ActionsResources.Cancel
+                                    </a>
+                                </div>
+                            </div>
+                        }
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/app/shared/alerts.js"></script>
+    <script>
+        // ✅ Configuration only - one script tag
+        window.warehouseTransferConfig = {
+            initialItemCount: @(Model.Items?.Count() ?? 0),
+            resources: {
+                restItems: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.ResetOnWarehouseChange))',
+                selectOneProductAtLeast: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.PleaseAddAtLeastOneProductToTransfer))',
+                warehousesMustBeDifferent: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.WarehousesMustBeDifferent))',
+                enterValidQuantitiesForAllTransferItems: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.EnterValidQuantitiesForAllTransferItems))',
+                completeRequiredFields: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.CompleteRequiredFields))'
+            }
+        };
+    </script>
+    <script src="~/pages/warehousetransfers/details.js"></script>
+}

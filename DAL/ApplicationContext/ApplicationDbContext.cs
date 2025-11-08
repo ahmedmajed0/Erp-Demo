@@ -1,0 +1,328 @@
+﻿using Domains.Entities;
+using Domains.Entities.Accounting.ChartOfAccount;
+using Domains.Entities.Base;
+using Domains.Entities.Category;
+using Domains.Entities.Inventory;
+using Domains.Entities.Organization;
+using Domains.Entities.Package;
+using Domains.Entities.Product;
+using Domains.Entities.Settings;
+using Domains.Entities.Tax;
+using Domains.Entities.Unit;
+using Domains.Entities.Warehouse;
+using Domains.Entities.Warehouse.WarehouseTransfer;
+using Domains.Identity;
+using Domains.Procedures.Inventory;
+using Domains.Views.Accounting;
+using Domains.Views.Inventory;
+using Domains.Views.Product;
+using Domains.Views.Warehouse;
+using Domains.Views.Warehouse.WarehouseTransfer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace DAL.ApplicationContext
+{
+    public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
+    {
+        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
+            : base(options)
+        {
+        }
+
+        public virtual DbSet<TbTax> TbTaxes { get; set; }
+        public virtual DbSet<TbUnit> TbUnits { get; set; }
+        public virtual DbSet<TbPlan> TbPlans { get; set; }
+        public virtual DbSet<TbClient> TbClients { get; set; }
+        public virtual DbSet<TbBranch> TbBranchs { get; set; }
+        public virtual DbSet<TbSetting> TbSettings { get; set; }
+        public virtual DbSet<TbProduct> TbProducts { get; set; }
+        public virtual DbSet<TbCountry> TbCountries { get; set; }
+        public virtual DbSet<TbWarehouseTransfer> TbWarehouseTransfers { get; set; }
+        public virtual DbSet<TbCategory> TbCategories { get; set; }
+        public virtual DbSet<TbPlanField> TbplanFields { get; set; }
+        public virtual DbSet<TbWarehouse> TbWarehouses { get; set; }
+        public virtual DbSet<TbInventory> TbInventories { get; set; }
+        public virtual DbSet<TbSubscription> TbSubscriptions { get; set; }
+        public virtual DbSet<TbOrganization> TbOrganizations { get; set; }
+        public virtual DbSet<TbWarehouseTransferItem> TbWarehouseTransferItems { get; set; }
+        public virtual DbSet<TbChartOfAccount> TbChartOfAccounts { get; set; }
+        public virtual DbSet<TbOrganizationSize> TbOrganizationSizes { get; set; }
+        public virtual DbSet<TbOrganizationSector> TbOrganizationSectors { get; set; }
+        public virtual DbSet<TbInventoryTransaction> TbInventoryTransactions { get; set; }
+
+
+        //Views
+        public virtual DbSet<VwProduct> VwProducts { get; set; }
+        public virtual DbSet<VwInventoryTransaction> VwInventoryTransactions { get; set; }
+        public virtual DbSet<VwWarehouseInventory> VwWarehouseInventories { get; set; }
+        public virtual DbSet<VwChartOfAccount> VwChartOfAccounts { get; set; }
+        public virtual DbSet<VwWarehouseTransfer> VwWarehouseTransfers { get; set; }
+
+        //Stored Procedure
+        
+         public virtual DbSet<SpGetInventoryTransaction> SpGetInventoryTransactions { get; set; }
+
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            // Apply default NEWID() for all entities inheriting from BaseEntity
+            foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+            {
+                if (typeof(BaseEntity).IsAssignableFrom(entityType.ClrType))
+                {
+                    // Auto-generate NEWID() in SQL Server
+                    modelBuilder.Entity(entityType.ClrType)
+                        .Property(nameof(BaseEntity.Id))
+                        .HasDefaultValueSql("NEWID()") // SQL Server default
+                        .ValueGeneratedOnAdd();
+
+                    // Optional: Configure other common BaseEntity properties
+                    modelBuilder.Entity(entityType.ClrType)
+                        .Property(nameof(BaseEntity.CreatedDateUtc))
+                        .HasDefaultValueSql("GETUTCDATE()")
+                        .HasColumnType("datetime2(2)"); // Auto-set creation time in DB
+
+                    modelBuilder.Entity(entityType.ClrType)
+                        .Property(nameof(BaseEntity.UpdatedDateUtc))
+                        .HasColumnType("datetime2(2)")
+                        .IsRequired(false); // Auto-set creation time in DB
+
+                    modelBuilder.Entity(entityType.ClrType)
+                        .Property(nameof(BaseEntity.IsDeleted))
+                        .HasDefaultValue(0);
+
+                    modelBuilder.Entity(entityType.ClrType).HasIndex(nameof(BaseEntity.IsDeleted)).IsUnique(false);
+                }
+            }
+
+
+            modelBuilder.Entity<TbClient>(entity =>
+            {
+
+                entity.HasOne(a => a.ApplicationUser)
+                      .WithMany( a => a.Clients)
+                      .HasForeignKey(uc => uc.ApplicationUserId);
+
+            });
+
+            modelBuilder.Entity<TbChartOfAccount>(entity =>
+            {
+
+                entity.HasOne(a => a.Organization)
+                      .WithMany(a => a.ChartOfAccounts)
+                      .HasForeignKey(uc => uc.OrganizationId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                // Self-referencing relationship configuration
+                entity.HasOne(e => e.Parent)
+                      .WithMany(e => e.Children)
+                      .HasForeignKey(e => e.ParentId)
+                      .OnDelete(DeleteBehavior.Restrict); // Prevent cascading deletes
+
+            });
+            
+            modelBuilder.Entity<TbInventory>(entity =>
+            {
+                entity.HasOne(a => a.Organization)
+                      .WithMany(a => a.Inventories)
+                      .HasForeignKey(uc => uc.OrganizationId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(a => a.Product)
+                      .WithMany(a => a.Inventories)
+                      .HasForeignKey(uc => uc.ProductId);
+
+                entity.HasOne(a => a.Warehouse)
+                  .WithMany(a => a.Inventories)
+                  .HasForeignKey(uc => uc.WarehouseId);
+
+            });
+
+            modelBuilder.Entity<TbInventoryTransaction>(entity =>
+            {
+
+                entity.HasOne(a => a.Product)
+                      .WithMany(a => a.InventoryTransaction)
+                      .HasForeignKey(uc => uc.ProductId);
+
+                entity.HasOne(a => a.Warehouse)
+                  .WithMany(a => a.InventoryTransaction)
+                  .HasForeignKey(uc => uc.WarehouseId);
+
+            });
+
+            modelBuilder.Entity<TbTax>(entity =>
+            {
+
+                entity.HasOne(a => a.Organization)
+                      .WithMany(a => a.Taxes)
+                      .HasForeignKey(uc => uc.OrganizationId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+            });
+
+            modelBuilder.Entity<TbWarehouse>(entity =>
+            {
+
+                entity.HasOne(a => a.Organization)
+                      .WithMany(a => a.Warehouses)
+                      .HasForeignKey(uc => uc.OrganizationId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(a => a.ChartOfAccount)
+                      .WithMany(a => a.Warehouses)
+                      .HasForeignKey(uc => uc.AccountId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+            });
+            
+
+            modelBuilder.Entity<TbWarehouseTransferItem>(entity =>
+            {
+
+                entity.HasOne(a => a.Product)
+                      .WithMany(a => a.TransferItems)
+                      .HasForeignKey(uc => uc.ProductId);
+
+                entity.HasOne(a => a.WarehouseTransfer)
+                      .WithMany(a => a.TransferItems)
+                      .HasForeignKey(uc => uc.TransferId);
+
+            });         
+
+
+            modelBuilder.Entity<TbPlanField>(entity =>
+            {
+                entity.HasOne(a => a.Package)
+                      .WithMany(a => a.PlanFields)
+                      .HasForeignKey(uc => uc.PackageId);
+            });
+
+            modelBuilder.Entity<TbProduct>(entity =>
+            {
+                entity.HasOne(a => a.Unit)
+                      .WithMany(a => a.Products)
+                      .HasForeignKey(uc => uc.UnitId);
+
+                entity.HasOne(a => a.Category)
+                      .WithMany(a => a.Products)
+                      .HasForeignKey(uc => uc.CategoryId);
+
+                entity.HasOne(a => a.Organization)
+                      .WithMany(a => a.Products)
+                      .HasForeignKey(uc => uc.OrganizationId)
+                      .OnDelete(DeleteBehavior.Restrict);
+            });
+
+
+            modelBuilder.Entity<TbWarehouseTransfer>(entity =>
+            {
+                entity.HasOne(a => a.Organization)
+                      .WithMany(a => a.WarehouseTransfers)
+                      .HasForeignKey(uc => uc.OrganizationId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(a => a.Source)
+                      .WithMany(a => a.SourceTransferes)
+                      .HasForeignKey(uc => uc.SourceId)
+                       .OnDelete(DeleteBehavior.Restrict); 
+
+                entity.HasOne(a => a.Destination)
+                  .WithMany(a => a.DestinationTransferes)
+                  .HasForeignKey(uc => uc.DestinationId)
+                  .OnDelete(DeleteBehavior.Restrict); 
+
+            });
+            
+
+            modelBuilder.Entity<TbBranch>(entity =>
+            {
+
+                entity.HasOne(a => a.Organization)
+                      .WithMany(a => a.Branches)
+                      .HasForeignKey(uc => uc.OrganizationId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(a => a.Country)
+                      .WithMany(a => a.Branches)
+                      .HasForeignKey(uc => uc.CountryId)
+                      .OnDelete(DeleteBehavior.Restrict); ;
+
+            });
+
+            modelBuilder.Entity<TbSubscription>(entity =>
+            {
+
+                entity.HasOne(a => a.Organization)
+                      .WithMany(a => a.Subscriptions)
+                      .HasForeignKey(uc => uc.OrganizationId);
+
+                entity.HasOne(a => a.Plan)
+                  .WithMany(a => a.Subscriptions)
+                  .HasForeignKey(uc => uc.PlanId);
+            });
+
+            modelBuilder.Entity<TbOrganization>(entity =>
+            {
+
+                entity.HasOne(a => a.Client)
+                      .WithMany(a => a.Organizations)
+                      .HasForeignKey(uc => uc.ClientId);
+
+                entity.HasOne(a => a.OrganizationSector)
+                  .WithMany(a => a.Organizations)
+                  .HasForeignKey(uc => uc.OrganizationSectorId);
+
+                entity.HasOne(a => a.OrganizationSize)
+                  .WithMany(a => a.Organizations)
+                  .HasForeignKey(uc => uc.OrganizationSizeId);
+            });
+
+            modelBuilder.Entity<TbUnit>(entity =>
+            {
+
+                entity.HasOne(a => a.Orgainzation)
+                      .WithMany(a => a.Units)
+                      .HasForeignKey(uc => uc.OrganizationId)
+                      .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<TbCategory>(entity =>
+            {
+
+                entity.HasOne(a => a.Orgainzation)
+                      .WithMany(a => a.Categories)
+                      .HasForeignKey(uc => uc.OrganizationId)
+                      .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            //Views
+            modelBuilder.Entity<VwProduct>().HasNoKey().ToView("VwProducts");
+            modelBuilder.Entity<VwInventoryTransaction>().HasNoKey().ToView("VwInventoryTransactions");
+            modelBuilder.Entity<VwWarehouseInventory>().HasNoKey().ToView("VwWarehouseInventories");
+            modelBuilder.Entity<VwChartOfAccount>().HasNoKey().ToView("VwChartOfAccounts");
+            modelBuilder.Entity<VwWarehouseTransfer>().HasNoKey().ToView("VwWarehouseTransfers");
+
+
+            //Stored Procedures
+            modelBuilder.Entity<SpGetInventoryTransaction>().HasNoKey().ToView("SpGetInventoryTransactions");
+            
+        }
+
+        protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+        {
+            base.ConfigureConventions(configurationBuilder);
+            configurationBuilder.Properties<string>().HaveMaxLength(150);
+        }
+
+    }
+}

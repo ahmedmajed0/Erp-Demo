@@ -1,0 +1,71 @@
+﻿using BL.Contracts.Services.Inventory;
+using DAL.Models;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Resources;
+using Shared.DTOs.Inventory;
+using Shared.DTOs.Inventory.SearchDto;
+using Shared.GeneralModels;
+using Ui.Areas.Client.Controllers.Base;
+
+namespace Ui.Areas.Dashboard.ApisControllers.Inventory
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class InventoryTransactionsController : DashboardController
+    {
+        private readonly IInventoryService _inventoryService;
+        private readonly IVwInventoryTransactionService _vwInventoryTransactionService;
+        private readonly ISpGetInventoryTransactionService _spGetInventoryTransactionService;
+        public InventoryTransactionsController(
+                        IInventoryService inventoryService,
+                        IVwInventoryTransactionService vwInventoryTransactionService,
+                        ISpGetInventoryTransactionService spGetInventoryTransactionService,
+            Serilog.ILogger logger)
+            : base(logger)
+        {
+            _inventoryService = inventoryService;
+            _vwInventoryTransactionService = vwInventoryTransactionService;
+            _spGetInventoryTransactionService = spGetInventoryTransactionService;
+        }
+
+        /// <summary>
+        /// Searches categories with pagination and filtering.
+        /// </summary>
+        /// <param name="criteria">Search criteria including pagination parameters.</param>
+        [HttpGet("search")]
+        public async Task<IActionResult> SearchAsync([FromQuery] InventorySearchDto criteria)
+        {
+            try
+            {
+                // Validate and set default pagination values
+                criteria.PageNumber = criteria.PageNumber < 1 ? 1 : criteria.PageNumber;
+                criteria.PageSize = criteria.PageSize < 1 || criteria.PageSize > 100 ? 10 : criteria.PageSize;
+
+
+                var result = await _spGetInventoryTransactionService.GetPageAsync(criteria, CurrentOrganizationId);
+
+                if (result == null || !result.Items.Any())
+                {
+                    return Ok(new ResponseModel<PaginatedDataModel<SpGetInventoryTransactionDto>>
+                    {
+                        Success = true,
+                        Message = NotifiAndAlertsResources.NoDataFound,
+                        Data = result
+                    });
+                }
+
+                return Ok(new ResponseModel<PaginatedDataModel<SpGetInventoryTransactionDto>>
+                {
+                    Success = true,
+                    Message = NotifiAndAlertsResources.DataRetrieved,
+                    Data = result
+                });
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
+        }
+    }
+}

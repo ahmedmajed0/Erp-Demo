@@ -1,0 +1,54 @@
+﻿using Microsoft.EntityFrameworkCore.Migrations;
+
+#nullable disable
+
+namespace DAL.Migrations
+{
+    /// <inheritdoc />
+    public partial class alterVwInventoryTransactions : Migration
+    {
+        /// <inheritdoc />
+        protected override void Up(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.Sql(@"Create Or Alter view VwInventoryTransactions as 
+                SELECT
+                dbo.TbWarehouses.Id as WarehouseId,
+                dbo.TbWarehouses.NameAr as WarehouseNameAr,
+                dbo.TbWarehouses.NameEn as WarehouseNameEn,
+                dbo.TbInventoryTransactions.Id AS InventoryTransactionId,
+                dbo.TbInventoryTransactions.Type,
+                dbo.TbInventoryTransactions.Quantity, 
+                dbo.TbInventoryTransactions.CostPerUnit,
+                dbo.TbInventoryTransactions.CurrentState,
+                dbo.TbProducts.Id AS ProductId,
+                dbo.TbInventoryTransactions.CreatedDateUtc,
+                AspNetUsers.Email as CreatedByEmail,
+                dbo.TbInventoryTransactions.CreatedBy as CreatedById
+                FROM     dbo.TbWarehouses INNER JOIN
+                                  dbo.TbInventoryTransactions ON dbo.TbWarehouses.Id = dbo.TbInventoryTransactions.WarehouseId INNER JOIN
+                  dbo.TbProducts ON dbo.TbInventoryTransactions.ProductId = dbo.TbProducts.Id Inner Join AspNetUsers
+				  on AspNetUsers.Id = dbo.TbInventoryTransactions.CreatedBy;
+                ");
+        }
+
+        /// <inheritdoc />
+        protected override void Down(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.Sql(@"Create view VwInventoryTransactions as 
+                SELECT
+                dbo.TbWarehouses.Id as WarehouseId,
+                dbo.TbWarehouses.NameAr as WarehouseNameAr,
+                dbo.TbWarehouses.NameEn as WarehouseNameEn,
+                dbo.TbInventoryTransactions.Id AS InventoryTransactionId,
+                dbo.TbInventoryTransactions.Type,
+                dbo.TbInventoryTransactions.Quantity, 
+                dbo.TbInventoryTransactions.CostPerUnit,
+                dbo.TbInventoryTransactions.CurrentState,
+                dbo.TbProducts.Id AS ProductId
+                FROM     dbo.TbWarehouses INNER JOIN
+                                  dbo.TbInventoryTransactions ON dbo.TbWarehouses.Id = dbo.TbInventoryTransactions.WarehouseId INNER JOIN
+                  dbo.TbProducts ON dbo.TbInventoryTransactions.ProductId = dbo.TbProducts.Id
+                ");
+        }
+    }
+}

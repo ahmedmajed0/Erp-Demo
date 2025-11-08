@@ -1,0 +1,268 @@
+using BL.Contracts.GeneralService;
+using BL.Contracts.GeneralService.CMS;
+using BL.Contracts.GeneralService.DateTimeSettings;
+using BL.Contracts.GeneralService.Notification;
+using BL.Contracts.GeneralService.UserManagement;
+using BL.Contracts.IMapper;
+using BL.Contracts.Services.Accounting.ChartOfAccount;
+using BL.Contracts.Services.Category;
+using BL.Contracts.Services.Client;
+using BL.Contracts.Services.Inventory;
+using BL.Contracts.Services.Organization;
+using BL.Contracts.Services.Package;
+using BL.Contracts.Services.Product;
+using BL.Contracts.Services.Settings;
+using BL.Contracts.Services.Subscription;
+using BL.Contracts.Services.Tax;
+using BL.Contracts.Services.Unit;
+using BL.Contracts.Services.Warehouse;
+using BL.Contracts.Services.Warehouse.WarehouseTransfer;
+using BL.GeneralService.CMS;
+using BL.GeneralService.DateTimeSettings;
+using BL.GeneralService.UserManagement;
+using BL.Mapper;
+using BL.Mapper.Base;
+using BL.Services.Accounting.ChartOfAccount;
+using BL.Services.Category;
+using BL.Services.Client;
+using BL.Services.GeneralService;
+using BL.Services.GeneralService.CMS;
+using BL.Services.GeneralService.Notification;
+using BL.Services.Inventory;
+using BL.Services.Organization;
+using BL.Services.Package;
+using BL.Services.Product;
+using BL.Services.Settings;
+using BL.Services.Subscription;
+using BL.Services.Tax;
+using BL.Services.Unit;
+using BL.Services.Warehouse;
+using BL.Services.Warehouse.WarehouseTransfer;
+using DAL.ApplicationContext;
+using DAL.Contracts.Repositories;
+using DAL.Contracts.UnitOfWork;
+using DAL.Repositories;
+using DAL.UnitOfWork;
+using Domains.Identity;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
+using Microsoft.EntityFrameworkCore;
+using Resources;
+using Resources.Enumerations;
+using Serilog;
+using System.Globalization;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container.
+builder.Services.AddControllersWithViews();
+
+builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+{
+    // Password settings
+    options.Password.RequiredLength = 6;             // Minimum length of 6 characters
+    options.Password.RequireDigit = false;            // At least one numeric digit
+    options.Password.RequireLowercase = false;        // At least one lowercase character
+    options.Password.RequireUppercase = false;        // At least one uppercase character
+    options.Password.RequireNonAlphanumeric = false;  // At least one special character
+                                                      // User settings
+    options.User.RequireUniqueEmail = true;          // Email must be unique
+
+})
+    .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddDefaultTokenProviders();
+
+
+// Localization configuration
+builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
+
+
+
+// Configure Serilog for logging
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .CreateLogger();
+builder.Host.UseSerilog();
+
+
+builder.Services.AddSession(options => {
+    options.Cookie.Name = "SecureOrgSession";
+    options.Cookie.SameSite = SameSiteMode.Strict;
+    // Conditional based on environment
+    options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+        ? CookieSecurePolicy.SameAsRequest
+        : CookieSecurePolicy.Always;
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;
+});
+
+// Auto Mapper
+builder.Services.AddAutoMapper(typeof(Program)); // Assuming 'Program' contains AutoMapper profiles
+builder.Services.AddAutoMapper(typeof(MappingProfile).Assembly);
+
+
+// Register Serilog logger
+builder.Services.AddSingleton<Serilog.ILogger>(Log.Logger);
+
+// Register repositories
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped(typeof(ITableRepository<>), typeof(TableRepository<>));
+builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
+builder.Services.AddScoped(typeof(IBaseMapper), typeof(BaseMapper));
+
+// Plan Service
+builder.Services.AddScoped<IPlanService, PlanService>();
+builder.Services.AddScoped<IPlanFieldsService, PlanFieldsService>();
+
+//Subscription
+builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
+
+//Client
+builder.Services.AddScoped<IClientService, ClientService>();
+
+//Product
+builder.Services.AddScoped<IUnitService, UnitService>();
+builder.Services.AddScoped<IProductService, ProductService>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<IVwProductService, VwProductService>();
+
+
+//CMS
+builder.Services.AddScoped<ISmsService, SmsService>();
+builder.Services.AddScoped<ICacheService, CacheService>();
+builder.Services.AddScoped<IVerificationCodeService, VerificationCodeService>();
+builder.Services.AddScoped<IFileUploadService, FileUploadService>();
+
+//DateTime Settings
+builder.Services.AddScoped<IDateTimeService, DateTimeService>();
+
+// Settings
+builder.Services.AddScoped<ISettingService, SettingService>();
+
+
+
+
+//Tax
+builder.Services.AddScoped<ITaxService, TaxService>();
+
+//Accounting
+builder.Services.AddScoped<IChartOfAccountService, ChartOfAccountService>();
+builder.Services.AddScoped<IVwChartOfAccountService, VwChartOfAccountService>();
+
+
+//Inventories
+builder.Services.AddScoped<IInventoryService, InventoryService>();
+builder.Services.AddScoped<IInventoryTransactionService, InventoryTransactionService>();
+builder.Services.AddScoped<IVwInventoryTransactionService, VwInventoryTransactionService>();
+builder.Services.AddScoped<ISpGetInventoryTransactionService, SpGetInventoryTransactionService>();
+
+
+
+//Warehouse
+builder.Services.AddScoped<IWarehouseService, WarehouseService>();
+builder.Services.AddScoped<IVwWarehouseInventoryService, VwWarehouseInventoryService>();
+
+
+//Warehouse Transfer
+builder.Services.AddScoped<IWarehouseTransferService, WarehouseTransferService>();
+builder.Services.AddScoped<IVwWarehouseTransferService, VwWarehouseTransferService>();
+
+
+
+
+//Organization
+builder.Services.AddScoped<IOrganizationService, OrganizationService>();
+builder.Services.AddScoped<IOrganizationSizeService, OrganizationSizeService>();
+builder.Services.AddScoped<IOrganizationSectorService, OrganizationSectorService>();
+
+
+//User
+builder.Services.AddScoped<IAuthRedirectService, AuthRedirectService>();
+builder.Services.AddScoped<IUserRegistrationService, UserRegistrationService>();
+builder.Services.AddScoped<IUserAuthenticationService, UserAuthenticationService>();
+
+var app = builder.Build();
+
+
+// Use resources for multi-language support
+ResourceManager.CurrentLanguage = Language.Arabic;
+// Use resources for multi-language support
+var supportedCultures = new List<CultureInfo>
+{
+    new CultureInfo("en-US"),
+    new CultureInfo("ar-EG")
+};
+
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(ResourceManager.GetCultureName(ResourceManager.CurrentLanguage)),
+    SupportedCultures = supportedCultures,
+    SupportedUICultures = supportedCultures,
+    RequestCultureProviders = new List<IRequestCultureProvider>
+    {
+        new CookieRequestCultureProvider(), // Check culture from cookies
+        new AcceptLanguageHeaderRequestCultureProvider() // Fallback to header if no cookie
+    }
+});
+
+app.Use(async (context, next) =>
+{
+    var feature = context.Features.Get<IRequestCultureFeature>();
+    var culture = feature?.RequestCulture.Culture.Name ?? "ar-EG"; // Fallback to default if null
+
+    // Proceed to the next middleware in the pipeline
+    await next();
+});
+
+
+
+
+
+// Configure the HTTP request pipeline.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Home/Error");
+    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+    app.UseHsts();
+}
+
+app.UseHttpsRedirection();
+app.UseRouting();
+
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseSession(); // Add this line
+
+app.MapStaticAssets();
+
+app.MapControllerRoute(
+  name: "areas",
+  pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}"
+);
+
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}")
+    .WithStaticAssets();
+
+
+
+// Apply migrations and seed data
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+    var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+    var dbContext = services.GetRequiredService<ApplicationDbContext>();
+
+    // Apply migrations
+    await dbContext.Database.MigrateAsync();
+
+    // Seed data
+    await ContextConfigurations.SeedDataAsync(dbContext, userManager, roleManager);
+}
+
+
+app.Run();

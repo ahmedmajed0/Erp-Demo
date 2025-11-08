@@ -1,0 +1,39 @@
+﻿using Domains.Entities.Base;
+using Domains.Entities.Category;
+using Domains.Entities.Inventory;
+using Domains.Entities.Organization;
+using Domains.Entities.Tax;
+using Domains.Entities.Unit;
+using Domains.Entities.Warehouse.WarehouseTransfer;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Domains.Entities.Product
+{
+    public class TbProduct : BaseEntity
+    {
+        public string Title { get; set; } = null!;
+        //public string SerialNumber { get; set; } = null!;
+        public string? BarCode { get; set; }
+        public string? Description { get; set; }
+        public string? TermsAndConditions { get; set; }
+        public decimal? SalesPrice { get; set; } 
+        public decimal? PurchasePrice { get; set; }
+        public decimal? ReorderPoint { get; set; }
+        public bool IsService { get; set; }
+        public Guid UnitId { get; set; }
+        public Guid CategoryId { get; set; } 
+        public Guid OrganizationId { get; set; }
+
+        // RelationshIps
+        public virtual TbUnit? Unit { get; set; }
+        public virtual TbCategory? Category { get; set; }
+        public virtual TbOrganization? Organization { get; set; }
+        public virtual ICollection<TbInventory> Inventories { get; set; } = new HashSet<TbInventory>();
+        public virtual ICollection<TbWarehouseTransferItem> TransferItems { get; set; } = new HashSet<TbWarehouseTransferItem>();
+        public virtual ICollection<TbInventoryTransaction> InventoryTransaction { get; set; } = new HashSet<TbInventoryTransaction>();
+    }
+}

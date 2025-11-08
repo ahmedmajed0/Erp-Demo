@@ -1,0 +1,58 @@
+﻿@model ChartOfAccountDto
+@using Common.Extensions
+@using Shared.DTOs.Accounting.ChartOfAccount
+@{
+    var allAccounts = (IEnumerable<ChartOfAccountDto>)ViewData["AllAccounts"];
+    var childAccounts = allAccounts.Where(x => x.ParentId == Model.Id).ToList();
+    var hasChildren = childAccounts.Any();
+    var indentLevel = (int)ViewData["IndentLevel"];
+    var indentClass = indentLevel > 0 ? $"indent-level-{indentLevel}" : "";
+}
+<tr data-account-id="@Model.Id"
+    data-parent-id="@(Model.ParentId?.ToString() ?? "")"
+    class="@indentClass @(Model.ParentId != null ? "child-row" : "")">
+    <td>
+        <div class="account-name-cell">
+            <span class="account-indent"></span>
+            @if (hasChildren)
+            {
+                <button class="toggle-children" onclick="toggleChildren(this, '@Model.Id')">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            }
+            else
+            {
+                <span style="width: 1.5rem;"></span>
+            }
+            <span>
+
+                @Model.Code - @Model.Name
+            </span>
+        </div>
+    </td>
+    <td>@Model.AccountCategory.GetLocalizedName()</td>
+    <td>@Model.AccountNature.GetLocalizedName()</td>
+    <td>Description</td>
+    <td>
+        <div class="action-buttons">
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn-action btn-edit" title="Edit Account">
+                <i class="fas fa-edit"></i>
+            </a>
+            <button type="button"
+                    class="btn-action btn-delete delete-account"
+                    data-account-id="@Model.Id"
+                    title="Archive Account">
+                <i class="fas fa-trash"></i>
+            </button>
+        </div>
+    </td>
+</tr>
+@if (hasChildren)
+{
+    foreach (var child in childAccounts)
+    {
+        var childViewData = new ViewDataDictionary(ViewData);
+        childViewData["IndentLevel"] = indentLevel + 1;
+        @await Html.PartialAsync("_AccountTreeItem", child, childViewData)
+    }
+}

@@ -1,0 +1,229 @@
+﻿
+
+@section Styles {
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/select2/select2.css" />
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/bootstrap-select/bootstrap-select.css" />
+}
+
+@model WarehouseFormDto
+
+<!-- Content -->
+<div class="container-xxl flex-grow-1 container-p-y">
+    <div class="row">
+        <!-- FormValidation -->
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header text-white d-flex justify-content-between align-items-center mb-4 py-3" >
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-warehouse fs-4 me-2"></i>
+                        <h5 class="card-title mb-0 fw-semibold">
+                            @(Model.Warehouse.Id == Guid.Empty ? ErpResources.CreateNewWarehouse : ErpResources.EditWarehouse)
+                        </h5>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <form id="warehouseForm" role="form" method="post" asp-controller="Warehouses" asp-action="Save" class="row g-4">
+                        <!-- Hidden fields -->
+                        <input type="hidden" asp-for="Warehouse.Id" />
+                        <input type="hidden" asp-for="Warehouse.OrganizationId" />
+
+                        <!-- Arabic Name -->
+                        <div class="col-md-6 form-control-validation">
+                            <div class="form-floating form-floating-outline">
+                                <input class="form-control" asp-for="Warehouse.NameAr"
+                                       type="text"
+                                       id="nameAr"
+                                       placeholder="@FormResources.ArabicName"
+                                       required />
+                                <label for="nameAr">@FormResources.ArabicName <span class="text-danger">*</span></label>
+                            </div>
+                            <span asp-validation-for="Warehouse.NameAr" class="text-danger small"></span>
+                        </div>
+
+                        <!-- English Name -->
+                        <div class="col-md-6 form-control-validation">
+                            <div class="form-floating form-floating-outline">
+                                <input class="form-control" asp-for="Warehouse.NameEn"
+                                       type="text"
+                                       id="nameEn"
+                                       placeholder="@FormResources.EnglishName"
+                                       required />
+                                <label for="nameEn">@FormResources.EnglishName <span class="text-danger">*</span></label>
+                            </div>
+                            <span asp-validation-for="Warehouse.NameEn" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Address -->
+                        <div class="col-6 form-control-validation">
+                            <div class="form-floating form-floating-outline">
+                                <textarea class="form-control h-px-90"
+                                          asp-for="Warehouse.Address"
+                                          id="address"
+                                          placeholder="@FormResources.Address"></textarea>
+                                <label for="address">@FormResources.Address</label>
+                            </div>
+                            <span asp-validation-for="Warehouse.Address" class="text-danger small"></span>
+                        </div>
+
+                        <!-- City -->
+                        <div class="col-md-6 form-control-validation">
+                            <div class="form-floating form-floating-outline">
+                                <input class="form-control" asp-for="Warehouse.City"
+                                       type="text"
+                                       id="city"
+                                       placeholder="@FormResources.City" />
+                                <label for="city">@FormResources.City</label>
+                            </div>
+                            <span asp-validation-for="Warehouse.City" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Account Selection -->
+                        <div class="col-md-12 form-control-validation">
+                            <div class="form-floating form-floating-outline">
+                                <select id="accountSelect" asp-for="Warehouse.AccountId"
+                                        asp-items="@(new SelectList(Model.AllAccounts, "Id", "Name"))"
+                                        class="select2 form-select" data-allow-clear="true">
+                                    <option value="@ErpResources.PleaseSelectAccount">@ErpResources.PleaseSelectAccount</option>
+                                </select>
+                                <label for="accountSelect" class="form-label">@ErpResources.LinkedAccount <span class="text-danger">*</span></label>
+                            </div>
+                            <span asp-validation-for="Warehouse.AccountId" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Account Information Card (shown when account is selected) -->
+                        <div class="col-12" id="accountInfoCard" style="display: none;">
+                            <div class="card bg-light">
+                                <div class="card-body py-3">
+                                    <h6 class="card-title mb-2">@ErpResources.AccountInformation</h6>
+                                    <div class="row">
+                                        <div class="col-md-3">
+                                            <small class="text-muted">@ErpResources.AccountCode:</small>
+                                            <p class="mb-1 fw-semibold" id="accountCode">-</p>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <small class="text-muted">@ErpResources.AccountCategory:</small>
+                                            <p class="mb-1 fw-semibold" id="accountCategory">-</p>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <small class="text-muted">@ErpResources.AccountNature:</small>
+                                            <p class="mb-1 fw-semibold" id="accountNature">-</p>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <small class="text-muted">@FormResources.Status:</small>
+                                            <p class="mb-1 fw-semibold" id="accountStatus">-</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="col-12 form-control-validation mt-4">
+                            <button type="submit" class="btn btn-primary me-2">
+                                <i class="fas fa-save me-1"></i> @ActionsResources.Save
+                            </button>
+                            <a href="/Dashboard/Warehouses/Index" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-1"></i> @ActionsResources.Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- /FormValidation -->
+    </div>
+</div>
+<!-- / Content -->
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/Dashboard/assets/vendor/libs/select2/select2.js"></script>
+    <script src="~/Dashboard/assets/vendor/libs/bootstrap-select/bootstrap-select.js"></script>
+    <script src="~/Dashboard/assets/js/forms-selects.js"></script>
+
+    <script>
+
+                // Define resource strings for JavaScript
+        var resources = {
+            assets: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.Assets))',
+            liabilities: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.Liabilities))',
+            equity: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.Equity))',
+            revenue: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.Revenue))',
+            expenses: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.Expenses))',
+            debit: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.Debit))',
+            credit: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.Credit))',
+            active: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.Active))',
+            archive: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.Archive))'
+
+        };
+
+
+        $(document).ready(function() {
+            console.log('Warehouse form initialized');
+
+            // Store account data for display
+            var accountsData = @Html.Raw(Json.Serialize(Model.AllAccounts));
+
+            // Function to update account information card
+            function updateAccountInfo(accountId) {
+                var accountInfoCard = $('#accountInfoCard');
+                var account = accountsData.find(a => a.id === accountId);
+
+                if (account) {
+                    // Update account information
+                    $('#accountCode').text(account.code || '-');
+                    $('#accountCategory').text(getAccountCategoryText(account.accountCategory));
+                    $('#accountNature').text(getAccountNatureText(account.accountNature));
+                    $('#accountStatus').text(getAccountStatusText(account.accountStatus));
+
+                    // Show the card
+                    accountInfoCard.slideDown();
+                } else {
+                    // Hide the card if no account selected
+                    accountInfoCard.slideUp();
+                }
+            }
+
+        // Helper functions to get localized text
+        function getAccountCategoryText(category) {
+            switch (category) {
+                case 1: return resources.assets;
+                case 2: return resources.liabilities;
+                case 3: return resources.equity;
+                case 4: return resources.revenue;
+                case 5: return resources.expenses;
+                default: return '-';
+            }
+        }
+
+        function getAccountNatureText(nature) {
+            switch (nature) {
+                case 1: return resources.debit;
+                case 2: return resources.credit;
+                default: return '-';
+            }
+        }
+
+        function getAccountStatusText(status) {
+            switch (status) {
+                case 1: return resources.active;
+                case 2: return resources.archive;
+                default: return '-';
+            }
+        }
+
+            // Handle account selection change
+            $('#accountSelect').on('change', function() {
+                var accountId = $(this).val();
+                updateAccountInfo(accountId);
+            });
+
+            // Initialize account info if editing an existing warehouse
+            var initialAccountId = $('#accountSelect').val();
+            if (initialAccountId) {
+                updateAccountInfo(initialAccountId);
+            }
+
+        });
+    </script>
+}

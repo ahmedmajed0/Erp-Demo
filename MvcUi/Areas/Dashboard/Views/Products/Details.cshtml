@@ -1,0 +1,818 @@
+﻿@section Styles {
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/select2/select2.css" />
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/bootstrap-select/bootstrap-select.css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .field-header {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .field-row {
+            border: 1px solid #e9ecef;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            background-color: #fff;
+        }
+
+            .field-row:hover {
+                background-color: #f8f9fa;
+            }
+
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .is-invalid {
+            border-color: #dc3545 !important;
+        }
+
+        .alert {
+            margin-bottom: 1rem;
+        }
+
+        .form-select.is-invalid {
+            border-color: #dc3545;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath d='m5.8 3.6.4.4.4-.4M5.8 8.4l.4-.4.4.4'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right .75rem center;
+            background-size: 16px 12px;
+        }
+
+        #inventoryContainer {
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid #e9ecef;
+            border-radius: 5px;
+            padding: 15px;
+        }
+
+        /* Barcode specific styles */
+        .barcode-container {
+            background: white;
+/*             border: 2px solid #e9ecef; */
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+/*             min-height: 100px; */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+/*             margin-top: 10px; */
+/*             box-shadow: 0 2px 4px rgba(0,0,0,0.1); */
+        }
+
+            .barcode-container canvas {
+                max-width: 100%;
+                height: auto;
+                border: 1px solid #dee2e6;
+                border-radius: 4px;
+                background: white;
+            }
+
+        .barcode-placeholder {
+            color: #6c757d;
+            font-style: italic;
+            font-size: 14px;
+        }
+
+        .barcode-preview-label {
+            font-weight: 500;
+            color: #495057;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+
+
+        .generate-btn-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .section-divider {
+            border-top: 2px solid #e9ecef;
+            margin: 2rem 0 1.5rem 0;
+            padding-top: 1.5rem;
+        }
+
+        .section-title {
+            color: #495057;
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .required-asterisk {
+            color: #dc3545;
+        }
+
+        /* Better spacing for form sections */
+        .form-section {
+            margin-bottom: 2rem;
+        }
+
+            .form-section:last-child {
+                margin-bottom: 0;
+            }
+
+        .barcode-input-container {
+            position: relative;
+        }
+
+            .barcode-input-container .form-control {
+                padding-right: 50px;
+                border-radius: 8px;
+                height: 55px;
+                font-size: 16px;
+            }
+
+            .barcode-input-container .btn {
+                position: absolute;
+                right: 4px;
+                top: 4px;
+                bottom: 4px;
+                width: 47px;
+                border-radius: 6px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: #3457D5;
+                border: none;
+            }
+    </style>
+}
+
+@model ProductFormDto
+
+<!-- Content -->
+<div class="container-xxl flex-grow-1 container-p-y">
+    <div class="row">
+
+        <!-- FormValidation -->
+        <div class="col-12">
+
+            <div class="card">
+                <div class="card-header text-white d-flex justify-content-between align-items-center mb-4 py-3">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-file-earmark-plus fs-4 me-2"></i>
+                        <h5 class="card-title mb-0 fw-semibold">@ErpResources.Products</h5>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <form id="formValidationExamples" role="form" method="post" asp-controller="Products" asp-action="Save" class="row g-4">
+
+                        <!-- Hidden fields for tracking edit mode -->
+                        <input type="hidden" asp-for="Product.Id" />
+                        <input type="hidden" asp-for="Product.OrganizationId" />
+
+
+                        <!-- SECTION 1: Basic Product Information -->
+                        <div class="col-12 form-section">
+                            <h6 class="section-title">
+                                <i class="fas fa-box"></i>
+                                Basic Product Information
+                            </h6>
+
+                            <div class="row g-3">
+                                <!-- Product Title -->
+                                <div class="col-md-12 form-control-validation">
+                                    <div class="form-floating form-floating-outline">
+                                        <input class="form-control" asp-for="Product.Title"
+                                               type="text" id="productTitle"
+                                               placeholder="@ErpResources.ProductName" />
+                                        <label for="Product_Title">@ErpResources.ProductName <span class="required-asterisk">*</span></label>
+                                    </div>
+                                    <span asp-validation-for="Product.Title" class="text-danger small"></span>
+                                </div>
+
+
+
+                                <!-- Category Selection -->
+                                <div class="col-md-6">
+                                    <div class="form-floating form-floating-outline">
+                                        <select id="selectCategory" asp-for="Product.CategoryId" asp-items="@(new SelectList(Model.Categories, "Id", "Title"))" class="selectpicker w-100" data-style="btn-default">
+                                            <option value="">@ErpResources.PleaseSelect</option>
+                                        </select>
+                                        <label for="selectCategory" class="form-label">@ErpResources.SelectCategory <span class="required-asterisk">*</span></label>
+                                    </div>
+                                    <span asp-validation-for="Product.CategoryId" class="text-danger small"></span>
+                                </div>
+
+                                <!-- Unit Selection -->
+                                <div class="col-md-6">
+                                    <div class="form-floating form-floating-outline">
+                                        <select id="selectUnit" asp-for="Product.UnitId" asp-items="@(new SelectList(Model.Units, "Id", "Title"))" class="selectpicker w-100" data-style="btn-default">
+                                            <option value="">@ErpResources.PleaseSelect</option>
+                                        </select>
+                                        <label for="selectUnit" class="form-label">@ErpResources.SelectUnit <span class="required-asterisk">*</span></label>
+                                    </div>
+                                    <span asp-validation-for="Product.UnitId" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-floating form-floating-outline">
+                                        <input type="number" asp-for="Product.PurchasePrice"
+                                               class="form-control"
+                                               step="0.01"
+                                               placeholder="0.00" />
+                                        <label for="Product_PurchasePrice">@ErpResources.PurchasePrice <span class="required-asterisk">*</span></label>
+                                    </div>
+                                    <span asp-validation-for="Product.PurchasePrice" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating form-floating-outline">
+                                        <input type="number" asp-for="Product.SalesPrice"
+                                               class="form-control"
+                                               step="0.01"
+                                               placeholder="0.00" />
+                                        <label for="Product_SalesPrice">@ErpResources.SalesPrice <span class="required-asterisk">*</span></label>
+                                    </div>
+                                    <span asp-validation-for="Product.SalesPrice" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating form-floating-outline">
+                                        <input type="number" asp-for="Product.ReorderPoint"
+                                               class="form-control"
+                                               step="0.01"
+                                               placeholder="0" />
+                                        <label for="Product_ReorderPoint">@ErpResources.ReorderPoint</label>
+                                    </div>
+                                    <span asp-validation-for="Product.ReorderPoint" class="text-danger small"></span>
+                                </div>
+                                <!-- Serial Number -->
+@*                                 <div class="col-md-6 form-control-validation">
+                                    <div class="form-floating form-floating-outline">
+                                        <input class="form-control" asp-for="Product.SerialNumber"
+                                               type="text" id="serialNumberInput"
+                                               placeholder="@ErpResources.SerialNumber" />
+                                        <label for="SerialNumber">@ErpResources.SerialNumber <span class="required-asterisk">*</span></label>
+                                    </div>
+                                    <div class="generate-btn-group">
+                                        <button type="button" class="btn btn-sm btn-outline-primary" id="generateSerialBtn">
+                                            <i class="fas fa-magic"></i> Generate Serial
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" id="autoSerialBtn">
+                                            <i class="fas fa-sync"></i> Auto from Title
+                                        </button>
+                                    </div>
+                                    <span asp-validation-for="Product.SerialNumber" class="text-danger small"></span>
+                                </div> *@
+
+                                <!-- Description -->
+                                <div class="col-md-6 form-control-validation">
+                                    <div class="form-floating form-floating-outline">
+                                        <textarea class="form-control h-px-90" id="exampleFormControlTextarea1" asp-for="Product.Description" placeholder="@FormResources.Description..."></textarea>
+                                        <label for="formValidationName">@FormResources.Description</label>
+                                    </div>
+                                </div>
+
+                                <!-- Terms and Conditions -->
+                                <div class="col-md-6 form-control-validation">
+                                    <div class="form-floating form-floating-outline">
+                                        <textarea class="form-control h-px-90" id="exampleFormControlTextarea2" asp-for="Product.TermsAndConditions" rows="3" placeholder="@FormResources.TermsAndConditions"></textarea>
+                                        <label for="formValidationName">@ErpResources.TermsAndConditions</label>
+                                    </div>
+                                </div>
+
+
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="col-md-4 g-4">
+                                        <!-- Barcode Section -->
+                                        <div class="form-floating">
+                                            <input class="form-control" asp-for="Product.BarCode"
+                                                   type="text" id="barcodeInput"
+                                                   placeholder="@ErpResources.BarCode" />
+                                            <label for="Product_BarCode">@ErpResources.BarCode</label>
+                                        </div>
+                                        <span asp-validation-for="Product.BarCode" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-md-2 g-4">
+                                        <div class="generate-btn-group">
+                                            <button type="button" class="btn btn-sm btn-outline-primary" style=" width:auto " id="generateBarcodeBtn" title="@ErpResources.GenerateBarcode">
+                                                <i style="font-size:25px" class="fas fa-barcode"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="barcode-container" id="barcodeDisplay">
+                                            <div class="barcode-placeholder">
+                                                <i class="fas fa-barcode fs-3 mb-2"></i>
+                                                <div>@ErpResources.BarcodeWillAppearHere</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+
+
+
+                        <!-- SECTION 5: Warehouse Inventory Section -->
+                        <div class="col-12 form-section section-divider" id="warehouseSection" style="display: none;">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-light mb-7">
+                                    <h6 class="section-title mb-0">
+                                        <i class="fas fa-warehouse"></i>
+                                        @ErpResources.Warehouse 
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <!-- Add New Inventory Button -->
+                                    <div class="mb-3">
+                                        <button type="button" class="btn btn-success" id="addInventoryBtn">
+                                            <i class="fas fa-plus"></i> @ErpResources.AddWarehouse
+                                        </button>
+                                    </div>
+
+                                    <!-- Inventory Container -->
+                                    <div id="inventoryContainer">
+                                        <!-- Header Row -->
+                                        <div class="row field-header mb-2">
+                                            <div class="col-md-4">
+                                                <strong>@ErpResources.Warehouse</strong>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <strong>@ErpResources.OpeningBalance</strong>
+                                            </div>
+@*                                             <div class="col-md-3">
+                                                <strong>@ErpResources.Quantity</strong>
+                                            </div> *@
+                                            <div class="col-md-2">
+                                                <strong>@FormResources.Actions</strong>
+                                            </div>
+                                        </div>
+
+                                        <!-- Existing Inventories -->
+                                        @if (Model.Inventories != null && Model.Inventories.Any())
+                                        {
+                                            @for (int i = 0; i < Model.Inventories.Count(); i++)
+                                            {
+                                                <div class="row field-row mb-2" data-index="@i">
+                                                    <div class="col-md-4">
+                                                        <select asp-for="Inventories[@i].WarehouseId" class="form-select warehouse-select" data-index="@i">
+                                                            <option value="">@ErpResources.SelectWarehouse</option>
+                                                            @foreach (var warehouse in Model.Warehouses)
+                                                            {
+                                                                <option value="@warehouse.Id">@warehouse.Name</option>
+                                                            }
+                                                        </select>
+                                                        <input asp-for="Inventories[@i].Id" type="hidden" />
+                                                        <span asp-validation-for="Inventories[@i].WarehouseId" class="text-danger small"></span>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <input asp-for="Inventories[@i].OpeningBalance" class="form-control" type="number" step="0.01" placeholder="0.00" />
+                                                        <span asp-validation-for="Inventories[@i].OpeningBalance" class="text-danger small"></span>
+                                                    </div>
+@*                                                     <div class="col-md-3">
+                                                        <input asp-for="Inventories[@i].Quantity" class="form-control" type="number" step="0.01" placeholder="0.00" />
+                                                        <span asp-validation-for="Inventories[@i].Quantity" class="text-danger small"></span>
+                                                    </div> *@
+                                                    <div class="col-md-2">
+                                                        <button type="button" class="btn btn-sm btn-danger remove-inventory-btn">
+                                                            <i class="fas fa-trash"></i> @ActionsResources.Delete
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            }
+                                        }
+                                    </div>
+
+                                    <!-- Template for new inventory (hidden) -->
+                                    <div id="inventoryTemplate" class="row field-row mb-2" style="display: none;">
+                                        <div class="col-md-4">
+                                            <select name="Inventories[INDEX].WarehouseId" class="form-select warehouse-select" data-index="INDEX">
+                                                <option value="">@ErpResources.SelectWarehouse</option>
+                                                @foreach (var warehouse in Model.Warehouses)
+                                                {
+                                                    <option value="@warehouse.Id">@warehouse.Name</option>
+                                                }
+                                            </select>
+                                            <input name="Inventories[INDEX].Id" type="hidden" value="00000000-0000-0000-0000-000000000000" />
+                                        </div>
+                                        <div class="col-md-3">
+                                            <input name="Inventories[INDEX].OpeningBalance" class="form-control" type="number" step="0.01" placeholder="0.00" />
+                                        </div>
+@*                                         <div class="col-md-3">
+                                            <input name="Inventories[INDEX].Quantity" class="form-control" type="number" step="0.01" placeholder="0.00" />
+                                        </div> *@
+                                        <div class="col-md-2">
+                                            <button type="button" class="btn btn-sm btn-danger remove-inventory-btn">
+                                                <i class="fas fa-trash"></i> @ActionsResources.Delete
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="col-12 form-control-validation section-divider">
+                            <div class="d-flex gap-2">
+                                <button type="submit" name="submitButton" class="btn btn-primary px-4">
+                                    <i class="fas fa-save"></i> @ActionsResources.Submit
+                                </button>
+                                <a href="@Url.Action("Index", "Products")" class="btn btn-outline-secondary px-4">
+                                    <i class="fas fa-times"></i> @ActionsResources.Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/Dashboard/assets/vendor/libs/select2/select2.js"></script>
+    <script src="~/Dashboard/assets/vendor/libs/bootstrap-select/bootstrap-select.js"></script>
+    <script src="~/Dashboard/assets/js/forms-selects.js"></script>
+    <!-- JsBarcode for barcode generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.5/JsBarcode.all.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            let inventoryIndex = @(Model.Inventories?.Count() ?? 0);
+
+            // Show/hide warehouse section based on product type
+            $('#Product_IsService').change(function () {
+                if ($(this).is(':checked')) {
+                    $('#warehouseSection').hide();
+                } else {
+                    $('#warehouseSection').show();
+                }
+            });
+
+            // Initial check
+            if (!$('#Product_IsService').is(':checked')) {
+                $('#warehouseSection').show();
+            }
+
+            // Serial Number Generation Functions
+            function generateRandomSerial() {
+                const prefix = 'SN';
+                const timestamp = Date.now().toString().slice(-8);
+                const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+                return prefix + timestamp + random;
+            }
+
+            function generateSerialFromTitle(title) {
+                if (!title || title.length === 0) return generateRandomSerial();
+
+                const prefix = title.substring(0, 3).toUpperCase().replace(/[^A-Z]/g, '');
+                const timestamp = Date.now().toString().slice(-6);
+                const random = Math.floor(Math.random() * 100).toString().padStart(2, '0');
+
+                return (prefix || 'PRD') + timestamp + random;
+            }
+
+            // Barcode Generation Functions
+            function generateRandomBarcode() {
+                // Generate a random 12-digit barcode
+                let barcode = '';
+                for (let i = 0; i < 12; i++) {
+                    barcode += Math.floor(Math.random() * 10);
+                }
+                return barcode;
+            }
+
+            function generateBarcodeFromText(text) {
+                if (!text || text.length === 0) return generateRandomBarcode();
+
+                // Convert text to a barcode-friendly format
+                let barcode = '';
+                const cleanText = text.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+
+                for (let i = 0; i < cleanText.length && i < 8; i++) {
+                    const char = cleanText.charCodeAt(i);
+                    barcode += (char % 10).toString();
+                }
+
+                // Pad with timestamp digits if less than 12 digits
+                const timestamp = Date.now().toString();
+                while (barcode.length < 12) {
+                    barcode += timestamp[barcode.length % timestamp.length];
+                }
+
+                return barcode.substring(0, 12);
+            }
+
+            function displayBarcode(code) {
+                if (code && code.length >= 8) {
+                    try {
+                        // Create canvas element
+                        const canvas = document.createElement('canvas');
+
+                        // Generate barcode image
+                        JsBarcode(canvas, code, {
+                            format: "CODE128",
+                            width: 2,
+                            height: 80,
+                            displayValue: true,
+                            fontSize: 16,
+                            margin: 10,
+                            background: "#ffffff",
+                            lineColor: "#000000"
+                        });
+
+                        // Clear previous content and add the canvas
+                        const barcodeDisplay = $('#barcodeDisplay');
+                        barcodeDisplay.empty().append(canvas);
+
+                        // Add a small label below the barcode
+                        barcodeDisplay.append('<div style="margin-top: 8px; font-size: 12px; color: #666; text-align: center;">Barcode: ' + code + '</div>');
+
+                    } catch (error) {
+                        console.error('Error generating barcode:', error);
+                        $('#barcodeDisplay').html('<div class="text-danger">Invalid barcode format: ' + error.message + '</div>');
+                    }
+                } else {
+                    $('#barcodeDisplay').html('<div class="barcode-placeholder">@ErpResources.BarcodeWillAppearHere</div>');
+                }
+            }
+
+            // Serial Number Event Handlers
+            // $('#generateSerialBtn').click(function() {
+            //     const randomSerial = generateRandomSerial();
+            //     $('#serialNumberInput').val(randomSerial);
+            // });
+
+            $('#autoSerialBtn').click(function() {
+                const title = $('#productTitle').val().trim();
+                const generatedSerial = generateSerialFromTitle(title);
+                $('#serialNumberInput').val(generatedSerial);
+            });
+
+            // Auto-generate serial when product title changes (optional)
+            $('#productTitle').on('input', function() {
+                const title = $(this).val().trim();
+                // Only auto-generate if serial field is empty
+                if (title.length > 0 && $('#serialNumberInput').val().trim() === '') {
+                    const generatedSerial = generateSerialFromTitle(title);
+                    $('#serialNumberInput').val(generatedSerial);
+                }
+            });
+
+            // Barcode Event Handlers
+            $('#generateBarcodeBtn').click(function() {
+                const randomBarcode = generateRandomBarcode();
+                $('#barcodeInput').val(randomBarcode);
+                displayBarcode(randomBarcode);
+            });
+
+            $('#autoBarcodeBtn').click(function() {
+                const title = $('#productTitle').val().trim();
+                const generatedBarcode = generateBarcodeFromText(title);
+                $('#barcodeInput').val(generatedBarcode);
+                displayBarcode(generatedBarcode);
+            });
+
+            // Auto-generate barcode when product title changes (optional)
+            $('#productTitle').on('input', function() {
+                const title = $(this).val().trim();
+                // Only auto-generate if barcode field is empty
+                if (title.length > 0 && $('#barcodeInput').val().trim() === '') {
+                    const generatedBarcode = generateBarcodeFromText(title);
+                    $('#barcodeInput').val(generatedBarcode);
+                    displayBarcode(generatedBarcode);
+                }
+            });
+
+            // Display barcode when manually entered
+            $('#barcodeInput').on('input', function() {
+                const barcode = $(this).val();
+                displayBarcode(barcode);
+            });
+
+            // Initial barcode display if exists
+            const initialBarcode = $('#barcodeInput').val();
+            if (initialBarcode) {
+                displayBarcode(initialBarcode);
+            }
+
+            // Update available warehouses in dropdowns
+            function updateWarehouseOptions() {
+                const selectedWarehouses = [];
+                $('.warehouse-select').each(function() {
+                    const value = $(this).val();
+                    if (value) {
+                        selectedWarehouses.push(value);
+                    }
+                });
+
+                $('.warehouse-select').each(function() {
+                    const currentValue = $(this).val();
+                    const options = $(this).find('option');
+
+                    options.each(function() {
+                        const optionValue = $(this).val();
+                        if (optionValue && selectedWarehouses.includes(optionValue) && optionValue !== currentValue) {
+                            $(this).hide();
+                        } else {
+                            $(this).show();
+                        }
+                    });
+                });
+            }
+
+            // Add new inventory row
+            $('#addInventoryBtn').click(function () {
+                const template = $('#inventoryTemplate').clone();
+                template.attr('id', '');
+                template.show();
+                template.attr('data-index', inventoryIndex);
+
+                // Update input names and IDs
+                template.find('input, select').each(function () {
+                    const name = $(this).attr('name');
+                    if (name) {
+                        $(this).attr('name', name.replace('INDEX', inventoryIndex));
+                    }
+                    const dataIndex = $(this).attr('data-index');
+                    if (dataIndex === 'INDEX') {
+                        $(this).attr('data-index', inventoryIndex);
+                    }
+                });
+
+                $('#inventoryContainer').append(template);
+                updateWarehouseOptions();
+                inventoryIndex++;
+            });
+
+            // Remove inventory row
+            $(document).on('click', '.remove-inventory-btn', function () {
+                if (confirm('Are you sure you want to delete this warehouse entry?')) {
+                    $(this).closest('.field-row').remove();
+                    reindexInventories();
+                    updateWarehouseOptions();
+                }
+            });
+
+            // Handle warehouse selection change
+            $(document).on('change', '.warehouse-select', function() {
+                updateWarehouseOptions();
+            });
+
+            // Reindex inventories after removal
+            function reindexInventories() {
+                $('#inventoryContainer .field-row').not('.field-header').each(function (index) {
+                    $(this).attr('data-index', index);
+                    $(this).find('input, select').each(function () {
+                        const name = $(this).attr('name');
+                        if (name && name.includes('Inventories[')) {
+                            const newName = name.replace(/Inventories\[\d+\]/, 'Inventories[' + index + ']');
+                            $(this).attr('name', newName);
+                        }
+                        const dataIndex = $(this).attr('data-index');
+                        if (dataIndex && !isNaN(dataIndex)) {
+                            $(this).attr('data-index', index);
+                        }
+                    });
+                });
+                inventoryIndex = $('#inventoryContainer .field-row').not('.field-header').length;
+            }
+
+            // Initial update of warehouse options
+            updateWarehouseOptions();
+
+            // Initialize Select2
+            $('.select2').select2({
+                placeholder: '@ErpResources.PleaseSelect',
+                allowClear: true
+            });
+
+            // Initialize Bootstrap Select
+            $('.selectpicker').selectpicker({
+                noneSelectedText: '@ErpResources.PleaseSelect'
+            });
+
+            // Form validation
+            $('#formValidationExamples').submit(function (e) {
+                let isValid = true;
+                const isService = $('#Product_IsService').is(':checked');
+
+                // Clear previous validation states
+                $('.is-invalid').removeClass('is-invalid');
+                $('.alert-danger').remove();
+
+                // Validate required product fields
+                const requiredFields = [
+                    { field: 'Product.Title', name: 'Product Name' },
+                    // { field: 'Product.SerialNumber', name: 'Serial Number' },
+                    { field: 'Product.UnitId', name: 'Unit' },
+                    { field: 'Product.CategoryId', name: 'Category' },
+                    { field: 'Product.SalesPrice', name: 'Sales Price' },
+                    { field: 'Product.PurchasePrice', name: 'Purchase Price' }
+                ];
+
+                const missingFields = [];
+
+                requiredFields.forEach(function(item) {
+                    const input = $('[name="' + item.field + '"]');
+                    if (!input.val() || input.val() === '') {
+                        input.addClass('is-invalid');
+                        missingFields.push(item.name);
+                        isValid = false;
+                    }
+                });
+
+                // If not a service, validate inventory entries
+                if (!isService) {
+                    const inventoryRows = $('#inventoryContainer .field-row').not('.field-header');
+                    if (inventoryRows.length === 0) {
+                        // Show error message for missing warehouse entries
+                        const errorDiv = $('<div class="alert alert-danger" role="alert"><i class="fas fa-exclamation-triangle"></i> Please add at least one warehouse inventory entry for this product.</div>');
+                        $('#warehouseSection .card-body').prepend(errorDiv);
+                        isValid = false;
+                    } else {
+                        // Validate each inventory row
+                        inventoryRows.each(function() {
+                            const warehouseSelect = $(this).find('.warehouse-select');
+                            if (!warehouseSelect.val()) {
+                                warehouseSelect.addClass('is-invalid');
+                                isValid = false;
+                            }
+                        });
+
+                        if ($('.warehouse-select.is-invalid').length > 0) {
+                            const errorDiv = $('<div class="alert alert-danger" role="alert"><i class="fas fa-exclamation-triangle"></i> Please select a warehouse for all inventory entries.</div>');
+                            $('#warehouseSection .card-body').prepend(errorDiv);
+                        }
+                    }
+                }
+
+                if (!isValid) {
+                    e.preventDefault();
+
+                    // Show general error message with specific missing fields
+                    let errorMessage = '<div class="alert alert-danger" role="alert"><i class="fas fa-exclamation-triangle"></i> <strong>Please complete the following required fields:</strong><ul class="mb-0 mt-2">';
+                    missingFields.forEach(function(field) {
+                        errorMessage += '<li>' + field + '</li>';
+                    });
+                    errorMessage += '</ul></div>';
+
+                    if (missingFields.length > 0) {
+                        $('.card-body form').prepend(errorMessage);
+                    }
+
+                    // Scroll to first invalid field
+                    const firstInvalid = $('.is-invalid').first();
+                    if (firstInvalid.length > 0) {
+                        $('html, body').animate({
+                            scrollTop: firstInvalid.offset().top - 100
+                        }, 500);
+                        firstInvalid.focus();
+                    }
+
+                    // Auto-remove error messages after 10 seconds
+                    setTimeout(function() {
+                        $('.alert-danger').fadeOut();
+                    }, 10000);
+                }
+            });
+
+            // Remove validation errors when user starts typing/selecting
+            $('input, select, textarea').on('input change', function() {
+                $(this).removeClass('is-invalid');
+            });
+
+            // Auto-calculate profit margin (optional feature)
+            $('#Product_PurchasePrice, #Product_SalesPrice').on('input', function() {
+                const purchasePrice = parseFloat($('#Product_PurchasePrice').val()) || 0;
+                const salesPrice = parseFloat($('#Product_SalesPrice').val()) || 0;
+
+                if (purchasePrice > 0 && salesPrice > 0) {
+                    const margin = ((salesPrice - purchasePrice) / salesPrice * 100).toFixed(2);
+                    const color = margin > 20 ? 'success' : margin > 10 ? 'warning' : 'danger';
+
+                    // Show profit margin indicator (you can customize this)
+                    const existingMargin = $('.profit-margin');
+                    if (existingMargin.length > 0) {
+                        existingMargin.remove();
+                    }
+
+                    if (salesPrice !== purchasePrice) {
+                        const marginHtml = '<small class="profit-margin text-' + color + ' d-block mt-1"><i class="fas fa-chart-line"></i> Profit Margin: ' + margin + '%</small>';
+                        $('#Product_SalesPrice').parent().append(marginHtml);
+                    }
+                }
+            });
+        });
+    </script>
+}

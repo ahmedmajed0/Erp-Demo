@@ -1,0 +1,31 @@
+﻿using Common.Enumerations.Accounting;
+using Domains.Entities.Base;
+using Domains.Entities.Organization;
+using Domains.Entities.Warehouse;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Domains.Entities.Accounting.ChartOfAccount
+{
+    public class TbChartOfAccount : BaseEntity
+    {
+        public Guid OrganizationId { get; set; }
+        public Guid? ParentId { get; set; }
+        public string Code { get; set; } = null!;
+        public string NameAr { get; set; } = null!;
+        public string NameEn { get; set; } = null!;
+        public string? Description { get; set; } 
+        public AccountCategory AccountCategory { get; set; } // Assets / Liabilities / Equity / Revenue / Expenses
+        public AccountNature AccountNature { get; set; }     // Debit / Credit
+        public AccountStatus AccountStatus { get; set; }     // Active / Archived
+
+        public virtual TbChartOfAccount? Parent { get; set; }
+        public virtual TbOrganization? Organization { get; set; }
+        public virtual ICollection<TbWarehouse> Warehouses { get; set; } = new HashSet<TbWarehouse>();
+        public virtual ICollection<TbChartOfAccount> Children { get; set; } = new HashSet<TbChartOfAccount>();
+
+    }
+}
