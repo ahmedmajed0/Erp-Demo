@@ -1,8 +1,104 @@
-﻿@section Styles {
+@section Styles {
     <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/select2/select2.css" />
     <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/bootstrap-select/bootstrap-select.css" />
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
+
+        /* ============================================
+                           SERVICE TOGGLE - PROMINENT DESIGN
+                        ============================================ */
+        .service-toggle-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border: 3px dashed #dee2e6;
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+            .service-toggle-card:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            }
+
+            .service-toggle-card.active {
+                background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);
+                border-color: #ff6b6b;
+                border-style: solid;
+                box-shadow: 0 8px 24px rgba(255, 107, 107, 0.25);
+            }
+
+        .toggle-switch-container {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .custom-toggle-switch {
+            position: relative;
+            width: 70px;
+            height: 35px;
+            background: #ccc;
+            border-radius: 35px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+            .custom-toggle-switch::after {
+                content: '';
+                position: absolute;
+                width: 27px;
+                height: 27px;
+                background: white;
+                border-radius: 50%;
+                top: 4px;
+                left: 4px;
+                transition: all 0.3s;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            }
+
+        input[type="checkbox"]:checked + .custom-toggle-switch {
+            background: #ff6b6b;
+        }
+
+            input[type="checkbox"]:checked + .custom-toggle-switch::after {
+                left: 39px;
+            }
+
+        .toggle-label-content {
+            flex: 1;
+        }
+
+        .toggle-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #495057;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .toggle-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 107, 107, 0.15);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #ff6b6b;
+        }
+
+        .toggle-description {
+            color: #6c757d;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+            line-height: 1.5;
+        }
+
         .field-header {
             background-color: #f8f9fa;
             padding: 10px;
@@ -137,19 +233,46 @@
                 font-size: 16px;
             }
 
-            .barcode-input-container .btn {
-                position: absolute;
-                right: 4px;
-                top: 4px;
-                bottom: 4px;
-                width: 47px;
-                border-radius: 6px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                background: #3457D5;
-                border: none;
-            }
+        .barcode-input-container .btn {
+            position: absolute;
+            right: 4px;
+            top: 4px;
+            bottom: 4px;
+            width: 47px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #3457D5;
+            border: none;
+        }
+
+        /* Service toggle styling */
+        .form-check-large {
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 0.5rem;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .form-check-large:has(input:checked),
+        .form-check-large.service-active {
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);
+            border-color: #ff6b6b;
+        }
+
+        .form-check-large .form-check-input {
+            width: 3rem;
+            height: 1.5rem;
+            margin-top: 0.25rem;
+        }
+
+        .form-check-large .form-check-label {
+            font-size: 1rem;
+            cursor: pointer;
+            user-select: none;
+        }
     </style>
 }
 
@@ -166,7 +289,7 @@
                 <div class="card-header text-white d-flex justify-content-between align-items-center mb-4 py-3">
                     <div class="d-flex align-items-center">
                         <i class="bi bi-file-earmark-plus fs-4 me-2"></i>
-                        <h5 class="card-title mb-0 fw-semibold">@ErpResources.Products</h5>
+                        <h5 class="card-title mb-0 fw-semibold" id="formTitle">@ErpResources.Products</h5>
                     </div>
                 </div>
 
@@ -176,6 +299,29 @@
                         <!-- Hidden fields for tracking edit mode -->
                         <input type="hidden" asp-for="Product.Id" />
                         <input type="hidden" asp-for="Product.OrganizationId" />
+
+
+                        <!-- SERVICE TOGGLE - PROMINENT -->
+                        <div class="service-toggle-card" id="serviceToggleCard">
+                            <label for="Product_IsService" style="cursor: pointer; width: 100%;">
+                                <div class="toggle-switch-container">
+                                    <div class="toggle-label-content">
+                                        <div class="toggle-title">
+                                            <div class="toggle-icon">
+                                                <i class="fas fa-concierge-bell"></i>
+                                            </div>
+                                            <span>This is a Service</span>
+                                        </div>
+                                        <p class="toggle-description mb-0">
+                                            Enable this if you're adding a service instead of a physical product.
+                                            Services don't require inventory tracking or barcode management.
+                                        </p>
+                                    </div>
+                                    <input type="checkbox" asp-for="Product.IsService" id="Product_IsService" style="display: none;" />
+                                    <div class="custom-toggle-switch"></div>
+                                </div>
+                            </label>
+                        </div>
 
 
                         <!-- SECTION 1: Basic Product Information -->
@@ -221,6 +367,8 @@
                                     <span asp-validation-for="Product.UnitId" class="text-danger small"></span>
                                 </div>
 
+
+
                                 <div class="col-md-6">
                                     <div class="form-floating form-floating-outline">
                                         <input type="number" asp-for="Product.PurchasePrice"
@@ -241,7 +389,7 @@
                                     </div>
                                     <span asp-validation-for="Product.SalesPrice" class="text-danger small"></span>
                                 </div>
-                                <div class="col-md-6">
+                                <div class="col-md-6" id="reorderPointSection">
                                     <div class="form-floating form-floating-outline">
                                         <input type="number" asp-for="Product.ReorderPoint"
                                                class="form-control"
@@ -450,19 +598,35 @@
         $(document).ready(function () {
             let inventoryIndex = @(Model.Inventories?.Count() ?? 0);
 
-            // Show/hide warehouse section based on product type
-            $('#Product_IsService').change(function () {
-                if ($(this).is(':checked')) {
-                    $('#warehouseSection').hide();
+            // Show/hide warehouse section and reorder point based on product type
+            function toggleServiceFields() {
+                const isService = $('#Product_IsService').is(':checked');
+                const $toggleContainer = $('.form-check-large');
+                
+                if (isService) {
+                    $('#warehouseSection').slideUp(300);
+                    $('#reorderPointSection').slideUp(300);
+                    // Clear warehouse inventory when switching to service
+                    $('#inventoryContainer .field-row').not('.field-header').remove();
+                    inventoryIndex = 0;
+                    // Update form title and toggle styling
+                    $('#formTitle').html('@ErpResources.Service');
+                    $toggleContainer.addClass('service-active');
                 } else {
-                    $('#warehouseSection').show();
+                    $('#warehouseSection').slideDown(300);
+                    $('#reorderPointSection').slideDown(300);
+                    // Update form title and toggle styling
+                    $('#formTitle').html('@ErpResources.Products');
+                    $toggleContainer.removeClass('service-active');
                 }
+            }
+
+            $('#Product_IsService').change(function () {
+                toggleServiceFields();
             });
 
-            // Initial check
-            if (!$('#Product_IsService').is(':checked')) {
-                $('#warehouseSection').show();
-            }
+            // Initial check - update title and fields
+            toggleServiceFields();
 
             // Serial Number Generation Functions
             function generateRandomSerial() {
@@ -732,7 +896,7 @@
                     }
                 });
 
-                // If not a service, validate inventory entries
+                // If not a service, validate inventory entries (services don't need inventory)
                 if (!isService) {
                     const inventoryRows = $('#inventoryContainer .field-row').not('.field-header');
                     if (inventoryRows.length === 0) {
@@ -755,6 +919,9 @@
                             $('#warehouseSection .card-body').prepend(errorDiv);
                         }
                     }
+                } else {
+                    // For services, make reorder point optional and warehouse not required
+                    // Services don't need inventory management
                 }
 
                 if (!isValid) {

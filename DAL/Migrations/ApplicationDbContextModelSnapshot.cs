@@ -90,7 +90,7 @@ namespace DAL.Migrations
 
                     b.HasIndex("ParentId");
 
-                    b.ToTable("TbChartOfAccounts", (string)null);
+                    b.ToTable("TbChartOfAccounts");
                 });
 
             modelBuilder.Entity("Domains.Entities.Category.TbCategory", b =>
@@ -138,7 +138,7 @@ namespace DAL.Migrations
 
                     b.HasIndex("OrganizationId");
 
-                    b.ToTable("TbCategories", (string)null);
+                    b.ToTable("TbCategories");
                 });
 
             modelBuilder.Entity("Domains.Entities.Inventory.TbInventory", b =>
@@ -192,7 +192,7 @@ namespace DAL.Migrations
 
                     b.HasIndex("WarehouseId");
 
-                    b.ToTable("TbInventories", (string)null);
+                    b.ToTable("TbInventories");
                 });
 
             modelBuilder.Entity("Domains.Entities.Inventory.TbInventoryTransaction", b =>
@@ -252,7 +252,7 @@ namespace DAL.Migrations
 
                     b.HasIndex("WarehouseId");
 
-                    b.ToTable("TbInventoryTransactions", (string)null);
+                    b.ToTable("TbInventoryTransactions");
                 });
 
             modelBuilder.Entity("Domains.Entities.Organization.TbOrganization", b =>
@@ -330,7 +330,7 @@ namespace DAL.Migrations
 
                     b.HasIndex("OrganizationSizeId");
 
-                    b.ToTable("TbOrganizations", (string)null);
+                    b.ToTable("TbOrganizations");
                 });
 
             modelBuilder.Entity("Domains.Entities.Organization.TbOrganizationSector", b =>
@@ -373,7 +373,7 @@ namespace DAL.Migrations
 
                     b.HasIndex("IsDeleted");
 
-                    b.ToTable("TbOrganizationSectors", (string)null);
+                    b.ToTable("TbOrganizationSectors");
                 });
 
             modelBuilder.Entity("Domains.Entities.Organization.TbOrganizationSize", b =>
@@ -416,7 +416,7 @@ namespace DAL.Migrations
 
                     b.HasIndex("IsDeleted");
 
-                    b.ToTable("TbOrganizationSizes", (string)null);
+                    b.ToTable("TbOrganizationSizes");
                 });
 
             modelBuilder.Entity("Domains.Entities.Package.TbPlan", b =>
@@ -478,7 +478,7 @@ namespace DAL.Migrations
 
                     b.HasIndex("IsDeleted");
 
-                    b.ToTable("TbPlans", (string)null);
+                    b.ToTable("TbPlans");
                 });
 
             modelBuilder.Entity("Domains.Entities.Package.TbPlanField", b =>
@@ -526,7 +526,7 @@ namespace DAL.Migrations
 
                     b.HasIndex("PackageId");
 
-                    b.ToTable("TbplanFields", (string)null);
+                    b.ToTable("TbplanFields");
                 });
 
             modelBuilder.Entity("Domains.Entities.Product.TbProduct", b =>
@@ -608,7 +608,7 @@ namespace DAL.Migrations
 
                     b.HasIndex("UnitId");
 
-                    b.ToTable("TbProducts", (string)null);
+                    b.ToTable("TbProducts");
                 });
 
             modelBuilder.Entity("Domains.Entities.Settings.TbSetting", b =>
@@ -646,7 +646,7 @@ namespace DAL.Migrations
 
                     b.HasIndex("IsDeleted");
 
-                    b.ToTable("TbSettings", (string)null);
+                    b.ToTable("TbSettings");
                 });
 
             modelBuilder.Entity("Domains.Entities.Tax.TbTax", b =>
@@ -697,7 +697,7 @@ namespace DAL.Migrations
 
                     b.HasIndex("OrganizationId");
 
-                    b.ToTable("TbTaxes", (string)null);
+                    b.ToTable("TbTaxes");
                 });
 
             modelBuilder.Entity("Domains.Entities.TbBranch", b =>
@@ -761,7 +761,7 @@ namespace DAL.Migrations
 
                     b.HasIndex("OrganizationId");
 
-                    b.ToTable("TbBranchs", (string)null);
+                    b.ToTable("TbBranchs");
                 });
 
             modelBuilder.Entity("Domains.Entities.TbCountry", b =>
@@ -804,7 +804,7 @@ namespace DAL.Migrations
 
                     b.HasIndex("IsDeleted");
 
-                    b.ToTable("TbCountries", (string)null);
+                    b.ToTable("TbCountries");
                 });
 
             modelBuilder.Entity("Domains.Entities.TbSubscription", b =>
@@ -856,7 +856,7 @@ namespace DAL.Migrations
 
                     b.HasIndex("PlanId");
 
-                    b.ToTable("TbSubscriptions", (string)null);
+                    b.ToTable("TbSubscriptions");
                 });
 
             modelBuilder.Entity("Domains.Entities.Unit.TbUnit", b =>
@@ -904,7 +904,7 @@ namespace DAL.Migrations
 
                     b.HasIndex("OrganizationId");
 
-                    b.ToTable("TbUnits", (string)null);
+                    b.ToTable("TbUnits");
                 });
 
             modelBuilder.Entity("Domains.Entities.Warehouse.TbWarehouse", b =>
@@ -965,10 +965,10 @@ namespace DAL.Migrations
 
                     b.HasIndex("OrganizationId");
 
-                    b.ToTable("TbWarehouses", (string)null);
+                    b.ToTable("TbWarehouses");
                 });
 
-            modelBuilder.Entity("Domains.Entities.Warehouse.TbWarehouseTransfer", b =>
+            modelBuilder.Entity("Domains.Entities.Warehouse.WarehouseTransfer.TbWarehouseTransfer", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -1027,10 +1027,10 @@ namespace DAL.Migrations
 
                     b.HasIndex("SourceId");
 
-                    b.ToTable("TbWarehouseTransfers", (string)null);
+                    b.ToTable("TbWarehouseTransfers");
                 });
 
-            modelBuilder.Entity("Domains.Entities.Warehouse.TbWarehouseTransferItem", b =>
+            modelBuilder.Entity("Domains.Entities.Warehouse.WarehouseTransfer.TbWarehouseTransferItem", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -1073,7 +1073,7 @@ namespace DAL.Migrations
 
                     b.HasIndex("TransferId");
 
-                    b.ToTable("TbWarehouseTransferItems", (string)null);
+                    b.ToTable("TbWarehouseTransferItems");
                 });
 
             modelBuilder.Entity("Domains.Identity.ApplicationUser", b =>
@@ -1216,7 +1216,7 @@ namespace DAL.Migrations
 
                     b.HasIndex("IsDeleted");
 
-                    b.ToTable("TbClients", (string)null);
+                    b.ToTable("TbClients");
                 });
 
             modelBuilder.Entity("Domains.Procedures.Inventory.SpGetInventoryTransaction", b =>
@@ -1581,6 +1581,67 @@ namespace DAL.Migrations
                     b.ToTable((string)null);
 
                     b.ToView("VwWarehouseInventories", (string)null);
+                });
+
+            modelBuilder.Entity("Domains.Views.Warehouse.WarehouseTransfer.VwWarehouseTransfer", b =>
+                {
+                    b.Property<string>("CreatedByEmail")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTime>("CreatedDateUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("DestinationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("DestinationNameAr")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("DestinationNameEn")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("SourceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("SourceNameAr")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("SourceNameEn")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("TransferDateUTC")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("TransferId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("TransferNumber")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("VwWarehouseTransfers", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -1955,7 +2016,7 @@ namespace DAL.Migrations
                     b.Navigation("Organization");
                 });
 
-            modelBuilder.Entity("Domains.Entities.Warehouse.TbWarehouseTransfer", b =>
+            modelBuilder.Entity("Domains.Entities.Warehouse.WarehouseTransfer.TbWarehouseTransfer", b =>
                 {
                     b.HasOne("Domains.Entities.Warehouse.TbWarehouse", "Destination")
                         .WithMany("DestinationTransferes")
@@ -1982,7 +2043,7 @@ namespace DAL.Migrations
                     b.Navigation("Source");
                 });
 
-            modelBuilder.Entity("Domains.Entities.Warehouse.TbWarehouseTransferItem", b =>
+            modelBuilder.Entity("Domains.Entities.Warehouse.WarehouseTransfer.TbWarehouseTransferItem", b =>
                 {
                     b.HasOne("Domains.Entities.Product.TbProduct", "Product")
                         .WithMany("TransferItems")
@@ -1990,7 +2051,7 @@ namespace DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Domains.Entities.Warehouse.TbWarehouseTransfer", "WarehouseTransfer")
+                    b.HasOne("Domains.Entities.Warehouse.WarehouseTransfer.TbWarehouseTransfer", "WarehouseTransfer")
                         .WithMany("TransferItems")
                         .HasForeignKey("TransferId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -2145,7 +2206,7 @@ namespace DAL.Migrations
                     b.Navigation("SourceTransferes");
                 });
 
-            modelBuilder.Entity("Domains.Entities.Warehouse.TbWarehouseTransfer", b =>
+            modelBuilder.Entity("Domains.Entities.Warehouse.WarehouseTransfer.TbWarehouseTransfer", b =>
                 {
                     b.Navigation("TransferItems");
                 });

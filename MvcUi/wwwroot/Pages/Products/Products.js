@@ -231,6 +231,22 @@
             this.loadData(this.currentState);
         });
 
+        // Product type filter change - update tabs
+        $('#productTypeFilter').on('change', (e) => {
+            const value = $(e.target).val();
+            const isService = value === '' ? null : value === 'true';
+            
+            // Update tabs
+            $('.nav-link').removeClass('active');
+            if (isService === null) {
+                $('#all-tab').addClass('active');
+            } else if (isService === true) {
+                $('#services-tab').addClass('active');
+            } else {
+                $('#products-tab').addClass('active');
+            }
+        });
+
 
 
         // Add event delegation for edit and delete buttons
@@ -488,8 +504,13 @@
             const isService = product.IsService || product.isService || false;
             const description = product.Description || product.description || '';
 
-            const isLowStock = totalAvailableQuantity <= reorderPoint;
-            const stockClass = isLowStock ? 'stock-low' : 'stock-good';
+            const isLowStock = !isService && totalAvailableQuantity <= reorderPoint;
+            const stockClass = isService ? 'text-muted' : (isLowStock ? 'stock-low' : 'stock-good');
+            const stockDisplay = isService ? '<span class="text-muted fst-italic">N/A</span>' : 
+                `<span class="${stockClass}">
+                    ${parseFloat(totalAvailableQuantity).toFixed(2)}
+                    ${unit ? ` ${unit}` : ''}
+                </span>`;
 
             const actionColumn = `
                 <div class="d-flex gap-1 justify-content-center">
@@ -508,12 +529,16 @@
                 </div>
             `;
 
+            // Use different avatar color for services
+            const avatarClass = isService ? 'bg-label-danger' : 'bg-label-primary';
+            const avatarIcon = isService ? 'S' : (productName || 'P').charAt(0).toUpperCase();
+
             const row = `
-                <tr>
+                <tr class="${isService ? 'table-row-service' : ''}">
                     <td>
                         <div class="d-flex align-items-center">
-                            <div class="avatar avatar-sm me-3">
-                                <span class="avatar-initial rounded bg-label-primary">${(productName || 'P').charAt(0).toUpperCase()}</span>
+                            <div class="avatar avatar-sm me-3 ${avatarClass}">
+                                <span class="avatar-initial rounded">${avatarIcon}</span>
                             </div>
                             <div>
                                 <h6 class="mb-0">${productName || 'No Name'}</h6>
@@ -528,10 +553,7 @@
                     <td class="text-end price">${parseFloat(purchasePrice).toFixed(2)}</td>
                     <td class="text-end price">${parseFloat(salesPrice).toFixed(2)}</td>
                     <td class="text-end">
-                        <span class="${stockClass}">
-                            ${parseFloat(totalAvailableQuantity).toFixed(2)}
-                            ${unit ? ` ${unit}` : ''}
-                        </span>
+                        ${stockDisplay}
                     </td>
                     <td class="text-center">
                         <span class="badge ${isService ? 'badge-service' : 'badge-product'}">
@@ -663,6 +685,34 @@ function handleSearch() {
 function clearFilters() {
     if (productsPagination) {
         productsPagination.clearFilters();
+    }
+}
+
+// Function to switch product type via tabs
+function switchProductType(isService) {
+    if (productsPagination) {
+        // Update the filter dropdown
+        if (isService === null) {
+            $('#productTypeFilter').val('');
+            productsPagination.currentState.isService = null;
+        } else {
+            $('#productTypeFilter').val(isService.toString());
+            productsPagination.currentState.isService = isService;
+        }
+        
+        // Reset to first page and reload
+        productsPagination.currentState.pageNumber = 1;
+        productsPagination.loadData(productsPagination.currentState);
+        
+        // Update active tab
+        $('.nav-link').removeClass('active');
+        if (isService === null) {
+            $('#all-tab').addClass('active');
+        } else if (isService === true) {
+            $('#services-tab').addClass('active');
+        } else {
+            $('#products-tab').addClass('active');
+        }
     }
 }
 

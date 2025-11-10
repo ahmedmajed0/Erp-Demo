@@ -1,5 +1,3 @@
-﻿
-
 @section Styles {
     <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css" />
     <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css" />
@@ -67,8 +65,6 @@
             padding-right: 35px !important;
         }
 
-
-
         /* Enhanced card styling */
         .card {
             border: none;
@@ -97,6 +93,15 @@
             transform: translateY(-1px);
             transition: all 0.2s ease;
         }
+
+        /* Service row styling */
+        .table-row-service {
+            border-left: 3px solid #ff6b6b;
+        }
+
+            .table-row-service:hover {
+                background-color: rgba(255, 107, 107, 0.08) !important;
+            }
 
         /* Price styling */
         .price {
@@ -128,8 +133,6 @@
             height: 38px;
         }
 
-
-
         /* Loading overlay */
         .loading-overlay {
             position: absolute;
@@ -154,11 +157,187 @@
                 transform: translateY(-2px);
                 box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.1);
             }
+
+        /* ============================================
+                   MODERN ENHANCED TABS DESIGN
+                ============================================ */
+
+        .modern-tabs-container {
+            background: white;
+            border-radius: 12px;
+            padding: 8px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .modern-tabs {
+            display: flex;
+            gap: 8px;
+            border: none;
+            background: transparent;
+            padding: 0;
+        }
+
+        .modern-tab-item {
+            flex: 1;
+            border: none;
+        }
+
+        .modern-tab-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px 24px;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            background: #f8f9fa;
+            color: #6c757d;
+            font-weight: 500;
+            font-size: 15px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .modern-tab-link:hover {
+                background: #e9ecef;
+                color: #495057;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            }
+
+            .modern-tab-link.active {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                border-color: transparent;
+                box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+                transform: translateY(-2px);
+            }
+
+                .modern-tab-link.active.products-tab {
+                    background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+                    box-shadow: 0 6px 20px rgba(78, 205, 196, 0.4);
+                }
+
+                .modern-tab-link.active.services-tab {
+                    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+                    box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+                }
+
+        .modern-tab-icon {
+            font-size: 18px;
+            transition: transform 0.3s ease;
+        }
+
+        .modern-tab-link.active .modern-tab-icon {
+            transform: scale(1.1);
+        }
+
+        .modern-tab-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 24px;
+            height: 24px;
+            padding: 0 8px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.1);
+            color: currentColor;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .modern-tab-link.active .modern-tab-count {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        /* Ripple effect */
+        .modern-tab-link::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .modern-tab-link:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        /* Mobile responsive */
+/*         media (max-width: 768px) {
+            .modern-tabs
+
+        {
+            flex-direction: column;
+        }
+
+        .modern-tab-link {
+            padding: 12px 20px;
+        }
+
+        .modern-tab-count {
+            margin-left: auto;
+        }
+
+        } */
+
+        /* Animation on tab switch */
+/*         keyframes fadeIn {
+            from
+
+        {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        } */
+
+        .tab-content-animated {
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        /* Split button enhancement */
+        .btn-group-enhanced {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+            .btn-group-enhanced .btn {
+                border: none;
+                font-weight: 500;
+            }
+
+                .btn-group-enhanced .btn:first-child {
+                    border-top-left-radius: 8px;
+                    border-bottom-left-radius: 8px;
+                }
+
+            .btn-group-enhanced .dropdown-toggle {
+                border-top-right-radius: 8px;
+                border-bottom-right-radius: 8px;
+            }
     </style>
 }
+
 <div class="container-xxl flex-grow-1 container-p-y">
     <div class="card position-relative">
-        <!-- Loading overlay (hidden by default) -->
+        <!-- Loading overlay -->
         <div class="loading-overlay" id="loadingOverlay" style="display: none;">
             <div class="spinner-border text-primary" role="status">
                 <span class="visually-hidden">@ErpResources.Loading...</span>
@@ -167,7 +346,7 @@
 
         <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="card-title mb-0 text-white">
-                <i class="fas fa-boxes me-2"></i>@ErpResources.Products
+                <i class="fas fa-boxes me-2"></i>@ErpResources.Products &amp; @ErpResources.Service
             </h5>
             <div class="d-flex gap-2">
                 <button class="btn btn-light btn-sm quick-action-btn" data-bs-toggle="tooltip" title="Refresh" onclick="productsPagination.loadData(productsPagination.currentState)">
@@ -177,7 +356,9 @@
         </div>
 
         <div class="card-body">
-            <!-- Enhanced Filter Section -->
+
+
+            <!-- Filter Section -->
             <div class="filter-section">
                 <div class="row g-3">
                     <div class="col-md-4">
@@ -198,10 +379,10 @@
                         </select>
                     </div>
                     <div class="col-md-2">
-                        <select id="productTypeFilter" class="form-select">
+                        <select id="productTypeFilter" class="form-select" style="display: none;">
                             <option value="">@ErpResources.AllTypes</option>
-                            <option value="true">Services</option>
-                            <option value="false">Products</option>
+                            <option value="false">@ErpResources.Products</option>
+                            <option value="true">@ErpResources.Service</option>
                         </select>
                     </div>
                 </div>
@@ -227,14 +408,29 @@
                                 <button class="btn btn-info dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown">
                                     <i class="fas fa-download me-1"></i>@ActionsResources.Export
                                 </button>
-                                <ul class="dropdown-menu" id="exportButtons">
-                                    <!-- DataTables buttons will be moved here automatically -->
+                                <ul class="dropdown-menu" id="exportButtons"></ul>
+                            </div>
+                            <div class="btn-group btn-group-enhanced" role="group">
+                                <a class="btn btn-success" asp-controller="Products" asp-action="Details" asp-route-isService="false">
+                                    <i class="fas fa-box me-1"></i>@ErpResources.AddProduct
+                                </a>
+                                <button type="button" class="btn btn-success dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span class="visually-hidden">Toggle Dropdown</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Products" asp-action="Details" asp-route-isService="false">
+                                            <i class="fas fa-box me-2"></i>Add Product
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Products" asp-action="Details" asp-route-isService="true">
+                                            <i class="fas fa-concierge-bell me-2"></i>Add Service
+                                        </a>
+                                    </li>
                                 </ul>
                             </div>
-                            <a class="btn btn-success" asp-controller="Products" asp-action="Details">
-                                <i class="fas fa-plus me-1"></i>@ErpResources.AddProduct
-                            </a>
-
                         </div>
                     </div>
                 </div>
@@ -261,8 +457,50 @@
                 </div>
             </div>
 
+            <!-- Modern Enhanced Tabs -->
+            <div class="modern-tabs-container">
+                <ul class="modern-tabs nav" role="tablist">
+                    <li class="modern-tab-item" role="presentation">
+                        <button class="modern-tab-link active"
+                                id="all-tab"
+                                data-bs-toggle="tab"
+                                type="button"
+                                role="tab"
+                                onclick="switchProductType(null)">
+                            <i class="fas fa-th modern-tab-icon"></i>
+                            <span>All Items</span>
+                            <span class="modern-tab-count" id="allCount">0</span>
+                        </button>
+                    </li>
+                    <li class="modern-tab-item" role="presentation">
+                        <button class="modern-tab-link products-tab"
+                                id="products-tab"
+                                data-bs-toggle="tab"
+                                type="button"
+                                role="tab"
+                                onclick="switchProductType(false)">
+                            <i class="fas fa-box modern-tab-icon"></i>
+                            <span>@ErpResources.Products</span>
+                            <span class="modern-tab-count" id="productsCount">0</span>
+                        </button>
+                    </li>
+                    <li class="modern-tab-item" role="presentation">
+                        <button class="modern-tab-link services-tab"
+                                id="services-tab"
+                                data-bs-toggle="tab"
+                                type="button"
+                                role="tab"
+                                onclick="switchProductType(true)">
+                            <i class="fas fa-concierge-bell modern-tab-icon"></i>
+                            <span>@ErpResources.Service</span>
+                            <span class="modern-tab-count" id="servicesCount">0</span>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+
             <!-- Products Table -->
-            <div class="table-responsive">
+            <div class="table-responsive tab-content-animated">
                 <table id="productsTable" class="table table-hover">
                     <thead class="table-light">
                         <tr>
@@ -294,9 +532,6 @@
     </div>
 </div>
 
-
-
-
 @section Scripts {
     <script src="~/Dashboard/assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js"></script>
     <script src="~/Dashboard/assets/js/modal-add-new-cc.js"></script>
@@ -305,15 +540,67 @@
     <script src="~/Dashboard/assets/js/forms-selects.js"></script>
 
     <script>
-        // Initialize resource strings
         var resources = {
             product: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.Product2))',
             service: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.Service))',
             show: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(GeneralResources.Show))',
             products: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.Products2))',
         };
-    </script>
 
+        // Enhanced tab switching with animation
+        function switchProductType(isService) {
+            // Update hidden filter
+            const typeFilter = document.getElementById('productTypeFilter');
+            if (isService === null) {
+                typeFilter.value = '';
+            } else {
+                typeFilter.value = isService.toString();
+            }
+
+            // Trigger change event to update data
+            $(typeFilter).trigger('change');
+
+            // Add animation class
+            const tableContainer = document.querySelector('.tab-content-animated');
+            tableContainer.style.opacity = '0';
+
+            setTimeout(() => {
+                tableContainer.style.opacity = '1';
+            }, 150);
+
+            // Update tab counts after data loads
+            setTimeout(() => {
+                updateTabCounts();
+            }, 500);
+        }
+
+        // Update tab counts
+        function updateTabCounts() {
+            if (productsPagination && productsPagination.currentState) {
+                const totalRecords = parseInt($('#totalRecords').text().replace(/,/g, '')) || 0;
+
+                // Get current active tab
+                const activeTab = document.querySelector('.modern-tab-link.active');
+
+                if (activeTab.id === 'all-tab') {
+                    $('#allCount').text(totalRecords);
+                } else if (activeTab.id === 'products-tab') {
+                    $('#productsCount').text(totalRecords);
+                } else if (activeTab.id === 'services-tab') {
+                    $('#servicesCount').text(totalRecords);
+                }
+            }
+        }
+
+        // Override the original updateCounters to include tab count update
+        if (typeof ProductsPagination !== 'undefined') {
+            const originalUpdateCounters = ProductsPagination.prototype.updateCounters;
+            ProductsPagination.prototype.updateCounters = function(data) {
+                originalUpdateCounters.call(this, data);
+                updateTabCounts();
+            };
+        }
+    </script>
 
     <script src="~/Pages/Products/Products.js"></script>
 }

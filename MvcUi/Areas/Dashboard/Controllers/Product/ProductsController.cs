@@ -55,7 +55,7 @@ namespace Ui.Areas.Dashboard.Controllers.Product
         {
             return View();
         }
-        public async Task<IActionResult> Details(Guid? id)
+        public async Task<IActionResult> Details(Guid? id, bool? isService = null)
         {
             try
             {
@@ -65,7 +65,20 @@ namespace Ui.Areas.Dashboard.Controllers.Product
                 dto.Warehouses = await _warehouseService.GetAllAsync(CurrentOrganizationId);
 
                 if (id == null)
+                {
+                    // Initialize Product if null
+                    if (dto.Product == null)
+                    {
+                        dto.Product = new ProductDto();
+                    }
+                    
+                    // If creating new and isService parameter is provided, set it
+                    if (isService.HasValue)
+                    {
+                        dto.Product.IsService = isService.Value;
+                    }
                     return View(dto);
+                }
 
                 dto.Product = await _productService.FindByIdAsync(id ?? Guid.Empty);
                 dto.Inventories = (await _inventoryService.GetAllAsync(id ?? Guid.Empty, CurrentOrganizationId)).ToList();
