@@ -574,32 +574,7 @@
             }, 500);
         }
 
-        // Update tab counts
-        function updateTabCounts() {
-            if (productsPagination && productsPagination.currentState) {
-                const totalRecords = parseInt($('#totalRecords').text().replace(/,/g, '')) || 0;
-
-                // Get current active tab
-                const activeTab = document.querySelector('.modern-tab-link.active');
-
-                if (activeTab.id === 'all-tab') {
-                    $('#allCount').text(totalRecords);
-                } else if (activeTab.id === 'products-tab') {
-                    $('#productsCount').text(totalRecords);
-                } else if (activeTab.id === 'services-tab') {
-                    $('#servicesCount').text(totalRecords);
-                }
-            }
-        }
-
-        // Override the original updateCounters to include tab count update
-        if (typeof ProductsPagination !== 'undefined') {
-            const originalUpdateCounters = ProductsPagination.prototype.updateCounters;
-            ProductsPagination.prototype.updateCounters = function(data) {
-                originalUpdateCounters.call(this, data);
-                updateTabCounts();
-            };
-        }
+        // Tab counts are updated from the API Extras in Products.js
     </script>
 
     <script src="~/Pages/Products/Products.js"></script>

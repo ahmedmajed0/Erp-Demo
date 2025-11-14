@@ -34,7 +34,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Product
                 criteria.PageNumber = criteria.PageNumber < 1 ? 1 : criteria.PageNumber;
                 criteria.PageSize = criteria.PageSize < 1 || criteria.PageSize > 100 ? 10 : criteria.PageSize;
 
-                var result = await _vwProductService.GetPageAsync(criteria, CurrentOrganizationId);
+                var result = await _vwProductService.GetPageWithExtrasAsync(criteria, CurrentOrganizationId);
                 return Ok(result);
             }
             catch (Exception ex)

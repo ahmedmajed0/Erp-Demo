@@ -441,12 +441,18 @@
                     this.renderPagination(actualData);
                     this.updateCounters(actualData);
                     this.updateResultsSummary(actualData);
-                }
 
-                // Update DataTable data if it exists - same as categories
-                if (this.dataTable) {
-                    this.dataTable.clear();
-                    this.dataTable.rows.add($('#dataTableBody tr')).draw(false);
+                    // Update tab counts from Extras if available
+                    const extras = actualData.Extras || actualData.extras;
+                    if (extras) {
+                        const all = extras.All ?? extras.all ?? 0;
+                        const productsCount = extras.Products ?? extras.products ?? all;
+                        const servicesCount = extras.Services ?? extras.services ?? 0;
+
+                        $('#allCount').text(all);
+                        $('#productsCount').text(productsCount);
+                        $('#servicesCount').text(servicesCount);
+                    }
                 }
             },
             error: (xhr, status, error) => {

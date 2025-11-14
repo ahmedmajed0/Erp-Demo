@@ -99,6 +99,87 @@ namespace BL.Services.Product
                 searchModel.PageSize);
         }
 
+        public async Task<PaginatedDataWithExtras<VwProductDto, ProductTabCounts>> GetPageWithExtrasAsync(
+            ProductSearchDto searchModel,
+            Guid organizationId)
+        {
+            if (searchModel == null)
+                throw new ArgumentNullException(nameof(searchModel));
+
+            if (searchModel.PageNumber < 1)
+                throw new ArgumentOutOfRangeException(nameof(searchModel.PageNumber), ValidationResources.PageNumberGreaterThanZero);
+
+            if (searchModel.PageSize < 1 || searchModel.PageSize > 100)
+                throw new ArgumentOutOfRangeException(nameof(searchModel.PageSize), ValidationResources.PageSizeRange);
+
+            // Base filter for active entities (without IsService so we can reuse it for counts)
+            Expression<Func<VwProduct, bool>> baseFilter = x => x.OrganizationId == organizationId && x.IsDeleted == false;
+
+            // Search specifically in ProductName field
+            if (!string.IsNullOrWhiteSpace(searchModel.ProductName))
+            {
+                var productNameTerm = searchModel.ProductName.Trim().ToLower();
+                baseFilter = baseFilter.And(x => x.ProductName != null && x.ProductName.ToLower().Contains(productNameTerm));
+            }
+
+            // Search specifically in BarCode field
+            if (!string.IsNullOrWhiteSpace(searchModel.Barcode))
+            {
+                var barcodeTerm = searchModel.Barcode.Trim().ToLower();
+                baseFilter = baseFilter.And(x => x.BarCode != null && x.BarCode.ToLower().Contains(barcodeTerm));
+            }
+
+            // Other filters
+            if (searchModel.CategoryId.HasValue)
+            {
+                baseFilter = baseFilter.And(x => x.CategoryId == searchModel.CategoryId.Value);
+            }
+
+            if (searchModel.UnitId.HasValue)
+            {
+                baseFilter = baseFilter.And(x => x.UnitId == searchModel.UnitId.Value);
+            }
+
+            if (searchModel.ShowLowStock.HasValue)
+            {
+                baseFilter = baseFilter.And(x => x.TotalAvailableQuantity <= x.ReorderPoint && x.IsService == false);
+            }
+
+            // Filter used for the current page (optionally constrained by IsService)
+            Expression<Func<VwProduct, bool>> pageFilter = baseFilter;
+            if (searchModel.IsService.HasValue)
+            {
+                pageFilter = pageFilter.And(x => x.IsService == searchModel.IsService.Value);
+            }
+
+            var products = await _baseRepository.GetPageAsync(
+                searchModel.PageNumber,
+                searchModel.PageSize,
+                pageFilter,
+                orderBy: i => i.OrderByDescending(q => q.CreatedDateUtc));
+
+            var productsDtos = _mapper.MapList<VwProduct, VwProductDto>(products.Items);
+
+            // Compute counts for all/products/services using the shared base filter
+            //var allCount = await _baseRepository.CountAsync(baseFilter);
+            var productsCount = await _baseRepository.CountAsync(baseFilter.And(x => x.IsService == false));
+            var servicesCount = await _baseRepository.CountAsync(baseFilter.And(x => x.IsService == true));
+
+            var extras = new ProductTabCounts
+            {
+                All = productsCount + servicesCount,
+                Products = productsCount,
+                Services = servicesCount
+            };
+
+            return new PaginatedDataWithExtras<VwProductDto, ProductTabCounts>(
+                productsDtos,
+                products.TotalRecords,
+                searchModel.PageNumber,
+                searchModel.PageSize,
+                extras);
+        }
+
 
         public async Task<IEnumerable<VwProductDto>> GetAllAsync(Guid OrganizationId)
         {
