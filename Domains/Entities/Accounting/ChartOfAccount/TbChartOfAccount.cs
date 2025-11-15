@@ -1,5 +1,6 @@
 ﻿using Common.Enumerations.Accounting;
 using Domains.Entities.Base;
+using Domains.Entities.Inventory.InventoryCount;
 using Domains.Entities.Organization;
 using Domains.Entities.Warehouse;
 using System;
@@ -26,6 +27,8 @@ namespace Domains.Entities.Accounting.ChartOfAccount
         public virtual TbOrganization? Organization { get; set; }
         public virtual ICollection<TbWarehouse> Warehouses { get; set; } = new HashSet<TbWarehouse>();
         public virtual ICollection<TbChartOfAccount> Children { get; set; } = new HashSet<TbChartOfAccount>();
+        public virtual ICollection<TbInventoryCount> InventoryGainCounts { get; set; } = new HashSet<TbInventoryCount>();
+        public virtual ICollection<TbInventoryCount> InventoryLossCounts { get; set; } = new HashSet<TbInventoryCount>();
 
     }
 }

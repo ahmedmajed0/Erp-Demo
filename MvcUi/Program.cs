@@ -8,6 +8,7 @@ using BL.Contracts.Services.Accounting.ChartOfAccount;
 using BL.Contracts.Services.Category;
 using BL.Contracts.Services.Client;
 using BL.Contracts.Services.Inventory;
+using BL.Contracts.Services.Inventory.InventoryCount;
 using BL.Contracts.Services.Organization;
 using BL.Contracts.Services.Package;
 using BL.Contracts.Services.Product;
@@ -154,6 +155,8 @@ builder.Services.AddScoped<IVwChartOfAccountService, VwChartOfAccountService>();
 
 //Inventories
 builder.Services.AddScoped<IInventoryService, InventoryService>();
+builder.Services.AddScoped<IInventoryCountService, InventoryCountService>();
+builder.Services.AddScoped<IVwInventoryProductService, VwInventoryProductService>();
 builder.Services.AddScoped<IInventoryTransactionService, InventoryTransactionService>();
 builder.Services.AddScoped<IVwInventoryTransactionService, VwInventoryTransactionService>();
 builder.Services.AddScoped<ISpGetInventoryTransactionService, SpGetInventoryTransactionService>();

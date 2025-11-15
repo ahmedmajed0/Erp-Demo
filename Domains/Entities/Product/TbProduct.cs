@@ -1,6 +1,7 @@
 ﻿using Domains.Entities.Base;
 using Domains.Entities.Category;
 using Domains.Entities.Inventory;
+using Domains.Entities.Inventory.InventoryCount;
 using Domains.Entities.Organization;
 using Domains.Entities.Tax;
 using Domains.Entities.Unit;
@@ -35,5 +36,6 @@ namespace Domains.Entities.Product
         public virtual ICollection<TbInventory> Inventories { get; set; } = new HashSet<TbInventory>();
         public virtual ICollection<TbWarehouseTransferItem> TransferItems { get; set; } = new HashSet<TbWarehouseTransferItem>();
         public virtual ICollection<TbInventoryTransaction> InventoryTransaction { get; set; } = new HashSet<TbInventoryTransaction>();
+        public virtual ICollection<TbInventoryCountDetail> InventoryCountDetails { get; set; } = new HashSet<TbInventoryCountDetail>();
     }
 }

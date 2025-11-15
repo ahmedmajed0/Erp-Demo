@@ -3,6 +3,7 @@ using Domains.Entities.Accounting.ChartOfAccount;
 using Domains.Entities.Base;
 using Domains.Entities.Category;
 using Domains.Entities.Inventory;
+using Domains.Entities.Inventory.InventoryCount;
 using Domains.Entities.Organization;
 using Domains.Entities.Package;
 using Domains.Entities.Product;
@@ -56,6 +57,9 @@ namespace DAL.ApplicationContext
         public virtual DbSet<TbOrganizationSize> TbOrganizationSizes { get; set; }
         public virtual DbSet<TbOrganizationSector> TbOrganizationSectors { get; set; }
         public virtual DbSet<TbInventoryTransaction> TbInventoryTransactions { get; set; }
+        public virtual DbSet<TbInventoryCount> TbInventoryCounts { get; set; }
+        public virtual DbSet<TbInventoryCountDetail> TbInventoryCountDetails { get; set; }
+
 
 
         //Views
@@ -64,10 +68,11 @@ namespace DAL.ApplicationContext
         public virtual DbSet<VwWarehouseInventory> VwWarehouseInventories { get; set; }
         public virtual DbSet<VwChartOfAccount> VwChartOfAccounts { get; set; }
         public virtual DbSet<VwWarehouseTransfer> VwWarehouseTransfers { get; set; }
+        public virtual DbSet<VwInventoryProduct> VwInventoryProducts { get; set; }
 
         //Stored Procedure
-        
-         public virtual DbSet<SpGetInventoryTransaction> SpGetInventoryTransactions { get; set; }
+
+        public virtual DbSet<SpGetInventoryTransaction> SpGetInventoryTransactions { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -129,7 +134,44 @@ namespace DAL.ApplicationContext
                       .OnDelete(DeleteBehavior.Restrict); // Prevent cascading deletes
 
             });
-            
+
+
+            modelBuilder.Entity<TbInventoryCount>(entity =>
+            {
+
+                entity.HasOne(a => a.Warehouse)
+                      .WithMany(a => a.InventoryCounts)
+                      .HasForeignKey(uc => uc.WarehouseId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+
+                entity.HasOne(e => e.GainAccount)
+                      .WithMany(e => e.InventoryGainCounts)
+                      .HasForeignKey(e => e.GainAccountId)
+                      .OnDelete(DeleteBehavior.Restrict); // Prevent cascading deletes
+
+                entity.HasOne(a => a.LossAccount)
+                      .WithMany(a => a.InventoryLossCounts)
+                      .HasForeignKey(uc => uc.LossAccountId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+            });
+
+            modelBuilder.Entity<TbInventoryCountDetail>(entity =>
+            {
+
+                entity.HasOne(a => a.Product)
+                      .WithMany(a => a.InventoryCountDetails)
+                      .HasForeignKey(uc => uc.ProductId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(a => a.InventoryCount)
+                      .WithMany(a => a.InventoryCountDetails)
+                      .HasForeignKey(uc => uc.InventoryCountId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+            });
+
             modelBuilder.Entity<TbInventory>(entity =>
             {
                 entity.HasOne(a => a.Organization)
@@ -311,6 +353,7 @@ namespace DAL.ApplicationContext
             modelBuilder.Entity<VwWarehouseInventory>().HasNoKey().ToView("VwWarehouseInventories");
             modelBuilder.Entity<VwChartOfAccount>().HasNoKey().ToView("VwChartOfAccounts");
             modelBuilder.Entity<VwWarehouseTransfer>().HasNoKey().ToView("VwWarehouseTransfers");
+            modelBuilder.Entity<VwInventoryProduct>().HasNoKey().ToView("VwInventoryProducts");
 
 
             //Stored Procedures

@@ -1,6 +1,7 @@
 ﻿using Domains.Entities.Accounting.ChartOfAccount;
 using Domains.Entities.Base;
 using Domains.Entities.Inventory;
+using Domains.Entities.Inventory.InventoryCount;
 using Domains.Entities.Organization;
 using Domains.Entities.Warehouse.WarehouseTransfer;
 using System;
@@ -24,6 +25,7 @@ namespace Domains.Entities.Warehouse
         public virtual TbOrganization? Organization { get; set; }
         public virtual TbChartOfAccount? ChartOfAccount { get; set; }
         public virtual ICollection<TbInventory> Inventories { get; set; } = new HashSet<TbInventory>();
+        public virtual ICollection<TbInventoryCount> InventoryCounts { get; set; } = new HashSet<TbInventoryCount>();
         public virtual ICollection<TbWarehouseTransfer> SourceTransferes { get; set; } = new HashSet<TbWarehouseTransfer>();
         public virtual ICollection<TbWarehouseTransfer> DestinationTransferes { get; set; } = new HashSet<TbWarehouseTransfer>();
         public virtual ICollection<TbInventoryTransaction> InventoryTransaction { get; set; } = new HashSet<TbInventoryTransaction>();

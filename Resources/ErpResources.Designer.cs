@@ -376,6 +376,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to لا يمكن تعديل هذا الجرد لأنه تم اعتماده نهائيًا..
+        /// </summary>
+        public static string CannotEditInventoryCount {
+            get {
+                return ResourceManager.GetString("CannotEditInventoryCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to المجموعة.
         /// </summary>
         public static string Category {
@@ -966,6 +975,51 @@ namespace Resources {
         public static string Inventories {
             get {
                 return ResourceManager.GetString("Inventories", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to لا يمكن اعتماد هذا الجرد لأنه تمت عملية الاعتماد مسبقًا..
+        /// </summary>
+        public static string InventoryCountAlreadyApproved {
+            get {
+                return ResourceManager.GetString("InventoryCountAlreadyApproved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to فشل في اعتماد الجرد..
+        /// </summary>
+        public static string InventoryCountApprovalFailed {
+            get {
+                return ResourceManager.GetString("InventoryCountApprovalFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to تم اعتماد الجرد بنجاح..
+        /// </summary>
+        public static string InventoryCountApprovedSuccessfully {
+            get {
+                return ResourceManager.GetString("InventoryCountApprovedSuccessfully", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to تم إنشاء الجرد بنجاح..
+        /// </summary>
+        public static string InventoryCountCreatedSuccessfully {
+            get {
+                return ResourceManager.GetString("InventoryCountCreatedSuccessfully", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to فشل في إنشاء الجرد..
+        /// </summary>
+        public static string InventoryCountCreationFailed {
+            get {
+                return ResourceManager.GetString("InventoryCountCreationFailed", resourceCulture);
             }
         }
         

@@ -141,6 +141,123 @@ namespace DAL.Migrations
                     b.ToTable("TbCategories");
                 });
 
+            modelBuilder.Entity("Domains.Entities.Inventory.InventoryCount.TbInventoryCount", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
+
+                    b.Property<DateTime>("CountDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedDateUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(2)")
+                        .HasDefaultValueSql("GETUTCDATE()");
+
+                    b.Property<Guid>("GainAccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<Guid>("LossAccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedDateUtc")
+                        .HasColumnType("datetime2(2)");
+
+                    b.Property<Guid>("WarehouseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GainAccountId");
+
+                    b.HasIndex("IsDeleted");
+
+                    b.HasIndex("LossAccountId");
+
+                    b.HasIndex("WarehouseId");
+
+                    b.ToTable("TbInventoryCounts");
+                });
+
+            modelBuilder.Entity("Domains.Entities.Inventory.InventoryCount.TbInventoryCountDetail", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
+
+                    b.Property<decimal>("ActualQty")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedDateUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(2)")
+                        .HasDefaultValueSql("GETUTCDATE()");
+
+                    b.Property<Guid>("InventoryCountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("SystemQty")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TotalValue")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("UnitCost")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedDateUtc")
+                        .HasColumnType("datetime2(2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InventoryCountId");
+
+                    b.HasIndex("IsDeleted");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("TbInventoryCountDetails");
+                });
+
             modelBuilder.Entity("Domains.Entities.Inventory.TbInventory", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1823,6 +1940,52 @@ namespace DAL.Migrations
                     b.Navigation("Orgainzation");
                 });
 
+            modelBuilder.Entity("Domains.Entities.Inventory.InventoryCount.TbInventoryCount", b =>
+                {
+                    b.HasOne("Domains.Entities.Accounting.ChartOfAccount.TbChartOfAccount", "GainAccount")
+                        .WithMany("InventoryGainCounts")
+                        .HasForeignKey("GainAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domains.Entities.Accounting.ChartOfAccount.TbChartOfAccount", "LossAccount")
+                        .WithMany("InventoryLossCounts")
+                        .HasForeignKey("LossAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domains.Entities.Warehouse.TbWarehouse", "Warehouse")
+                        .WithMany("InventoryCounts")
+                        .HasForeignKey("WarehouseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("GainAccount");
+
+                    b.Navigation("LossAccount");
+
+                    b.Navigation("Warehouse");
+                });
+
+            modelBuilder.Entity("Domains.Entities.Inventory.InventoryCount.TbInventoryCountDetail", b =>
+                {
+                    b.HasOne("Domains.Entities.Inventory.InventoryCount.TbInventoryCount", "InventoryCount")
+                        .WithMany("InventoryCountDetails")
+                        .HasForeignKey("InventoryCountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domains.Entities.Product.TbProduct", "Product")
+                        .WithMany("InventoryCountDetails")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("InventoryCount");
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("Domains.Entities.Inventory.TbInventory", b =>
                 {
                     b.HasOne("Domains.Entities.Organization.TbOrganization", "Organization")
@@ -2128,12 +2291,21 @@ namespace DAL.Migrations
                 {
                     b.Navigation("Children");
 
+                    b.Navigation("InventoryGainCounts");
+
+                    b.Navigation("InventoryLossCounts");
+
                     b.Navigation("Warehouses");
                 });
 
             modelBuilder.Entity("Domains.Entities.Category.TbCategory", b =>
                 {
                     b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("Domains.Entities.Inventory.InventoryCount.TbInventoryCount", b =>
+                {
+                    b.Navigation("InventoryCountDetails");
                 });
 
             modelBuilder.Entity("Domains.Entities.Organization.TbOrganization", b =>
@@ -2180,6 +2352,8 @@ namespace DAL.Migrations
                 {
                     b.Navigation("Inventories");
 
+                    b.Navigation("InventoryCountDetails");
+
                     b.Navigation("InventoryTransaction");
 
                     b.Navigation("TransferItems");
@@ -2200,6 +2374,8 @@ namespace DAL.Migrations
                     b.Navigation("DestinationTransferes");
 
                     b.Navigation("Inventories");
+
+                    b.Navigation("InventoryCounts");
 
                     b.Navigation("InventoryTransaction");
 

@@ -825,4 +825,22 @@
   <data name="Transfers" xml:space="preserve">
     <value>تحويلات</value>
   </data>
+  <data name="InventoryCountCreatedSuccessfully" xml:space="preserve">
+    <value>تم إنشاء الجرد بنجاح.</value>
+  </data>
+  <data name="InventoryCountCreationFailed" xml:space="preserve">
+    <value>فشل في إنشاء الجرد.</value>
+  </data>
+  <data name="CannotEditInventoryCount" xml:space="preserve">
+    <value>لا يمكن تعديل هذا الجرد لأنه تم اعتماده نهائيًا.</value>
+  </data>
+  <data name="InventoryCountAlreadyApproved" xml:space="preserve">
+    <value>لا يمكن اعتماد هذا الجرد لأنه تمت عملية الاعتماد مسبقًا.</value>
+  </data>
+  <data name="InventoryCountApprovedSuccessfully" xml:space="preserve">
+    <value>تم اعتماد الجرد بنجاح.</value>
+  </data>
+  <data name="InventoryCountApprovalFailed" xml:space="preserve">
+    <value>فشل في اعتماد الجرد.</value>
+  </data>
 </root>

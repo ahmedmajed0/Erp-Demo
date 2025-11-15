@@ -825,4 +825,22 @@
   <data name="Transfers" xml:space="preserve">
     <value>Transfers</value>
   </data>
+  <data name="InventoryCountCreatedSuccessfully" xml:space="preserve">
+    <value>Inventory count created successfully.</value>
+  </data>
+  <data name="InventoryCountCreationFailed" xml:space="preserve">
+    <value>Failed to create inventory count.</value>
+  </data>
+  <data name="CannotEditInventoryCount" xml:space="preserve">
+    <value>This inventory count cannot be modified because it has been finalized and approved.</value>
+  </data>
+  <data name="InventoryCountAlreadyApproved" xml:space="preserve">
+    <value>This inventory count cannot be approved because it has already been approved previously.</value>
+  </data>
+  <data name="InventoryCountApprovedSuccessfully" xml:space="preserve">
+    <value>Inventory count approved successfully.</value>
+  </data>
+  <data name="InventoryCountApprovalFailed" xml:space="preserve">
+    <value>Failed to approve the inventory count.</value>
+  </data>
 </root>

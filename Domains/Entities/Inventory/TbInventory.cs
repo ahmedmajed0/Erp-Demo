@@ -3,6 +3,7 @@ using Domains.Entities.Organization;
 using Domains.Entities.Product;
 using Domains.Entities.Tax;
 using Domains.Entities.Warehouse;
+using Domains.Entities.Warehouse.WarehouseTransfer;
 using System;
 using System.Collections.Generic;
 using System.Linq;

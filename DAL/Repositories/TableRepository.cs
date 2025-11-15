@@ -219,7 +219,7 @@ namespace DAL.Repositories
         /// <summary>
         /// Updates the CurrentState of an entity.
         /// </summary>
-        public async Task<bool> UpdateCurrentStateAsync(Guid entityId, Guid updaterId, bool newValue = true)
+        public async Task<bool> DeleteAsync(Guid entityId, Guid updaterId, bool newValue = true)
         {
             try
             {
@@ -237,12 +237,12 @@ namespace DAL.Repositories
             }
             catch (DbUpdateException dbEx)
             {
-                HandleException(nameof(UpdateCurrentStateAsync), $"Database update error while updating CurrentState for entity type {typeof(T).Name}, ID {entityId}.", dbEx);
+                HandleException(nameof(DeleteAsync), $"Database update error while updating CurrentState for entity type {typeof(T).Name}, ID {entityId}.", dbEx);
                 throw;
             }
             catch (Exception ex)
             {
-                HandleException(nameof(UpdateCurrentStateAsync), $"Error occurred while updating CurrentState for entity type {typeof(T).Name}, ID {entityId}.", ex);
+                HandleException(nameof(DeleteAsync), $"Error occurred while updating CurrentState for entity type {typeof(T).Name}, ID {entityId}.", ex);
                 throw;
             }
         }

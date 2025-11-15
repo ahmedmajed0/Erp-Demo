@@ -16,6 +16,7 @@ namespace Common.Enumerations.Inventory
         SaleReturn = 6 ,
         OpeneingBalance = 7,
         ManualAdding = 8,
-        ManualRemoving = 9
+        ManualRemoving = 9,
+        InventoryCountAdjustment = 10
     }
 }
