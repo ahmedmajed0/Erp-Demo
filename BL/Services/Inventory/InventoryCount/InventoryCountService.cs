@@ -1,3 +1,4 @@
+using BL.Contracts.GeneralService.DateTimeSettings;
 using BL.Contracts.IMapper;
 using BL.Contracts.Services.Inventory;
 using BL.Contracts.Services.Inventory.InventoryCount;
@@ -5,36 +6,46 @@ using BL.Services.Base;
 using Common.Enumerations.Inventory;
 using DAL.Contracts.UnitOfWork;
 using DocumentFormat.OpenXml.Spreadsheet;
+using Domains.Entities.Accounting.ChartOfAccount;
 using Domains.Entities.Inventory;
 using Domains.Entities.Inventory.InventoryCount;
 using Domains.Entities.Product;
+using Domains.Entities.Warehouse;
 using Domains.Views.Inventory;
 using Resources;
 using Serilog;
+using Shared.DTOs.Accounting.ChartOfAccount;
 using Shared.DTOs.Inventory.InventoryCount;
+using Shared.DTOs.Warehouse;
 using Shared.GeneralModels.ResultModels;
 using System.Security.AccessControl;
 
-namespace BL.Services.Inventory
+namespace BL.Services.Inventory.InventoryCount
 {
     public class InventoryCountService : BaseService<TbInventoryCount, InventoryCountDto>, IInventoryCountService
     {
         private readonly ILogger _logger;
         private readonly IBaseMapper _mapper;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IDateTimeService _dateTimeService;
         private readonly IVwInventoryProductService _vwInventoryProductService;
+        private readonly IInventoryTransactionService _inventoryTransactionService;
 
         public InventoryCountService(
             ILogger logger,
             IBaseMapper mapper,
             IUnitOfWork unitOfWork,
-            IVwInventoryProductService vwInventoryProductService)
+            IVwInventoryProductService vwInventoryProductService,
+            IInventoryTransactionService inventoryTransactionService,
+            IDateTimeService dateTimeService)
             : base(unitOfWork.TableRepository<TbInventoryCount>(), mapper)
         {
             _logger = logger;
             _mapper = mapper;
             _unitOfWork = unitOfWork;
             _vwInventoryProductService = vwInventoryProductService;
+            _inventoryTransactionService = inventoryTransactionService;
+            _dateTimeService = dateTimeService;
         }
 
         public async Task<OperationResult> CreateDraftAsync(InventoryCountFormDto dto, Guid organizationId, Guid userId)
@@ -48,6 +59,7 @@ namespace BL.Services.Inventory
             {
                 await _unitOfWork.BeginTransactionAsync();
 
+                dto.InventoryCount.CountDateUtc = dto.InventoryCount.CountDateUtc.ToUniversalTime();
                 var inventoryCountEntity = _mapper.MapModel<InventoryCountDto, TbInventoryCount>(dto.InventoryCount);
                 var result = await _unitOfWork.TableRepository<TbInventoryCount>().CreateAsync(inventoryCountEntity, userId);
 
@@ -146,7 +158,7 @@ namespace BL.Services.Inventory
             {
                 await _unitOfWork.BeginTransactionAsync();
 
-                var oldInventoryCount = await _unitOfWork.TableRepository<TbInventoryCount>().FindByIdAsync(dto.InventoryCount.Id);
+                var oldInventoryCount = await _unitOfWork.TableRepository<TbInventoryCount>().FindAsyncNoTracking( a => a.Id == dto.InventoryCount.Id);
                 if (oldInventoryCount != null && oldInventoryCount.Status == InventoryCountType.Approved)
                 {
                     return new OperationResult
@@ -158,6 +170,8 @@ namespace BL.Services.Inventory
 
                 // Make Sure that the status is draft
                 dto.InventoryCount.Status = InventoryCountType.Draft;
+                dto.InventoryCount.CountDateUtc = dto.InventoryCount.CountDateUtc.ToUniversalTime();
+
                 var inventoryCountEntity = _mapper.MapModel<InventoryCountDto, TbInventoryCount>(dto.InventoryCount);
                 var result = await _unitOfWork.TableRepository<TbInventoryCount>().UpdateAsync(inventoryCountEntity, userId);
 
@@ -188,8 +202,6 @@ namespace BL.Services.Inventory
                         }
                     }
                 }
-
-                await _unitOfWork.TableRepository<TbInventoryCountDetail>().AddRangeAsync(newItemsEntities, userId);
 
                 await _unitOfWork.CommitAsync();
 
@@ -245,9 +257,11 @@ namespace BL.Services.Inventory
                         if (quantityDifference != 0)
                         {
                             // Update the inventory quantity
-                            productInventory.AvailableQuantity += quantityDifference;
+                            productInventory.AvailableQuantity = item.ActualQty;
                             await _unitOfWork.TableRepository<TbInventory>().UpdateAsync(productInventory, userId);
 
+                            //get next transaction refrence
+                            var lastTransaction = await _inventoryTransactionService.GetLastTransactionDataAsync(item.ProductId, inventoryCount.WarehouseId);
                             // Log the inventory transaction
                             var inventoryTransaction = new TbInventoryTransaction
                             {
@@ -255,6 +269,7 @@ namespace BL.Services.Inventory
                                 ProductId = item.ProductId,
                                 Quantity = quantityDifference,
                                 Type = TransactionType.InventoryCountAdjustment,
+                                ReferenceCode = lastTransaction.NextTransactionReferenceCode,
                                 CostPerUnit = item.UnitCost,
                             };
                             await _unitOfWork.TableRepository<TbInventoryTransaction>().CreateAsync(inventoryTransaction, userId);
@@ -278,6 +293,76 @@ namespace BL.Services.Inventory
                 _unitOfWork.Rollback();
                 throw new Exception($"Error in {nameof(ApproveAsync)}: {ex.Message}", ex);
             }
+        }
+
+        public async Task<OperationResult> InventoryCountHandlerAsync(InventoryCountFormDto dto, Guid organizationId, Guid userId, string submitAction)
+        {
+            try
+            {
+                var isNew = dto.InventoryCount.Id == Guid.Empty;
+                OperationResult result;
+
+                if (isNew)
+                {
+                    // New inventory count
+                    if (string.Equals(submitAction, "approve", StringComparison.OrdinalIgnoreCase))
+                    {
+                        result = await CreateAndApproveAsync(dto, organizationId, userId);
+                    }
+                    else
+                    {
+                        result = await CreateDraftAsync(dto, organizationId, userId);
+                    }
+                }
+                else
+                {
+                    // Existing draft
+                    if (string.Equals(submitAction, "approve", StringComparison.OrdinalIgnoreCase))
+                    {
+                        result = await CreateAndApproveAsync(dto, organizationId, userId);
+                    }
+                    else
+                    {
+                        result = await UpdateDraftAsync(dto, organizationId, userId);
+                    }
+                }
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                _logger.Error("Error while subimit InventoryCount", ex);
+                throw new Exception("Error while subimit InventoryCount", ex);
+            }
+
+        }
+
+
+        public async Task<InventoryCountFormDto> FindWithDetailsByIdAsyn(Guid? id, Guid organizationId)
+        {
+            InventoryCountFormDto inventoryCountFormDto = new InventoryCountFormDto();
+
+            // in case of edit
+            if(id != Guid.Empty && id != null)
+            {
+                var inventoryCountEntitiy = await _unitOfWork.TableRepository<TbInventoryCount>().FindByIdAsync((Guid)id);
+                var itemsEntitis = await _unitOfWork.TableRepository<TbInventoryCountDetail>().GetAsync(a => a.InventoryCountId == inventoryCountEntitiy.Id);
+
+
+                inventoryCountEntitiy.CountDateUtc = await _dateTimeService.ConvertToLocalAsync(inventoryCountEntitiy.CountDateUtc);
+
+                inventoryCountFormDto.InventoryCount = _mapper.MapModel<TbInventoryCount, InventoryCountDto>(inventoryCountEntitiy);
+                inventoryCountFormDto.Items = _mapper.MapList<TbInventoryCountDetail, InventoryCountDetailDto>(itemsEntitis).ToList();
+            }
+
+            var warehouses = await _unitOfWork.TableRepository<TbWarehouse>().GetAsync(a => a.OrganizationId == organizationId);
+            var accounts = await _unitOfWork.TableRepository<TbChartOfAccount>().GetAsync(a => a.OrganizationId == organizationId);
+
+            inventoryCountFormDto.Warehouses = _mapper.MapList<TbWarehouse, WarehouseDto>(warehouses);
+            inventoryCountFormDto.Accounts = _mapper.MapList<TbChartOfAccount, ChartOfAccountDto>(accounts);
+
+            return inventoryCountFormDto;
+
         }
     }
 }

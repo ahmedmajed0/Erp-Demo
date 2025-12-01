@@ -16,6 +16,7 @@ using Domains.Identity;
 using Domains.Procedures.Inventory;
 using Domains.Views.Accounting;
 using Domains.Views.Inventory;
+using Domains.Views.Inventory.InventoryCount;
 using Domains.Views.Product;
 using Domains.Views.Warehouse;
 using Domains.Views.Warehouse.WarehouseTransfer;
@@ -64,6 +65,7 @@ namespace DAL.ApplicationContext
 
         //Views
         public virtual DbSet<VwProduct> VwProducts { get; set; }
+        public virtual DbSet<VwInventoryCount> VwInventoryCounts { get; set; }
         public virtual DbSet<VwInventoryTransaction> VwInventoryTransactions { get; set; }
         public virtual DbSet<VwWarehouseInventory> VwWarehouseInventories { get; set; }
         public virtual DbSet<VwChartOfAccount> VwChartOfAccounts { get; set; }
@@ -354,6 +356,7 @@ namespace DAL.ApplicationContext
             modelBuilder.Entity<VwChartOfAccount>().HasNoKey().ToView("VwChartOfAccounts");
             modelBuilder.Entity<VwWarehouseTransfer>().HasNoKey().ToView("VwWarehouseTransfers");
             modelBuilder.Entity<VwInventoryProduct>().HasNoKey().ToView("VwInventoryProducts");
+            modelBuilder.Entity<VwInventoryCount>().HasNoKey().ToView("VwInventoryCounts");
 
 
             //Stored Procedures

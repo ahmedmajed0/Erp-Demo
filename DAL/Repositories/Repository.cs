@@ -176,6 +176,23 @@ namespace DAL.Repositories
         }
 
         /// <summary>
+        /// Finds the first entity matching the predicate as no tracking.
+        /// </summary>
+        public virtual async Task<T> FindAsyncNoTracking(Expression<Func<T, bool>> predicate)
+        {
+            try
+            {
+                return await DbSet.AsNoTracking().FirstOrDefaultAsync(predicate);
+            }
+            catch (Exception ex)
+            {
+                HandleException(nameof(FindAsyncNoTracking), "An error occurred while finding an entity.",
+                    $"Error occurred while finding an entity of type {typeof(T).Name}.", ex);
+                throw;
+            }
+        }
+
+        /// <summary>
         /// Counts entities matching the predicate.
         /// </summary>
         public virtual async Task<int> CountAsync(Expression<Func<T, bool>> predicate)

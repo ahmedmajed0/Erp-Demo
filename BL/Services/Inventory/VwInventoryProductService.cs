@@ -4,6 +4,7 @@ using DAL.Contracts.Repositories;
 using Domains.Views.Inventory;
 using Serilog;
 using Shared.DTOs.Inventory;
+using Shared.DTOs.Product;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -42,6 +43,23 @@ namespace BL.Services.Inventory
             catch (Exception ex)
             {
                 _logger.Error($"Error in FindAsync: {ex.Message}");
+                throw;
+            }
+        }
+
+        public async Task<IEnumerable<VwInventoryProductDto>> GetAllByWarehouseIdAsync(Guid warehouseId, Guid organizationId)
+        {
+            try
+            {
+                var entititis = await _baseRepository.GetAsync(a => a.WarehouseId == warehouseId && a.OrganizationId == organizationId && !a.IsDeleted);
+                if (entititis == null)
+                    return null!;
+
+                return _mapper.MapList<VwInventoryProduct, VwInventoryProductDto>(entititis);
+            }
+            catch (Exception ex)
+            {
+                _logger.Error($"Error in GetAsync: {ex.Message}");
                 throw;
             }
         }

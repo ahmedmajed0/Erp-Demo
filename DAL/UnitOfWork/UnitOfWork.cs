@@ -16,6 +16,7 @@ namespace DAL.UnitOfWork
         private bool _disposed;
         private IDbContextTransaction _transaction;
         private readonly ILogger _logger;
+        public int transactionsCount = 0;
 
         public UnitOfWork(ApplicationDbContext context, ILogger logger)
         {
@@ -49,14 +50,30 @@ namespace DAL.UnitOfWork
 
         public async Task<IDbContextTransaction> BeginTransactionAsync()
         {
-            _transaction = await _context.Database.BeginTransactionAsync();
+            //_transaction = await _context.Database.BeginTransactionAsync();
+            //return _transaction;
+            if (transactionsCount == 0)
+            {
+                _transaction = await _context.Database.BeginTransactionAsync();
+            }
+
+            ++transactionsCount;
             return _transaction;
         }
 
         public async Task<int> CommitAsync()
         {
-           var result = await _context.SaveChangesAsync();
-            _transaction?.Commit();
+            //var result = await _context.SaveChangesAsync();
+            // _transaction?.Commit();
+            int result = 0;
+
+            if (transactionsCount <= 1)
+            {
+                result = await _context.SaveChangesAsync();
+                _transaction?.Commit();
+            }
+
+            --transactionsCount;
             return result;
         }
 

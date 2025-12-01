@@ -1,5 +1,6 @@
 ﻿using DAL.Models;
 using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
 namespace DAL.Contracts.Repositories
@@ -20,6 +21,8 @@ namespace DAL.Contracts.Repositories
             Expression<Func<T, bool>> filter = null,
             Func<IQueryable<T>, IOrderedQueryable<T>> orderBy = null);
         Task<T> FindAsync(Expression<Func<T, bool>> predicate);
+        Task<T> FindAsyncNoTracking(Expression<Func<T, bool>> predicate);
+
 
         Task<int> CountAsync(Expression<Func<T, bool>> predicate);
         Task<bool> IsExistsAsync<TValue>(string key, TValue value);

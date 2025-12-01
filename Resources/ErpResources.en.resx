@@ -843,4 +843,37 @@
   <data name="InventoryCountApprovalFailed" xml:space="preserve">
     <value>Failed to approve the inventory count.</value>
   </data>
+  <data name="CreateInventoryCount" xml:space="preserve">
+    <value>Create Inventory Count</value>
+  </data>
+  <data name="InventorySurplusAccount" xml:space="preserve">
+    <value>Inventory Surplus Account</value>
+  </data>
+  <data name="InventoryShortageAccount" xml:space="preserve">
+    <value>Inventory Shortage Account</value>
+  </data>
+  <data name="StocktakingDate" xml:space="preserve">
+    <value>Stocktaking Date</value>
+  </data>
+  <data name="SystemQuantity" xml:space="preserve">
+    <value>System Quantity</value>
+  </data>
+  <data name="ActualQuantity" xml:space="preserve">
+    <value>Actual Quantity</value>
+  </data>
+  <data name="Difference" xml:space="preserve">
+    <value>Difference</value>
+  </data>
+  <data name="AddMore" xml:space="preserve">
+    <value>Add More</value>
+  </data>
+  <data name="NoProductsAddedYet" xml:space="preserve">
+    <value>No products added yet.</value>
+  </data>
+  <data name="SaveDraft" xml:space="preserve">
+    <value>Save Draft</value>
+  </data>
+  <data name="SaveAndApprove" xml:space="preserve">
+    <value>Save and Approve</value>
+  </data>
 </root>

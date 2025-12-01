@@ -1,9 +1,13 @@
-﻿using BL.Contracts.Services.Product;
+﻿using BL.Contracts.Services.Inventory;
+using BL.Contracts.Services.Product;
 using BL.Services.Product;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
+using Shared.DTOs.Inventory;
 using Shared.DTOs.Product.SearchDto;
+using Shared.DTOs.Unit;
 using Shared.GeneralModels;
 using Shared.GeneralModels.SearchCriteriaModels;
 using Ui.Areas.Client.Controllers.Base;
@@ -16,15 +20,51 @@ namespace Ui.Areas.Dashboard.ApisControllers.Product
     {
         private readonly IProductService _productService;
         private readonly IVwProductService _vwProductService;
+        private readonly IVwInventoryProductService _vwInventoryProductService;
         public ProductsController(
             IProductService productService,
             IVwProductService vwProductService,
-            Serilog.ILogger logger)
+            Serilog.ILogger logger,
+            IVwInventoryProductService vwInventoryProductService)
             : base(logger)
         {
             _productService = productService;
             _vwProductService = vwProductService;
+            _vwInventoryProductService = vwInventoryProductService;
         }
+
+        /// <summary>
+        /// Retrieves a products by warehouseId.
+        /// </summary>
+        [HttpGet]
+        public async Task<IActionResult> GetAsync(Guid warehouseId)
+        {
+            try
+            {
+
+
+                var units = await _vwInventoryProductService.GetAllByWarehouseIdAsync(warehouseId, CurrentOrganizationId);
+                if (units == null || !units.Any())
+                    return NotFound(new ResponseModel<string>
+                    {
+                        Success = false,
+                        Message = NotifiAndAlertsResources.NoDataFound
+                    });
+
+                return Ok(new ResponseModel<IEnumerable<VwInventoryProductDto>>
+                {
+                    Success = true,
+                    Message = GetResource<NotifiAndAlertsResources>(nameof(NotifiAndAlertsResources.DataRetrieved)),
+                    Data = units
+                });
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
+        }
+
+
         [HttpGet("search")]
         public async Task<IActionResult> Search([FromQuery] ProductSearchDto criteria)
        {

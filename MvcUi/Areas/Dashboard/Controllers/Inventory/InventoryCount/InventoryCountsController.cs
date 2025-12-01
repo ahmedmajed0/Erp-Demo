@@ -1,21 +1,36 @@
-﻿using BL.Contracts.Services.Inventory.InventoryCount;
+﻿using BL.Contracts.Services.Accounting.ChartOfAccount;
+using BL.Contracts.Services.Inventory.InventoryCount;
+using BL.Contracts.Services.Warehouse;
+using BL.Services.Warehouse;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
+using Shared.DTOs.Inventory.InventoryCount;
 using Shared.DTOs.Product;
+using Shared.GeneralModels.ResultModels;
 using Ui.Areas.Client.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.Controllers.Inventory.InventoryCount
 {
+    [Area("Dashboard")]
     public class InventoryCountsController : DashboardController
     {
+        private readonly IWarehouseService _warehouseService;
         private readonly IInventoryCountService _inventoryCountService;
+        private readonly IInventoryCountDetailService _inventoryCountDetailService;
+        private readonly IChartOfAccountService _chartOfAccountService;
 
         public InventoryCountsController(
+            IWarehouseService warehouseService,
             IInventoryCountService inventoryCountService,
+            IInventoryCountDetailService inventoryCountDetailService,
+            IChartOfAccountService chartOfAccountService,
             Serilog.ILogger logger)
             : base(logger)
         {
+            _warehouseService = warehouseService;
             _inventoryCountService = inventoryCountService;
+            _inventoryCountDetailService = inventoryCountDetailService;
+            _chartOfAccountService = chartOfAccountService;
         }
 
         public IActionResult Index()
@@ -23,54 +38,76 @@ namespace Ui.Areas.Dashboard.Controllers.Inventory.InventoryCount
             return View();
         }
 
-        //public async Task<IActionResult> Details(Guid? id, bool? isService = null)
-        //{
-        //    try
-        //    {
+        public async Task<IActionResult> Details(Guid? id)
+        {
+            try
+            {
+                InventoryCountFormDto dto = new InventoryCountFormDto();
+                dto = await _inventoryCountService.FindWithDetailsByIdAsyn(id, CurrentOrganizationId);
+                return View(dto);
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
+        }
 
 
-        //        if (id == null)
-        //        {
-        //            // Initialize Product if null
-        //            if (dto.Product == null)
-        //            {
-        //                dto.Product = new ProductDto();
-        //            }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Save(InventoryCountFormDto dto, string submitAction)
+        {
+            if (!ModelState.IsValid)
+            {
+                // Repopulate lookup data before returning the view
+                dto.Warehouses = await _warehouseService.GetAllAsync(CurrentOrganizationId);
+                dto.Accounts = await _chartOfAccountService.GetAllAsync(CurrentOrganizationId);
+                
+                TempData["ErrorMessage"] = ValidationResources.ValidationError;
+                return View(nameof(Details), dto);
+            }
 
-        //            // If creating new and isService parameter is provided, set it
-        //            if (isService.HasValue)
-        //            {
-        //                dto.Product.IsService = isService.Value;
-        //            }
-        //            return View(dto);
-        //        }
+            try
+            {
+                var result = await _inventoryCountService.InventoryCountHandlerAsync(dto, CurrentOrganizationId, GuidUserId, submitAction);
+                if (result.Success)
+                {
+                    TempData["SuccessMessage"] = NotifiAndAlertsResources.SavedSuccessfully;
+                    return RedirectToAction(nameof(Index));
+                }
 
-        //        return View(dto);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return HandleException(ex);
-        //    }
-        //}
+                TempData["ErrorMessage"] = NotifiAndAlertsResources.SaveFailed;
+            }
+            catch (Exception)
+            {
+                TempData["ErrorMessage"] = NotifiAndAlertsResources.SaveFailed;
+            }
+
+            // If we reach here, something failed; repopulate lookup data before redisplaying form
+            dto.Warehouses = await _warehouseService.GetAllAsync(CurrentOrganizationId);
+            dto.Accounts = await _chartOfAccountService.GetAllAsync(CurrentOrganizationId);
+            
+            return View(nameof(Details), dto);
+        }
 
 
-        //public async Task<IActionResult> DeleteAsync(Guid id)
-        //{
-        //    try
-        //    {
-        //        var result = await _inventoryCountService.DeleteAsync(id, GuidUserId);
-        //        if (result)
-        //            TempData["SuccessMessage"] = NotifiAndAlertsResources.DeletedSuccessfully;
-        //        else
-        //            TempData["ErrorMessage"] = NotifiAndAlertsResources.DeleteFailed;
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        TempData["ErrorMessage"] = NotifiAndAlertsResources.DeleteFailed;
-        //    }
+        public async Task<IActionResult> DeleteAsync(Guid id)
+        {
+            try
+            {
+                var result = await _inventoryCountService.DeleteAsync(id, GuidUserId);
+                if (result)
+                    TempData["SuccessMessage"] = NotifiAndAlertsResources.DeletedSuccessfully;
+                else
+                    TempData["ErrorMessage"] = NotifiAndAlertsResources.DeleteFailed;
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = NotifiAndAlertsResources.DeleteFailed;
+            }
 
-        //    return RedirectToAction("Index");
-        //}
+            return RedirectToAction("Index");
+        }
 
         //[HttpPost]
         //[ValidateAntiForgeryToken]

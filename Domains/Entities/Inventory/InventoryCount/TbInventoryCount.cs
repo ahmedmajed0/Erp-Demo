@@ -17,7 +17,7 @@ namespace Domains.Entities.Inventory.InventoryCount
         public Guid WarehouseId { get; set; }
         public Guid GainAccountId { get; set; }           // Revenue account for surplus quantities
         public Guid LossAccountId { get; set; }           // Cost account for shortage quantities
-        public DateTime CountDate { get; set; }                      // Inventory count date
+        public DateTime CountDateUtc { get; set; }                      // Inventory count date
         public InventoryCountType Status { get; set; }            
         public string? Notes { get; set; }
 

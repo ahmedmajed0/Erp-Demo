@@ -144,7 +144,7 @@ namespace BL.Services.Product
                     var inventoryToDelete = dto.Inventories.FirstOrDefault(i => i.Id == dbInventory.Id);
                     if (inventoryToDelete == null)
                     {
-                        await _unitOfWork.TableRepository<TbInventory>().UpdateCurrentStateAsync(dbInventory.Id, userId);
+                        await _unitOfWork.TableRepository<TbInventory>().DeleteAsync(dbInventory.Id, userId);
                     }
                 }
 

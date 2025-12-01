@@ -22,5 +22,6 @@ namespace BL.Contracts.Services.Product
         Task<OperationResult> UpdateAsync(ProductFormDto dto, Guid organizationId, Guid userId);
         Task<IEnumerable<ProductDto>> GetAllAsync(Guid organizationId);
 
+
     }
 }
