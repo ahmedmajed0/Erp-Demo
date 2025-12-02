@@ -14,5 +14,6 @@ namespace BL.Contracts.Services.Inventory.InventoryCount
     public interface IVwInventoryCountService
     {
         Task<PaginatedDataModel<VwInventoryCountDto>> GetPageAsync(InventoryCountSearchDto criteriaModel, Guid organizationId);
+        Task<VwInventoryCountDto> FindByIdAsync(Guid id);
     }
 }

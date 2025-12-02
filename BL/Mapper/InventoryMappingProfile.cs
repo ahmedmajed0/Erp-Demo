@@ -29,6 +29,7 @@ namespace BL.Mapper
 
             CreateMap<TbInventoryCount, InventoryCountDto>().ReverseMap();
             CreateMap<VwInventoryCount, VwInventoryCountDto>().ReverseMap();
+            CreateMap<VwInventoryCountDetail, VwInventoryCountDetailDto>().ReverseMap();
             CreateMap<TbInventoryCountDetail, InventoryCountDetailDto>().ReverseMap();
         }
     }

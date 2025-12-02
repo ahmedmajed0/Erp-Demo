@@ -9,7 +9,6 @@ namespace Common.Enumerations.Inventory
     public enum InventoryCountType
     {
         Draft = 0,
-        Submitted = 1,
-        Approved = 2
+        Approved = 1
     }
 }

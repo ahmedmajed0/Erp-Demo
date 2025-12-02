@@ -1,0 +1,192 @@
+﻿
+@model Shared.DTOs.Inventory.InventoryCount.InventoryCountWithDetailsDto
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+
+    @section Styles {
+    <style>
+        /* تحسينات إضافية على التصميم */
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .card {
+            border: none;
+            border-radius: 0.75rem;
+        }
+
+        .card-header {
+            border-bottom: 1px solid #dee2e6;
+            border-radius: 0.75rem 0.75rem 0 0 !important;
+        }
+
+        .table th {
+            font-weight: 600;
+            border-top: none;
+            white-space: nowrap; /* لمنع كسر النص في العناوين */
+        }
+        /* تحسين شكل الأرقام في الأعمدة */
+        .table td:nth-child(4),
+        .table td:nth-child(5),
+        .table td:nth-child(6) {
+            font-family: 'Cairo', Courier, monospace;
+        }
+        /* لجعل أيقونات الأزرار متساوية في الحجم */
+        .btn i {
+            width: 16px;
+        }
+
+        /* Print only the invetorycount-container */
+        @@media print {
+            body * { visibility: hidden; }
+            #invetorycount-container, #invetorycount-container * { visibility: visible; }
+            #invetorycount-container { position: absolute; left: 0; top: 0; width: 100%; }
+        }
+    </style>
+    }
+
+
+
+    <div class="container-fluid mt-4">
+        <!-- 1. رأس الصفحة -->
+        <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-clipboard-list text-primary me-2"></i>
+            @ErpResources.InventoryCountDetails: <span class="text-secondary">@Model?.InventoryCount?.ReferenceCode</span>
+            </h1>
+            <div class="btn-group" role="group">
+                <button type="button" id="printBtn" class="btn btn-outline-secondary">
+                    <i class="fas fa-print me-1"></i> @ActionsResources.Print
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. بطاقة تفاصيل الجرد -->
+        <div id="invetorycount-container">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-light py-3">
+            <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>@ErpResources.InventoryInformation</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 col-lg-4 mb-3">
+                    <strong class="text-muted">@ErpResources.InventoryCountNumber:</strong>
+                        <p class="mb-0">@Model?.InventoryCount?.ReferenceCode</p>
+                    </div>
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <strong class="text-muted">@ErpResources.Warehouse:</strong>
+                        <p class="mb-0">@Model?.InventoryCount?.WarehousesName</p>
+                    </div>
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <strong class="text-muted">@FormResources.Status:</strong>
+                        <p class="mb-0">
+                            <span class="badge bg-primary fs-6">@Model?.InventoryCount?.StatusText</span>
+                        </p>
+                    </div>
+                    <div class="col-md-6 col-lg-4 mb-3">
+                    <strong class="text-muted">@ErpResources.CreationDate:</strong>
+                        <p class="mb-0">@Model?.InventoryCount?.CountDateLocal.ToString("yyyy-MM-dd")</p>
+                    </div>
+                    <div class="col-md-6 col-lg-4 mb-3">
+                    <strong class="text-muted">@ErpResources.ApprovalDate:</strong>
+                        <p class="mb-0">@Model?.InventoryCount?.ApprovedDateLocal?.ToString("yyyy-MM-dd HH:mm")</p>
+                    </div>
+                    <div class="col-md-6 col-lg-4 mb-3">
+                    <strong class="text-muted">@ErpResources.ApprovedBy:</strong>
+                        <p class="mb-0">@Model?.InventoryCount?.ApprovedByName</p>
+                    </div>
+                </div>
+                <hr class="my-3">
+                <div class="row">
+                    <div class="col-12">
+                        <strong class="text-muted">@FormResources.Notes:</strong>
+                        <p class="mb-0 mt-1">@Model?.InventoryCount?.Notes</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. جدول المنتجات -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-light py-3">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <h5 class="mb-0"><i class="fas fa-list me-2"></i>@ErpResources.Products2</h5>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped mb-0" id="inventoryItemsTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">#</th>
+                                <th scope="col">@ErpResources.BarCode</th>
+                                <th scope="col">@ErpResources.ProductName</th>
+                            <th scope="col" class="text-center">@ErpResources.SystemQuantity</th>
+                            <th scope="col" class="text-center">@ErpResources.ActualQuantity</th>
+                            <th scope="col" class="text-center">@ErpResources.Difference</th>
+                                <th scope="col" class="text-center">@FormResources.Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model?.Items != null)
+                            {
+                                var index = 1;
+                                foreach (var item in Model.Items)
+                                {
+                                    var diff = item.ActualQty - item.SystemQty;
+                                    var diffClass = diff > 0 ? "text-success" : (diff < 0 ? "text-danger" : "text-muted");
+                                    var statusBadge = diff > 0 ? "badge bg-success" : (diff < 0 ? "badge bg-danger" : "badge bg-secondary");
+                                    var statusText = diff > 0 ? ErpResources.Surplus : (diff < 0 ? ErpResources.Shortage : ErpResources.Matching);
+                            <tr>
+                                <td>@index</td>
+                                <td><code>@item.ProductBarCode</code></td>
+                                <td>@item.ProductTitle</td>
+                                <td class="text-center">@item.SystemQty</td>
+                                <td class="text-center fw-bold">@item.ActualQty</td>
+                                <td class="text-center">
+                                    <span class="fw-bold @diffClass">@diff</span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="@statusBadge">@statusText</span>
+                                </td>
+                            </tr>
+                                    index++;
+                                }
+                            }
+                        </tbody>
+                        <tfoot class="table-active fw-bold">
+                            <tr>
+                                <td colspan="3">@ErpResources.Total</td>
+                                <td class="text-center">@Model?.Items?.Sum(x => x.SystemQty)</td>
+                                <td class="text-center">@Model?.Items?.Sum(x => x.ActualQty)</td>
+                                <td class="text-center">
+                                    @{ var totalDiff = (Model?.Items?.Sum(x => x.ActualQty - x.SystemQty)) ?? 0; }
+                                    <span class="@(totalDiff > 0 ? "text-success" : (totalDiff < 0 ? "text-danger" : "text-muted"))">@totalDiff</span>
+                                </td>
+                                <td class="text-center">-</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+        </div> <!-- end invetorycount-container -->
+    </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var btn = document.getElementById('printBtn');
+            if (btn) {
+                btn.addEventListener('click', function () {
+                    window.print();
+                });
+            }
+        })();
+    </script>
+}

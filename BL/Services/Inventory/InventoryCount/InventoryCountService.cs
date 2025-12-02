@@ -19,6 +19,7 @@ using Shared.DTOs.Inventory.InventoryCount;
 using Shared.DTOs.Warehouse;
 using Shared.GeneralModels.ResultModels;
 using System.Security.AccessControl;
+using System.Text.RegularExpressions;
 
 namespace BL.Services.Inventory.InventoryCount
 {
@@ -61,6 +62,11 @@ namespace BL.Services.Inventory.InventoryCount
 
                 dto.InventoryCount.CountDateUtc = dto.InventoryCount.CountDateUtc.ToUniversalTime();
                 var inventoryCountEntity = _mapper.MapModel<InventoryCountDto, TbInventoryCount>(dto.InventoryCount);
+
+                // Generate reference code: #INV-YY-#### (sequence per year)
+                var year = (dto.InventoryCount.CountDateUtc == default ? DateTime.UtcNow : dto.InventoryCount.CountDateUtc).Year;
+                inventoryCountEntity.ReferenceCode = await GenerateNextReferenceCodeAsync(year);
+
                 var result = await _unitOfWork.TableRepository<TbInventoryCount>().CreateAsync(inventoryCountEntity, userId);
 
                 if (dto.Items.Count > 0)
@@ -96,6 +102,31 @@ namespace BL.Services.Inventory.InventoryCount
                 _unitOfWork.Rollback();
                 throw new Exception($"Error in {nameof(CreateAsync)}: {ex.Message}", ex);
             }
+        }
+
+        private async Task<string> GenerateNextReferenceCodeAsync(int year)
+        {
+            // YY two digits
+            var yearSuffix = (year % 100).ToString("D2");
+            var prefix = $"#INV-{yearSuffix}-";
+
+            // Get last reference for this year
+            var existing = (await _unitOfWork.TableRepository<TbInventoryCount>()
+                .GetAsync(a => a.IsDeleted == false && a.ReferenceCode.StartsWith(prefix)))
+                .OrderByDescending(t => t.CreatedDateUtc)
+                .FirstOrDefault();
+
+            int nextNumber = 1;
+            if (existing != null && !string.IsNullOrWhiteSpace(existing.ReferenceCode))
+            {
+                var parts = existing.ReferenceCode.Split('-');
+                if (parts.Length >= 3 && int.TryParse(parts.Last(), out int parsed))
+                {
+                    nextNumber = parsed + 1;
+                }
+            }
+
+            return $"#INV-{yearSuffix}-{nextNumber:D4}"; // e.g., #INV-25-0001
         }
 
         public async Task<OperationResult> CreateAndApproveAsync(InventoryCountFormDto dto, Guid organizationId, Guid userId)
@@ -219,7 +250,7 @@ namespace BL.Services.Inventory.InventoryCount
         }
 
 
-        private async Task<OperationResult> ApproveAsync(Guid inventoryCountId, Guid userId)
+        public async Task<OperationResult> ApproveAsync(Guid inventoryCountId, Guid userId)
         {
             try
             {
@@ -240,9 +271,11 @@ namespace BL.Services.Inventory.InventoryCount
                     };
                 }
 
-                if(inventoryCount.Status == InventoryCountType.Approved)
+                if(inventoryCount?.Status == InventoryCountType.Draft)
                 {
                     inventoryCount.Status = InventoryCountType.Approved;
+                    inventoryCount.ApprovedDateUTC = DateTime.UtcNow;
+                    inventoryCount.ApprovedBy = userId;
                     var updateResult = await _unitOfWork.TableRepository<TbInventoryCount>().UpdateAsync(inventoryCount, userId);
                 }
 

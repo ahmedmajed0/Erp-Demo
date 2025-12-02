@@ -13,7 +13,7 @@ namespace Shared.DTOs.Inventory.SearchDto
         public Guid? WarehouseId { get; set; }
         public Guid? GainAccountId { get; set; }
         public Guid? LossAccountId { get; set; }
-        public InventoryCountType Status { get; set; }
+        public InventoryCountType? Status { get; set; }
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }
     }

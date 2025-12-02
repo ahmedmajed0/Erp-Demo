@@ -8,7 +8,24 @@
             confirmButtonColor: "#3085d6",
             cancelButtonColor: "#d33",
             confirmButtonText: "نعم, قم بالتنفيذ",
-            cancelButtonText: "الفاء",
+            cancelButtonText: "إلغاء",
+        }).then((result) => {
+            if (result.isConfirmed) {
+                callback(result);
+            }
+        });
+    },
+
+    ApproveConfirmation: function (callback) {
+        Swal.fire({
+            title: "تأكيد الموافقة",
+            text: "هل تريد الموافقة علي جرد المخزون؟",
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonColor: "#28a745",
+            cancelButtonColor: "#6c757d",
+            confirmButtonText: "نعم, موافقة ",
+            cancelButtonText: "إلغاء",
         }).then((result) => {
             if (result.isConfirmed) {
                 callback(result);
@@ -32,6 +49,7 @@
             }
         });
     },
+
     Success: function (title, text) {
         Swal.fire({
             title: title,

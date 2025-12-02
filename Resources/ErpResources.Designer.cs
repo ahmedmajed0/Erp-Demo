@@ -286,6 +286,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to جميع الحالات.
+        /// </summary>
+        public static string AllStatuses {
+            get {
+                return ResourceManager.GetString("AllStatuses", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to كل الأنواع.
         /// </summary>
         public static string AllTypes {
@@ -309,6 +318,33 @@ namespace Resources {
         public static string AllWarehouses {
             get {
                 return ResourceManager.GetString("AllWarehouses", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to تاريخ الموافقة.
+        /// </summary>
+        public static string ApprovalDate {
+            get {
+                return ResourceManager.GetString("ApprovalDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to موافَق عليه.
+        /// </summary>
+        public static string Approved {
+            get {
+                return ResourceManager.GetString("Approved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to تم الموافقة بواسطة.
+        /// </summary>
+        public static string ApprovedBy {
+            get {
+                return ResourceManager.GetString("ApprovedBy", resourceCulture);
             }
         }
         
@@ -583,6 +619,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to تاريخ الانشاء.
+        /// </summary>
+        public static string CreationDate {
+            get {
+                return ResourceManager.GetString("CreationDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to دائن.
         /// </summary>
         public static string Credit {
@@ -660,6 +705,15 @@ namespace Resources {
         public static string District {
             get {
                 return ResourceManager.GetString("District", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to مسودة.
+        /// </summary>
+        public static string Draft {
+            get {
+                return ResourceManager.GetString("Draft", resourceCulture);
             }
         }
         
@@ -1060,6 +1114,42 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to تفاصيل الجرد.
+        /// </summary>
+        public static string InventoryCountDetails {
+            get {
+                return ResourceManager.GetString("InventoryCountDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to رقم الجرد.
+        /// </summary>
+        public static string InventoryCountNumber {
+            get {
+                return ResourceManager.GetString("InventoryCountNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to سجلات جرد المخزون.
+        /// </summary>
+        public static string InventoryCounts {
+            get {
+                return ResourceManager.GetString("InventoryCounts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to معلومات الجرد.
+        /// </summary>
+        public static string InventoryInformation {
+            get {
+                return ResourceManager.GetString("InventoryInformation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to حركة المخزون.
         /// </summary>
         public static string InventoryMovement {
@@ -1209,6 +1299,15 @@ namespace Resources {
         public static string ManualStockDeduction {
             get {
                 return ResourceManager.GetString("ManualStockDeduction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to متطابق.
+        /// </summary>
+        public static string Matching {
+            get {
+                return ResourceManager.GetString("Matching", resourceCulture);
             }
         }
         
@@ -1816,6 +1915,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to نقص.
+        /// </summary>
+        public static string Shortage {
+            get {
+                return ResourceManager.GetString("Shortage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to عرض الكل.
         /// </summary>
         public static string ShowAll {
@@ -1906,6 +2014,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to زيادة.
+        /// </summary>
+        public static string Surplus {
+            get {
+                return ResourceManager.GetString("Surplus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to كمية النظام.
         /// </summary>
         public static string SystemQuantity {
@@ -1947,6 +2064,15 @@ namespace Resources {
         public static string TermsAndConditions {
             get {
                 return ResourceManager.GetString("TermsAndConditions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to الإجمالي.
+        /// </summary>
+        public static string Total {
+            get {
+                return ResourceManager.GetString("Total", resourceCulture);
             }
         }
         

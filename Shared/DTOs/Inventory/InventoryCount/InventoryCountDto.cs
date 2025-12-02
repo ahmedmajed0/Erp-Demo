@@ -1,4 +1,5 @@
 using Common.Enumerations.Inventory;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using Resources;
 using Shared.DTOs.Base;
 using System;
@@ -21,5 +22,9 @@ namespace Shared.DTOs.Inventory.InventoryCount
         public InventoryCountType Status { get; set; }
         [MaxLength(2000, ErrorMessageResourceName = "OutOfMaxLength", ErrorMessageResourceType = typeof(ValidationResources))]
         public string? Notes { get; set; }
+        [ValidateNever]
+        public string ReferenceCode { get; set; } = null!;  // #INV-25-0000
+        public Guid? ApprovedBy { get; set; }
+        public DateTime? ApprovedDateUTC { get; set; }
     }
 }

@@ -80,5 +80,15 @@ namespace Common.Extensions
                 _ => type.ToString()
             };
         }
+
+        public static string GetLocalizedName(this InventoryCountType type)
+        {
+            return type switch
+            {
+                InventoryCountType.Draft => ErpResources.Draft,
+                InventoryCountType.Approved => ErpResources.Approved,
+                _ => type.ToString()
+            };
+        }
     }
 }

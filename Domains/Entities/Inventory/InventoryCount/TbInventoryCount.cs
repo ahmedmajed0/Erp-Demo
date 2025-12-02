@@ -20,6 +20,9 @@ namespace Domains.Entities.Inventory.InventoryCount
         public DateTime CountDateUtc { get; set; }                      // Inventory count date
         public InventoryCountType Status { get; set; }            
         public string? Notes { get; set; }
+        public string ReferenceCode { get; set; } = null!;  // #INV-25-0000
+        public Guid? ApprovedBy { get; set; }
+        public DateTime? ApprovedDateUTC { get; set; }
 
 
         public virtual TbWarehouse? Warehouse { get; set; }

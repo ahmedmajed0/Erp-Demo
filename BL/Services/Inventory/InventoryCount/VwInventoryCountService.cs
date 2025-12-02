@@ -75,10 +75,10 @@ namespace BL.Services.Inventory.InventoryCount
                 filter = filter.And(x => x.LossAccountId == searchModel.LossAccountId.Value);
             }
 
-            //if (searchModel.Status != null)
-            //{
-            //    filter = filter.And(x => x.Status == searchModel.UnitId.Value);
-            //}
+            if (searchModel.Status != null)
+            {
+                filter = filter.And(x => x.Status == searchModel.Status);
+            }
             if (searchModel.StartDate.HasValue)
             {
                 var dateFromLocal = searchModel.StartDate.Value.Date; // start of day
@@ -113,5 +113,26 @@ namespace BL.Services.Inventory.InventoryCount
                 searchModel.PageSize);
         }
 
+
+        public async Task<VwInventoryCountDto> FindByIdAsync(Guid id)
+        {
+            try
+            {
+                var entity = await _baseRepository.FindAsync(a => a.InventoryCountId == id);
+
+                var dto = _mapper.MapModel<VwInventoryCount, VwInventoryCountDto>(entity);
+
+                // Get TimeZone For The system 
+                var userTimezone = await _dateTimeService.GetTimeZoneInfoAsync();
+                dto.UserTimeZone = userTimezone; // Set once per DTO
+
+                return dto;
+            }
+            catch (Exception ex)
+            {
+                _logger.Error("Error while getting VwInventoryCount");
+                throw;
+            }
+        }
     }
 }

@@ -876,4 +876,46 @@
   <data name="SaveAndApprove" xml:space="preserve">
     <value>حفظ و موافقة</value>
   </data>
+  <data name="Draft" xml:space="preserve">
+    <value>مسودة</value>
+  </data>
+  <data name="Approved" xml:space="preserve">
+    <value>موافَق عليه</value>
+  </data>
+  <data name="InventoryCounts" xml:space="preserve">
+    <value>سجلات جرد المخزون</value>
+  </data>
+  <data name="AllStatuses" xml:space="preserve">
+    <value>جميع الحالات</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>الإجمالي</value>
+  </data>
+  <data name="Surplus" xml:space="preserve">
+    <value>زيادة</value>
+  </data>
+  <data name="Shortage" xml:space="preserve">
+    <value>نقص</value>
+  </data>
+  <data name="Matching" xml:space="preserve">
+    <value>متطابق</value>
+  </data>
+  <data name="ApprovedBy" xml:space="preserve">
+    <value>تم الموافقة بواسطة</value>
+  </data>
+  <data name="ApprovalDate" xml:space="preserve">
+    <value>تاريخ الموافقة</value>
+  </data>
+  <data name="CreationDate" xml:space="preserve">
+    <value>تاريخ الانشاء</value>
+  </data>
+  <data name="InventoryCountNumber" xml:space="preserve">
+    <value>رقم الجرد</value>
+  </data>
+  <data name="InventoryInformation" xml:space="preserve">
+    <value>معلومات الجرد</value>
+  </data>
+  <data name="InventoryCountDetails" xml:space="preserve">
+    <value>تفاصيل الجرد</value>
+  </data>
 </root>

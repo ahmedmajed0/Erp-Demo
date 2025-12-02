@@ -71,6 +71,7 @@ namespace DAL.ApplicationContext
         public virtual DbSet<VwChartOfAccount> VwChartOfAccounts { get; set; }
         public virtual DbSet<VwWarehouseTransfer> VwWarehouseTransfers { get; set; }
         public virtual DbSet<VwInventoryProduct> VwInventoryProducts { get; set; }
+        public virtual DbSet<VwInventoryCountDetail> VwInventoryCountDetails { get; set; }
 
         //Stored Procedure
 
@@ -357,6 +358,7 @@ namespace DAL.ApplicationContext
             modelBuilder.Entity<VwWarehouseTransfer>().HasNoKey().ToView("VwWarehouseTransfers");
             modelBuilder.Entity<VwInventoryProduct>().HasNoKey().ToView("VwInventoryProducts");
             modelBuilder.Entity<VwInventoryCount>().HasNoKey().ToView("VwInventoryCounts");
+            modelBuilder.Entity<VwInventoryCountDetail>().HasNoKey().ToView("VwInventoryCountDetails");
 
 
             //Stored Procedures

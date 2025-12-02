@@ -21,7 +21,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Inventory
     {
         private readonly IInventoryService _inventoryService;
         public InventoriesController(
-IInventoryService inventoryService,
+            IInventoryService inventoryService,
             Serilog.ILogger logger)
             : base(logger)
         {

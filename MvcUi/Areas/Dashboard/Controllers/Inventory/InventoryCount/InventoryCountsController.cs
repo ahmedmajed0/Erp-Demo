@@ -18,12 +18,16 @@ namespace Ui.Areas.Dashboard.Controllers.Inventory.InventoryCount
         private readonly IInventoryCountService _inventoryCountService;
         private readonly IInventoryCountDetailService _inventoryCountDetailService;
         private readonly IChartOfAccountService _chartOfAccountService;
+        private readonly IVwInventoryCountService _vwInventoryCountService;
+        private readonly IVwInventoryCountDetailService _vwInventoryCountDetailService;
 
         public InventoryCountsController(
             IWarehouseService warehouseService,
             IInventoryCountService inventoryCountService,
             IInventoryCountDetailService inventoryCountDetailService,
             IChartOfAccountService chartOfAccountService,
+            IVwInventoryCountService vwInventoryCountService,
+            IVwInventoryCountDetailService vwInventoryCountDetailService,
             Serilog.ILogger logger)
             : base(logger)
         {
@@ -31,6 +35,8 @@ namespace Ui.Areas.Dashboard.Controllers.Inventory.InventoryCount
             _inventoryCountService = inventoryCountService;
             _inventoryCountDetailService = inventoryCountDetailService;
             _chartOfAccountService = chartOfAccountService;
+            _vwInventoryCountService = vwInventoryCountService;
+            _vwInventoryCountDetailService = vwInventoryCountDetailService;
         }
 
         public IActionResult Index()
@@ -44,6 +50,27 @@ namespace Ui.Areas.Dashboard.Controllers.Inventory.InventoryCount
             {
                 InventoryCountFormDto dto = new InventoryCountFormDto();
                 dto = await _inventoryCountService.FindWithDetailsByIdAsyn(id, CurrentOrganizationId);
+                return View(dto);
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
+        }
+
+        public async Task<IActionResult> View(Guid? id)
+        {
+            try
+            {
+                if (id == null || id == Guid.Empty)
+                {
+                    return NotFound();
+                }
+
+                InventoryCountWithDetailsDto dto = new InventoryCountWithDetailsDto();
+                dto.InventoryCount = await _vwInventoryCountService.FindByIdAsync(id.Value);
+                dto.Items = await _vwInventoryCountDetailService.GetAllAsync(id.Value);
+
                 return View(dto);
             }
             catch (Exception ex)

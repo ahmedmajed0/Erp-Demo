@@ -9,6 +9,7 @@ namespace BL.Contracts.Services.Inventory.InventoryCount
     {
         Task<OperationResult> CreateDraftAsync(InventoryCountFormDto dto, Guid organizationId, Guid userId);
         Task<OperationResult> CreateAndApproveAsync(InventoryCountFormDto dto, Guid organizationId, Guid userId);
+        Task<OperationResult> ApproveAsync(Guid id, Guid userId);
         Task<OperationResult> UpdateDraftAsync(InventoryCountFormDto dto, Guid organizationId, Guid userId);
         Task<OperationResult> InventoryCountHandlerAsync(InventoryCountFormDto dto, Guid organizationId, Guid userId, string submitAction);
 

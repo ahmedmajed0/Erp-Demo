@@ -876,4 +876,46 @@
   <data name="SaveAndApprove" xml:space="preserve">
     <value>Save and Approve</value>
   </data>
+  <data name="Draft" xml:space="preserve">
+    <value>Draft</value>
+  </data>
+  <data name="Approved" xml:space="preserve">
+    <value>Approved</value>
+  </data>
+  <data name="InventoryCounts" xml:space="preserve">
+    <value>Inventory Counts</value>
+  </data>
+  <data name="AllStatuses" xml:space="preserve">
+    <value>All Statuses</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="Surplus" xml:space="preserve">
+    <value>Surplus</value>
+  </data>
+  <data name="Shortage" xml:space="preserve">
+    <value>Shortage</value>
+  </data>
+  <data name="Matching" xml:space="preserve">
+    <value>Matching</value>
+  </data>
+  <data name="ApprovedBy" xml:space="preserve">
+    <value>Approved by</value>
+  </data>
+  <data name="ApprovalDate" xml:space="preserve">
+    <value>Approval Date</value>
+  </data>
+  <data name="CreationDate" xml:space="preserve">
+    <value>Creation Date</value>
+  </data>
+  <data name="InventoryCountNumber" xml:space="preserve">
+    <value>Inventory Count Number</value>
+  </data>
+  <data name="InventoryInformation" xml:space="preserve">
+    <value>Inventory Information</value>
+  </data>
+  <data name="InventoryCountDetails" xml:space="preserve">
+    <value>Inventory Count Details</value>
+  </data>
 </root>

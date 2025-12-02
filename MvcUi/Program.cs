@@ -157,9 +157,11 @@ builder.Services.AddScoped<IVwChartOfAccountService, VwChartOfAccountService>();
 //Inventories
 builder.Services.AddScoped<IInventoryService, InventoryService>();
 builder.Services.AddScoped<IInventoryCountService, InventoryCountService>();
+builder.Services.AddScoped<IVwInventoryCountService, VwInventoryCountService>();
 builder.Services.AddScoped<IVwInventoryProductService, VwInventoryProductService>();
 builder.Services.AddScoped<IInventoryCountDetailService, InventoryCountDetailService>();
 builder.Services.AddScoped<IInventoryTransactionService, InventoryTransactionService>();
+builder.Services.AddScoped<IVwInventoryCountDetailService, VwInventoryCountDetailService>();
 builder.Services.AddScoped<IVwInventoryTransactionService, VwInventoryTransactionService>();
 builder.Services.AddScoped<ISpGetInventoryTransactionService, SpGetInventoryTransactionService>();
 
