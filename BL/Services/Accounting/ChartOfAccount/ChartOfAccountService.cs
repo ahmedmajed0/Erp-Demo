@@ -45,18 +45,17 @@ namespace BL.Services.Accounting.ChartOfAccount
         }
 
 
-        public async Task<bool> SaveAsync(ChartOfAccountDto dto, Guid organizationId, Guid userId)
+        public async Task<bool> SaveAsync(ChartOfAccountDto dto, Guid organizationId)
         {
             // Validate input
             if (dto == null) throw new ArgumentNullException(nameof(dto));
-            if (userId == Guid.Empty) throw new ArgumentException(UserResources.UserNotFound, nameof(userId));
             if (organizationId == Guid.Empty) throw new ArgumentException(ErpResources.OrganizationNotFound, nameof(organizationId));
 
             try
             {
                 dto.OrganizationId = organizationId;
                 var entity = _mapper.MapModel<ChartOfAccountDto, TbChartOfAccount>(dto);
-                var result = await _baseRepository.SaveAsync(entity, userId);
+                var result = await _baseRepository.SaveAsync(entity);
                 return result.Success;
             }
             catch (Exception ex)
@@ -66,16 +65,15 @@ namespace BL.Services.Accounting.ChartOfAccount
             }
         }
 
-        public async Task<bool> ArchieveAsync(Guid accountId, Guid userId)
+        public async Task<bool> ArchieveAsync(Guid accountId)
         {
             // Validate input
             if (accountId == Guid.Empty) throw new ArgumentNullException(nameof(accountId));
-            if (userId == Guid.Empty) throw new ArgumentException(UserResources.UserNotFound, nameof(userId));
             try
             {
                 var account = await _baseRepository.FindByIdAsync(accountId);
                 account.AccountStatus = AccountStatus.Archived;
-                var result = await _baseRepository.SaveAsync(account, userId);
+                var result = await _baseRepository.SaveAsync(account);
                 return result.Success;
             }
             catch (Exception ex)
@@ -257,7 +255,7 @@ namespace BL.Services.Accounting.ChartOfAccount
         /// <param name="organizationId">The organization ID to create accounts for</param>
         /// <param name="userId">The user ID creating the accounts</param>
         /// <returns>True if successful, false otherwise</returns>
-        public async Task<bool> CreateDefaultIFRSAccountsAsync(Guid organizationId, Guid userId)
+        public async Task<bool> CreateDefaultIFRSAccountsAsync(Guid organizationId)
         {
             // Validate input
             //if (organizationId == Guid.Empty) throw new ArgumentException(ErpResources.OrganizationNotFound, nameof(organizationId));
@@ -301,7 +299,7 @@ namespace BL.Services.Accounting.ChartOfAccount
 
                         // Save the account
                         account.CreatedDateUtc = DateTime.UtcNow;
-                        var result = await _baseRepository.SaveAsync(account, userId);
+                        var result = await _baseRepository.SaveAsync(account);
                         if (!result.Success)
                         {
                             _logger.Error($"Failed to create account {account.Code} - {account.NameEn}");

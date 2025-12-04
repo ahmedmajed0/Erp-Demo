@@ -56,17 +56,16 @@ namespace BL.Services.Inventory
         }
 
 
-        public async Task<bool> SaveAsync(InventoryDto dto, Guid organizationId, Guid userId)
+        public async Task<bool> SaveAsync(InventoryDto dto, Guid organizationId)
         {
             // Validate input
             if (dto == null) throw new ArgumentNullException(nameof(dto));
-            if (userId == Guid.Empty) throw new ArgumentException(UserResources.UserNotFound, nameof(userId));
 
             try
             {
                 dto.OrganizationId = organizationId;
                 var entity = _mapper.MapModel<InventoryDto, TbInventory>(dto);
-                var result = await _unitOfWork.TableRepository<TbInventory>().SaveAsync(entity, userId);
+                var result = await _unitOfWork.TableRepository<TbInventory>().SaveAsync(entity);
                 return result.Success;
             }
             catch (Exception ex)
@@ -76,17 +75,16 @@ namespace BL.Services.Inventory
             }
         }
 
-        public async Task<bool> CreateAsync(InventoryDto dto, Guid organizationId, Guid userId)
+        public async Task<bool> CreateAsync(InventoryDto dto, Guid organizationId)
         {
             // Validate input
             if (dto == null) throw new ArgumentNullException(nameof(dto));
-            if (userId == Guid.Empty) throw new ArgumentException(UserResources.UserNotFound, nameof(userId));
 
             try
             {
                 dto.OrganizationId = organizationId;
                 var entity = _mapper.MapModel<InventoryDto, TbInventory>(dto);
-                var result = await _unitOfWork.TableRepository<TbInventory>().CreateAsync(entity, userId);
+                var result = await _unitOfWork.TableRepository<TbInventory>().CreateAsync(entity);
                 return result.Success;
             }
             catch (Exception ex)
@@ -96,16 +94,15 @@ namespace BL.Services.Inventory
             }
         }
 
-        public async Task<bool> UpdateAsync(InventoryDto dto, Guid organizationId, Guid userId)
+        public async Task<bool> UpdateAsync(InventoryDto dto, Guid organizationId)
         {
             // Validate input
             if (dto == null) throw new ArgumentNullException(nameof(dto));
-            if (userId == Guid.Empty) throw new ArgumentException(UserResources.UserNotFound, nameof(userId));
 
             try
             {
                 var entity = _mapper.MapModel<InventoryDto, TbInventory>(dto);
-                var result = await _unitOfWork.TableRepository<TbInventory>().UpdateAsync(entity, userId);
+                var result = await _unitOfWork.TableRepository<TbInventory>().UpdateAsync(entity);
                 return result.Success;
             }
             catch (Exception ex)
@@ -115,7 +112,7 @@ namespace BL.Services.Inventory
             }
         }
 
-        public async Task<OperationResult> IncreaseQuantityAsync(EditInventoryQuantityDto dto, Guid organizationId, Guid userId)
+        public async Task<OperationResult> IncreaseQuantityAsync(EditInventoryQuantityDto dto, Guid organizationId)
         {
             try
             {
@@ -125,7 +122,7 @@ namespace BL.Services.Inventory
                 var inventory = await _unitOfWork.TableRepository<TbInventory>().FindAsync(a => a.WarehouseId == dto.WarehouseId && a.ProductId == dto.ProductId);
                 inventory.AvailableQuantity += dto.Quantity;
 
-                await _unitOfWork.TableRepository<TbInventory>().UpdateAsync(inventory, userId);
+                await _unitOfWork.TableRepository<TbInventory>().UpdateAsync(inventory);
 
 
                 var lastTransaction = (await _unitOfWork.TableRepository<TbInventoryTransaction>().GetAsync(a => a.ProductId == dto.ProductId && a.WarehouseId == dto.WarehouseId))
@@ -156,7 +153,7 @@ namespace BL.Services.Inventory
                     ReferenceCode = $"TRN-{nextNumber:D4}" // TRN-0001, TRN-0002 ...
                 };
 
-                await _unitOfWork.TableRepository<TbInventoryTransaction>().CreateAsync(transaction, userId);
+                await _unitOfWork.TableRepository<TbInventoryTransaction>().CreateAsync(transaction);
                 await _unitOfWork.CommitAsync();
                 return new OperationResult
                 {
@@ -172,7 +169,7 @@ namespace BL.Services.Inventory
             }
         }
 
-        public async Task<OperationResult> DecreaseQuantityAsync(EditInventoryQuantityDto dto, Guid organizationId, Guid userId)
+        public async Task<OperationResult> DecreaseQuantityAsync(EditInventoryQuantityDto dto, Guid organizationId)
         {
             try
             {
@@ -182,7 +179,7 @@ namespace BL.Services.Inventory
                 var inventory = await _unitOfWork.TableRepository<TbInventory>().FindAsync(a => a.WarehouseId == dto.WarehouseId && a.ProductId == dto.ProductId);
                 inventory.AvailableQuantity -= dto.Quantity;
 
-                await _unitOfWork.TableRepository<TbInventory>().UpdateAsync(inventory, userId);
+                await _unitOfWork.TableRepository<TbInventory>().UpdateAsync(inventory);
 
 
                 var lastTransaction = (await _unitOfWork.TableRepository<TbInventoryTransaction>().GetAsync(a => a.ProductId == dto.ProductId && a.WarehouseId == dto.WarehouseId))
@@ -212,7 +209,7 @@ namespace BL.Services.Inventory
                     ReferenceCode = $"TRN-{nextNumber:D4}" // TRN-0001, TRN-0002 ...
                 };
 
-                await _unitOfWork.TableRepository<TbInventoryTransaction>().CreateAsync(transaction, userId);
+                await _unitOfWork.TableRepository<TbInventoryTransaction>().CreateAsync(transaction);
                 await _unitOfWork.CommitAsync();
                 return new OperationResult
                 {

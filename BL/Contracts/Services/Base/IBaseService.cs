@@ -4,9 +4,9 @@
     {
         Task<IEnumerable<TD>> GetAllAsync();
         Task<TD> FindByIdAsync(Guid Id);
-        Task<bool> SaveAsync(TD entity, Guid userId);
-        Task<bool> CreateAsync(TD entity, Guid creatorId);
-        Task<bool> UpdateAsync(TD entity, Guid updaterId);
-        Task<bool> DeleteAsync(Guid id, Guid userId);
+        Task<bool> SaveAsync(TD entity);
+        Task<bool> CreateAsync(TD entity);
+        Task<bool> UpdateAsync(TD entity);
+        Task<bool> DeleteAsync(Guid id);
     }
 }

@@ -49,11 +49,10 @@ namespace BL.Services.Inventory.InventoryCount
             _dateTimeService = dateTimeService;
         }
 
-        public async Task<OperationResult> CreateDraftAsync(InventoryCountFormDto dto, Guid organizationId, Guid userId)
+        public async Task<OperationResult> CreateDraftAsync(InventoryCountFormDto dto, Guid organizationId)
         {
             // Validate input
             if (dto.InventoryCount == null) throw new ArgumentNullException(nameof(dto.InventoryCount));
-            if (userId == Guid.Empty) throw new ArgumentException(UserResources.UserNotFound, nameof(userId));
             if (organizationId == Guid.Empty) throw new ArgumentException(ErpResources.OrganizationNotFound, nameof(organizationId));
 
             try
@@ -67,7 +66,7 @@ namespace BL.Services.Inventory.InventoryCount
                 var year = (dto.InventoryCount.CountDateUtc == default ? DateTime.UtcNow : dto.InventoryCount.CountDateUtc).Year;
                 inventoryCountEntity.ReferenceCode = await GenerateNextReferenceCodeAsync(year);
 
-                var result = await _unitOfWork.TableRepository<TbInventoryCount>().CreateAsync(inventoryCountEntity, userId);
+                var result = await _unitOfWork.TableRepository<TbInventoryCount>().CreateAsync(inventoryCountEntity);
 
                 if (dto.Items.Count > 0)
                 {
@@ -85,7 +84,7 @@ namespace BL.Services.Inventory.InventoryCount
                         }
                     }
 
-                    await _unitOfWork.TableRepository<TbInventoryCountDetail>().AddRangeAsync(itemsEntities, userId);
+                    await _unitOfWork.TableRepository<TbInventoryCountDetail>().AddRangeAsync(itemsEntities);
                 }
 
                 await _unitOfWork.CommitAsync();
@@ -158,7 +157,7 @@ namespace BL.Services.Inventory.InventoryCount
                 {
                     // Thats mean the InventoryCount doesn't created yet  so create it first
                     dto.InventoryCount.Status = InventoryCountType.Approved; // this will create it with ststus approved not draft
-                    var createResult = await CreateDraftAsync(dto, organizationId, userId);
+                    var createResult = await CreateDraftAsync(dto, organizationId);
 
                     // then approve it
                     await ApproveAsync(createResult.Id, userId);
@@ -178,11 +177,10 @@ namespace BL.Services.Inventory.InventoryCount
                 throw new Exception($"Error in {nameof(CreateAsync)}: {ex.Message}", ex);
             }
         }
-        public async Task<OperationResult> UpdateDraftAsync(InventoryCountFormDto dto, Guid organizationId, Guid userId)
+        public async Task<OperationResult> UpdateDraftAsync(InventoryCountFormDto dto, Guid organizationId)
         {
             // Validate input
             if (dto.InventoryCount == null) throw new ArgumentNullException(nameof(dto.InventoryCount));
-            if (userId == Guid.Empty) throw new ArgumentException(UserResources.UserNotFound, nameof(userId));
             if (organizationId == Guid.Empty) throw new ArgumentException(ErpResources.OrganizationNotFound, nameof(organizationId));
 
             try
@@ -204,7 +202,7 @@ namespace BL.Services.Inventory.InventoryCount
                 dto.InventoryCount.CountDateUtc = dto.InventoryCount.CountDateUtc.ToUniversalTime();
 
                 var inventoryCountEntity = _mapper.MapModel<InventoryCountDto, TbInventoryCount>(dto.InventoryCount);
-                var result = await _unitOfWork.TableRepository<TbInventoryCount>().UpdateAsync(inventoryCountEntity, userId);
+                var result = await _unitOfWork.TableRepository<TbInventoryCount>().UpdateAsync(inventoryCountEntity);
 
                 var newItemsEntities = _mapper.MapList<InventoryCountDetailDto, TbInventoryCountDetail>(dto.Items);
                 var oldItemsEntities = await _unitOfWork.TableRepository<TbInventoryCountDetail>().GetAsync(a => a.InventoryCountId == inventoryCountEntity.Id);
@@ -213,7 +211,7 @@ namespace BL.Services.Inventory.InventoryCount
                 foreach (var old in oldItemsEntities)
                 {
                     if (!newItemsEntities.Any(a => a.Id == old.Id))
-                        await _unitOfWork.TableRepository<TbInventoryCountDetail>().DeleteAsync(old.Id, userId);
+                        await _unitOfWork.TableRepository<TbInventoryCountDetail>().DeleteAsync(old.Id);
                 }
 
                 // loop on new and check if it exists in old or not if not exist add it
@@ -229,7 +227,7 @@ namespace BL.Services.Inventory.InventoryCount
                             newItem.UnitCost = productInventory.PurchasePrice;
                             newItem.TotalValue = (newItem.SystemQty - newItem.ActualQty) * newItem.UnitCost;
 
-                            await _unitOfWork.TableRepository<TbInventoryCountDetail>().CreateAsync(newItem, userId);
+                            await _unitOfWork.TableRepository<TbInventoryCountDetail>().CreateAsync(newItem);
                         }
                     }
                 }
@@ -276,7 +274,7 @@ namespace BL.Services.Inventory.InventoryCount
                     inventoryCount.Status = InventoryCountType.Approved;
                     inventoryCount.ApprovedDateUTC = DateTime.UtcNow;
                     inventoryCount.ApprovedBy = userId;
-                    var updateResult = await _unitOfWork.TableRepository<TbInventoryCount>().UpdateAsync(inventoryCount, userId);
+                    var updateResult = await _unitOfWork.TableRepository<TbInventoryCount>().UpdateAsync(inventoryCount);
                 }
 
                 // get details to update inventory
@@ -291,7 +289,7 @@ namespace BL.Services.Inventory.InventoryCount
                         {
                             // Update the inventory quantity
                             productInventory.AvailableQuantity = item.ActualQty;
-                            await _unitOfWork.TableRepository<TbInventory>().UpdateAsync(productInventory, userId);
+                            await _unitOfWork.TableRepository<TbInventory>().UpdateAsync(productInventory);
 
                             //get next transaction refrence
                             var lastTransaction = await _inventoryTransactionService.GetLastTransactionDataAsync(item.ProductId, inventoryCount.WarehouseId);
@@ -305,7 +303,7 @@ namespace BL.Services.Inventory.InventoryCount
                                 ReferenceCode = lastTransaction.NextTransactionReferenceCode,
                                 CostPerUnit = item.UnitCost,
                             };
-                            await _unitOfWork.TableRepository<TbInventoryTransaction>().CreateAsync(inventoryTransaction, userId);
+                            await _unitOfWork.TableRepository<TbInventoryTransaction>().CreateAsync(inventoryTransaction);
                         }
                     }
                 }
@@ -344,7 +342,7 @@ namespace BL.Services.Inventory.InventoryCount
                     }
                     else
                     {
-                        result = await CreateDraftAsync(dto, organizationId, userId);
+                        result = await CreateDraftAsync(dto, organizationId);
                     }
                 }
                 else
@@ -356,7 +354,7 @@ namespace BL.Services.Inventory.InventoryCount
                     }
                     else
                     {
-                        result = await UpdateDraftAsync(dto, organizationId, userId);
+                        result = await UpdateDraftAsync(dto, organizationId);
                     }
                 }
 

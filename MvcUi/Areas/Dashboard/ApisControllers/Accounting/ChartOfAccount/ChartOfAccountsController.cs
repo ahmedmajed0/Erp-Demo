@@ -96,7 +96,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Accounting.ChartOfAccount
                         Message = NotifiAndAlertsResources.InvalidInputAlert
                     });
 
-                var success = await _chartOfAccountService.ArchieveAsync(id, GuidUserId);
+                var success = await _chartOfAccountService.ArchieveAsync(id);
                 if (!success)
                     return BadRequest(new ResponseModel<string>
                     {

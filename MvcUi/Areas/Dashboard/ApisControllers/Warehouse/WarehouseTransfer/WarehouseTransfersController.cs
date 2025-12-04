@@ -117,7 +117,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Warehouse.WarehouseTransfer
                         Message = NotifiAndAlertsResources.InvalidInputAlert
                     });
 
-                var result = await _warehouseTransferService.ReceiveAsync(id,CurrentOrganizationId, GuidUserId);
+                var result = await _warehouseTransferService.ReceiveAsync(id,CurrentOrganizationId);
                 if (!result.Success)
                     return BadRequest(new ResponseModel<string>
                     {

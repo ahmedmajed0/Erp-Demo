@@ -110,10 +110,10 @@ namespace BL.Services.Organization
                 dto.ClientId = client.Id;
                 dto.OrganizationStatus = OrganizationStatus.Active;
                 var entity = _mapper.MapModel<OrganizationDto, TbOrganization>(dto);
-                var result = await _baseRepository.SaveAsync(entity, userId);
+                var result = await _baseRepository.SaveAsync(entity);
 
                 if (result.Success)
-                    await _chartOfAccountService.CreateDefaultIFRSAccountsAsync(result.Id, userId);
+                    await _chartOfAccountService.CreateDefaultIFRSAccountsAsync(result.Id);
 
                 return new OperationResult
                 {

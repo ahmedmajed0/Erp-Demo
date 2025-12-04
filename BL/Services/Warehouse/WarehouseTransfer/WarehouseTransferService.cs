@@ -51,11 +51,10 @@ namespace BL.Services.Warehouse.WarehouseTransfer
             _inventoryTransactionService = inventoryTransactionService;
         }
 
-        public async Task<OperationResult> CreateAsync(WarehouseTransferFormDto dto, Guid organizationId, Guid userId)
+        public async Task<OperationResult> CreateAsync(WarehouseTransferFormDto dto, Guid organizationId)
         {
             // Validate input
             if (dto == null) throw new ArgumentNullException(nameof(dto));
-            if (userId == Guid.Empty) throw new ArgumentException(UserResources.UserNotFound, nameof(userId));
 
             try
             {
@@ -80,14 +79,14 @@ namespace BL.Services.Warehouse.WarehouseTransfer
                 dto.WarehouseTransfer.TransferDateUTC = await _dateTimeService.ConvertToUtcAsync(dto.WarehouseTransfer.TransferDateUTC);
 
                 var transfeEntity = _mapper.MapModel<WarehouseTransferDto, TbWarehouseTransfer>(dto.WarehouseTransfer);
-                var transfeResult = await _unitOfWork.TableRepository<TbWarehouseTransfer>().CreateAsync(transfeEntity, userId);
+                var transfeResult = await _unitOfWork.TableRepository<TbWarehouseTransfer>().CreateAsync(transfeEntity);
 
                 // save transfer items
                 var transferesItemsEntities = _mapper.MapList<WarehouseTransferItemDto, TbWarehouseTransferItem>(dto.Items);
                 foreach (var item in transferesItemsEntities)
                     item.TransferId = transfeResult.Id;
 
-                await _unitOfWork.TableRepository<TbWarehouseTransferItem>().AddRangeAsync(transferesItemsEntities, userId);
+                await _unitOfWork.TableRepository<TbWarehouseTransferItem>().AddRangeAsync(transferesItemsEntities);
 
                 var sourceWarehouse = await _unitOfWork.TableRepository<TbWarehouse>().FindByIdAsync(dto.WarehouseTransfer.SourceId);
                 if (sourceWarehouse == null)
@@ -116,7 +115,7 @@ namespace BL.Services.Warehouse.WarehouseTransfer
 
                     // Deduct from source warehouse
                     itemInventoryInSource.AvailableQuantity -= item.Quantity;
-                    await _unitOfWork.TableRepository<TbInventory>().UpdateAsync(itemInventoryInSource, userId);
+                    await _unitOfWork.TableRepository<TbInventory>().UpdateAsync(itemInventoryInSource);
 
                     // To get the refrence code for the new transaction
                     var lastSourceTransaction = await _inventoryTransactionService.GetLastTransactionDataAsync(item.ProductId, itemInventoryInSource.Id);
@@ -131,10 +130,9 @@ namespace BL.Services.Warehouse.WarehouseTransfer
                         RunningBalance = lastSourceTransaction.LastRunningBalance - item.Quantity,
                         Type = TransactionType.TransferOut,
                         ReferenceCode = lastSourceTransaction.NextTransactionReferenceCode, // TRN-0001, TRN-0002 ...
-                        CreatedBy = userId,
                         CreatedDateUtc = DateTime.UtcNow
                     };
-                    await _unitOfWork.TableRepository<TbInventoryTransaction>().CreateAsync(sourceTransaction, userId);
+                    await _unitOfWork.TableRepository<TbInventoryTransaction>().CreateAsync(sourceTransaction);
 
                 }
 
@@ -154,11 +152,10 @@ namespace BL.Services.Warehouse.WarehouseTransfer
                 throw new Exception(string.Format(ValidationResources.SaveEntityError, ErpResources.Product), ex);
             }
         }
-        public async Task<OperationResult> ReceiveAsync(Guid transferId, Guid organizationId, Guid userId)
+        public async Task<OperationResult> ReceiveAsync(Guid transferId, Guid organizationId)
         {
             // Validate input
             if (transferId == Guid.Empty) throw new ArgumentNullException(nameof(transferId));
-            if (userId == Guid.Empty) throw new ArgumentException(UserResources.UserNotFound, nameof(userId));
 
             try
             {
@@ -184,7 +181,7 @@ namespace BL.Services.Warehouse.WarehouseTransfer
                 }
 
                 transfer.Status = TransferStatus.Received;
-                await _unitOfWork.TableRepository<TbWarehouseTransfer>().UpdateAsync(transfer, userId);
+                await _unitOfWork.TableRepository<TbWarehouseTransfer>().UpdateAsync(transfer);
 
                 var destinationWarehouse = await _unitOfWork.TableRepository<TbWarehouse>().FindByIdAsync(transfer.DestinationId);
                 if (destinationWarehouse == null)
@@ -211,15 +208,14 @@ namespace BL.Services.Warehouse.WarehouseTransfer
                             WarehouseId = destinationWarehouse.Id,
                             AvailableQuantity = item.Quantity,
                             OrganizationId = organizationId,
-                            CreatedBy = userId,
                             CreatedDateUtc = DateTime.UtcNow
                         };
-                        await _unitOfWork.TableRepository<TbInventory>().CreateAsync(itemInventoryInDestination, userId);
+                        await _unitOfWork.TableRepository<TbInventory>().CreateAsync(itemInventoryInDestination);
                     }
                     else
                     {
                         itemInventoryInDestination.AvailableQuantity += item.Quantity;
-                        await _unitOfWork.TableRepository<TbInventory>().UpdateAsync(itemInventoryInDestination, userId);
+                        await _unitOfWork.TableRepository<TbInventory>().UpdateAsync(itemInventoryInDestination);
                     }
 
                     var lastDestinationTransaction = await _inventoryTransactionService.GetLastTransactionDataAsync(item.ProductId, itemInventoryInDestination.Id);
@@ -233,10 +229,9 @@ namespace BL.Services.Warehouse.WarehouseTransfer
                         RunningBalance = lastDestinationTransaction.LastRunningBalance + item.Quantity,
                         Type = TransactionType.TransferIn,
                         ReferenceCode = lastDestinationTransaction.NextTransactionReferenceCode, // TRN-0001, TRN-0002 ...
-                        CreatedBy = userId,
                         CreatedDateUtc = DateTime.UtcNow
                     };
-                    await _unitOfWork.TableRepository<TbInventoryTransaction>().CreateAsync(destinationTransaction, userId);
+                    await _unitOfWork.TableRepository<TbInventoryTransaction>().CreateAsync(destinationTransaction);
 
                 }
 
@@ -257,11 +252,10 @@ namespace BL.Services.Warehouse.WarehouseTransfer
             }
         }
 
-        public async Task<OperationResult> CreateAndReceiveAsync(WarehouseTransferFormDto dto, Guid organizationId, Guid userId)
+        public async Task<OperationResult> CreateAndReceiveAsync(WarehouseTransferFormDto dto, Guid organizationId)
         {
             // Validate input
             if (dto == null) throw new ArgumentNullException(nameof(dto));
-            if (userId == Guid.Empty) throw new ArgumentException(UserResources.UserNotFound, nameof(userId));
 
             try
             {
@@ -285,14 +279,14 @@ namespace BL.Services.Warehouse.WarehouseTransfer
                 dto.WarehouseTransfer.TransferDateUTC = await _dateTimeService.ConvertToUtcAsync(dto.WarehouseTransfer.TransferDateUTC);
 
                 var transferEntity = _mapper.MapModel<WarehouseTransferDto, TbWarehouseTransfer>(dto.WarehouseTransfer);
-                var transfeResult = await _unitOfWork.TableRepository<TbWarehouseTransfer>().CreateAsync(transferEntity, userId);
+                var transfeResult = await _unitOfWork.TableRepository<TbWarehouseTransfer>().CreateAsync(transferEntity);
 
                 // save transfer items
                 var transferesItemsEntities = _mapper.MapList<WarehouseTransferItemDto, TbWarehouseTransferItem>(dto.Items);
                 foreach (var item in transferesItemsEntities)
                     item.TransferId = transfeResult.Id;
 
-                await _unitOfWork.TableRepository<TbWarehouseTransferItem>().AddRangeAsync(transferesItemsEntities, userId);
+                await _unitOfWork.TableRepository<TbWarehouseTransferItem>().AddRangeAsync(transferesItemsEntities);
 
 
                 var sourceWarehouse = await _unitOfWork.TableRepository<TbWarehouse>().FindByIdAsync(dto.WarehouseTransfer.SourceId);
@@ -323,7 +317,7 @@ namespace BL.Services.Warehouse.WarehouseTransfer
 
                     // Deduct from source warehouse
                     itemInventoryInSource.AvailableQuantity -= item.Quantity;
-                    await _unitOfWork.TableRepository<TbInventory>().UpdateAsync(itemInventoryInSource, userId);
+                    await _unitOfWork.TableRepository<TbInventory>().UpdateAsync(itemInventoryInSource);
 
                     // Add to destination warehouse
                     if (itemInventoryInDestination == null)
@@ -335,15 +329,14 @@ namespace BL.Services.Warehouse.WarehouseTransfer
                             WarehouseId = destinationWarehouse.Id,
                             AvailableQuantity = item.Quantity,
                             OrganizationId = organizationId,
-                            CreatedBy = userId,
                             CreatedDateUtc = DateTime.UtcNow
                         };
-                        await _unitOfWork.TableRepository<TbInventory>().CreateAsync(itemInventoryInDestination, userId);
+                        await _unitOfWork.TableRepository<TbInventory>().CreateAsync(itemInventoryInDestination);
                     }
                     else
                     {
                         itemInventoryInDestination.AvailableQuantity += item.Quantity;
-                        await _unitOfWork.TableRepository<TbInventory>().UpdateAsync(itemInventoryInDestination, userId);
+                        await _unitOfWork.TableRepository<TbInventory>().UpdateAsync(itemInventoryInDestination);
                     }
 
 
@@ -359,10 +352,9 @@ namespace BL.Services.Warehouse.WarehouseTransfer
                         RunningBalance = lastSourceTransaction.LastRunningBalance - item.Quantity,
                         Type = TransactionType.TransferOut,
                         ReferenceCode = lastSourceTransaction.NextTransactionReferenceCode, // TRN-0001, TRN-0002 ...
-                        CreatedBy = userId,
                         CreatedDateUtc = DateTime.UtcNow
                     };
-                    await _unitOfWork.TableRepository<TbInventoryTransaction>().CreateAsync(sourceTransaction, userId);
+                    await _unitOfWork.TableRepository<TbInventoryTransaction>().CreateAsync(sourceTransaction);
 
 
 
@@ -377,10 +369,9 @@ namespace BL.Services.Warehouse.WarehouseTransfer
                         RunningBalance = lastDestinationTransaction.LastRunningBalance + item.Quantity,
                         Type = TransactionType.TransferIn,
                         ReferenceCode = lastDestinationTransaction.NextTransactionReferenceCode, // TRN-0001, TRN-0002 ...
-                        CreatedBy = userId,
                         CreatedDateUtc = DateTime.UtcNow
                     };
-                    await _unitOfWork.TableRepository<TbInventoryTransaction>().CreateAsync(destinationTransaction, userId);
+                    await _unitOfWork.TableRepository<TbInventoryTransaction>().CreateAsync(destinationTransaction);
 
                 }
 

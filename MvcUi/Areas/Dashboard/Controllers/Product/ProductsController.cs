@@ -113,7 +113,7 @@ namespace Ui.Areas.Dashboard.Controllers.Product
         {
             try
             {
-                var result = await _productService.DeleteAsync(id, GuidUserId);
+                var result = await _productService.DeleteAsync(id);
                 if (result)
                     TempData["SuccessMessage"] = NotifiAndAlertsResources.DeletedSuccessfully;
                 else
@@ -144,8 +144,8 @@ namespace Ui.Areas.Dashboard.Controllers.Product
             try
             {
                 var result = (dto.Product.Id == Guid.Empty) 
-                            ? await _productService.CreateAsync(dto, CurrentOrganizationId, GuidUserId) 
-                            : await _productService.UpdateAsync(dto, CurrentOrganizationId, GuidUserId);        
+                            ? await _productService.CreateAsync(dto, CurrentOrganizationId) 
+                            : await _productService.UpdateAsync(dto, CurrentOrganizationId);        
 
                 if (result.Success)
                 {

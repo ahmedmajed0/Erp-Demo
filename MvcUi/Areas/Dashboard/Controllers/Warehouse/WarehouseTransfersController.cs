@@ -79,9 +79,9 @@ namespace Ui.Areas.Dashboard.Controllers.Warehouse
                 var result = new OperationResult();
 
                 if (dto.WarehouseTransfer.Status == TransferStatus.InProgress)
-                    result = await _warehouseTransferService.CreateAsync(dto, CurrentOrganizationId, GuidUserId);
+                    result = await _warehouseTransferService.CreateAsync(dto, CurrentOrganizationId);
                 else
-                    result = await _warehouseTransferService.CreateAndReceiveAsync(dto, CurrentOrganizationId, GuidUserId);
+                    result = await _warehouseTransferService.CreateAndReceiveAsync(dto, CurrentOrganizationId);
 
                 if (result.Success)
                 {
@@ -108,7 +108,7 @@ namespace Ui.Areas.Dashboard.Controllers.Warehouse
 
             try
             {
-                var result = await _warehouseTransferService.ReceiveAsync(transferId, CurrentOrganizationId, GuidUserId);
+                var result = await _warehouseTransferService.ReceiveAsync(transferId, CurrentOrganizationId);
 
 
                 if (result.Success)

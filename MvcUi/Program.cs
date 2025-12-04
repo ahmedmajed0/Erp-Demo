@@ -42,8 +42,14 @@ using BL.Services.Warehouse;
 using BL.Services.Warehouse.WarehouseTransfer;
 using DAL.ApplicationContext;
 using DAL.Contracts.Repositories;
+using DAL.Contracts.Sass.Context;
+using DAL.Contracts.Sass.CurrentOrganization;
+using DAL.Contracts.Sass.CurrentUser;
 using DAL.Contracts.UnitOfWork;
 using DAL.Repositories;
+using DAL.Sass.Context;
+using DAL.Sass.CurrentOrganization;
+using DAL.Sass.CurrentUser;
 using DAL.UnitOfWork;
 using Domains.Identity;
 using Microsoft.AspNetCore.Identity;
@@ -142,6 +148,12 @@ builder.Services.AddScoped<IDateTimeService, DateTimeService>();
 
 // Settings
 builder.Services.AddScoped<ISettingService, SettingService>();
+
+//Sass Service 
+builder.Services.AddScoped<IRequestContextService, RequestContextService>();
+builder.Services.AddScoped<ICurrentOrganizationService, CurrentOrganizationService>();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+
 
 
 

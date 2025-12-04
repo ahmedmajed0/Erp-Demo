@@ -82,7 +82,7 @@ namespace Ui.Areas.Dashboard.Controllers.Accounting.ChartOfAccount
                 {
                     dto.Account.ParentId = null; // Ensure ParentId is null if not set
                 }
-                var result = await _chartOfAccountService.SaveAsync(dto.Account, CurrentOrganizationId, GuidUserId);
+                var result = await _chartOfAccountService.SaveAsync(dto.Account, CurrentOrganizationId);
                 if (result)
                 {
                     TempData["SuccessMessage"] = NotifiAndAlertsResources.SavedSuccessfully;

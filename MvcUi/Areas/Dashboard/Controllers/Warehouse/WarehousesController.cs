@@ -81,7 +81,7 @@ namespace Ui.Areas.Dashboard.Controllers.Warehouse
                     return Redirect("~/Dashboard/Warehouses/Index");
                 }
 
-                var result = await _warehouseService.SaveAsync(dto.Warehouse, CurrentOrganizationId, GuidUserId);
+                var result = await _warehouseService.SaveAsync(dto.Warehouse, CurrentOrganizationId);
                 if (result)
                 {
                     TempData["SuccessMessage"] = NotifiAndAlertsResources.SavedSuccessfully;

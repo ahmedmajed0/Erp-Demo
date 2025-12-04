@@ -1,4 +1,5 @@
-﻿using Domains.Entities.Base;
+﻿using Domains.Contracts;
+using Domains.Entities.Base;
 using Domains.Entities.Organization;
 using Domains.Entities.Product;
 using System;
@@ -9,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace Domains.Entities.Tax
 {
-    public class TbTax : BaseEntity
+    public class TbTax : BaseEntity, IOrganizationScoped
     {
         public string NameAr { get; set; } = null!;
         public string NameEn { get; set; } = null!;

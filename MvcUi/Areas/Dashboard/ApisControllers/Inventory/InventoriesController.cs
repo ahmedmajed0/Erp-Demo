@@ -81,7 +81,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Inventory
                         Message = NotifiAndAlertsResources.InvalidInputAlert
                     });
 
-                var success = await _inventoryService.IncreaseQuantityAsync(dto, CurrentOrganizationId, GuidUserId);
+                var success = await _inventoryService.IncreaseQuantityAsync(dto, CurrentOrganizationId);
                 if (!success.Success)
                     return BadRequest(new ResponseModel<string>
                     {
@@ -118,7 +118,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Inventory
                         Message = NotifiAndAlertsResources.InvalidInputAlert
                     });
 
-                var success = await _inventoryService.DecreaseQuantityAsync(dto, CurrentOrganizationId, GuidUserId);
+                var success = await _inventoryService.DecreaseQuantityAsync(dto, CurrentOrganizationId);
                 if (!success.Success)
                     return BadRequest(new ResponseModel<string>
                     {
@@ -264,7 +264,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Inventory
                         Message = NotifiAndAlertsResources.InvalidInputAlert
                     });
 
-                var success = await _inventoryService.DeleteAsync(id, GuidUserId);
+                var success = await _inventoryService.DeleteAsync(id);
                 if (!success)
                     return BadRequest(new ResponseModel<string>
                     {

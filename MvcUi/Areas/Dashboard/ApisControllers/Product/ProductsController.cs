@@ -98,7 +98,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Product
                         Message = NotifiAndAlertsResources.InvalidInputAlert
                     });
 
-                var success = await _productService.DeleteAsync(id, GuidUserId);
+                var success = await _productService.DeleteAsync(id);
                 if (!success)
                     return BadRequest(new ResponseModel<string>
                     {

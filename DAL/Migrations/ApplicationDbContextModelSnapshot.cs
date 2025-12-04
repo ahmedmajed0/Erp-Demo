@@ -1007,7 +1007,7 @@ namespace DAL.Migrations
                         .HasColumnType("bit")
                         .HasDefaultValue(false);
 
-                    b.Property<Guid?>("OrganizationId")
+                    b.Property<Guid>("OrganizationId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("TitleAr")
@@ -2371,7 +2371,8 @@ namespace DAL.Migrations
                     b.HasOne("Domains.Entities.Organization.TbOrganization", "Orgainzation")
                         .WithMany("Units")
                         .HasForeignKey("OrganizationId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("Orgainzation");
                 });

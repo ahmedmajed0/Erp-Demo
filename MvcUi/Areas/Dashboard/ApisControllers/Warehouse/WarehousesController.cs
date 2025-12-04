@@ -117,7 +117,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Warehouse
                         Message = NotifiAndAlertsResources.InvalidInputAlert
                     });
 
-                var success = await _warehouseService.SaveAsync(dto, CurrentOrganizationId, GuidUserId);
+                var success = await _warehouseService.SaveAsync(dto, CurrentOrganizationId);
                 if (!success)
                     return BadRequest(new ResponseModel<string>
                     {
@@ -191,7 +191,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Warehouse
                         Message = NotifiAndAlertsResources.InvalidInputAlert
                     });
 
-                var success = await _warehouseService.DeleteAsync(id, GuidUserId);
+                var success = await _warehouseService.DeleteAsync(id);
                 if (!success)
                     return BadRequest(new ResponseModel<string>
                     {

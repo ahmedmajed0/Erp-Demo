@@ -43,17 +43,16 @@ namespace BL.Services.Unit
         }
 
 
-        public async Task<bool> SaveAsync(UnitDto dto, Guid organizationId, Guid userId)
+        public async Task<bool> SaveAsync(UnitDto dto, Guid organizationId)
         {
             // Validate input
             if (dto == null) throw new ArgumentNullException(nameof(dto));
-            if (userId == Guid.Empty) throw new ArgumentException(UserResources.UserNotFound, nameof(userId));
 
             try
             {
                 dto.OrganizationId = organizationId;
                 var entity = _mapper.MapModel<UnitDto, TbUnit>(dto);
-                var result = await _baseRepository.SaveAsync(entity, userId);
+                var result = await _baseRepository.SaveAsync(entity);
                 return result.Success;
             }
             catch (Exception ex)

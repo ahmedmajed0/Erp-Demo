@@ -1,4 +1,5 @@
-﻿using Domains.Entities.Base;
+﻿using Domains.Contracts;
+using Domains.Entities.Base;
 using Domains.Entities.Organization;
 using Domains.Entities.Product;
 using Domains.Entities.Tax;
@@ -12,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace Domains.Entities.Inventory
 {
-    public class TbInventory : BaseEntity
+    public class TbInventory : BaseEntity, IOrganizationScoped
     {
         public Guid ProductId { get; set; }
         public Guid WarehouseId { get; set; }

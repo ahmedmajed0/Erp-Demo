@@ -17,11 +17,11 @@ namespace BL.Contracts.Services.Inventory
 {
     public interface IInventoryService : IBaseService<TbInventory, InventoryDto>
     {
-        Task<bool> SaveAsync(InventoryDto dto, Guid organizationId, Guid userId);
-        Task<bool> CreateAsync(InventoryDto dto, Guid organizationId, Guid userId);
-        Task<bool> UpdateAsync(InventoryDto dto, Guid organizationId, Guid userId);
-        Task<OperationResult> IncreaseQuantityAsync(EditInventoryQuantityDto dto, Guid organizationId, Guid userId);
-        Task<OperationResult> DecreaseQuantityAsync(EditInventoryQuantityDto dto, Guid organizationId, Guid userId);
+        Task<bool> SaveAsync(InventoryDto dto, Guid organizationId);
+        Task<bool> CreateAsync(InventoryDto dto, Guid organizationId);
+        Task<bool> UpdateAsync(InventoryDto dto, Guid organizationId);
+        Task<OperationResult> IncreaseQuantityAsync(EditInventoryQuantityDto dto, Guid organizationId );
+        Task<OperationResult> DecreaseQuantityAsync(EditInventoryQuantityDto dto, Guid organizationId );
         Task<PaginatedDataModel<InventoryDto>> GetPageAsync(BaseSearchCriteriaModel criteriaModel, Guid organizationId);
         Task<IEnumerable<InventoryDto>> GetAllAsync(Guid productId,Guid organizationId);
         Task<InventoryDto> FindByWarehouseIdAsync(Guid warehouseId, Guid productId, Guid organizationId);

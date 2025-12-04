@@ -1,4 +1,5 @@
-﻿using Domains.Entities.Accounting.ChartOfAccount;
+﻿using Domains.Contracts;
+using Domains.Entities.Accounting.ChartOfAccount;
 using Domains.Entities.Base;
 using Domains.Entities.Inventory;
 using Domains.Entities.Inventory.InventoryCount;
@@ -12,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace Domains.Entities.Warehouse
 {
-    public class TbWarehouse : BaseEntity
+    public class TbWarehouse : BaseEntity , IOrganizationScoped
     {
         public string NameAr { get; set; } = null!;
         public string NameEn { get; set; } = null!;

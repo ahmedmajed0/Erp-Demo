@@ -80,7 +80,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Tax
                         Message = NotifiAndAlertsResources.InvalidInputAlert
                     });
 
-                var success = await _taxService.SaveAsync(dto, CurrentOrganizationId, GuidUserId);
+                var success = await _taxService.SaveAsync(dto, CurrentOrganizationId);
                 if (!success)
                     return BadRequest(new ResponseModel<string>
                     {
@@ -154,7 +154,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Tax
                         Message = NotifiAndAlertsResources.InvalidInputAlert
                     });
 
-                var success = await _taxService.DeleteAsync(id, GuidUserId);
+                var success = await _taxService.DeleteAsync(id);
                 if (!success)
                     return BadRequest(new ResponseModel<string>
                     {

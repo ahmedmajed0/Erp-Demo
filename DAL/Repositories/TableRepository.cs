@@ -1,5 +1,6 @@
 ﻿using DAL.ApplicationContext;
 using DAL.Contracts.Repositories;
+using DAL.Contracts.Sass.Context;
 using DAL.Exceptions;
 using DAL.Models;
 using DAL.ResultModels;
@@ -14,18 +15,23 @@ namespace DAL.Repositories
     public class TableRepository<T> : Repository<T>, ITableRepository<T> where T : BaseEntity
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly IRequestContextService _requestContext;
         private readonly ILogger _logger;
 
         protected DbSet<T> DbSet => _dbContext.Set<T>();
 
-        public TableRepository(ApplicationDbContext dbContext, ILogger logger) : base(dbContext, logger)
+        public TableRepository(ApplicationDbContext dbContext, IRequestContextService requestContext, ILogger logger) : base(dbContext, logger)
         {
             _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext), "Database context cannot be null.");
+            _requestContext = requestContext ?? throw new ArgumentNullException(nameof(requestContext), "Request context cannot be null.");
             _logger = logger ?? throw new ArgumentNullException(nameof(logger), "Logger instance cannot be null.");
         }
 
+
+
+
         /// <summary>
-        /// Retrieves all active entities (CurrentState == 1).
+        /// Retrieves all active entities (IsDeleted == false).
         /// </summary>
         public override async Task<IEnumerable<T>> GetAllAsync()
         {
@@ -132,14 +138,14 @@ namespace DAL.Repositories
         /// <summary>
         /// Saves or updates an entity based on its key and outputs the ID of the saved entity.
         /// </summary>
-        public async Task<SaveResult> SaveAsync(T model, Guid userId)
+        public async Task<SaveResult> SaveAsync(T model)
         {
             try
             {
                 if (model.Id == Guid.Empty)
-                    return await CreateAsync(model, userId);
+                    return await CreateAsync(model);
                 else
-                    return await UpdateAsync(model, userId);
+                    return await UpdateAsync(model);
             }
             catch (Exception ex)
             {
@@ -151,7 +157,7 @@ namespace DAL.Repositories
         /// <summary>
         /// Creates a new entity.
         /// </summary>
-        public async Task<SaveResult> CreateAsync(T model, Guid creatorId)
+        public async Task<SaveResult> CreateAsync(T model)
         {
             try
             {
@@ -159,7 +165,7 @@ namespace DAL.Repositories
 
                 model.Id = id;
                 model.CreatedDateUtc = DateTime.UtcNow;
-                model.CreatedBy = creatorId;
+                model.CreatedBy = _requestContext.UserId;
                 model.IsDeleted = false;
 
                 await DbSet.AddAsync(model);
@@ -183,7 +189,7 @@ namespace DAL.Repositories
         /// <summary>
         /// Updates an existing entity.
         /// </summary>
-        public async Task<SaveResult> UpdateAsync(T model, Guid updaterId)
+        public async Task<SaveResult> UpdateAsync(T model)
         {
             try
             {
@@ -193,7 +199,7 @@ namespace DAL.Repositories
                     throw new DataAccessException($"Entity with key {model.Id} not found.", _logger);
 
                 model.UpdatedDateUtc = DateTime.UtcNow;
-                model.UpdatedBy = updaterId;
+                model.UpdatedBy = _requestContext.UserId;
                 model.CreatedBy = existingEntity.CreatedBy;
                 model.IsDeleted = existingEntity.IsDeleted;
                 model.CreatedDateUtc = existingEntity.CreatedDateUtc;
@@ -219,7 +225,7 @@ namespace DAL.Repositories
         /// <summary>
         /// Updates the CurrentState of an entity.
         /// </summary>
-        public async Task<bool> DeleteAsync(Guid entityId, Guid updaterId, bool newValue = true)
+        public async Task<bool> DeleteAsync(Guid entityId, bool newValue = true)
         {
             try
             {
@@ -230,7 +236,7 @@ namespace DAL.Repositories
 
                 entity.IsDeleted = newValue;
                 entity.UpdatedDateUtc = DateTime.UtcNow;
-                entity.UpdatedBy = updaterId;
+                entity.UpdatedBy = _requestContext.UserId;
 
                 DbSet.Update(entity);
                 return await _dbContext.SaveChangesAsync() > 0;
@@ -299,7 +305,7 @@ namespace DAL.Repositories
         /// <summary>
         /// Logs and rethrows exceptions with detailed information.
         /// </summary>
-        public async Task<bool> AddRangeAsync(IEnumerable<T> entities, Guid userId)
+        public async Task<bool> AddRangeAsync(IEnumerable<T> entities)
         {
             try
             {
@@ -310,7 +316,7 @@ namespace DAL.Repositories
                 {
                     entity.Id = Guid.NewGuid();
                     entity.CreatedDateUtc = utcNow;
-                    entity.CreatedBy = userId;
+                    entity.CreatedBy = _requestContext.UserId;
                     entity.IsDeleted = false;
                 }
 

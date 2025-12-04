@@ -1,4 +1,5 @@
 ﻿using Common.Enumerations.Accounting;
+using Domains.Contracts;
 using Domains.Entities.Base;
 using Domains.Entities.Inventory.InventoryCount;
 using Domains.Entities.Organization;
@@ -11,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace Domains.Entities.Accounting.ChartOfAccount
 {
-    public class TbChartOfAccount : BaseEntity
+    public class TbChartOfAccount : BaseEntity , IOrganizationScoped
     {
         public Guid OrganizationId { get; set; }
         public Guid? ParentId { get; set; }

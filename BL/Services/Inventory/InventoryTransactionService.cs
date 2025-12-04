@@ -41,16 +41,15 @@ namespace BL.Services.Inventory
         }
 
 
-        public async Task<bool> SaveAsync(InventoryTransactionDto dto, Guid organizationId, Guid userId)
+        public async Task<bool> SaveAsync(InventoryTransactionDto dto, Guid organizationId)
         {
             // Validate input
             if (dto == null) throw new ArgumentNullException(nameof(dto));
-            if (userId == Guid.Empty) throw new ArgumentException(UserResources.UserNotFound, nameof(userId));
 
             try
             {
                 var entity = _mapper.MapModel<InventoryTransactionDto, TbInventoryTransaction>(dto);
-                var result = await _baseRepository.SaveAsync(entity, userId);
+                var result = await _baseRepository.SaveAsync(entity);
                 return result.Success;
             }
             catch (Exception ex)
@@ -60,16 +59,15 @@ namespace BL.Services.Inventory
             }
         }
 
-        public async Task<bool> CreateAsync(InventoryTransactionDto dto, Guid organizationId, Guid userId)
+        public async Task<bool> CreateAsync(InventoryTransactionDto dto, Guid organizationId)
         {
             // Validate input
             if (dto == null) throw new ArgumentNullException(nameof(dto));
-            if (userId == Guid.Empty) throw new ArgumentException(UserResources.UserNotFound, nameof(userId));
 
             try
             {
                 var entity = _mapper.MapModel<InventoryTransactionDto, TbInventoryTransaction>(dto);
-                var result = await _baseRepository.CreateAsync(entity, userId);
+                var result = await _baseRepository.CreateAsync(entity);
                 return result.Success;
             }
             catch (Exception ex)
@@ -79,16 +77,15 @@ namespace BL.Services.Inventory
             }
         }
 
-        public async Task<bool> UpdateAsync(InventoryTransactionDto dto, Guid organizationId, Guid userId)
+        public async Task<bool> UpdateAsync(InventoryTransactionDto dto, Guid organizationId)
         {
             // Validate input
             if (dto == null) throw new ArgumentNullException(nameof(dto));
-            if (userId == Guid.Empty) throw new ArgumentException(UserResources.UserNotFound, nameof(userId));
 
             try
             {
                 var entity = _mapper.MapModel<InventoryTransactionDto, TbInventoryTransaction>(dto);
-                var result = await _baseRepository.UpdateAsync(entity, userId);
+                var result = await _baseRepository.UpdateAsync(entity);
                 return result.Success;
             }
             catch (Exception ex)

@@ -113,7 +113,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Product
                         Message = NotifiAndAlertsResources.InvalidInputAlert
                     });
 
-                var success = await _unitService.SaveAsync(dto, CurrentOrganizationId, GuidUserId);
+                var success = await _unitService.SaveAsync(dto, CurrentOrganizationId);
                 if (!success)
                     return BadRequest(new ResponseModel<string>
                     {
@@ -187,7 +187,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Product
                         Message = NotifiAndAlertsResources.InvalidInputAlert
                     });
 
-                var success = await _unitService.DeleteAsync(id, GuidUserId);
+                var success = await _unitService.DeleteAsync(id);
                 if (!success)
                     return BadRequest(new ResponseModel<string>
                     {

@@ -1,4 +1,5 @@
-﻿using Domains.Entities.Base;
+﻿using Domains.Contracts;
+using Domains.Entities.Base;
 using Domains.Entities.Organization;
 using Domains.Identity;
 using System;
@@ -9,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace Domains.Entities
 {
-    public class TbBranch : BaseEntity
+    public class TbBranch : BaseEntity, IOrganizationScoped
     {
         public string Name { get; set; } = null!;
         public string? City { get; set; }

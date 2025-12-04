@@ -20,9 +20,9 @@ namespace Ui.Areas.Client.Controllers.Base
        Guid.TryParse(UserId, out var guid) ? guid : Guid.NewGuid();
 
         protected Guid CurrentOrganizationId =>
-HttpContext.Session.GetString("CurrentOrganizationId") != null
-? Guid.Parse(HttpContext.Session.GetString("CurrentOrganizationId"))
-: Guid.NewGuid();
+        HttpContext.Session.GetString("CurrentOrganizationId") != null
+        ? Guid.Parse(HttpContext.Session.GetString("CurrentOrganizationId"))
+        : Guid.NewGuid();
 
 
         internal RedirectResult HandleException(Exception ex)

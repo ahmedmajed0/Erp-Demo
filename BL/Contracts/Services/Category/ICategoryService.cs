@@ -15,7 +15,7 @@ namespace BL.Contracts.Services.Category
 {
     public interface ICategoryService : IBaseService<TbCategory, CategoryDto>
     {
-        Task<bool> SaveAsync(CategoryDto dto, Guid organizationId, Guid userId);
+        Task<bool> SaveAsync(CategoryDto dto, Guid organizationId);
         Task<PaginatedDataModel<CategoryDto>> GetPageAsync(BaseSearchCriteriaModel criteriaModel, Guid organizationId);
         Task<IEnumerable<CategoryDto>> GetAllAsync( Guid OrganizationId);
     }

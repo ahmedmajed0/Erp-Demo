@@ -64,11 +64,10 @@ namespace BL.Services.Package
             var palnDto = _mapper.MapModel<TbPlan, PlanDto>(planEntity);
             return palnDto;
         }
-        public async Task<bool> SaveAsync(PlansWithFieldsDto dto, Guid userId)
+        public async Task<bool> SaveAsync(PlansWithFieldsDto dto)
         {
             // Validate input
             if (dto == null) throw new ArgumentNullException(nameof(dto));
-            if (userId == Guid.Empty) throw new ArgumentException(UserResources.UserNotFound, nameof(userId));
 
             try
             {
@@ -78,9 +77,9 @@ namespace BL.Services.Package
 
                 bool IsSuccess = false;
                 if (dto.Plan.Id == Guid.Empty)
-                    IsSuccess = await CreateAsync(dto, userId);
+                    IsSuccess = await CreateAsync(dto);
                 else
-                    IsSuccess = await UpdateAsync(dto, userId);
+                    IsSuccess = await UpdateAsync(dto);
 
 
                 await _unitOfWork.CommitAsync();
@@ -98,11 +97,11 @@ namespace BL.Services.Package
             }
         }
 
-        private async Task<bool> CreateAsync(PlansWithFieldsDto dto, Guid userId)
+        private async Task<bool> CreateAsync(PlansWithFieldsDto dto)
         {
 
             var entity = _mapper.MapModel<PlanDto, TbPlan>(dto.Plan);
-            var package =await _unitOfWork.TableRepository<TbPlan>().CreateAsync(entity, userId);
+            var package =await _unitOfWork.TableRepository<TbPlan>().CreateAsync(entity);
 
             var fieldsEntities = _mapper.MapList<PlanFieldDto, TbPlanField>(dto.PlanFields);
             if (fieldsEntities.Any())
@@ -110,17 +109,17 @@ namespace BL.Services.Package
                 foreach (var field in fieldsEntities)
                     field.PackageId = package.Id;
 
-                await _unitOfWork.TableRepository<TbPlanField>().AddRangeAsync(fieldsEntities, userId);
+                await _unitOfWork.TableRepository<TbPlanField>().AddRangeAsync(fieldsEntities);
             }
 
             return package.Success;
         }
 
-        private async Task<bool> UpdateAsync(PlansWithFieldsDto dto, Guid userId)
+        private async Task<bool> UpdateAsync(PlansWithFieldsDto dto)
         {
 
             var entity = _mapper.MapModel<PlanDto, TbPlan>(dto.Plan);
-            var package =await _unitOfWork.TableRepository<TbPlan>().UpdateAsync(entity, userId);
+            var package =await _unitOfWork.TableRepository<TbPlan>().UpdateAsync(entity);
 
             if (dto.PlanFields.Any())
             {
@@ -135,14 +134,14 @@ namespace BL.Services.Package
             foreach (var field in dto.PlanFields)
             {
                 // this function will decide if the id is empty will add it , and if it has value it will update it
-                await _packageFieldService.SaveAsync(field, userId);
+                await _packageFieldService.SaveAsync(field);
             }
 
             foreach (var oldField in dbOldFields)
             {
                 var result = dto.PlanFields.FirstOrDefault(a => a.Id == oldField.Id);
                 if (result == null)
-                    await _packageFieldService.DeleteAsync(oldField.Id, userId);
+                    await _packageFieldService.DeleteAsync(oldField.Id);
             }
 
             return package.Success;

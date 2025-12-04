@@ -12,13 +12,13 @@ namespace BL.Contracts.Services.Accounting.ChartOfAccount
 {
     public interface IChartOfAccountService : IBaseService<TbChartOfAccount, ChartOfAccountDto>
     {
-        Task<bool> SaveAsync(ChartOfAccountDto dto, Guid organizationId, Guid userId);
-        Task<bool> ArchieveAsync(Guid accountId, Guid userId);
+        Task<bool> SaveAsync(ChartOfAccountDto dto, Guid organizationId);
+        Task<bool> ArchieveAsync(Guid accountId);
         Task<IEnumerable<ChartOfAccountDto>> GetAllAsync( Guid organizationId);
         Task<IEnumerable<ChartOfAccountDto>> GetArchiveHistoryAsync( Guid organizationId);
         Task<IEnumerable<ChartOfAccountDto>> SearchAsync(ChartOfAccountSearchDto searchDto, Guid organizationId);
         Task<string> GetNextAccountCodeAsync(Guid? parentId, Guid organizationId);
         Task<byte[]> ExportAccountsToExcelAsync(Guid orgainzationId);
-        Task<bool> CreateDefaultIFRSAccountsAsync(Guid organizationId, Guid userId);
+        Task<bool> CreateDefaultIFRSAccountsAsync(Guid organizationId);
     }
 }

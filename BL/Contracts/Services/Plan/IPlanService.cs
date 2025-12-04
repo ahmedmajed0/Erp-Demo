@@ -8,6 +8,6 @@ namespace BL.Contracts.Services.Package
     {
         new Task<IEnumerable<PlansWithFieldsDto>> GetAllAsync();
         Task<PlanDto> GettFreePlanAsync();
-        Task<bool> SaveAsync(PlansWithFieldsDto dto, Guid userId);
+        Task<bool> SaveAsync(PlansWithFieldsDto dto);
     }
 }

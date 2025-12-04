@@ -67,7 +67,7 @@ namespace Ui.Areas.Dashboard.Controllers.Category
         {
             try
             {
-                var result = await _categoryService.DeleteAsync(id, GuidUserId);
+                var result = await _categoryService.DeleteAsync(id);
                 if (result)
                     TempData["SuccessMessage"] = NotifiAndAlertsResources.DeletedSuccessfully;
                 else
@@ -93,7 +93,7 @@ namespace Ui.Areas.Dashboard.Controllers.Category
 
             try
             {
-                var result = await _categoryService.SaveAsync(dto, CurrentOrganizationId,GuidUserId);
+                var result = await _categoryService.SaveAsync(dto, CurrentOrganizationId);
                 if (result)
                 {
                     TempData["SuccessMessage"] = NotifiAndAlertsResources.SavedSuccessfully;

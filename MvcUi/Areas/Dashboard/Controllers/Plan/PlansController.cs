@@ -58,7 +58,7 @@ namespace Ui.Areas.Dashboard.Controllers.Plan
         {
             try
             {
-                var result = await _packageService.DeleteAsync(id , GuidUserId);
+                var result = await _packageService.DeleteAsync(id);
                 if (result)
                     TempData["SuccessMessage"] = NotifiAndAlertsResources.DeletedSuccessfully;
                 else
@@ -84,7 +84,7 @@ namespace Ui.Areas.Dashboard.Controllers.Plan
 
             try
             {
-                var result = await  _packageService.SaveAsync(dto, GuidUserId);
+                var result = await  _packageService.SaveAsync(dto);
                 if (result)
                 {
                     TempData["SuccessMessage"] = NotifiAndAlertsResources.SavedSuccessfully;

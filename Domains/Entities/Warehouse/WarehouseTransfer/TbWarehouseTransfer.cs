@@ -1,4 +1,5 @@
 ﻿using Common.Enumerations.Transfer;
+using Domains.Contracts;
 using Domains.Entities.Base;
 using Domains.Entities.Organization;
 using Domains.Entities.Product;
@@ -10,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace Domains.Entities.Warehouse.WarehouseTransfer
 {
-    public class TbWarehouseTransfer : BaseEntity
+    public class TbWarehouseTransfer : BaseEntity, IOrganizationScoped
     {
         public string TransferNumber { get; set; } = null!;
         public Guid SourceId { get; set; }

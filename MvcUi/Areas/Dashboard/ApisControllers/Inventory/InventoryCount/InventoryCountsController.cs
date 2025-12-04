@@ -120,7 +120,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Inventory.InventoryCount
                         Message = NotifiAndAlertsResources.InvalidInputAlert
                     });
 
-                var success = await _inventoryCountService.DeleteAsync(id, GuidUserId);
+                var success = await _inventoryCountService.DeleteAsync(id);
                 if (!success)
                     return BadRequest(new ResponseModel<string>
                     {

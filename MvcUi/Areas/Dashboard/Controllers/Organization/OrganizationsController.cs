@@ -148,7 +148,7 @@ namespace Ui.Areas.Dashboard.Controllers.Organization
         {
             try
             {
-                var result =await _organizationService.DeleteAsync(id, GuidUserId);
+                var result =await _organizationService.DeleteAsync(id);
                 if (result)
                     TempData["SuccessMessage"] = NotifiAndAlertsResources.DeletedSuccessfully;
                 else

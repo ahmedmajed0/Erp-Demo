@@ -1,4 +1,5 @@
-﻿using Domains.Entities.Base;
+﻿using Domains.Contracts;
+using Domains.Entities.Base;
 using Domains.Entities.Category;
 using Domains.Entities.Inventory;
 using Domains.Entities.Inventory.InventoryCount;
@@ -14,7 +15,7 @@ using System.Threading.Tasks;
 
 namespace Domains.Entities.Product
 {
-    public class TbProduct : BaseEntity
+    public class TbProduct : BaseEntity, IOrganizationScoped
     {
         public string Title { get; set; } = null!;
         //public string SerialNumber { get; set; } = null!;

@@ -1,4 +1,5 @@
-﻿using Domains.Entities.Base;
+﻿using Domains.Contracts;
+using Domains.Entities.Base;
 using Domains.Entities.Organization;
 using Domains.Entities.Product;
 using Domains.Identity;
@@ -10,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace Domains.Entities.Category
 {
-    public class TbCategory : BaseEntity
+    public class TbCategory : BaseEntity 
     {
         public string TitleAr { get; set; } = null!;
         public string TitleEn { get; set; } = null!;

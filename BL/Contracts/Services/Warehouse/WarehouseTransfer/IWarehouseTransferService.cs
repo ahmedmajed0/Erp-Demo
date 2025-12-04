@@ -15,9 +15,9 @@ namespace BL.Contracts.Services.Warehouse.WarehouseTransfer
 {
     public interface IWarehouseTransferService : IBaseService<TbWarehouseTransfer, WarehouseTransferDto>
     {
-        Task<OperationResult> CreateAsync(WarehouseTransferFormDto dto, Guid organizationId, Guid userId);
-        Task<OperationResult> ReceiveAsync(Guid transferId, Guid organizationId, Guid userId);
-        Task<OperationResult> CreateAndReceiveAsync(WarehouseTransferFormDto dto, Guid organizationId, Guid userId);
+        Task<OperationResult> CreateAsync(WarehouseTransferFormDto dto, Guid organizationId);
+        Task<OperationResult> ReceiveAsync(Guid transferId, Guid organizationId);
+        Task<OperationResult> CreateAndReceiveAsync(WarehouseTransferFormDto dto, Guid organizationId);
 
         // Custom
         Task<TransferWithItemsDto> GetTransferWithItemsAsync(Guid transferId,  Guid organizationId);

@@ -50,17 +50,16 @@ namespace BL.Services.Category
         }
 
 
-        public async Task<bool> SaveAsync(CategoryDto dto, Guid organizationId, Guid userId)
+        public async Task<bool> SaveAsync(CategoryDto dto, Guid organizationId)
         {
             // Validate input
             if (dto == null) throw new ArgumentNullException(nameof(dto));
-            if (userId == Guid.Empty) throw new ArgumentException(UserResources.UserNotFound, nameof(userId));
 
             try
             {
                 dto.OrganizationId = organizationId;
                 var entity = _mapper.MapModel<CategoryDto, TbCategory>(dto);
-                var result = await _baseRepository.SaveAsync(entity, userId);
+                var result = await _baseRepository.SaveAsync(entity);
                 return result.Success;
             }
             catch (Exception ex)

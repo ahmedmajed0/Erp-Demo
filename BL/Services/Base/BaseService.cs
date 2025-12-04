@@ -29,30 +29,30 @@ namespace BL.Services.Base
             return dtoList;
         }
 
-        public virtual async Task<bool> SaveAsync(TD dto, Guid userId)
+        public virtual async Task<bool> SaveAsync(TD dto)
         {
             var entity = _mapper.MapModel<TD, TS>(dto);
-            var result = await _baseRepository.SaveAsync(entity, userId);
+            var result = await _baseRepository.SaveAsync(entity);
             return result.Success;
         }
 
-        public async Task<bool> CreateAsync(TD dto, Guid creatorId)
+        public async Task<bool> CreateAsync(TD dto)
         {
             var entity = _mapper.MapModel<TD, TS>(dto);
-            var result = await _baseRepository.CreateAsync(entity, creatorId);
+            var result = await _baseRepository.CreateAsync(entity);
             return result.Success;
         }
 
-        public async Task<bool> UpdateAsync(TD dto, Guid updaterId)
+        public async Task<bool> UpdateAsync(TD dto )
         {
             var entity = _mapper.MapModel<TD, TS>(dto);
-            var result = await _baseRepository.UpdateAsync(entity, updaterId);
+            var result = await _baseRepository.UpdateAsync(entity);
             return result.Success;
         }
 
-        public virtual async Task<bool> DeleteAsync(Guid id, Guid userId)
+        public virtual async Task<bool> DeleteAsync(Guid id)
         {
-            return await _baseRepository.DeleteAsync(id, userId);
+            return await _baseRepository.DeleteAsync(id);
         }
 
     }

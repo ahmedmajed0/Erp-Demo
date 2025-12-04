@@ -1,5 +1,6 @@
 ﻿using DAL.ApplicationContext;
 using DAL.Contracts.Repositories;
+using DAL.Contracts.Sass.Context;
 using DAL.Contracts.UnitOfWork;
 using DAL.Repositories;
 using Domains.Entities.Base;
@@ -15,12 +16,14 @@ namespace DAL.UnitOfWork
         private readonly Dictionary<Type, object> _repositories = new();
         private bool _disposed;
         private IDbContextTransaction _transaction;
+        private readonly IRequestContextService _requestContext;
         private readonly ILogger _logger;
         public int transactionsCount = 0;
 
-        public UnitOfWork(ApplicationDbContext context, ILogger logger)
+        public UnitOfWork(ApplicationDbContext context, IRequestContextService requestContext, ILogger logger)
         {
             _context = context;
+            _requestContext = requestContext;
             _logger = logger;
         }
 
@@ -40,7 +43,7 @@ namespace DAL.UnitOfWork
             var type = typeof(TD);
             if (!_repositories.TryGetValue(type, out var repo))
             {
-                repo = new TableRepository<TD>(_context, _logger);
+                repo = new TableRepository<TD>(_context, _requestContext, _logger);
                 _repositories[type] = repo;
             }
             return (ITableRepository<TD>)repo;

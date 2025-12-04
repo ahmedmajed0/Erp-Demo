@@ -122,7 +122,7 @@ namespace Ui.Areas.Dashboard.Controllers.Inventory.InventoryCount
         {
             try
             {
-                var result = await _inventoryCountService.DeleteAsync(id, GuidUserId);
+                var result = await _inventoryCountService.DeleteAsync(id);
                 if (result)
                     TempData["SuccessMessage"] = NotifiAndAlertsResources.DeletedSuccessfully;
                 else

@@ -93,14 +93,14 @@ namespace BL.Services.Subscription
 
                 var userId = Guid.Parse(registerResult.UserId);
 
-                var clientResult = await _unitOfWork.TableRepository<TbClient>().SaveAsync(client, userId);
+                var clientResult = await _unitOfWork.TableRepository<TbClient>().SaveAsync(client);
 
                 dto.Organization.ClientId = clientResult.Id;
                 var organization = _mapper.MapModel<OrganizationDto, TbOrganization>(dto.Organization);
-                var organizatioResult = await _unitOfWork.TableRepository<TbOrganization>().SaveAsync(organization, userId);
+                var organizatioResult = await _unitOfWork.TableRepository<TbOrganization>().SaveAsync(organization);
 
                 if(organizatioResult.Success)
-                    await _chartOfAccountService.CreateDefaultIFRSAccountsAsync(organizatioResult.Id, userId);
+                    await _chartOfAccountService.CreateDefaultIFRSAccountsAsync(organizatioResult.Id);
 
                 var subscription = new TbSubscription
                 {
@@ -110,7 +110,7 @@ namespace BL.Services.Subscription
                     EndDate = DateTime.Now.AddDays(14),
                     SubscriptionStatus = SubscriptionStatus.FreeTrial,
                 };
-                await _unitOfWork.TableRepository<TbSubscription>().SaveAsync(subscription, userId);
+                await _unitOfWork.TableRepository<TbSubscription>().SaveAsync(subscription);
 
                 await _unitOfWork.CommitAsync();
 
@@ -149,7 +149,7 @@ namespace BL.Services.Subscription
                     foreach (var sub in expiredSubscriptions)
                     {
                         sub.SubscriptionStatus = SubscriptionStatus.Expired;
-                        await _unitOfWork.TableRepository<TbSubscription>().SaveAsync(sub, Guid.Empty);
+                        await _unitOfWork.TableRepository<TbSubscription>().SaveAsync(sub);
                     }
 
                     // here check if the organization has active subscription or not to update the status of it
@@ -159,7 +159,7 @@ namespace BL.Services.Subscription
                     if (activeSubscriptions == 0)
                     {
                         organization.OrganizationStatus = OrganizationStatus.Stopped;
-                        await _unitOfWork.TableRepository<TbOrganization>().SaveAsync(organization, Guid.Empty);
+                        await _unitOfWork.TableRepository<TbOrganization>().SaveAsync(organization);
                     }
                 }
 
