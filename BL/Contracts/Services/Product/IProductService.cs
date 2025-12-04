@@ -17,11 +17,7 @@ namespace BL.Contracts.Services.Product
 {
     public interface IProductService : IBaseService<TbProduct, ProductDto>
     {
-        Task<bool> SaveAsync(ProductDto dto, Guid organizationId);
-        Task<OperationResult> CreateAsync(ProductFormDto dto, Guid organizationId);
-        Task<OperationResult> UpdateAsync(ProductFormDto dto, Guid organizationId);
-        Task<IEnumerable<ProductDto>> GetAllAsync(Guid organizationId);
-
-
+        Task<OperationResult> CreateAsync(ProductFormDto dto);
+        Task<OperationResult> UpdateAsync(ProductFormDto dto);
     }
 }

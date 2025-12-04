@@ -44,12 +44,12 @@ namespace Ui.Areas.Dashboard.Controllers.Warehouse
             {
                 // here chck if he reached the max number of warehouses or not
                 WarehouseTransferFormDto dto = new WarehouseTransferFormDto();
-                dto.Warehouses = await _warehouseService.GetAllAsync(CurrentOrganizationId);
-                dto.Products = await _productService.GetAllAsync(CurrentOrganizationId);
+                dto.Warehouses = await _warehouseService.GetAllAsync();
+                dto.Products = await _productService.GetAllAsync();
 
                 if (id != Guid.Empty && id != null)
                 {
-                    var transferWtihItems = await _warehouseTransferService.GetTransferWithItemsAsync(id.Value, CurrentOrganizationId);
+                    var transferWtihItems = await _warehouseTransferService.GetTransferWithItemsAsync(id.Value);
                     dto.WarehouseTransfer = transferWtihItems.WarehouseTransfer;
                     dto.Items = transferWtihItems.Items;
                 }
@@ -68,8 +68,8 @@ namespace Ui.Areas.Dashboard.Controllers.Warehouse
         {
             if (!ModelState.IsValid)
             {
-                dto.Warehouses = await _warehouseService.GetAllAsync(CurrentOrganizationId);
-                dto.Products = await _productService.GetAllAsync(CurrentOrganizationId);
+                dto.Warehouses = await _warehouseService.GetAllAsync();
+                dto.Products = await _productService.GetAllAsync();
                 TempData["ErrorMessage"] = ValidationResources.ValidationError;
                 return View(nameof(Details), dto);
             }
@@ -79,9 +79,9 @@ namespace Ui.Areas.Dashboard.Controllers.Warehouse
                 var result = new OperationResult();
 
                 if (dto.WarehouseTransfer.Status == TransferStatus.InProgress)
-                    result = await _warehouseTransferService.CreateAsync(dto, CurrentOrganizationId);
+                    result = await _warehouseTransferService.CreateAsync(dto);
                 else
-                    result = await _warehouseTransferService.CreateAndReceiveAsync(dto, CurrentOrganizationId);
+                    result = await _warehouseTransferService.CreateAndReceiveAsync(dto);
 
                 if (result.Success)
                 {
@@ -95,8 +95,8 @@ namespace Ui.Areas.Dashboard.Controllers.Warehouse
             {
                 TempData["ErrorMessage"] = NotifiAndAlertsResources.SaveFailed;
             }
-            dto.Warehouses = await _warehouseService.GetAllAsync(CurrentOrganizationId);
-            dto.Products = await _productService.GetAllAsync(CurrentOrganizationId);
+            dto.Warehouses = await _warehouseService.GetAllAsync();
+            dto.Products = await _productService.GetAllAsync();
             return View(nameof(Details), dto);
         }
 
@@ -108,7 +108,7 @@ namespace Ui.Areas.Dashboard.Controllers.Warehouse
 
             try
             {
-                var result = await _warehouseTransferService.ReceiveAsync(transferId, CurrentOrganizationId);
+                var result = await _warehouseTransferService.ReceiveAsync(transferId);
 
 
                 if (result.Success)

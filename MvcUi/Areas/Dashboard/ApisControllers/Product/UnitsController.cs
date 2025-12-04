@@ -36,7 +36,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Product
             {
 
 
-                var units = await _unitService.GetAllAsync(CurrentOrganizationId);
+                var units = await _unitService.GetAllAsync();
                 if (units == null || !units.Any())
                     return NotFound(new ResponseModel<string>
                     {
@@ -72,7 +72,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Product
                 criteria.PageNumber = criteria.PageNumber < 1 ? 1 : criteria.PageNumber;
                 criteria.PageSize = criteria.PageSize < 1 || criteria.PageSize > 100 ? 10 : criteria.PageSize;
 
-                var result = await _unitService.GetPageAsync(criteria, CurrentOrganizationId);
+                var result = await _unitService.GetPageAsync(criteria);
 
                 if (result == null || !result.Items.Any())
                 {
@@ -113,7 +113,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Product
                         Message = NotifiAndAlertsResources.InvalidInputAlert
                     });
 
-                var success = await _unitService.SaveAsync(dto, CurrentOrganizationId);
+                var success = await _unitService.SaveAsync(dto);
                 if (!success)
                     return BadRequest(new ResponseModel<string>
                     {

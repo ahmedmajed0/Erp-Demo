@@ -42,7 +42,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Warehouse
             {
 
 
-                var warehouses = await _warehouseService.GetAllAsync(CurrentOrganizationId);
+                var warehouses = await _warehouseService.GetAllAsync();
                 if (warehouses == null || !warehouses.Any())
                     return NotFound(new ResponseModel<string>
                     {
@@ -76,7 +76,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Warehouse
                 criteria.PageNumber = criteria.PageNumber < 1 ? 1 : criteria.PageNumber;
                 criteria.PageSize = criteria.PageSize < 1 || criteria.PageSize > 100 ? 10 : criteria.PageSize;
 
-                var result = await _warehouseService.GetPageAsync(criteria, CurrentOrganizationId);
+                var result = await _warehouseService.GetPageAsync(criteria);
 
                 if (result == null || !result.Items.Any())
                 {
@@ -117,7 +117,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Warehouse
                         Message = NotifiAndAlertsResources.InvalidInputAlert
                     });
 
-                var success = await _warehouseService.SaveAsync(dto, CurrentOrganizationId);
+                var success = await _warehouseService.SaveAsync(dto);
                 if (!success)
                     return BadRequest(new ResponseModel<string>
                     {

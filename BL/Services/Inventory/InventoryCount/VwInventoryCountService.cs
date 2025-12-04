@@ -39,7 +39,7 @@ namespace BL.Services.Inventory.InventoryCount
             _dateTimeService = dateTimeService;
         }
 
-        public async Task<PaginatedDataModel<VwInventoryCountDto>> GetPageAsync(InventoryCountSearchDto searchModel, Guid organizationId)
+        public async Task<PaginatedDataModel<VwInventoryCountDto>> GetPageAsync(InventoryCountSearchDto searchModel)
         {
             if (searchModel == null)
                 throw new ArgumentNullException(nameof(searchModel));
@@ -51,7 +51,7 @@ namespace BL.Services.Inventory.InventoryCount
                 throw new ArgumentOutOfRangeException(nameof(searchModel.PageSize), ValidationResources.PageSizeRange);
 
             // Base filter for active entities
-            Expression<Func<VwInventoryCount, bool>> filter = x => x.OrganizationId == organizationId && x.IsDeleted == false;
+            Expression<Func<VwInventoryCount, bool>> filter = x => x.IsDeleted == false;
 
             // Search specifically in ProductName field
 

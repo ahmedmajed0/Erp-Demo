@@ -40,7 +40,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Inventory
                 criteria.PageNumber = criteria.PageNumber < 1 ? 1 : criteria.PageNumber;
                 criteria.PageSize = criteria.PageSize < 1 || criteria.PageSize > 100 ? 10 : criteria.PageSize;
 
-                var result = await _inventoryService.GetPageAsync(criteria, CurrentOrganizationId);
+                var result = await _inventoryService.GetPageAsync(criteria);
 
                 if (result == null || !result.Items.Any())
                 {
@@ -81,7 +81,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Inventory
                         Message = NotifiAndAlertsResources.InvalidInputAlert
                     });
 
-                var success = await _inventoryService.IncreaseQuantityAsync(dto, CurrentOrganizationId);
+                var success = await _inventoryService.IncreaseQuantityAsync(dto);
                 if (!success.Success)
                     return BadRequest(new ResponseModel<string>
                     {
@@ -118,7 +118,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Inventory
                         Message = NotifiAndAlertsResources.InvalidInputAlert
                     });
 
-                var success = await _inventoryService.DecreaseQuantityAsync(dto, CurrentOrganizationId);
+                var success = await _inventoryService.DecreaseQuantityAsync(dto);
                 if (!success.Success)
                     return BadRequest(new ResponseModel<string>
                     {
@@ -198,13 +198,11 @@ namespace Ui.Areas.Dashboard.ApisControllers.Inventory
 
                 var sourceWarehouseInventory = await _inventoryService.FindByWarehouseIdAsync(
                     searchDto.SourceWarehouseId,
-                    searchDto.ProductId,
-                    CurrentOrganizationId);
+                    searchDto.ProductId);
 
                 var destinationWarehouseInventory = await _inventoryService.FindByWarehouseIdAsync(
                     searchDto.DestinationWarehouseId,
-                    searchDto.ProductId,
-                    CurrentOrganizationId);
+                    searchDto.ProductId);
 
                 var dto = new TransferInvenoryQuantityDto
                 {

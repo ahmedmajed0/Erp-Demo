@@ -35,7 +35,7 @@ namespace BL.Services.Product
             _mapper = mapper;
             _logger = logger;
         }
-        public async Task<PaginatedDataModel<VwProductDto>> GetPageAsync(ProductSearchDto searchModel, Guid organizationId)
+        public async Task<PaginatedDataModel<VwProductDto>> GetPageAsync(ProductSearchDto searchModel)
         {
             if (searchModel == null)
                 throw new ArgumentNullException(nameof(searchModel));
@@ -47,7 +47,7 @@ namespace BL.Services.Product
                 throw new ArgumentOutOfRangeException(nameof(searchModel.PageSize), ValidationResources.PageSizeRange);
 
             // Base filter for active entities
-            Expression<Func<VwProduct, bool>> filter = x => x.OrganizationId == organizationId && x.IsDeleted == false;
+            Expression<Func<VwProduct, bool>> filter = x => x.IsDeleted == false;
 
             // Search specifically in ProductName field
             if (!string.IsNullOrWhiteSpace(searchModel.ProductName))
@@ -100,8 +100,7 @@ namespace BL.Services.Product
         }
 
         public async Task<PaginatedDataWithExtras<VwProductDto, ProductTabCounts>> GetPageWithExtrasAsync(
-            ProductSearchDto searchModel,
-            Guid organizationId)
+            ProductSearchDto searchModel)
         {
             if (searchModel == null)
                 throw new ArgumentNullException(nameof(searchModel));
@@ -113,7 +112,7 @@ namespace BL.Services.Product
                 throw new ArgumentOutOfRangeException(nameof(searchModel.PageSize), ValidationResources.PageSizeRange);
 
             // Base filter for active entities (without IsService so we can reuse it for counts)
-            Expression<Func<VwProduct, bool>> baseFilter = x => x.OrganizationId == organizationId && x.IsDeleted == false;
+            Expression<Func<VwProduct, bool>> baseFilter = x =>  x.IsDeleted == false;
 
             // Search specifically in ProductName field
             if (!string.IsNullOrWhiteSpace(searchModel.ProductName))
@@ -179,25 +178,6 @@ namespace BL.Services.Product
                 searchModel.PageSize,
                 extras);
         }
-
-
-        public async Task<IEnumerable<VwProductDto>> GetAllAsync(Guid OrganizationId)
-        {
-            try
-            {
-                if (OrganizationId == Guid.Empty) throw new ArgumentException(ValidationResources.ValueCannotBeNullOrEmpty, nameof(OrganizationId));
-
-                var entities = await _baseRepository.GetAsync(a => a.OrganizationId == OrganizationId);
-                var dtos = _mapper.MapList<VwProduct, VwProductDto>(entities);
-                return dtos;
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex, ErpResources.Products);
-                throw new Exception(string.Format(ValidationResources.SaveEntityError, ErpResources.Products), ex);
-            }
-        }
-
         public async Task<VwProductDto> FindByIdAsync(Guid productId)
         {
             var product = await _baseRepository.FindAsync(p => p.ProductId == productId && p.IsDeleted == false);

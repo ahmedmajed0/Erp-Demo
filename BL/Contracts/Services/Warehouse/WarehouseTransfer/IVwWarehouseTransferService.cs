@@ -13,7 +13,7 @@ namespace BL.Contracts.Services.Warehouse.WarehouseTransfer
 {
     public interface IVwWarehouseTransferService
     {
-        Task<PaginatedDataModel<VwWarehouseTransferDto>> GetPageAsync(TransferSearchDto searchModel, Guid organizationId);
-        Task<IEnumerable<VwWarehouseTransferDto>> GetAllAsync(Guid organizationId);
+        Task<PaginatedDataModel<VwWarehouseTransferDto>> GetPageAsync(TransferSearchDto searchModel);
+        Task<IEnumerable<VwWarehouseTransferDto>> GetAllAsync();
     }
 }

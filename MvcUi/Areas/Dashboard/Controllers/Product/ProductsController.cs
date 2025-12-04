@@ -60,9 +60,9 @@ namespace Ui.Areas.Dashboard.Controllers.Product
             try
             {
                 ProductFormDto dto = new ProductFormDto();
-                dto.Units = await _unitService.GetAllAsync(CurrentOrganizationId);
-                dto.Categories = await _categoriesService.GetAllAsync(CurrentOrganizationId);
-                dto.Warehouses = await _warehouseService.GetAllAsync(CurrentOrganizationId);
+                dto.Units = await _unitService.GetAllAsync();
+                dto.Categories = await _categoriesService.GetAllAsync();
+                dto.Warehouses = await _warehouseService.GetAllAsync();
 
                 if (id == null)
                 {
@@ -81,7 +81,7 @@ namespace Ui.Areas.Dashboard.Controllers.Product
                 }
 
                 dto.Product = await _productService.FindByIdAsync(id ?? Guid.Empty);
-                dto.Inventories = (await _inventoryService.GetAllAsync(id ?? Guid.Empty, CurrentOrganizationId)).ToList();
+                dto.Inventories = (await _inventoryService.GetAllAsync(id ?? Guid.Empty)).ToList();
                 return View(dto);
             }
             catch (Exception ex)
@@ -96,7 +96,7 @@ namespace Ui.Areas.Dashboard.Controllers.Product
             {
                 ProductDetailsDto dto = new ProductDetailsDto();
                 dto.Product = await _vwProductService.FindByIdAsync(id);
-                dto.WarehouseInventories = await _vwWarehouseInventoryService.GetAllAsync(id, CurrentOrganizationId);
+                dto.WarehouseInventories = await _vwWarehouseInventoryService.GetAllAsync(id);
                 //dto.InventoryTransactions = await _vwInventoryTransactionService.GetLast10Async(id, CurrentOrganizationId);
 
                 return View(dto);
@@ -133,9 +133,9 @@ namespace Ui.Areas.Dashboard.Controllers.Product
         {
             if (!ModelState.IsValid)
             {
-                dto.Units = await _unitService.GetAllAsync(CurrentOrganizationId);
-                dto.Categories = await _categoriesService.GetAllAsync(CurrentOrganizationId);
-                dto.Warehouses = await _warehouseService.GetAllAsync(CurrentOrganizationId);
+                dto.Units = await _unitService.GetAllAsync();
+                dto.Categories = await _categoriesService.GetAllAsync();
+                dto.Warehouses = await _warehouseService.GetAllAsync();
 
                 TempData["ErrorMessage"] = ValidationResources.ValidationError;
                 return View(nameof(Details), dto);
@@ -144,8 +144,8 @@ namespace Ui.Areas.Dashboard.Controllers.Product
             try
             {
                 var result = (dto.Product.Id == Guid.Empty) 
-                            ? await _productService.CreateAsync(dto, CurrentOrganizationId) 
-                            : await _productService.UpdateAsync(dto, CurrentOrganizationId);        
+                            ? await _productService.CreateAsync(dto) 
+                            : await _productService.UpdateAsync(dto);        
 
                 if (result.Success)
                 {
@@ -160,9 +160,9 @@ namespace Ui.Areas.Dashboard.Controllers.Product
                 TempData["ErrorMessage"] = NotifiAndAlertsResources.SaveFailed;
             }
 
-            dto.Units = await _unitService.GetAllAsync(CurrentOrganizationId);
-            dto.Categories = await _categoriesService.GetAllAsync(CurrentOrganizationId);
-            dto.Warehouses = await _warehouseService.GetAllAsync(CurrentOrganizationId);
+            dto.Units = await _unitService.GetAllAsync();
+            dto.Categories = await _categoriesService.GetAllAsync();
+            dto.Warehouses = await _warehouseService.GetAllAsync();
 
             return View(nameof(Details), dto);
         }

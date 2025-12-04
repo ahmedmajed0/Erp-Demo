@@ -15,11 +15,11 @@ namespace BL.Contracts.Services.Warehouse.WarehouseTransfer
 {
     public interface IWarehouseTransferService : IBaseService<TbWarehouseTransfer, WarehouseTransferDto>
     {
-        Task<OperationResult> CreateAsync(WarehouseTransferFormDto dto, Guid organizationId);
-        Task<OperationResult> ReceiveAsync(Guid transferId, Guid organizationId);
-        Task<OperationResult> CreateAndReceiveAsync(WarehouseTransferFormDto dto, Guid organizationId);
+        Task<OperationResult> CreateAsync(WarehouseTransferFormDto dto);
+        Task<OperationResult> ReceiveAsync(Guid transferId);
+        Task<OperationResult> CreateAndReceiveAsync(WarehouseTransferFormDto dto);
 
         // Custom
-        Task<TransferWithItemsDto> GetTransferWithItemsAsync(Guid transferId,  Guid organizationId);
+        Task<TransferWithItemsDto> GetTransferWithItemsAsync(Guid transferId);
     }
 }

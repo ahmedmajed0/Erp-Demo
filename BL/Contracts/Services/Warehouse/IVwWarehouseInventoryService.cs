@@ -12,6 +12,6 @@ namespace BL.Contracts.Services.Warehouse
 {
     public interface IVwWarehouseInventoryService
     {
-        Task<IEnumerable<VwWarehouseInventoryDto>> GetAllAsync(Guid productId, Guid OrganizationId);
+        Task<IEnumerable<VwWarehouseInventoryDto>> GetAllAsync(Guid productId);
     }
 }

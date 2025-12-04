@@ -49,7 +49,7 @@ namespace Ui.Areas.Dashboard.Controllers.Inventory.InventoryCount
             try
             {
                 InventoryCountFormDto dto = new InventoryCountFormDto();
-                dto = await _inventoryCountService.FindWithDetailsByIdAsyn(id, CurrentOrganizationId);
+                dto = await _inventoryCountService.FindWithDetailsByIdAsyn(id);
                 return View(dto);
             }
             catch (Exception ex)
@@ -87,8 +87,8 @@ namespace Ui.Areas.Dashboard.Controllers.Inventory.InventoryCount
             if (!ModelState.IsValid)
             {
                 // Repopulate lookup data before returning the view
-                dto.Warehouses = await _warehouseService.GetAllAsync(CurrentOrganizationId);
-                dto.Accounts = await _chartOfAccountService.GetAllAsync(CurrentOrganizationId);
+                dto.Warehouses = await _warehouseService.GetAllAsync();
+                dto.Accounts = await _chartOfAccountService.GetAllAsync();
                 
                 TempData["ErrorMessage"] = ValidationResources.ValidationError;
                 return View(nameof(Details), dto);
@@ -96,7 +96,7 @@ namespace Ui.Areas.Dashboard.Controllers.Inventory.InventoryCount
 
             try
             {
-                var result = await _inventoryCountService.InventoryCountHandlerAsync(dto, CurrentOrganizationId, GuidUserId, submitAction);
+                var result = await _inventoryCountService.InventoryCountHandlerAsync(dto, GuidUserId, submitAction);
                 if (result.Success)
                 {
                     TempData["SuccessMessage"] = NotifiAndAlertsResources.SavedSuccessfully;
@@ -111,8 +111,8 @@ namespace Ui.Areas.Dashboard.Controllers.Inventory.InventoryCount
             }
 
             // If we reach here, something failed; repopulate lookup data before redisplaying form
-            dto.Warehouses = await _warehouseService.GetAllAsync(CurrentOrganizationId);
-            dto.Accounts = await _chartOfAccountService.GetAllAsync(CurrentOrganizationId);
+            dto.Warehouses = await _warehouseService.GetAllAsync();
+            dto.Accounts = await _chartOfAccountService.GetAllAsync();
             
             return View(nameof(Details), dto);
         }

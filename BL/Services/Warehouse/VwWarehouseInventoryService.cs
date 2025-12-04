@@ -34,13 +34,11 @@ namespace BL.Services.Warehouse
             _logger = logger;
         }
 
-        public async Task<IEnumerable<VwWarehouseInventoryDto>> GetAllAsync(Guid productId, Guid OrganizationId)
+        public async Task<IEnumerable<VwWarehouseInventoryDto>> GetAllAsync(Guid productId)
         {
             try
             {
-                if (OrganizationId == Guid.Empty) throw new ArgumentException(ValidationResources.ValueCannotBeNullOrEmpty, nameof(OrganizationId));
-
-                var entities = await _baseRepository.GetAsync(a => a.OrganizationId == OrganizationId && a.ProductId == productId);
+                var entities = await _baseRepository.GetAsync(a =>  a.ProductId == productId);
                 var dtos = _mapper.MapList<VwWarehouseInventory, VwWarehouseInventoryDto>(entities);
                 return dtos;
             }

@@ -39,7 +39,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Tax
                 criteria.PageNumber = criteria.PageNumber < 1 ? 1 : criteria.PageNumber;
                 criteria.PageSize = criteria.PageSize < 1 || criteria.PageSize > 100 ? 10 : criteria.PageSize;
 
-                var result = await _taxService.GetPageAsync(criteria, CurrentOrganizationId);
+                var result = await _taxService.GetPageAsync(criteria);
 
                 if (result == null || !result.Items.Any())
                 {
@@ -80,7 +80,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Tax
                         Message = NotifiAndAlertsResources.InvalidInputAlert
                     });
 
-                var success = await _taxService.SaveAsync(dto, CurrentOrganizationId);
+                var success = await _taxService.SaveAsync(dto);
                 if (!success)
                     return BadRequest(new ResponseModel<string>
                     {

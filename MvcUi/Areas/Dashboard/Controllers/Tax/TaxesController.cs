@@ -71,7 +71,7 @@ namespace Ui.Areas.Dashboard.Controllers.Tax
 
             try
             {
-                var result = await _taxService.SaveAsync(dto, CurrentOrganizationId);
+                var result = await _taxService.SaveAsync(dto);
                 if (result)
                 {
                     TempData["SuccessMessage"] = NotifiAndAlertsResources.SavedSuccessfully;

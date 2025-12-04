@@ -44,7 +44,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Inventory.InventoryCount
                 criteria.PageNumber = criteria.PageNumber < 1 ? 1 : criteria.PageNumber;
                 criteria.PageSize = criteria.PageSize < 1 || criteria.PageSize > 100 ? 10 : criteria.PageSize;
 
-                var result = await _vwInventoryCountService.GetPageAsync(criteria, CurrentOrganizationId);
+                var result = await _vwInventoryCountService.GetPageAsync(criteria);
 
                 if (result == null || !result.Items.Any())
                 {

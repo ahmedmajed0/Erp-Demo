@@ -43,7 +43,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Warehouse.WarehouseTransfer
             {
 
 
-                var transfers = await _vwWarehouseTransferService.GetAllAsync(CurrentOrganizationId);
+                var transfers = await _vwWarehouseTransferService.GetAllAsync();
                 if (transfers == null || !transfers.Any())
                     return NotFound(new ResponseModel<string>
                     {
@@ -77,7 +77,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Warehouse.WarehouseTransfer
                 criteria.PageNumber = criteria.PageNumber < 1 ? 1 : criteria.PageNumber;
                 criteria.PageSize = criteria.PageSize < 1 || criteria.PageSize > 100 ? 10 : criteria.PageSize;
 
-                var result = await _vwWarehouseTransferService.GetPageAsync(criteria, CurrentOrganizationId);
+                var result = await _vwWarehouseTransferService.GetPageAsync(criteria);
 
                 if (result == null || !result.Items.Any())
                 {
@@ -117,7 +117,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Warehouse.WarehouseTransfer
                         Message = NotifiAndAlertsResources.InvalidInputAlert
                     });
 
-                var result = await _warehouseTransferService.ReceiveAsync(id,CurrentOrganizationId);
+                var result = await _warehouseTransferService.ReceiveAsync(id);
                 if (!result.Success)
                     return BadRequest(new ResponseModel<string>
                     {

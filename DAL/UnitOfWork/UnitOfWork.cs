@@ -32,7 +32,7 @@ namespace DAL.UnitOfWork
             var type = typeof(T);
             if (!_repositories.TryGetValue(type, out var repo))
             {
-                repo = new Repository<T>(_context, _logger);
+                repo = new Repository<T>(_context, _requestContext, _logger);
                 _repositories[type] = repo;
             }
             return (IRepository<T>)repo;

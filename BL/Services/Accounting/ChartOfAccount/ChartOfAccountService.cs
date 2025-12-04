@@ -44,27 +44,6 @@ namespace BL.Services.Accounting.ChartOfAccount
             _vwChartOfAccountService = vwChartOfAccountService;
         }
 
-
-        public async Task<bool> SaveAsync(ChartOfAccountDto dto, Guid organizationId)
-        {
-            // Validate input
-            if (dto == null) throw new ArgumentNullException(nameof(dto));
-            if (organizationId == Guid.Empty) throw new ArgumentException(ErpResources.OrganizationNotFound, nameof(organizationId));
-
-            try
-            {
-                dto.OrganizationId = organizationId;
-                var entity = _mapper.MapModel<ChartOfAccountDto, TbChartOfAccount>(dto);
-                var result = await _baseRepository.SaveAsync(entity);
-                return result.Success;
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex, ErpResources.ChartOfAccounts);
-                throw new Exception(string.Format(ValidationResources.SaveEntityError, ErpResources.ChartOfAccounts), ex);
-            }
-        }
-
         public async Task<bool> ArchieveAsync(Guid accountId)
         {
             // Validate input
@@ -82,13 +61,12 @@ namespace BL.Services.Accounting.ChartOfAccount
                 throw new Exception(string.Format(ValidationResources.SaveEntityError, ErpResources.ChartOfAccounts), ex);
             }
         }
-        public async Task<IEnumerable<ChartOfAccountDto>> GetAllAsync(Guid organizationId)
+
+        public new async Task<IEnumerable<ChartOfAccountDto>> GetAllAsync()
         {
-            // Validate input
-            if (organizationId == Guid.Empty) throw new ArgumentException(ErpResources.OrganizationNotFound, nameof(organizationId));
             try
             {
-                var entities = (await _baseRepository.GetAsync(x => x.OrganizationId == organizationId && x.AccountStatus == AccountStatus.Active)).OrderBy(a => a.CreatedDateUtc);
+                var entities = (await _baseRepository.GetAsync(x =>  x.AccountStatus == AccountStatus.Active)).OrderBy(a => a.CreatedDateUtc);
                 return _mapper.MapList<TbChartOfAccount, ChartOfAccountDto>(entities);
             }
             catch (Exception ex)
@@ -98,13 +76,11 @@ namespace BL.Services.Accounting.ChartOfAccount
             }
         }
 
-        public async Task<IEnumerable<ChartOfAccountDto>> GetArchiveHistoryAsync(Guid organizationId)
+        public async Task<IEnumerable<ChartOfAccountDto>> GetArchiveHistoryAsync()
         {
-            // Validate input
-            if (organizationId == Guid.Empty) throw new ArgumentException(ErpResources.OrganizationNotFound, nameof(organizationId));
             try
             {
-                var entities = (await _baseRepository.GetAsync(x => x.OrganizationId == organizationId && x.AccountStatus == AccountStatus.Archived)).OrderBy(a => a.CreatedDateUtc);
+                var entities = (await _baseRepository.GetAsync(x => x.AccountStatus == AccountStatus.Archived)).OrderBy(a => a.CreatedDateUtc);
                 return _mapper.MapList<TbChartOfAccount, ChartOfAccountDto>(entities);
             }
             catch (Exception ex)
@@ -114,13 +90,11 @@ namespace BL.Services.Accounting.ChartOfAccount
             }
         }
 
-        public async Task<IEnumerable<ChartOfAccountDto>> SearchAsync(ChartOfAccountSearchDto searchDto, Guid organizationId)
+        public async Task<IEnumerable<ChartOfAccountDto>> SearchAsync(ChartOfAccountSearchDto searchDto)
         {
-            // Validate input
-            if (organizationId == Guid.Empty) throw new ArgumentException(ErpResources.OrganizationNotFound, nameof(organizationId));
             try
             {
-                var entities = (await _baseRepository.GetAsync(x => x.OrganizationId == organizationId && x.AccountStatus == AccountStatus.Active && 
+                var entities = (await _baseRepository.GetAsync(x =>  x.AccountStatus == AccountStatus.Active && 
                 (x.NameAr != null && x.NameAr.ToLower().Contains(searchDto.AccountName) || x.NameEn != null && x.NameEn.ToLower().Contains(searchDto.AccountName) ||
                 x.Code != null && x.Code.ToLower().Contains(searchDto.Code) ||
                 x.AccountCategory != null && x.AccountCategory == searchDto.AccountCategory ||
@@ -136,15 +110,14 @@ namespace BL.Services.Accounting.ChartOfAccount
         }
 
         // New method to generate next account code
-        public async Task<string> GetNextAccountCodeAsync(Guid? parentId, Guid organizationId)
+        public async Task<string> GetNextAccountCodeAsync(Guid? parentId)
         {
             try
             {
                 if (parentId == null || parentId == Guid.Empty)
                 {
                     // For root accounts, find the highest code and add 1
-                    var rootAccounts = await _baseRepository.GetAsync(x =>
-                        x.OrganizationId == organizationId && x.ParentId == null);
+                    var rootAccounts = await _baseRepository.GetAsync(x => x.ParentId == null);
 
                     if (!rootAccounts.Any())
                         return "1"; // First root account
@@ -165,8 +138,7 @@ namespace BL.Services.Accounting.ChartOfAccount
                         throw new ArgumentException("Parent account not found");
 
                     // Get all children of this parent
-                    var childAccounts = await _baseRepository.GetAsync(x =>
-                        x.OrganizationId == organizationId && x.ParentId == parentId);
+                    var childAccounts = await _baseRepository.GetAsync(x => x.ParentId == parentId);
 
                     string parentCode = parentAccount.Code;
 
@@ -211,9 +183,9 @@ namespace BL.Services.Accounting.ChartOfAccount
         }
 
 
-        public async Task<byte[]> ExportAccountsToExcelAsync(Guid orgainzationId)
+        public async Task<byte[]> ExportAccountsToExcelAsync()
         {
-            var data = await _vwChartOfAccountService.GetAllAsync(orgainzationId);
+            var data = await _vwChartOfAccountService.GetAllAsync();
 
             using (var workbook = new XLWorkbook())
             {

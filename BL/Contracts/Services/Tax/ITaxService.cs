@@ -15,8 +15,6 @@ namespace BL.Contracts.Services.Tax
 {
     public interface ITaxService : IBaseService<TbTax, TaxDto>
     {
-        Task<bool> SaveAsync(TaxDto dto, Guid organizationId);
-        Task<PaginatedDataModel<TaxDto>> GetPageAsync(BaseSearchCriteriaModel criteriaModel, Guid organizationId);
-        Task<IEnumerable<TaxDto>> GetAllAsync(Guid OrganizationId);
+        Task<PaginatedDataModel<TaxDto>> GetPageAsync(BaseSearchCriteriaModel criteriaModel);
     }
 }

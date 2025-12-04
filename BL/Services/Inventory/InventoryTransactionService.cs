@@ -40,62 +40,7 @@ namespace BL.Services.Inventory
             _baseRepository = baseRepository;
         }
 
-
-        public async Task<bool> SaveAsync(InventoryTransactionDto dto, Guid organizationId)
-        {
-            // Validate input
-            if (dto == null) throw new ArgumentNullException(nameof(dto));
-
-            try
-            {
-                var entity = _mapper.MapModel<InventoryTransactionDto, TbInventoryTransaction>(dto);
-                var result = await _baseRepository.SaveAsync(entity);
-                return result.Success;
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex, ErpResources.Inventories);
-                throw new Exception(string.Format(ValidationResources.SaveEntityError, ErpResources.Inventories), ex);
-            }
-        }
-
-        public async Task<bool> CreateAsync(InventoryTransactionDto dto, Guid organizationId)
-        {
-            // Validate input
-            if (dto == null) throw new ArgumentNullException(nameof(dto));
-
-            try
-            {
-                var entity = _mapper.MapModel<InventoryTransactionDto, TbInventoryTransaction>(dto);
-                var result = await _baseRepository.CreateAsync(entity);
-                return result.Success;
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex, ErpResources.InventoryMovement);
-                throw new Exception(string.Format(ValidationResources.SaveEntityError, ErpResources.InventoryMovement), ex);
-            }
-        }
-
-        public async Task<bool> UpdateAsync(InventoryTransactionDto dto, Guid organizationId)
-        {
-            // Validate input
-            if (dto == null) throw new ArgumentNullException(nameof(dto));
-
-            try
-            {
-                var entity = _mapper.MapModel<InventoryTransactionDto, TbInventoryTransaction>(dto);
-                var result = await _baseRepository.UpdateAsync(entity);
-                return result.Success;
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex, ErpResources.InventoryMovement);
-                throw new Exception(string.Format(ValidationResources.SaveEntityError, ErpResources.InventoryMovement), ex);
-            }
-        }
-
-        public async Task<PaginatedDataModel<InventoryTransactionDto>> GetPageAsync(BaseSearchCriteriaModel criteriaModel, Guid organizationId)
+        public async Task<PaginatedDataModel<InventoryTransactionDto>> GetPageAsync(BaseSearchCriteriaModel criteriaModel)
         {
             if (criteriaModel == null)
                 throw new ArgumentNullException(nameof(criteriaModel));

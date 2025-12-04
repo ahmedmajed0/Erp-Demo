@@ -26,7 +26,7 @@ namespace Ui.Areas.Dashboard.Controllers.Accounting.ChartOfAccount
         {
             try
             {
-                var chartOfAccounts = await _chartOfAccountService.GetAllAsync(CurrentOrganizationId);
+                var chartOfAccounts = await _chartOfAccountService.GetAllAsync();
                 return View(chartOfAccounts);
             }
             catch (Exception ex)
@@ -39,7 +39,7 @@ namespace Ui.Areas.Dashboard.Controllers.Accounting.ChartOfAccount
         {
             try
             {
-                var chartOfAccounts = await  _chartOfAccountService.GetArchiveHistoryAsync(CurrentOrganizationId);
+                var chartOfAccounts = await  _chartOfAccountService.GetArchiveHistoryAsync();
                 return View(chartOfAccounts);
             }
             catch (Exception ex)
@@ -52,7 +52,7 @@ namespace Ui.Areas.Dashboard.Controllers.Accounting.ChartOfAccount
             try
             {
                 ChartOfAccountFormDto dto = new ChartOfAccountFormDto();
-                dto.AllAccounts = await _chartOfAccountService.GetAllAsync(CurrentOrganizationId);
+                dto.AllAccounts = await _chartOfAccountService.GetAllAsync();
                 if (id == null)
                     return View(dto);
 
@@ -71,7 +71,7 @@ namespace Ui.Areas.Dashboard.Controllers.Accounting.ChartOfAccount
         {
             if (!ModelState.IsValid)
             {
-                dto.AllAccounts = await _chartOfAccountService.GetAllAsync(CurrentOrganizationId);
+                dto.AllAccounts = await _chartOfAccountService.GetAllAsync();
                 TempData["ErrorMessage"] = ValidationResources.ValidationError;
                 return View(nameof(Details), dto);
             }
@@ -82,7 +82,7 @@ namespace Ui.Areas.Dashboard.Controllers.Accounting.ChartOfAccount
                 {
                     dto.Account.ParentId = null; // Ensure ParentId is null if not set
                 }
-                var result = await _chartOfAccountService.SaveAsync(dto.Account, CurrentOrganizationId);
+                var result = await _chartOfAccountService.SaveAsync(dto.Account);
                 if (result)
                 {
                     TempData["SuccessMessage"] = NotifiAndAlertsResources.SavedSuccessfully;
@@ -95,7 +95,7 @@ namespace Ui.Areas.Dashboard.Controllers.Accounting.ChartOfAccount
             {
                 TempData["ErrorMessage"] = NotifiAndAlertsResources.SaveFailed;
             }
-            dto.AllAccounts = await _chartOfAccountService.GetAllAsync(CurrentOrganizationId);
+            dto.AllAccounts = await _chartOfAccountService.GetAllAsync();
             return View(nameof(Details), dto);
         }
 

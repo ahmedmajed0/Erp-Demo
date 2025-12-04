@@ -15,8 +15,8 @@ namespace BL.Contracts.Services.Inventory
 {
     public interface IVwInventoryTransactionService
     {
-        Task<PaginatedDataModel<VwInventoryTransactionDto>> GetPageAsync(InventorySearchDto searchModel, Guid organizationId);
-        Task<IEnumerable<VwInventoryTransactionDto>> GetLast10Async(Guid productId, Guid organizationId);
+        Task<PaginatedDataModel<VwInventoryTransactionDto>> GetPageAsync(InventorySearchDto searchModel);
+        Task<IEnumerable<VwInventoryTransactionDto>> GetLast10Async(Guid productId);
         Task<IEnumerable<VwInventoryTransactionDto>> GetAllAsync(Guid productId);
         Task<VwInventoryTransactionDto> FindByIdAsync(Guid productId);
     }

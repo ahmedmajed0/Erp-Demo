@@ -50,26 +50,7 @@ namespace BL.Services.Category
         }
 
 
-        public async Task<bool> SaveAsync(CategoryDto dto, Guid organizationId)
-        {
-            // Validate input
-            if (dto == null) throw new ArgumentNullException(nameof(dto));
-
-            try
-            {
-                dto.OrganizationId = organizationId;
-                var entity = _mapper.MapModel<CategoryDto, TbCategory>(dto);
-                var result = await _baseRepository.SaveAsync(entity);
-                return result.Success;
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex, GeneralResources.Categories);
-                throw new Exception(string.Format(ValidationResources.SaveEntityError, GeneralResources.Categories), ex);
-            }
-        }
-
-        public async Task<PaginatedDataModel<CategoryDto>> GetPageAsync(BaseSearchCriteriaModel criteriaModel, Guid organizationId)
+        public async Task<PaginatedDataModel<CategoryDto>> GetPageAsync(BaseSearchCriteriaModel criteriaModel)
         {
             if (criteriaModel == null)
                 throw new ArgumentNullException(nameof(criteriaModel));
@@ -81,13 +62,13 @@ namespace BL.Services.Category
                 throw new ArgumentOutOfRangeException(nameof(criteriaModel.PageSize), ValidationResources.PageSizeRange);
 
             // Base filter for active entities
-            Expression<Func<TbCategory, bool>> filter = x => x.OrganizationId == organizationId  && x.IsDeleted == false;
+            Expression<Func<TbCategory, bool>> filter = x => x.IsDeleted == false;
 
             // Apply search term if provided
             if (!string.IsNullOrWhiteSpace(criteriaModel.SearchTerm))
             {
                 string searchTerm = criteriaModel.SearchTerm.Trim().ToLower();
-                filter = x => x.OrganizationId == organizationId && x.IsDeleted == false &&  (x.TitleAr != null && x.TitleAr.ToLower().Contains(searchTerm) ||
+                filter = x =>  x.IsDeleted == false &&  (x.TitleAr != null && x.TitleAr.ToLower().Contains(searchTerm) ||
                               x.TitleEn != null && x.TitleEn.ToLower().Contains(searchTerm));
             }
 
@@ -104,22 +85,6 @@ namespace BL.Services.Category
                 categories.TotalRecords,
                 criteriaModel.PageNumber,
                 criteriaModel.PageSize);
-        }
-        public async Task<IEnumerable<CategoryDto>> GetAllAsync(Guid organizationId)
-        {
-            try
-            {
-                if (organizationId == Guid.Empty) throw new ArgumentException(ValidationResources.ValueCannotBeNullOrEmpty, nameof(organizationId));
-
-                var entities = await _baseRepository.GetAsync(a => a.OrganizationId == organizationId);
-                var dtos = _mapper.MapList<TbCategory, CategoryDto>(entities);
-                return dtos;
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex, GeneralResources.Categories);
-                throw new Exception(string.Format(ValidationResources.SaveEntityError, GeneralResources.Categories), ex);
-            }
         }
     }
 }

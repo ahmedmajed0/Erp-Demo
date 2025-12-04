@@ -33,7 +33,7 @@ namespace Ui.Areas.Dashboard.Controllers.Warehouse
         {
             try
             {
-                var chartOfAccounts = await _warehouseService.GetAllAsync(CurrentOrganizationId);
+                var chartOfAccounts = await _warehouseService.GetAllAsync();
                 return View(chartOfAccounts);
             }
             catch (Exception ex)
@@ -48,7 +48,7 @@ namespace Ui.Areas.Dashboard.Controllers.Warehouse
             {
                 // here chck if he reached the max number of warehouses or not
                 WarehouseFormDto dto = new WarehouseFormDto();
-                dto.AllAccounts = await _chartOfAccountService.GetAllAsync(CurrentOrganizationId);
+                dto.AllAccounts = await _chartOfAccountService.GetAllAsync();
                 if (id == null)
                     return View(dto);
 
@@ -67,7 +67,7 @@ namespace Ui.Areas.Dashboard.Controllers.Warehouse
         {
             if (!ModelState.IsValid)
             {
-                dto.AllAccounts = await _chartOfAccountService.GetAllAsync(CurrentOrganizationId);
+                dto.AllAccounts = await _chartOfAccountService.GetAllAsync();
                 TempData["ErrorMessage"] = ValidationResources.ValidationError;
                 return View(nameof(Details), dto);
             }
@@ -81,7 +81,7 @@ namespace Ui.Areas.Dashboard.Controllers.Warehouse
                     return Redirect("~/Dashboard/Warehouses/Index");
                 }
 
-                var result = await _warehouseService.SaveAsync(dto.Warehouse, CurrentOrganizationId);
+                var result = await _warehouseService.SaveAsync(dto.Warehouse);
                 if (result)
                 {
                     TempData["SuccessMessage"] = NotifiAndAlertsResources.SavedSuccessfully;
@@ -94,7 +94,7 @@ namespace Ui.Areas.Dashboard.Controllers.Warehouse
             {
                 TempData["ErrorMessage"] = NotifiAndAlertsResources.SaveFailed;
             }
-            dto.AllAccounts = await _chartOfAccountService.GetAllAsync(CurrentOrganizationId);
+            dto.AllAccounts = await _chartOfAccountService.GetAllAsync();
             return View(nameof(Details), dto);
         }
     }

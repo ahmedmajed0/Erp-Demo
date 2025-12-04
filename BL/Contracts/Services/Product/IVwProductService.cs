@@ -12,13 +12,10 @@ namespace BL.Contracts.Services.Product
 {
     public interface IVwProductService
     {
-        Task<PaginatedDataModel<VwProductDto>> GetPageAsync(ProductSearchDto searchModel, Guid organizationId);
+        Task<PaginatedDataModel<VwProductDto>> GetPageAsync(ProductSearchDto searchModel);
 
         Task<PaginatedDataWithExtras<VwProductDto, ProductTabCounts>> GetPageWithExtrasAsync(
-            ProductSearchDto searchModel,
-            Guid organizationId);
-
-        Task<IEnumerable<VwProductDto>> GetAllAsync(Guid organizationId);
+            ProductSearchDto searchModel);
         Task<VwProductDto> FindByIdAsync(Guid productId);
     }
 }

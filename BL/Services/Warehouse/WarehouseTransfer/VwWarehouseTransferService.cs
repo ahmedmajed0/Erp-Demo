@@ -43,7 +43,7 @@ namespace BL.Services.Warehouse.WarehouseTransfer
             _mapper = mapper;
             _logger = logger;
         }
-        public async Task<PaginatedDataModel<VwWarehouseTransferDto>> GetPageAsync(TransferSearchDto searchModel, Guid organizationId)
+        public async Task<PaginatedDataModel<VwWarehouseTransferDto>> GetPageAsync(TransferSearchDto searchModel)
         {
             if (searchModel == null)
                 throw new ArgumentNullException(nameof(searchModel));
@@ -55,7 +55,7 @@ namespace BL.Services.Warehouse.WarehouseTransfer
                 throw new ArgumentOutOfRangeException(nameof(searchModel.PageSize), ValidationResources.PageSizeRange);
 
             // Base filter for active entities
-            Expression<Func<VwWarehouseTransfer, bool>> filter = x => x.OrganizationId == organizationId && x.IsDeleted == false;
+            Expression<Func<VwWarehouseTransfer, bool>> filter = x => x.IsDeleted == false;
 
             // Search specifically in ProductName field
             if (!string.IsNullOrWhiteSpace(searchModel.SearchTerm))
@@ -128,13 +128,11 @@ namespace BL.Services.Warehouse.WarehouseTransfer
         }
 
 
-        public async Task<IEnumerable<VwWarehouseTransferDto>> GetAllAsync(Guid OrganizationId)
+        public async Task<IEnumerable<VwWarehouseTransferDto>> GetAllAsync()
         {
             try
             {
-                if (OrganizationId == Guid.Empty) throw new ArgumentException(ValidationResources.ValueCannotBeNullOrEmpty, nameof(OrganizationId));
-
-                var entities = await _baseRepository.GetAsync(a => a.OrganizationId == OrganizationId && a.IsDeleted == false);
+                var entities = await _baseRepository.GetAsync(a => a.IsDeleted == false);
                 var dtos = _mapper.MapList<VwWarehouseTransfer, VwWarehouseTransferDto>(entities);
                 return dtos;
             }

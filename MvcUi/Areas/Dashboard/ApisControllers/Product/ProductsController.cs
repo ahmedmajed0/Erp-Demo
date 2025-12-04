@@ -43,7 +43,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Product
             {
 
 
-                var units = await _vwInventoryProductService.GetAllByWarehouseIdAsync(warehouseId, CurrentOrganizationId);
+                var units = await _vwInventoryProductService.GetAllByWarehouseIdAsync(warehouseId);
                 if (units == null || !units.Any())
                     return NotFound(new ResponseModel<string>
                     {
@@ -74,7 +74,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Product
                 criteria.PageNumber = criteria.PageNumber < 1 ? 1 : criteria.PageNumber;
                 criteria.PageSize = criteria.PageSize < 1 || criteria.PageSize > 100 ? 10 : criteria.PageSize;
 
-                var result = await _vwProductService.GetPageWithExtrasAsync(criteria, CurrentOrganizationId);
+                var result = await _vwProductService.GetPageWithExtrasAsync(criteria);
                 return Ok(result);
             }
             catch (Exception ex)

@@ -36,7 +36,7 @@ namespace BL.Services.Inventory
             _mapper = mapper;
             _logger = logger;
         }
-        public async Task<PaginatedDataModel<VwInventoryTransactionDto>> GetPageAsync(InventorySearchDto searchModel, Guid organizationId)
+        public async Task<PaginatedDataModel<VwInventoryTransactionDto>> GetPageAsync(InventorySearchDto searchModel)
         {
             if (searchModel == null)
                 throw new ArgumentNullException(nameof(searchModel));
@@ -48,7 +48,7 @@ namespace BL.Services.Inventory
                 throw new ArgumentOutOfRangeException(nameof(searchModel.PageSize), ValidationResources.PageSizeRange);
 
             // Base filter for active entities
-            Expression<Func<VwInventoryTransaction, bool>> filter = x => x.OrganizationId == organizationId &&  x.IsDeleted == false;
+            Expression<Func<VwInventoryTransaction, bool>> filter = x => x.IsDeleted == false;
 
             // Search specifically in ProductName field
 
@@ -120,7 +120,7 @@ namespace BL.Services.Inventory
                 searchModel.PageSize);
         }
 
-        public async Task<IEnumerable<VwInventoryTransactionDto>> GetLast10Async(Guid productId, Guid organizationId)
+        public async Task<IEnumerable<VwInventoryTransactionDto>> GetLast10Async(Guid productId)
         {
             BaseSearchCriteriaModel searchModel = new BaseSearchCriteriaModel();
 

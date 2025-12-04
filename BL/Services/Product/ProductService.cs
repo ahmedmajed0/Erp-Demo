@@ -45,27 +45,7 @@ namespace BL.Services.Product
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<bool> SaveAsync(ProductDto dto, Guid organizationId)
-        {
-            // Validate input
-            if (dto == null) throw new ArgumentNullException(nameof(dto));
-
-            try
-            {
-
-                dto.OrganizationId = organizationId;
-                var entity = _mapper.MapModel<ProductDto, TbProduct>(dto);
-                var result = await _unitOfWork.TableRepository<TbProduct>().SaveAsync(entity);
-                return result.Success;
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex, ErpResources.Product);
-                throw new Exception(string.Format(ValidationResources.SaveEntityError, ErpResources.Product), ex);
-            }
-        }
-
-        public async Task<OperationResult> CreateAsync(ProductFormDto dto, Guid organizationId)
+        public async Task<OperationResult> CreateAsync(ProductFormDto dto)
         {
             // Validate input
             if (dto == null) throw new ArgumentNullException(nameof(dto));
@@ -73,7 +53,6 @@ namespace BL.Services.Product
             try
             {
                 await _unitOfWork.BeginTransactionAsync();
-                dto.Product.OrganizationId = organizationId;
 
                 var productEntity = _mapper.MapModel<ProductDto, TbProduct>(dto.Product);
                 var productResult = await _unitOfWork.TableRepository<TbProduct>().CreateAsync(productEntity);
@@ -81,7 +60,6 @@ namespace BL.Services.Product
                 foreach (var inventory in dto.Inventories)
                 {
                     inventory.ProductId = productResult.Id;
-                    inventory.OrganizationId = organizationId;
                     inventory.AvailableQuantity = inventory.OpeningBalance;
                 }
 
@@ -122,7 +100,7 @@ namespace BL.Services.Product
         }
 
 
-        public async Task<OperationResult> UpdateAsync(ProductFormDto dto, Guid organizationId)
+        public async Task<OperationResult> UpdateAsync(ProductFormDto dto)
         {
             // Validate input
             if (dto == null) throw new ArgumentNullException(nameof(dto));
@@ -152,7 +130,6 @@ namespace BL.Services.Product
                     if (inventoryToUpdate == null)
                     {
                         inventory.ProductId = productResult.Id;
-                        inventory.OrganizationId = organizationId;
                         var inventoryEntity = _mapper.MapModel<InventoryDto, TbInventory>(inventory);
 
                         await _unitOfWork.TableRepository<TbInventory>().CreateAsync(inventoryEntity);
@@ -181,24 +158,6 @@ namespace BL.Services.Product
                 _unitOfWork.Rollback();
                 _logger.Error(ex, ErpResources.Product);
                 throw new Exception(string.Format(ValidationResources.SaveEntityError, ErpResources.Product), ex);
-            }
-        }
-
-
-        public async Task<IEnumerable<ProductDto>> GetAllAsync(Guid organizationId)
-        {
-            try
-            {
-                if (organizationId == Guid.Empty) throw new ArgumentException(ValidationResources.ValueCannotBeNullOrEmpty, nameof(organizationId));
-
-                var entities = await _unitOfWork.TableRepository<TbProduct>().GetAsync(a => a.OrganizationId == organizationId);
-                var dtos = _mapper.MapList<TbProduct, ProductDto>(entities);
-                return dtos;
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex, ErpResources.Products);
-                throw new Exception(string.Format(ValidationResources.GetAllError, ErpResources.Products), ex);
             }
         }
     }

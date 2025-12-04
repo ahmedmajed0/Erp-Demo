@@ -12,6 +12,6 @@ namespace BL.Contracts.Services.Accounting.ChartOfAccount
 {
     public interface IVwChartOfAccountService 
     {
-        Task<IEnumerable<VwChartOfAccountDto>> GetAllAsync(Guid organizationId);
+        Task<IEnumerable<VwChartOfAccountDto>> GetAllAsync();
     }
 }

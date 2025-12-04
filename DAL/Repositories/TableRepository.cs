@@ -4,6 +4,7 @@ using DAL.Contracts.Sass.Context;
 using DAL.Exceptions;
 using DAL.Models;
 using DAL.ResultModels;
+using Domains.Contracts;
 using Domains.Entities;
 using Domains.Entities.Base;
 using Microsoft.EntityFrameworkCore;
@@ -20,11 +21,24 @@ namespace DAL.Repositories
 
         protected DbSet<T> DbSet => _dbContext.Set<T>();
 
-        public TableRepository(ApplicationDbContext dbContext, IRequestContextService requestContext, ILogger logger) : base(dbContext, logger)
+        public TableRepository(ApplicationDbContext dbContext, IRequestContextService requestContext, ILogger logger) : base(dbContext, requestContext, logger)
         {
             _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext), "Database context cannot be null.");
             _requestContext = requestContext ?? throw new ArgumentNullException(nameof(requestContext), "Request context cannot be null.");
             _logger = logger ?? throw new ArgumentNullException(nameof(logger), "Logger instance cannot be null.");
+        }
+
+        // this section for applying the organization filter only for the table implement this interface (IOrganizationScoped)
+        private IQueryable<T> ApplyOrganizationFilter(IQueryable<T> query)
+        {
+            if (typeof(IOrganizationScoped).IsAssignableFrom(typeof(T)))
+            {
+                var orgId = _requestContext.OrganizationId;
+
+                return query.Where(e => ((IOrganizationScoped)e).OrganizationId == orgId);
+            }
+
+            return query;
         }
 
 
@@ -37,7 +51,11 @@ namespace DAL.Repositories
         {
             try
             {
-                return await DbSet.AsNoTracking().Where(e => e.IsDeleted == false).ToListAsync();
+                //return await DbSet.AsNoTracking().Where(e => e.IsDeleted == false).ToListAsync();
+
+                var query = DbSet.AsNoTracking().Where(e => e.IsDeleted == false);
+                query = ApplyOrganizationFilter(query); //  Apply Organization filter
+                return await query.ToListAsync();
             }
             catch (Exception ex)
             {
@@ -53,10 +71,14 @@ namespace DAL.Repositories
         {
             try
             {
-                if (predicate == null)
-                    return await DbSet.AsNoTracking().Where(e => e.IsDeleted == false).ToListAsync();
+                IQueryable<T> query = DbSet.AsNoTracking().Where(e => e.IsDeleted == false);
 
-                return await DbSet.Where(predicate)?.Where(e => e.IsDeleted == false).AsNoTracking().ToListAsync();
+                if (predicate != null)
+                    query = query.Where(predicate);
+
+                query = ApplyOrganizationFilter(query);
+
+                return await query.ToListAsync();
             }
             catch (Exception ex)
             {
@@ -83,6 +105,9 @@ namespace DAL.Repositories
                 {
                     query = query.Where(filter);
                 }
+
+                //Apply Organization Filter
+                query = ApplyOrganizationFilter(query);
 
                 // Apply ordering if provided
                 if (orderBy != null)
@@ -163,6 +188,12 @@ namespace DAL.Repositories
             {
                 var id = Guid.NewGuid();
 
+                // if this entity has this scope add it 
+                if (model is IOrganizationScoped scoped)
+                {
+                    scoped.OrganizationId = _requestContext.OrganizationId;
+                }
+
                 model.Id = id;
                 model.CreatedDateUtc = DateTime.UtcNow;
                 model.CreatedBy = _requestContext.UserId;
@@ -197,6 +228,12 @@ namespace DAL.Repositories
 
                 if (existingEntity == null)
                     throw new DataAccessException($"Entity with key {model.Id} not found.", _logger);
+
+                // Copy OrgId if entity is scoped
+                if (existingEntity is IOrganizationScoped existingScoped &&  model is IOrganizationScoped modelScoped)
+                {
+                    modelScoped.OrganizationId = existingScoped.OrganizationId;
+                }
 
                 model.UpdatedDateUtc = DateTime.UtcNow;
                 model.UpdatedBy = _requestContext.UserId;

@@ -29,12 +29,11 @@ namespace BL.Services.Inventory
             _logger = logger;
         }
 
-        public async Task<VwInventoryProductDto> FindAsync(Guid warehouseId, Guid productId, Guid organizationId)
+        public async Task<VwInventoryProductDto> FindAsync(Guid warehouseId, Guid productId)
         {
             try
             {
-                var entity = await _baseRepository.FindAsync(a => a.WarehouseId == warehouseId && a.ProductId == productId &&
-                                                                a.OrganizationId == organizationId && !a.IsDeleted);
+                var entity = await _baseRepository.FindAsync(a => a.WarehouseId == warehouseId && a.ProductId == productId && !a.IsDeleted);
                 if (entity == null)
                     return null!;
 
@@ -47,11 +46,11 @@ namespace BL.Services.Inventory
             }
         }
 
-        public async Task<IEnumerable<VwInventoryProductDto>> GetAllByWarehouseIdAsync(Guid warehouseId, Guid organizationId)
+        public async Task<IEnumerable<VwInventoryProductDto>> GetAllByWarehouseIdAsync(Guid warehouseId)
         {
             try
             {
-                var entititis = await _baseRepository.GetAsync(a => a.WarehouseId == warehouseId && a.OrganizationId == organizationId && !a.IsDeleted);
+                var entititis = await _baseRepository.GetAsync(a => a.WarehouseId == warehouseId && !a.IsDeleted);
                 if (entititis == null)
                     return null!;
 

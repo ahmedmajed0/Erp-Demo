@@ -71,7 +71,7 @@ namespace Ui.Areas.Dashboard.Controllers.Unit
 
             try
             {
-                var result = await _unitService.SaveAsync(dto, CurrentOrganizationId);
+                var result = await _unitService.SaveAsync(dto);
                 if (result)
                 {
                     TempData["SuccessMessage"] = NotifiAndAlertsResources.SavedSuccessfully;

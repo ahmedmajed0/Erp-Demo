@@ -32,7 +32,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Accounting.ChartOfAccount
         {
             try
             {
-                var nextCode = await _chartOfAccountService.GetNextAccountCodeAsync(parentId, CurrentOrganizationId);
+                var nextCode = await _chartOfAccountService.GetNextAccountCodeAsync(parentId);
 
                 // Return JSON with the format your JavaScript expects
                 return Json(new
@@ -61,7 +61,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Accounting.ChartOfAccount
         {
             try
             {
-                var fileContent = await _chartOfAccountService.ExportAccountsToExcelAsync(CurrentOrganizationId);
+                var fileContent = await _chartOfAccountService.ExportAccountsToExcelAsync();
 
                 if (fileContent == null || fileContent.Length == 0)
                 {

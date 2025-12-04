@@ -15,9 +15,6 @@ namespace BL.Contracts.Services.Unit
 {
     public interface IUnitService : IBaseService<TbUnit, UnitDto>
     {
-        Task<bool> SaveAsync(UnitDto dto, Guid organizationId);
-        Task<PaginatedDataModel<UnitDto>> GetPageAsync(BaseSearchCriteriaModel criteriaModel, Guid organizationId);
-
-        Task<IEnumerable<UnitDto>> GetAllAsync( Guid OrganizationId);
+        Task<PaginatedDataModel<UnitDto>> GetPageAsync(BaseSearchCriteriaModel criteriaModel);
     }
 }

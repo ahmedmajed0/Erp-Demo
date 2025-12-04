@@ -33,13 +33,11 @@ namespace BL.Services.Accounting.ChartOfAccount
             _baseRepository = baseRepository;
         }
 
-        public async Task<IEnumerable<VwChartOfAccountDto>> GetAllAsync(Guid organizationId)
+        public async Task<IEnumerable<VwChartOfAccountDto>> GetAllAsync()
         {
-            // Validate input
-            if (organizationId == Guid.Empty) throw new ArgumentException(ErpResources.OrganizationNotFound, nameof(organizationId));
             try
             {
-                var entities = (await _baseRepository.GetAsync(x => x.OrganizationId == organizationId && x.AccountStatus == AccountStatus.Active)).OrderBy(a => a.CreatedDateUtc).ToList();
+                var entities = (await _baseRepository.GetAsync(x => x.AccountStatus == AccountStatus.Active)).OrderBy(a => a.CreatedDateUtc).ToList();
                 var dtos = _mapper.MapList<VwChartOfAccount, VwChartOfAccountDto>(entities);
                 return dtos;
             }

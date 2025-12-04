@@ -55,64 +55,7 @@ namespace BL.Services.Inventory
             _organizationService = organizationService;
         }
 
-
-        public async Task<bool> SaveAsync(InventoryDto dto, Guid organizationId)
-        {
-            // Validate input
-            if (dto == null) throw new ArgumentNullException(nameof(dto));
-
-            try
-            {
-                dto.OrganizationId = organizationId;
-                var entity = _mapper.MapModel<InventoryDto, TbInventory>(dto);
-                var result = await _unitOfWork.TableRepository<TbInventory>().SaveAsync(entity);
-                return result.Success;
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex, ErpResources.Inventories);
-                throw new Exception(string.Format(ValidationResources.SaveEntityError, ErpResources.Inventories), ex);
-            }
-        }
-
-        public async Task<bool> CreateAsync(InventoryDto dto, Guid organizationId)
-        {
-            // Validate input
-            if (dto == null) throw new ArgumentNullException(nameof(dto));
-
-            try
-            {
-                dto.OrganizationId = organizationId;
-                var entity = _mapper.MapModel<InventoryDto, TbInventory>(dto);
-                var result = await _unitOfWork.TableRepository<TbInventory>().CreateAsync(entity);
-                return result.Success;
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex, ErpResources.Inventories);
-                throw new Exception(string.Format(ValidationResources.SaveEntityError, ErpResources.Inventories), ex);
-            }
-        }
-
-        public async Task<bool> UpdateAsync(InventoryDto dto, Guid organizationId)
-        {
-            // Validate input
-            if (dto == null) throw new ArgumentNullException(nameof(dto));
-
-            try
-            {
-                var entity = _mapper.MapModel<InventoryDto, TbInventory>(dto);
-                var result = await _unitOfWork.TableRepository<TbInventory>().UpdateAsync(entity);
-                return result.Success;
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex, ErpResources.Inventories);
-                throw new Exception(string.Format(ValidationResources.SaveEntityError, ErpResources.Inventories), ex);
-            }
-        }
-
-        public async Task<OperationResult> IncreaseQuantityAsync(EditInventoryQuantityDto dto, Guid organizationId)
+        public async Task<OperationResult> IncreaseQuantityAsync(EditInventoryQuantityDto dto )
         {
             try
             {
@@ -169,7 +112,7 @@ namespace BL.Services.Inventory
             }
         }
 
-        public async Task<OperationResult> DecreaseQuantityAsync(EditInventoryQuantityDto dto, Guid organizationId)
+        public async Task<OperationResult> DecreaseQuantityAsync(EditInventoryQuantityDto dto)
         {
             try
             {
@@ -226,7 +169,7 @@ namespace BL.Services.Inventory
         }
 
 
-        public async Task<PaginatedDataModel<InventoryDto>> GetPageAsync(BaseSearchCriteriaModel criteriaModel, Guid organizationId)
+        public async Task<PaginatedDataModel<InventoryDto>> GetPageAsync(BaseSearchCriteriaModel criteriaModel)
         {
             if (criteriaModel == null)
                 throw new ArgumentNullException(nameof(criteriaModel));
@@ -238,13 +181,13 @@ namespace BL.Services.Inventory
                 throw new ArgumentOutOfRangeException(nameof(criteriaModel.PageSize), ValidationResources.PageSizeRange);
 
             // Base filter for active entities
-            Expression<Func<TbInventory, bool>> filter = x => x.OrganizationId == organizationId && x.IsDeleted == false;
+            Expression<Func<TbInventory, bool>> filter = x => x.IsDeleted == false;
 
             // Apply search term if provided
             if (!string.IsNullOrWhiteSpace(criteriaModel.SearchTerm))
             {
                 string searchTerm = criteriaModel.SearchTerm.Trim().ToLower();
-                filter = x => x.OrganizationId == organizationId && x.IsDeleted == false;
+                filter = x => x.IsDeleted == false;
             }
 
             var inventories = await _unitOfWork.TableRepository<TbInventory>().GetPageAsync(
@@ -261,13 +204,11 @@ namespace BL.Services.Inventory
                 criteriaModel.PageNumber,
                 criteriaModel.PageSize);
         }
-        public async Task<IEnumerable<InventoryDto>> GetAllAsync(Guid prroductId, Guid organizationId)
+        public async Task<IEnumerable<InventoryDto>> GetAllAsync(Guid prroductId)
         {
             try
             {
-                if (organizationId == Guid.Empty) throw new ArgumentException(ValidationResources.ValueCannotBeNullOrEmpty, nameof(organizationId));
-
-                var entities = await _unitOfWork.TableRepository<TbInventory>().GetAsync(a => a.OrganizationId == organizationId && a.ProductId == prroductId);
+                var entities = await _unitOfWork.TableRepository<TbInventory>().GetAsync(a => a.ProductId == prroductId);
                 var dtos = _mapper.MapList<TbInventory, InventoryDto>(entities);
                 return dtos;
             }
@@ -278,13 +219,11 @@ namespace BL.Services.Inventory
             }
         }
 
-        public async Task<InventoryDto> FindByWarehouseIdAsync(Guid warehouseId, Guid productId, Guid organizationId)
+        public async Task<InventoryDto> FindByWarehouseIdAsync(Guid warehouseId, Guid productId)
         {
             try
             {
-                if (organizationId == Guid.Empty) throw new ArgumentException(ValidationResources.ValueCannotBeNullOrEmpty, nameof(organizationId));
-
-                var entitiy = await _unitOfWork.TableRepository<TbInventory>().FindAsync(a => a.OrganizationId == organizationId && a.WarehouseId == warehouseId && a.ProductId == productId);
+                var entitiy = await _unitOfWork.TableRepository<TbInventory>().FindAsync(a => a.WarehouseId == warehouseId && a.ProductId == productId);
                 var dto = _mapper.MapModel<TbInventory, InventoryDto>(entitiy);
                 return dto;
             }

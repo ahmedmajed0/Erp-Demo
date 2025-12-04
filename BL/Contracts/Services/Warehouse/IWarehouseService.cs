@@ -15,8 +15,6 @@ namespace BL.Contracts.Services.Warehouse
 {
     public interface IWarehouseService : IBaseService<TbWarehouse, WarehouseDto>
     {
-        Task<bool> SaveAsync(WarehouseDto dto, Guid organizationId);
-        Task<PaginatedDataModel<WarehouseDto>> GetPageAsync(BaseSearchCriteriaModel criteriaModel, Guid organizationId);
-        Task<IEnumerable<WarehouseDto>> GetAllAsync(Guid organizationId);
+        Task<PaginatedDataModel<WarehouseDto>> GetPageAsync(BaseSearchCriteriaModel criteriaModel);
     }
 }

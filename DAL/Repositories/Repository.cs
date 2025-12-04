@@ -1,7 +1,9 @@
 ﻿using DAL.ApplicationContext;
 using DAL.Contracts.Repositories;
+using DAL.Contracts.Sass.Context;
 using DAL.Exceptions;
 using DAL.Models;
+using Domains.Contracts;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
@@ -12,15 +14,33 @@ namespace DAL.Repositories
     public class Repository<T> : IRepository<T> where T : class
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly IRequestContextService _requestContext;
         private readonly ILogger _logger;
 
         protected DbSet<T> DbSet => _dbContext.Set<T>();
 
-        public Repository(ApplicationDbContext dbContext, ILogger logger)
+        public Repository(ApplicationDbContext dbContext, IRequestContextService requestContext, ILogger logger)
         {
             _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext), "Database context cannot be null.");
+            _requestContext = requestContext ?? throw new ArgumentNullException(nameof(requestContext), "Request context cannot be null.");
             _logger = logger ?? throw new ArgumentNullException(nameof(logger), "Logger instance cannot be null.");
         }
+
+
+        // this section for applying the organization filter only for the table implement this interface (IOrganizationScoped)
+        private IQueryable<T> ApplyOrganizationFilter(IQueryable<T> query)
+        {
+            if (typeof(IOrganizationScoped).IsAssignableFrom(typeof(T)))
+            {
+                var orgId = _requestContext.OrganizationId;
+
+                return query.Where(e => ((IOrganizationScoped)e).OrganizationId == orgId);
+            }
+
+            return query;
+        }
+
+
 
         /// <summary>
         /// Retrieves all entities.
@@ -29,7 +49,9 @@ namespace DAL.Repositories
         {
             try
             {
-                return await DbSet.AsNoTracking().ToListAsync();
+                var query = DbSet.AsNoTracking();
+                query = ApplyOrganizationFilter(query); //  Apply Organization filter
+                return await query.ToListAsync();
             }
             catch (Exception ex)
             {
@@ -45,10 +67,14 @@ namespace DAL.Repositories
         {
             try
             {
-                if (predicate == null)
-                    return await DbSet.AsNoTracking().ToListAsync();
+                IQueryable<T> query = DbSet.AsNoTracking();
 
-                return await DbSet.Where(predicate).AsNoTracking().ToListAsync();
+                if (predicate != null)
+                    query = query.Where(predicate);
+
+                query = ApplyOrganizationFilter(query);
+
+                return await query.ToListAsync();
             }
             catch (Exception ex)
             {
@@ -92,6 +118,9 @@ namespace DAL.Repositories
                     }
                 }
 
+                //Apply Organization Filter
+                query = ApplyOrganizationFilter(query);
+
                 if (orderBy != null)
                 {
                     query = orderBy(query);
@@ -132,6 +161,9 @@ namespace DAL.Repositories
                     query = query.Where(filter);
                 }
 
+                //Apply Organization Filter
+                query = ApplyOrganizationFilter(query);
+
                 // Apply ordering if provided
                 if (orderBy != null)
                 {
@@ -166,7 +198,14 @@ namespace DAL.Repositories
         {
             try
             {
-                return await DbSet.FirstOrDefaultAsync(predicate);
+                IQueryable<T> query = DbSet;
+
+                if (predicate != null)
+                    query = query.Where(predicate);
+
+                query = ApplyOrganizationFilter(query); // Apply Organization Filter
+
+                return await query.FirstOrDefaultAsync();
             }
             catch (Exception ex)
             {
@@ -182,7 +221,14 @@ namespace DAL.Repositories
         {
             try
             {
-                return await DbSet.AsNoTracking().FirstOrDefaultAsync(predicate);
+                IQueryable<T> query = DbSet.AsNoTracking();
+
+                if (predicate != null)
+                    query = query.Where(predicate);
+
+                query = ApplyOrganizationFilter(query); // Apply Organization Filter
+
+                return await query.FirstOrDefaultAsync();
             }
             catch (Exception ex)
             {

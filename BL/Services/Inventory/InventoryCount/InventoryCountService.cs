@@ -49,11 +49,10 @@ namespace BL.Services.Inventory.InventoryCount
             _dateTimeService = dateTimeService;
         }
 
-        public async Task<OperationResult> CreateDraftAsync(InventoryCountFormDto dto, Guid organizationId)
+        public async Task<OperationResult> CreateDraftAsync(InventoryCountFormDto dto)
         {
             // Validate input
             if (dto.InventoryCount == null) throw new ArgumentNullException(nameof(dto.InventoryCount));
-            if (organizationId == Guid.Empty) throw new ArgumentException(ErpResources.OrganizationNotFound, nameof(organizationId));
 
             try
             {
@@ -74,7 +73,7 @@ namespace BL.Services.Inventory.InventoryCount
 
                     foreach (var item in itemsEntities)
                     {
-                        var productInventory = await _vwInventoryProductService.FindAsync(dto.InventoryCount.WarehouseId, item.ProductId, organizationId);
+                        var productInventory = await _vwInventoryProductService.FindAsync(dto.InventoryCount.WarehouseId, item.ProductId);
                         if (productInventory != null)
                         {
                             item.InventoryCountId = result.Id;
@@ -128,12 +127,11 @@ namespace BL.Services.Inventory.InventoryCount
             return $"#INV-{yearSuffix}-{nextNumber:D4}"; // e.g., #INV-25-0001
         }
 
-        public async Task<OperationResult> CreateAndApproveAsync(InventoryCountFormDto dto, Guid organizationId, Guid userId)
+        public async Task<OperationResult> CreateAndApproveAsync(InventoryCountFormDto dto, Guid userId)
         {
             // Validate input
             if (dto.InventoryCount == null) throw new ArgumentNullException(nameof(dto.InventoryCount));
             if (userId == Guid.Empty) throw new ArgumentException(UserResources.UserNotFound, nameof(userId));
-            if (organizationId == Guid.Empty) throw new ArgumentException(ErpResources.OrganizationNotFound, nameof(organizationId));
 
             try
             {
@@ -157,7 +155,7 @@ namespace BL.Services.Inventory.InventoryCount
                 {
                     // Thats mean the InventoryCount doesn't created yet  so create it first
                     dto.InventoryCount.Status = InventoryCountType.Approved; // this will create it with ststus approved not draft
-                    var createResult = await CreateDraftAsync(dto, organizationId);
+                    var createResult = await CreateDraftAsync(dto);
 
                     // then approve it
                     await ApproveAsync(createResult.Id, userId);
@@ -177,11 +175,10 @@ namespace BL.Services.Inventory.InventoryCount
                 throw new Exception($"Error in {nameof(CreateAsync)}: {ex.Message}", ex);
             }
         }
-        public async Task<OperationResult> UpdateDraftAsync(InventoryCountFormDto dto, Guid organizationId)
+        public async Task<OperationResult> UpdateDraftAsync(InventoryCountFormDto dto)
         {
             // Validate input
             if (dto.InventoryCount == null) throw new ArgumentNullException(nameof(dto.InventoryCount));
-            if (organizationId == Guid.Empty) throw new ArgumentException(ErpResources.OrganizationNotFound, nameof(organizationId));
 
             try
             {
@@ -219,7 +216,7 @@ namespace BL.Services.Inventory.InventoryCount
                 {
                     if (!oldItemsEntities.Any(a => a.Id == newItem.Id))
                     {
-                        var productInventory = await _vwInventoryProductService.FindAsync(dto.InventoryCount.WarehouseId, newItem.ProductId, organizationId);
+                        var productInventory = await _vwInventoryProductService.FindAsync(dto.InventoryCount.WarehouseId, newItem.ProductId);
                         if (productInventory != null)
                         {
                             newItem.InventoryCountId = inventoryCountEntity.Id;
@@ -326,7 +323,7 @@ namespace BL.Services.Inventory.InventoryCount
             }
         }
 
-        public async Task<OperationResult> InventoryCountHandlerAsync(InventoryCountFormDto dto, Guid organizationId, Guid userId, string submitAction)
+        public async Task<OperationResult> InventoryCountHandlerAsync(InventoryCountFormDto dto, Guid userId, string submitAction)
         {
             try
             {
@@ -338,11 +335,11 @@ namespace BL.Services.Inventory.InventoryCount
                     // New inventory count
                     if (string.Equals(submitAction, "approve", StringComparison.OrdinalIgnoreCase))
                     {
-                        result = await CreateAndApproveAsync(dto, organizationId, userId);
+                        result = await CreateAndApproveAsync(dto, userId);
                     }
                     else
                     {
-                        result = await CreateDraftAsync(dto, organizationId);
+                        result = await CreateDraftAsync(dto);
                     }
                 }
                 else
@@ -350,11 +347,11 @@ namespace BL.Services.Inventory.InventoryCount
                     // Existing draft
                     if (string.Equals(submitAction, "approve", StringComparison.OrdinalIgnoreCase))
                     {
-                        result = await CreateAndApproveAsync(dto, organizationId, userId);
+                        result = await CreateAndApproveAsync(dto, userId);
                     }
                     else
                     {
-                        result = await UpdateDraftAsync(dto, organizationId);
+                        result = await UpdateDraftAsync(dto);
                     }
                 }
 
@@ -369,7 +366,7 @@ namespace BL.Services.Inventory.InventoryCount
         }
 
 
-        public async Task<InventoryCountFormDto> FindWithDetailsByIdAsyn(Guid? id, Guid organizationId)
+        public async Task<InventoryCountFormDto> FindWithDetailsByIdAsyn(Guid? id)
         {
             InventoryCountFormDto inventoryCountFormDto = new InventoryCountFormDto();
 
@@ -386,8 +383,8 @@ namespace BL.Services.Inventory.InventoryCount
                 inventoryCountFormDto.Items = _mapper.MapList<TbInventoryCountDetail, InventoryCountDetailDto>(itemsEntitis).ToList();
             }
 
-            var warehouses = await _unitOfWork.TableRepository<TbWarehouse>().GetAsync(a => a.OrganizationId == organizationId);
-            var accounts = await _unitOfWork.TableRepository<TbChartOfAccount>().GetAsync(a => a.OrganizationId == organizationId);
+            var warehouses = await _unitOfWork.TableRepository<TbWarehouse>().GetAllAsync();
+            var accounts = await _unitOfWork.TableRepository<TbChartOfAccount>().GetAllAsync();
 
             inventoryCountFormDto.Warehouses = _mapper.MapList<TbWarehouse, WarehouseDto>(warehouses);
             inventoryCountFormDto.Accounts = _mapper.MapList<TbChartOfAccount, ChartOfAccountDto>(accounts);

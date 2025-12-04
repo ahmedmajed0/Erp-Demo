@@ -93,7 +93,7 @@ namespace Ui.Areas.Dashboard.Controllers.Category
 
             try
             {
-                var result = await _categoryService.SaveAsync(dto, CurrentOrganizationId);
+                var result = await _categoryService.SaveAsync(dto);
                 if (result)
                 {
                     TempData["SuccessMessage"] = NotifiAndAlertsResources.SavedSuccessfully;

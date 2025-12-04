@@ -51,7 +51,7 @@ namespace BL.Services.Warehouse.WarehouseTransfer
             _inventoryTransactionService = inventoryTransactionService;
         }
 
-        public async Task<OperationResult> CreateAsync(WarehouseTransferFormDto dto, Guid organizationId)
+        public async Task<OperationResult> CreateAsync(WarehouseTransferFormDto dto)
         {
             // Validate input
             if (dto == null) throw new ArgumentNullException(nameof(dto));
@@ -59,11 +59,9 @@ namespace BL.Services.Warehouse.WarehouseTransfer
             try
             {
                 await _unitOfWork.BeginTransactionAsync();
-                dto.WarehouseTransfer.OrganizationId = organizationId;
-
 
                 // Get Last Transfer Number
-                var lastTansfer = (await _unitOfWork.TableRepository<TbWarehouseTransfer>().GetAsync(a => a.OrganizationId == organizationId && a.IsDeleted == false))
+                var lastTansfer = (await _unitOfWork.TableRepository<TbWarehouseTransfer>().GetAsync(a => a.IsDeleted == false))
                     .OrderByDescending(t => t.CreatedDateUtc)
                     .FirstOrDefault();
 
@@ -152,7 +150,7 @@ namespace BL.Services.Warehouse.WarehouseTransfer
                 throw new Exception(string.Format(ValidationResources.SaveEntityError, ErpResources.Product), ex);
             }
         }
-        public async Task<OperationResult> ReceiveAsync(Guid transferId, Guid organizationId)
+        public async Task<OperationResult> ReceiveAsync(Guid transferId)
         {
             // Validate input
             if (transferId == Guid.Empty) throw new ArgumentNullException(nameof(transferId));
@@ -207,7 +205,6 @@ namespace BL.Services.Warehouse.WarehouseTransfer
                             ProductId = item.ProductId,
                             WarehouseId = destinationWarehouse.Id,
                             AvailableQuantity = item.Quantity,
-                            OrganizationId = organizationId,
                             CreatedDateUtc = DateTime.UtcNow
                         };
                         await _unitOfWork.TableRepository<TbInventory>().CreateAsync(itemInventoryInDestination);
@@ -252,7 +249,7 @@ namespace BL.Services.Warehouse.WarehouseTransfer
             }
         }
 
-        public async Task<OperationResult> CreateAndReceiveAsync(WarehouseTransferFormDto dto, Guid organizationId)
+        public async Task<OperationResult> CreateAndReceiveAsync(WarehouseTransferFormDto dto)
         {
             // Validate input
             if (dto == null) throw new ArgumentNullException(nameof(dto));
@@ -260,10 +257,9 @@ namespace BL.Services.Warehouse.WarehouseTransfer
             try
             {
                 await _unitOfWork.BeginTransactionAsync();
-                dto.WarehouseTransfer.OrganizationId = organizationId;
 
                 // Get Last Transfer Number
-                var lastTansfer = (await _unitOfWork.TableRepository<TbWarehouseTransfer>().GetAsync(a => a.OrganizationId == organizationId && a.IsDeleted == false))
+                var lastTansfer = (await _unitOfWork.TableRepository<TbWarehouseTransfer>().GetAsync(a => a.IsDeleted == false))
                     .OrderByDescending(t => t.CreatedDateUtc)
                     .FirstOrDefault();
 
@@ -328,7 +324,6 @@ namespace BL.Services.Warehouse.WarehouseTransfer
                             ProductId = item.ProductId,
                             WarehouseId = destinationWarehouse.Id,
                             AvailableQuantity = item.Quantity,
-                            OrganizationId = organizationId,
                             CreatedDateUtc = DateTime.UtcNow
                         };
                         await _unitOfWork.TableRepository<TbInventory>().CreateAsync(itemInventoryInDestination);
@@ -392,7 +387,7 @@ namespace BL.Services.Warehouse.WarehouseTransfer
             }
         }
 
-        public async Task<TransferWithItemsDto> GetTransferWithItemsAsync(Guid transferId, Guid organizationId)
+        public async Task<TransferWithItemsDto> GetTransferWithItemsAsync(Guid transferId)
         {
             // Validate input
             if (transferId == Guid.Empty) throw new ArgumentNullException(nameof(transferId));
