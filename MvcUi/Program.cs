@@ -11,9 +11,12 @@ using BL.Contracts.Services.Inventory;
 using BL.Contracts.Services.Inventory.InventoryCount;
 using BL.Contracts.Services.Organization;
 using BL.Contracts.Services.Package;
+using BL.Contracts.Services.PaymentTerm;
 using BL.Contracts.Services.Product;
+using BL.Contracts.Services.Purchase.PurchaseOrder;
 using BL.Contracts.Services.Settings;
 using BL.Contracts.Services.Subscription;
+using BL.Contracts.Services.Supplier;
 using BL.Contracts.Services.Tax;
 using BL.Contracts.Services.Unit;
 using BL.Contracts.Services.Warehouse;
@@ -33,9 +36,12 @@ using BL.Services.Inventory;
 using BL.Services.Inventory.InventoryCount;
 using BL.Services.Organization;
 using BL.Services.Package;
+using BL.Services.PaymentTerm;
 using BL.Services.Product;
+using BL.Services.Purchase.PurchaseOrder;
 using BL.Services.Settings;
 using BL.Services.Subscription;
+using BL.Services.Supplier;
 using BL.Services.Tax;
 using BL.Services.Unit;
 using BL.Services.Warehouse;
@@ -155,6 +161,14 @@ builder.Services.AddScoped<ICurrentOrganizationService, CurrentOrganizationServi
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 
+//Supplier
+builder.Services.AddScoped<ISupplierService, SupplierService>();
+
+//Purchase Order
+builder.Services.AddScoped<IPurchaseOrderService, PurchaseOrderService>();
+
+//Payment Term
+builder.Services.AddScoped<IPaymentTermService, PaymentTermService>();
 
 
 

@@ -250,6 +250,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to تأكيد الحذف.
+        /// </summary>
+        public static string DeleteConfirmation {
+            get {
+                return ResourceManager.GetString("DeleteConfirmation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to تم الحذف بنجاح.
         /// </summary>
         public static string DeletedSuccessfully {
@@ -354,6 +363,15 @@ namespace Resources {
         public static string Finished {
             get {
                 return ResourceManager.GetString("Finished", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to حدث خطأ غير متوقع..
+        /// </summary>
+        public static string General_UnexpectedError {
+            get {
+                return ResourceManager.GetString("General_UnexpectedError", resourceCulture);
             }
         }
         
@@ -867,6 +885,33 @@ namespace Resources {
         public static string PromoCodeAppliedSuccessfully {
             get {
                 return ResourceManager.GetString("PromoCodeAppliedSuccessfully", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to تم اعتماد أمر الشراء بنجاح..
+        /// </summary>
+        public static string PurchaseOrder_Approved {
+            get {
+                return ResourceManager.GetString("PurchaseOrder_Approved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to لا يمكن اعتماد أمر الشراء بدون عناصر..
+        /// </summary>
+        public static string PurchaseOrder_CannotApproveWithoutItems {
+            get {
+                return ResourceManager.GetString("PurchaseOrder_CannotApproveWithoutItems", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to تم حفظ أمر الشراء كمسودة بنجاح.
+        /// </summary>
+        public static string PurchaseOrder_SavedAsDraft {
+            get {
+                return ResourceManager.GetString("PurchaseOrder_SavedAsDraft", resourceCulture);
             }
         }
         

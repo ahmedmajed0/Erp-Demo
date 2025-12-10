@@ -48,7 +48,6 @@ namespace DAL.UnitOfWork
             }
             return (ITableRepository<TD>)repo;
         }
-
         public DbContext GetContext() => _context; // Add this method
 
         public async Task<IDbContextTransaction> BeginTransactionAsync()

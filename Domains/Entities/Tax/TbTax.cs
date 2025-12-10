@@ -1,7 +1,9 @@
-﻿using Domains.Contracts;
+﻿using Common.Enumerations.Tax;
+using Domains.Contracts;
 using Domains.Entities.Base;
 using Domains.Entities.Organization;
 using Domains.Entities.Product;
+using Domains.Entities.Purchase.PurchaseInvoice;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,9 +17,11 @@ namespace Domains.Entities.Tax
         public string NameAr { get; set; } = null!;
         public string NameEn { get; set; } = null!;
         public decimal Rate { get; set; }
+        public TaxType Type { get; set; }
         public Guid OrganizationId { get; set; }
 
         // Relationships
-        public virtual TbOrganization? Organization { get; set; } 
+        public virtual TbOrganization? Organization { get; set; }
+        public virtual ICollection<TbPurchaseInvoiceItem> PurchaseInvoiceItems { get; set; } = new HashSet<TbPurchaseInvoiceItem>();
     }
 }

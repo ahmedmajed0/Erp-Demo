@@ -1,4 +1,5 @@
 ﻿using Common.Enumerations.Inventory;
+using Domains.Contracts;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace Domains.Views.Inventory
 {
-    public class VwInventoryTransaction
+    public class VwInventoryTransaction : IOrganizationScoped
     {
         public Guid WarehouseId { get; set; }
         public Guid OrganizationId { get; set; }

@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Resources;
+using Resources.Enumerations;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -24,5 +26,13 @@ namespace Shared.DTOs.Inventory
         public decimal PurchasePrice { get; set; }
         public decimal ReorderPoint { get; set; }
         public bool IsService { get; set; }
+
+        //Unit of measurments Fields
+        public Guid UnitId { get; set; }
+        public string UnitTitleAr { get; set; } = null!;
+        public string UnitTitleEn { get; set; } = null!;
+
+        public string UnitTitle
+        => ResourceManager.CurrentLanguage == Language.Arabic ? UnitTitleAr : UnitTitleEn;
     }
 }

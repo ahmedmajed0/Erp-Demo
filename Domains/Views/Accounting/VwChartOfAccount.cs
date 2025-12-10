@@ -1,4 +1,5 @@
 ﻿using Common.Enumerations.Accounting;
+using Domains.Contracts;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace Domains.Views.Accounting
 {
-    public class VwChartOfAccount 
+    public class VwChartOfAccount : IOrganizationScoped
     {
         public Guid Id { get; set; }
         public Guid OrganizationId { get; set; }

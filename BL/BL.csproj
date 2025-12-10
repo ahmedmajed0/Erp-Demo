@@ -17,4 +17,9 @@
     <ProjectReference Include="..\Shared\Shared.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Contracts\Services\Purchase\PurchaseInvoice\" />
+    <Folder Include="Services\Purchase\PurchaseInvoice\" />
+  </ItemGroup>
+
 </Project>

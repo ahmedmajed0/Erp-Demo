@@ -1,4 +1,5 @@
 ﻿using Common.Enumerations.Transfer;
+using Domains.Contracts;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace Domains.Views.Warehouse.WarehouseTransfer
 {
-    public class VwWarehouseTransfer
+    public class VwWarehouseTransfer : IOrganizationScoped
     {
         //Transfer data
         public Guid TransferId { get; set; }

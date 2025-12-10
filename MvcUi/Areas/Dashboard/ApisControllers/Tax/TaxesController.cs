@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
+using Shared.DTOs.Category;
 using Shared.DTOs.Product;
 using Shared.DTOs.Tax;
 using Shared.GeneralModels;
@@ -26,6 +27,40 @@ namespace Ui.Areas.Dashboard.ApisControllers.Tax
         {
             _taxService = taxService;
         }
+
+        /// <summary>
+        /// Retrieves taxes.
+        /// </summary>
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> GetAsync()
+        {
+            try
+            {
+
+
+                var taxes = await _taxService.GetAllAsync();
+                if (taxes == null || !taxes.Any())
+                    return NotFound(new ResponseModel<string>
+                    {
+                        Success = false,
+                        Message = NotifiAndAlertsResources.NoDataFound
+                    });
+
+                return Ok(new ResponseModel<IEnumerable<TaxDto>>
+                {
+                    Success = true,
+                    Message = GetResource<NotifiAndAlertsResources>(nameof(NotifiAndAlertsResources.DataRetrieved)),
+                    Data = taxes
+                });
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
+        }
+
+
         /// <summary>
         /// Searches categories with pagination and filtering.
         /// </summary>

@@ -1,4 +1,5 @@
 ﻿using Common.Enumerations.User;
+using Resources;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,5 +15,42 @@ namespace Shared.GeneralModels.ResultModels
         public string? Message { get; set; }
         public IEnumerable<string>? Errors { get; set; }
         public AlertType Alert { get; set; }
+
+        // -----------------------------
+        // SUCCESS RESULT
+        // -----------------------------
+        public static OperationResult SuccessResult(string? message = null)
+        {
+            return new OperationResult
+            {
+                Success = true,
+                Message = message,
+            };
+        }
+
+        // -----------------------------
+        // ERROR RESULT (one message)
+        // -----------------------------
+        public static OperationResult FailureResult(string? errorMessage = null)
+        {
+            return new OperationResult
+            {
+                Success = false,
+                Message = errorMessage,
+            };
+        }
+
+        // -----------------------------
+        // ERROR RESULT (multiple errors)
+        // -----------------------------
+        public static OperationResult FailureResult(IEnumerable<string> errors)
+        {
+            return new OperationResult
+            {
+                Success = false,
+                Errors = errors,
+            };
+        }
+
     }
 }

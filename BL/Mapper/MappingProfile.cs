@@ -12,11 +12,13 @@ namespace BL.Mapper
             ConfigurePlanMappings();
             ConfigureProductMappings();
             ConfigureSettingsMappings();
+            ConfigurePurchaseMappings();
             ConfigureInventoryMappings();
             ConfigureWarehouseMappings();
             ConfigureAccountingMappings();
             ConfigureOrganizationMappings();
             ConfigureSubscriptionMappings();
+            ConfigureCommonEntitiesMappings();
         }
     }
 }

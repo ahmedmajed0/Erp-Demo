@@ -1,0 +1,33 @@
+﻿using Domains.Contracts;
+using Domains.Entities.Base;
+using Domains.Entities.CommonEntities;
+using Domains.Entities.Organization;
+using Domains.Entities.Purchase.PurchaseInvoice;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Domains.Entities.Supplier
+{
+    public class TbSupplier :  BaseEntity , IOrganizationScoped
+    {
+        public Guid OrganizationId { get; set; }
+        public string Name { get; set; } = null!;
+        public string? Phone { get; set; } 
+        public string? Email { get; set; } 
+        public string? BusinessName { get; set; }
+        public string? WebsiteURL { get; set; }
+        public string? VATNumber { get; set; }
+        public string ReferenceCode { get; set; } = null!; // SUP-0001
+
+        // Relations
+        public virtual TbOrganization? Organization { get; set; }
+        public virtual ICollection<TbAddress> SupplierAddresses { get; set; } = new List<TbAddress>();
+        public virtual ICollection<TbContactInfo> SupplierContactInfos { get; set; } = new List<TbContactInfo>();
+        public virtual ICollection<TbBankAccount> SupplierBankAccounts { get; set; } = new List<TbBankAccount>();
+        public virtual ICollection<TbPurchaseInvoice> PurchaseInvoices { get; set; } = new HashSet<TbPurchaseInvoice>();
+
+    }
+}

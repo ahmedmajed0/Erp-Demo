@@ -1,0 +1,374 @@
+﻿@using Shared.DTOs.Purchase.PurchaseOrder
+@model PurchaseOrderFormDto
+
+@section Styles {
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/select2/select2.css" />
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/bootstrap-select/bootstrap-select.css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-color: #0ea5e9;
+            --primary-dark: #0284c7;
+            --muted: #6b7280;
+        }
+        .erp-invoice-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: #fff;
+        }
+        .erp-section-title {
+            font-weight: 600;
+            color: #111827;
+        }
+        .erp-border-soft {
+            border: 1px solid #e5e7eb;
+            border-radius: .5rem;
+        }
+        .erp-items-header {
+            background-color: #f3f4f6;
+            border-bottom: 2px solid #e5e7eb;
+            padding: 10px 12px;
+            border-radius: .5rem;
+        }
+        .erp-item-row {
+            background: #fff;
+            border: 1px solid #f1f5f9;
+            border-radius: .5rem;
+            padding: 10px 12px;
+        }
+        .erp-item-row:hover { background-color: #fafafa; }
+        .erp-totals .form-control[readonly] { background: #f9fafb; }
+        .required-asterisk { color: #ef4444; margin-inline-start: 2px; }
+    </style>
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header erp-invoice-header d-flex justify-content-between align-items-center mb-3">
+                    <div class="d-flex align-items-center">
+                        <i class="fa-solid fa-file-invoice fs-4 me-2"></i>
+                        <h5 class="mb-0" id="formTitle">@ErpResources.PurchaseOrder</h5>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <form id="purchaseOrderForm" method="post" asp-controller="PurchaseOrders" asp-action="Save" class="row g-4">
+                        <input type="hidden" asp-for="PurchaseOrder.Id" />
+
+                        
+                        <div class="col-12">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="row g-3">
+                                        <div class="col-12">
+                                            <div class="form-floating form-floating-outline">
+                                                <select asp-for="PurchaseOrder.SupplierId"
+                                                        asp-items="@(new SelectList(Model.Suppliers, "Id", "Name"))"
+                                                        class="form-select select2">
+                                                    <option value="">@ErpResources.SelectSupplier</option>
+                                                </select>
+                                                <label class="form-label">@ErpResources.Supplier <span class="required-asterisk">*</span></label>
+                                            </div>
+                                            <span asp-validation-for="PurchaseOrder.SupplierId" class="text-danger small"></span>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-floating form-floating-outline">
+                                                <input class="form-control" asp-for="PurchaseOrder.IssueDate" type="date" />
+                                                <label>@ErpResources.IssueDate <span class="required-asterisk">*</span></label>
+                                            </div>
+                                            <span asp-validation-for="PurchaseOrder.IssueDate" class="text-danger small"></span>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-floating form-floating-outline">
+                                                <input class="form-control" asp-for="PurchaseOrder.DueDate" type="date" />
+                                                <label>@ErpResources.DueDate <span class="required-asterisk">*</span></label>
+                                            </div>
+                                            <span asp-validation-for="PurchaseOrder.DueDate" class="text-danger small"></span>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-floating form-floating-outline">
+                                                <select asp-for="PurchaseOrder.PaymentTermId" class="form-select">
+                                                    <option value="">@ErpResources.PaymentTerms</option>
+                                                    @foreach (var pt in Model.PaymentTerms)
+                                                    {
+                                                        <option value="@pt.Id">@pt.NameEn</option>
+                                                    }
+                                                </select>
+                                                <label>@ErpResources.PaymentTerms</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-floating form-floating-outline">
+                                                <input class="form-control" asp-for="PurchaseOrder.ReferenceCode" />
+                                                <label>@ErpResources.ReferenceCode</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="form-floating form-floating-outline">
+                                                <input class="form-control" asp-for="PurchaseOrder.Description" />
+                                                <label>@FormResources.Description</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="form-floating form-floating-outline">
+                                                <textarea class="form-control autosizeform-control autosize" rows="2" asp-for="PurchaseOrder.Notes"></textarea>
+                                                <label>@FormResources.Notes</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div id="supplierInfo" class="h-100">
+                                        <div class="erp-border-soft p-3 h-100">
+                                            <div class="mb-2 text-muted">@ErpResources.Supplier</div>
+                                            <div class="py-1 border-bottom d-flex justify-content-between align-items-center">
+                                                <span class="text-muted">@ErpResources.Supplier</span>
+                                                <div id="supNameText" class="fw-medium text-end"></div>
+                                            </div>
+                                            <div class="py-1 border-bottom d-flex justify-content-between align-items-center">
+                                                <span class="text-muted">@ErpResources.BusinessName</span>
+                                                <div id="supBusinessNameText" class="fw-medium text-end"></div>
+                                            </div>
+                                            <div class="py-1 border-bottom d-flex justify-content-between align-items-center">
+                                                <span class="text-muted">@ErpResources.ReferenceCode</span>
+                                                <div id="supReferenceText" class="fw-medium text-end"></div>
+                                            </div>
+                                            <div class="py-1 border-bottom d-flex justify-content-between align-items-center">
+                                                <span class="text-muted">@ErpResources.Phone</span>
+                                                <div id="supPhoneText" class="fw-medium text-end"></div>
+                                            </div>
+                                            <div class="py-1 border-bottom d-flex justify-content-between align-items-center">
+                                                <span class="text-muted">Email</span>
+                                                <div id="supEmailText" class="fw-medium text-end"></div>
+                                            </div>
+                                            <div class="py-1 border-bottom d-flex justify-content-between align-items-center">
+                                                <span class="text-muted">VAT</span>
+                                                <div id="supVATText" class="fw-medium text-end"></div>
+                                            </div>
+                                            <div class="py-1 d-flex justify-content-between align-items-center">
+                                                <span class="text-muted">@ErpResources.WebsiteURL</span>
+                                                <div id="supWebsiteText" class="fw-medium text-end"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        
+                        <div class="col-12">
+                            <div class="erp-border-soft p-3">
+                                <div class="row erp-items-header mb-2">
+                                    <div class="col-md-2"><strong>@ErpResources.Warehouse</strong></div>
+                                    <div class="col-md-3"><strong>@ErpResources.Product</strong></div>
+                                    <div class="col-md-2 text-center"><strong>@ErpResources.Quantity</strong></div>
+                                    <div class="col-md-1 text-center"><strong>@ErpResources.UnitPrice</strong></div>
+                                    <div class="col-md-1 text-center"><strong>@ErpResources.Discount</strong></div>
+                                    <div class="col-md-1 text-center"><strong>@ErpResources.Tax</strong></div>
+                                    <div class="col-md-2 text-center"><strong>@ErpResources.Total</strong></div>
+                                </div>
+
+                                <div id="poItemsContainer">
+                                    @if (Model.PurchaseOrder?.Items != null && Model.PurchaseOrder.Items.Any())
+                                    {
+                                        for (int i = 0; i < Model.PurchaseOrder.Items.Count; i++)
+                                        {
+                                            <div class="row g-2 erp-item-row mb-2" data-index="@i">
+                                                <div class="col-md-2">
+                                                    <select asp-for="PurchaseOrder.Items[@i].WarehouseId" class="form-select">
+                                                        <option value="">@ErpResources.SelectWarehouse</option>
+                                                        @foreach (var w in Model.Warehouses)
+                                                        {
+                                                            <option value="@w.Id" selected="@(w.Id == Model.PurchaseOrder.Items[i].WarehouseId)">@w.Name</option>
+                                                        }
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <select asp-for="PurchaseOrder.Items[@i].ProductId" class="form-select product-select select2" data-index="@i" data-selected-product-id="@Model.PurchaseOrder.Items[i].ProductId">
+                                                        <option value="">@ErpResources.SelectProduct</option>
+                                                    </select>
+                                                    <span asp-validation-for="PurchaseOrder.Items[@i].ProductId" class="text-danger small"></span>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <div class="input-group">
+                                                        <input asp-for="PurchaseOrder.Items[@i].Quantity" class="form-control text-center quantity" type="number" min="0" step="1" />
+                                                        <span class="input-group-text uom-suffix"></span>
+                                                    </div>
+                                                    <input asp-for="PurchaseOrder.Items[@i].UnitOfMeasure" type="hidden" class="unit-of-measure" />
+                                                    <input name="PurchaseOrder.Items[@i].UnitId" type="hidden" class="unit-id" />
+                                                </div>
+                                                <div class="col-md-1">
+                                                    <input asp-for="PurchaseOrder.Items[@i].UnitPrice" class="form-control text-center unit-price" type="number" min="0" step="0.01" />
+                                                </div>
+                                                <div class="col-md-1">
+                                                    <div class="input-group input-group-sm flex-nowrap w-100">
+                                                        <input asp-for="PurchaseOrder.Items[@i].DiscountRate" class="form-control form-control-sm text-end px-1 discount-rate flex-grow-1" style="min-width: 0;" type="number" min="0" step="0.01" placeholder="0" />
+                                                        <select asp-for="PurchaseOrder.Items[@i].DiscountType" class="form-select form-select-sm discount-type flex-shrink-0" style="width: 48px;">
+                                                            <option value="1">%</option>
+                                                            <option value="2">@ErpResources.FixedDiscount</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-1">
+                                                    <select asp-for="PurchaseOrder.Items[@i].TaxId" class="form-select tax-select" data-rate-target="Items[@i]">
+                                                        <option value="">@ErpResources.SelectTax</option>
+                                                        @foreach (var t in Model.Taxes)
+                                                        {
+                                                            <option value="@t.Id" data-rate="@t.Rate" selected="@(Model.PurchaseOrder.Items[i].TaxId == t.Id)">@t.Title (@t.Rate%)</option>
+                                                        }
+                                                    </select>
+                                                    <input asp-for="PurchaseOrder.Items[@i].TaxRate" class="form-control text-center tax-rate" type="hidden" />
+                                                    <div class="form-check mt-1">
+                                                        <input asp-for="PurchaseOrder.Items[@i].IsTaxIncluded" class="form-check-input is-tax-included" type="checkbox" />
+                                                        <label class="form-check-label small">@ErpResources.TaxIncluded</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <div class="input-group w-100">
+                                                        <input asp-for="PurchaseOrder.Items[@i].TotalPrice" class="form-control text-center line-total flex-grow-1" type="number" step="0.01" readonly />
+                                                        <button type="button" class="btn btn-danger btn-sm remove-item-btn"><i class="fas fa-trash"></i></button>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Hidden bindings maintained by JS calculations -->
+                                                <input asp-for="PurchaseOrder.Items[@i].SubTotal" type="hidden" class="line-subtotal" />
+                                                <input asp-for="PurchaseOrder.Items[@i].DiscountAmount" type="hidden" class="line-discount" />
+                                                <input asp-for="PurchaseOrder.Items[@i].TaxAmount" type="hidden" class="line-tax" />
+                                            </div>
+                                        }
+                                    }
+                                </div>
+
+                                
+                                <div id="poItemTemplate" class="row g-2 erp-item-row mb-2" style="display:none;">
+                                    <div class="col-md-2">
+                                        <select name="PurchaseOrder.Items[INDEX].WarehouseId" class="form-select">
+                                            <option value="">@ErpResources.SelectWarehouse</option>
+                                            @foreach (var w in Model.Warehouses)
+                                            {
+                                                <option value="@w.Id">@w.Name</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <select name="PurchaseOrder.Items[INDEX].ProductId" class="form-select product-select select2" data-index="INDEX" data-selected-product-id="">
+                                            <option value="">@ErpResources.SelectProduct</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="input-group">
+                                            <input name="PurchaseOrder.Items[INDEX].Quantity" class="form-control text-center quantity" type="number" min="0" step="1" />
+                                            <span class="input-group-text uom-suffix"></span>
+                                        </div>
+                                        <input name="PurchaseOrder.Items[INDEX].UnitOfMeasure" type="hidden" class="unit-of-measure" />
+                                        <input name="PurchaseOrder.Items[INDEX].UnitId" type="hidden" class="unit-id" />
+                                    </div>
+                                    <div class="col-md-1">
+                                        <input name="PurchaseOrder.Items[INDEX].UnitPrice" class="form-control text-center unit-price" type="number" min="0" step="0.01" />
+                                    </div>
+                                    <div class="col-md-1">
+                                        <div class="input-group input-group-sm flex-nowrap w-100">
+                                            <input name="PurchaseOrder.Items[INDEX].DiscountRate" class="form-control form-control-sm text-end px-1 discount-rate flex-grow-1" style="min-width: 50px;" type="number" min="0" step="0.01" placeholder="0" />
+                                            <select name="PurchaseOrder.Items[INDEX].DiscountType" class="form-select form-select-sm discount-type flex-shrink-0" style="width: 0;">
+                                                <option value="1">%</option>
+                                                <option value="2">@ErpResources.FixedDiscount</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-1">
+                                        <select name="PurchaseOrder.Items[INDEX].TaxId" class="form-select tax-select" data-rate-target="Items[INDEX]">
+                                            <option value="">@ErpResources.Select</option>
+                                            @foreach (var t in Model.Taxes)
+                                            {
+                                                <option value="@t.Id" data-rate="@t.Rate">@t.Title (@t.Rate%)</option>
+                                            }
+                                        </select>
+                                        <input name="PurchaseOrder.Items[INDEX].TaxRate" class="form-control text-center tax-rate" type="hidden" />
+                                        <div class="form-check mt-1">
+                                            <input name="PurchaseOrder.Items[INDEX].IsTaxIncluded" class="form-check-input is-tax-included" type="checkbox" />
+                                            <label class="form-check-label small">@ErpResources.TaxIncluded</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="input-group w-100">
+                                            <input name="PurchaseOrder.Items[INDEX].TotalPrice" class="form-control text-center line-total flex-grow-1" type="number" step="0.01" readonly />
+                                            <button type="button" class="btn btn-danger btn-sm remove-item-btn"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </div>
+
+                                    <input name="PurchaseOrder.Items[INDEX].SubTotal" type="hidden" class="line-subtotal" />
+                                    <input name="PurchaseOrder.Items[INDEX].DiscountAmount" type="hidden" class="line-discount" />
+                                    <input name="PurchaseOrder.Items[INDEX].TaxAmount" type="hidden" class="line-tax" />
+                                </div>
+
+                                <div class="mt-2">
+                                    <button type="button" class="btn btn-outline-primary" id="addPoItemBtn">
+                                        <i class="fas fa-plus"></i> @ErpResources.AddProduct
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        
+                        <div class="col-12 d-flex justify-content-end">
+                            <div class="erp-border-soft p-3 w-auto" style="min-width: 500px;">
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <div class="fw-medium">@ErpResources.SubTotal</div>
+                                    <div id="poSubTotalText" class="fw-bold">0.00</div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <div class="fw-medium">@ErpResources.TotalDiscount</div>
+                                    <div id="poTotalDiscountText" class="fw-bold">0.00</div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <div class="fw-medium">@ErpResources.TotalTax</div>
+                                    <div id="poTotalTaxText" class="fw-bold">0.00</div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center py-2">
+                                    <div class="fw-medium">@ErpResources.NetTotal</div>
+                                    <div id="poNetTotalText" class="fw-bold h5 mb-0">0.00</div>
+                                </div>
+
+                                <input asp-for="PurchaseOrder.SubTotal" id="poSubTotal" type="hidden" />
+                                <input asp-for="PurchaseOrder.TotalDiscount" id="poTotalDiscount" type="hidden" />
+                                <input asp-for="PurchaseOrder.TotalTax" id="poTotalTax" type="hidden" />
+                                <input asp-for="PurchaseOrder.NetTotal" id="poNetTotal" type="hidden" />
+                            </div>
+                        </div>
+
+                        
+                        <div class="col-12">
+                            <div class="d-flex gap-2">
+                                <button type="submit" name="submitAction" value="Draft" class="btn btn-outline-primary px-4">
+                                    <i class="fas fa-save"></i> @ErpResources.SaveDraft
+                                </button>
+                                <button type="submit" name="submitAction" value="Approve" class="btn btn-primary px-4">
+                                    <i class="fas fa-check-circle"></i> @ErpResources.SaveAndApprove
+                                </button>
+                                <a href="@Url.Action("Index", "PurchaseOrders")" class="btn btn-outline-secondary px-4">
+                                    <i class="fas fa-times"></i> @ActionsResources.Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/Dashboard/assets/vendor/libs/select2/select2.js"></script>
+    <script src="~/Dashboard/assets/vendor/libs/bootstrap-select/bootstrap-select.js"></script>
+    <script src="~/Dashboard/assets/js/forms-selects.js"></script>
+    <script>
+        window.purchaseOrderConfig = {
+            initialItemCount: @(Model.PurchaseOrder?.Items?.Count ?? 0)
+        };
+    </script>
+    <script src="~/pages/purchaseorders/details.js"></script>
+}
+

@@ -1,4 +1,5 @@
-﻿using Resources;
+﻿using Common.Enumerations.Tax;
+using Resources;
 using Resources.Enumerations;
 using Shared.DTOs.Base;
 using System;
@@ -14,6 +15,7 @@ namespace Shared.DTOs.Tax
         public string NameAr { get; set; } = null!;
         public string NameEn { get; set; } = null!;
         public decimal Rate { get; set; }
+        public TaxType Type { get; set; }
         public Guid OrganizationId { get; set; }
         public string Title
         => ResourceManager.CurrentLanguage == Language.Arabic ? NameAr : NameEn;

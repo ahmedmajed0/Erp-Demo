@@ -151,6 +151,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to رقم الحساب.
+        /// </summary>
+        public static string AccountNumber {
+            get {
+                return ResourceManager.GetString("AccountNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to نشط.
         /// </summary>
         public static string Active {
@@ -174,6 +183,33 @@ namespace Resources {
         public static string AddAccount {
             get {
                 return ResourceManager.GetString("AddAccount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to إضافة عنوان.
+        /// </summary>
+        public static string AddAddress {
+            get {
+                return ResourceManager.GetString("AddAddress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to إضافة حساب بنكي.
+        /// </summary>
+        public static string AddBankAccount {
+            get {
+                return ResourceManager.GetString("AddBankAccount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to إضافة جهة اتصال.
+        /// </summary>
+        public static string AddContact {
+            get {
+                return ResourceManager.GetString("AddContact", resourceCulture);
             }
         }
         
@@ -246,6 +282,15 @@ namespace Resources {
         public static string AddProduct {
             get {
                 return ResourceManager.GetString("AddProduct", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to العناوين.
+        /// </summary>
+        public static string Addresses {
+            get {
+                return ResourceManager.GetString("Addresses", resourceCulture);
             }
         }
         
@@ -403,6 +448,24 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to الحسابات البنكية.
+        /// </summary>
+        public static string BankAccounts {
+            get {
+                return ResourceManager.GetString("BankAccounts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to اسم البنك.
+        /// </summary>
+        public static string BankName {
+            get {
+                return ResourceManager.GetString("BankName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to الباركود.
         /// </summary>
         public static string BarCode {
@@ -426,6 +489,24 @@ namespace Resources {
         public static string BarcodeWillAppearHere {
             get {
                 return ResourceManager.GetString("BarcodeWillAppearHere", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to رقم المبنى.
+        /// </summary>
+        public static string BuildingNumber {
+            get {
+                return ResourceManager.GetString("BuildingNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to الاسم التجاري.
+        /// </summary>
+        public static string BusinessName {
+            get {
+                return ResourceManager.GetString("BusinessName", resourceCulture);
             }
         }
         
@@ -525,6 +606,33 @@ namespace Resources {
         public static string CompleteRequiredFields {
             get {
                 return ResourceManager.GetString("CompleteRequiredFields", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to معلومات الاتصال.
+        /// </summary>
+        public static string ContactInformation {
+            get {
+                return ResourceManager.GetString("ContactInformation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to اسم الشخص المسؤول.
+        /// </summary>
+        public static string ContactPersonName {
+            get {
+                return ResourceManager.GetString("ContactPersonName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to منصب الشخص المسؤول.
+        /// </summary>
+        public static string ContactPersonTitle {
+            get {
+                return ResourceManager.GetString("ContactPersonTitle", resourceCulture);
             }
         }
         
@@ -700,6 +808,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to الخصم.
+        /// </summary>
+        public static string Discount {
+            get {
+                return ResourceManager.GetString("Discount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to الحي .
         /// </summary>
         public static string District {
@@ -714,6 +831,15 @@ namespace Resources {
         public static string Draft {
             get {
                 return ResourceManager.GetString("Draft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to تاريخ الاستحقاق.
+        /// </summary>
+        public static string DueDate {
+            get {
+                return ResourceManager.GetString("DueDate", resourceCulture);
             }
         }
         
@@ -777,6 +903,15 @@ namespace Resources {
         public static string ElectronicInvoicing {
             get {
                 return ResourceManager.GetString("ElectronicInvoicing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to البريد الإلكتروني.
+        /// </summary>
+        public static string Email {
+            get {
+                return ResourceManager.GetString("Email", resourceCulture);
             }
         }
         
@@ -934,6 +1069,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to خصم ثابت.
+        /// </summary>
+        public static string FixedDiscount {
+            get {
+                return ResourceManager.GetString("FixedDiscount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to اشتراك مجاني.
         /// </summary>
         public static string FreeSubscription {
@@ -984,6 +1128,15 @@ namespace Resources {
         public static string History {
             get {
                 return ResourceManager.GetString("History", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to رقم الآيبان.
+        /// </summary>
+        public static string IBAN {
+            get {
+                return ResourceManager.GetString("IBAN", resourceCulture);
             }
         }
         
@@ -1177,6 +1330,24 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to افتراضي.
+        /// </summary>
+        public static string IsDefault {
+            get {
+                return ResourceManager.GetString("IsDefault", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to تاريخ الإصدار.
+        /// </summary>
+        public static string IssueDate {
+            get {
+                return ResourceManager.GetString("IssueDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to آخر 10 معاملات.
         /// </summary>
         public static string Last10Transactions {
@@ -1326,6 +1497,15 @@ namespace Resources {
         public static string MyOrganizations {
             get {
                 return ResourceManager.GetString("MyOrganizations", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to الإجمالي الصافي.
+        /// </summary>
+        public static string NetTotal {
+            get {
+                return ResourceManager.GetString("NetTotal", resourceCulture);
             }
         }
         
@@ -1519,6 +1699,24 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to شروط الدفع.
+        /// </summary>
+        public static string PaymentTerms {
+            get {
+                return ResourceManager.GetString("PaymentTerms", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to الهاتف.
+        /// </summary>
+        public static string Phone {
+            get {
+                return ResourceManager.GetString("Phone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to يرجى إضافة منتج واحد على الأقل للنقل..
         /// </summary>
         public static string PleaseAddAtLeastOneProductToTransfer {
@@ -1560,6 +1758,15 @@ namespace Resources {
         public static string PleaseSelectWarehouseBeforeSearching {
             get {
                 return ResourceManager.GetString("PleaseSelectWarehouseBeforeSearching", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to الرمز البريدي.
+        /// </summary>
+        public static string PostalCode {
+            get {
+                return ResourceManager.GetString("PostalCode", resourceCulture);
             }
         }
         
@@ -1641,6 +1848,15 @@ namespace Resources {
         public static string Purchase {
             get {
                 return ResourceManager.GetString("Purchase", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to أمر شراء.
+        /// </summary>
+        public static string PurchaseOrder {
+            get {
+                return ResourceManager.GetString("PurchaseOrder", resourceCulture);
             }
         }
         
@@ -1735,6 +1951,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to رمز المرجع.
+        /// </summary>
+        public static string ReferenceCode {
+            get {
+                return ResourceManager.GetString("ReferenceCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to إزالة مخزون.
         /// </summary>
         public static string RemoveStock {
@@ -1825,6 +2050,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to اختر.
+        /// </summary>
+        public static string Select {
+            get {
+                return ResourceManager.GetString("Select", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to اختر الحساب.
         /// </summary>
         public static string SelectAccount {
@@ -1848,6 +2082,24 @@ namespace Resources {
         public static string SelectProduct {
             get {
                 return ResourceManager.GetString("SelectProduct", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to اختر المورد.
+        /// </summary>
+        public static string SelectSupplier {
+            get {
+                return ResourceManager.GetString("SelectSupplier", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to اختر الضريبة.
+        /// </summary>
+        public static string SelectTax {
+            get {
+                return ResourceManager.GetString("SelectTax", resourceCulture);
             }
         }
         
@@ -2005,11 +2257,56 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to اسم الشارع.
+        /// </summary>
+        public static string StreetName {
+            get {
+                return ResourceManager.GetString("StreetName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to المجموع الفرعي.
+        /// </summary>
+        public static string SubTotal {
+            get {
+                return ResourceManager.GetString("SubTotal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to لقد اشتركت الآن في الخطة المجانية.
         /// </summary>
         public static string SuccessfullFreeSubscription {
             get {
                 return ResourceManager.GetString("SuccessfullFreeSubscription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to المورد.
+        /// </summary>
+        public static string Supplier {
+            get {
+                return ResourceManager.GetString("Supplier", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to معلومات المورد.
+        /// </summary>
+        public static string SupplierInformation {
+            get {
+                return ResourceManager.GetString("SupplierInformation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to اسم المورد.
+        /// </summary>
+        public static string SupplierName {
+            get {
+                return ResourceManager.GetString("SupplierName", resourceCulture);
             }
         }
         
@@ -2023,11 +2320,38 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to رمز السويفت.
+        /// </summary>
+        public static string SWIFT {
+            get {
+                return ResourceManager.GetString("SWIFT", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to كمية النظام.
         /// </summary>
         public static string SystemQuantity {
             get {
                 return ResourceManager.GetString("SystemQuantity", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to الضريبة.
+        /// </summary>
+        public static string Tax {
+            get {
+                return ResourceManager.GetString("Tax", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to السعر شامل الضريبة.
+        /// </summary>
+        public static string TaxIncluded {
+            get {
+                return ResourceManager.GetString("TaxIncluded", resourceCulture);
             }
         }
         
@@ -2113,6 +2437,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to إجمالي الخصم.
+        /// </summary>
+        public static string TotalDiscount {
+            get {
+                return ResourceManager.GetString("TotalDiscount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to إجمالي الوارد.
         /// </summary>
         public static string TotalInbound {
@@ -2145,6 +2478,15 @@ namespace Resources {
         public static string TotalOutbound {
             get {
                 return ResourceManager.GetString("TotalOutbound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to إجمالي الضريبة.
+        /// </summary>
+        public static string TotalTax {
+            get {
+                return ResourceManager.GetString("TotalTax", resourceCulture);
             }
         }
         
@@ -2329,6 +2671,33 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to سعر الوحدة.
+        /// </summary>
+        public static string UnitPrice {
+            get {
+                return ResourceManager.GetString("UnitPrice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to وحدة القياس.
+        /// </summary>
+        public static string UOM {
+            get {
+                return ResourceManager.GetString("UOM", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to القيمة.
+        /// </summary>
+        public static string Value {
+            get {
+                return ResourceManager.GetString("Value", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to الرقم الضريبي.
         /// </summary>
         public static string VATNumber {
@@ -2442,6 +2811,15 @@ namespace Resources {
         public static string WarehouseTransfers {
             get {
                 return ResourceManager.GetString("WarehouseTransfers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to رابط الموقع الإلكتروني.
+        /// </summary>
+        public static string WebsiteURL {
+            get {
+                return ResourceManager.GetString("WebsiteURL", resourceCulture);
             }
         }
         

@@ -918,4 +918,130 @@
   <data name="InventoryCountDetails" xml:space="preserve">
     <value>تفاصيل الجرد</value>
   </data>
+  <data name="Supplier" xml:space="preserve">
+    <value>المورد</value>
+  </data>
+  <data name="SupplierInformation" xml:space="preserve">
+    <value>معلومات المورد</value>
+  </data>
+  <data name="SupplierName" xml:space="preserve">
+    <value>اسم المورد</value>
+  </data>
+  <data name="BusinessName" xml:space="preserve">
+    <value>الاسم التجاري</value>
+  </data>
+  <data name="Phone" xml:space="preserve">
+    <value>الهاتف</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>البريد الإلكتروني</value>
+  </data>
+  <data name="WebsiteURL" xml:space="preserve">
+    <value>رابط الموقع الإلكتروني</value>
+  </data>
+  <data name="ReferenceCode" xml:space="preserve">
+    <value>رمز المرجع</value>
+  </data>
+  <data name="ContactInformation" xml:space="preserve">
+    <value>معلومات الاتصال</value>
+  </data>
+  <data name="AddContact" xml:space="preserve">
+    <value>إضافة جهة اتصال</value>
+  </data>
+  <data name="ContactPersonName" xml:space="preserve">
+    <value>اسم الشخص المسؤول</value>
+  </data>
+  <data name="ContactPersonTitle" xml:space="preserve">
+    <value>منصب الشخص المسؤول</value>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>القيمة</value>
+  </data>
+  <data name="IsDefault" xml:space="preserve">
+    <value>افتراضي</value>
+  </data>
+  <data name="Addresses" xml:space="preserve">
+    <value>العناوين</value>
+  </data>
+  <data name="AddAddress" xml:space="preserve">
+    <value>إضافة عنوان</value>
+  </data>
+  <data name="StreetName" xml:space="preserve">
+    <value>اسم الشارع</value>
+  </data>
+  <data name="PostalCode" xml:space="preserve">
+    <value>الرمز البريدي</value>
+  </data>
+  <data name="BuildingNumber" xml:space="preserve">
+    <value>رقم المبنى</value>
+  </data>
+  <data name="BankAccounts" xml:space="preserve">
+    <value>الحسابات البنكية</value>
+  </data>
+  <data name="AddBankAccount" xml:space="preserve">
+    <value>إضافة حساب بنكي</value>
+  </data>
+  <data name="BankName" xml:space="preserve">
+    <value>اسم البنك</value>
+  </data>
+  <data name="AccountNumber" xml:space="preserve">
+    <value>رقم الحساب</value>
+  </data>
+  <data name="IBAN" xml:space="preserve">
+    <value>رقم الآيبان</value>
+  </data>
+  <data name="SWIFT" xml:space="preserve">
+    <value>رمز السويفت</value>
+  </data>
+  <data name="PurchaseOrder" xml:space="preserve">
+    <value>أمر شراء</value>
+  </data>
+  <data name="SelectSupplier" xml:space="preserve">
+    <value>اختر المورد</value>
+  </data>
+  <data name="DueDate" xml:space="preserve">
+    <value>تاريخ الاستحقاق</value>
+  </data>
+  <data name="UOM" xml:space="preserve">
+    <value>وحدة القياس</value>
+  </data>
+  <data name="UnitPrice" xml:space="preserve">
+    <value>سعر الوحدة</value>
+  </data>
+  <data name="Discount" xml:space="preserve">
+    <value>الخصم</value>
+  </data>
+  <data name="Tax" xml:space="preserve">
+    <value>الضريبة</value>
+  </data>
+  <data name="SubTotal" xml:space="preserve">
+    <value>المجموع الفرعي</value>
+  </data>
+  <data name="TotalDiscount" xml:space="preserve">
+    <value>إجمالي الخصم</value>
+  </data>
+  <data name="TotalTax" xml:space="preserve">
+    <value>إجمالي الضريبة</value>
+  </data>
+  <data name="NetTotal" xml:space="preserve">
+    <value>الإجمالي الصافي</value>
+  </data>
+  <data name="IssueDate" xml:space="preserve">
+    <value>تاريخ الإصدار</value>
+  </data>
+  <data name="PaymentTerms" xml:space="preserve">
+    <value>شروط الدفع</value>
+  </data>
+  <data name="SelectTax" xml:space="preserve">
+    <value>اختر الضريبة</value>
+  </data>
+  <data name="TaxIncluded" xml:space="preserve">
+    <value>السعر شامل الضريبة</value>
+  </data>
+  <data name="FixedDiscount" xml:space="preserve">
+    <value>خصم ثابت</value>
+  </data>
+  <data name="Select" xml:space="preserve">
+    <value>اختر</value>
+  </data>
 </root>

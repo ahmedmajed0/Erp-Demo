@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Domains.Contracts;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -6,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace Domains.Views.Inventory
 {
-    public class VwInventoryProduct
+    public class VwInventoryProduct : IOrganizationScoped
     {
         // Inventory fields
         public Guid InventoryId { get; set; }
@@ -24,5 +25,10 @@ namespace Domains.Views.Inventory
         public decimal PurchasePrice { get; set; }
         public decimal ReorderPoint { get; set; }
         public bool IsService { get; set; }
+
+        //Unit of measurments Fields
+        public Guid UnitId { get; set; }
+        public string UnitTitleAr { get; set; } = null!;
+        public string UnitTitleEn { get; set; } = null!;
     }
 }

@@ -459,4 +459,19 @@
   <data name="ReceivedSuccessfully" xml:space="preserve">
     <value>Received successfully</value>
   </data>
+  <data name="DeleteConfirmation" xml:space="preserve">
+    <value>Delete Confirmation</value>
+  </data>
+  <data name="PurchaseOrder_SavedAsDraft" xml:space="preserve">
+    <value>Purchase order saved as draft successfully.</value>
+  </data>
+  <data name="PurchaseOrder_Approved" xml:space="preserve">
+    <value>Purchase order approved successfully.</value>
+  </data>
+  <data name="PurchaseOrder_CannotApproveWithoutItems" xml:space="preserve">
+    <value>Cannot approve a purchase order without items.</value>
+  </data>
+  <data name="General_UnexpectedError" xml:space="preserve">
+    <value>An unexpected error occurred.</value>
+  </data>
 </root>

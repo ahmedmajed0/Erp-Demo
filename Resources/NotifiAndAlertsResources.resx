@@ -459,4 +459,19 @@
   <data name="ReceivedSuccessfully" xml:space="preserve">
     <value>تم الاستقبال بنجاح</value>
   </data>
+  <data name="DeleteConfirmation" xml:space="preserve">
+    <value>تأكيد الحذف</value>
+  </data>
+  <data name="PurchaseOrder_SavedAsDraft" xml:space="preserve">
+    <value>تم حفظ أمر الشراء كمسودة بنجاح</value>
+  </data>
+  <data name="PurchaseOrder_Approved" xml:space="preserve">
+    <value>تم اعتماد أمر الشراء بنجاح.</value>
+  </data>
+  <data name="PurchaseOrder_CannotApproveWithoutItems" xml:space="preserve">
+    <value>لا يمكن اعتماد أمر الشراء بدون عناصر.</value>
+  </data>
+  <data name="General_UnexpectedError" xml:space="preserve">
+    <value>حدث خطأ غير متوقع.</value>
+  </data>
 </root>
