@@ -474,4 +474,34 @@
   <data name="General_UnexpectedError" xml:space="preserve">
     <value>حدث خطأ غير متوقع.</value>
   </data>
+  <data name="PurchaseOrder_CannotEditApprovedPO" xml:space="preserve">
+    <value>لا يمكن تعديل أمر الشراء بعد اعتماده</value>
+  </data>
+  <data name="PurchaseInvoice_SavedAsDraft" xml:space="preserve">
+    <value>تم حفظ فاتورة المشتريات كمسودة</value>
+  </data>
+  <data name="PurchaseInvoice_Approved" xml:space="preserve">
+    <value>تم اعتماد فاتورة المشتريات</value>
+  </data>
+  <data name="AtLeastOneInvoiceRequired" xml:space="preserve">
+    <value>يجب اختيار فاتورة واحدة على الأقل</value>
+  </data>
+  <data name="PaymentAmountMustBeGreaterThanZero" xml:space="preserve">
+    <value>مبلغ السداد يجب أن يكون أكبر من صفر</value>
+  </data>
+  <data name="PaymentAmountExceedsRemainingInvoicesBalance" xml:space="preserve">
+    <value>يرجى إدخال مبلغ سداد لا يتجاوز المبلغ المتبقي على الفواتير المختارة</value>
+  </data>
+  <data name="VoucherAmountNotFullyAllocated" xml:space="preserve">
+    <value>لم يتم توزيع كامل مبلغ السند</value>
+  </data>
+  <data name="InvoicesNotFoundOrFullyPaid" xml:space="preserve">
+    <value>بعض الفواتير المختارة غير موجودة أو تم سدادها بالكامل. يرجى تحديث البيانات قبل المحاولة مرة أخرى.</value>
+  </data>
+  <data name="PurchaseReturn_SavedAsDraft" xml:space="preserve">
+    <value>تم حفظ مرتجع المشتريات كمسودة</value>
+  </data>
+  <data name="PurchaseReturn_Approved" xml:space="preserve">
+    <value>تم اعتماد مرتجع المشتريات</value>
+  </data>
 </root>

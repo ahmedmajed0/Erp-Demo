@@ -27,12 +27,36 @@ namespace Ui.Areas.Dashboard.ApisControllers.Supplier
 
 
         /// <summary>
+        /// Retrieves all Suppliers.
+        /// </summary>
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> GetAsync()
+        {
+            try
+            {
+                var suppliers = await _supplierService.GetAllAsync();
+                return Ok(new ResponseModel<IEnumerable<SupplierDto>>
+                {
+                    Success = true,
+                    Message = GetResource<NotifiAndAlertsResources>(nameof(NotifiAndAlertsResources.DataRetrieved)),
+                    Data = suppliers
+                });
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
+        }
+
+
+        /// <summary>
         /// Retrieves a Supplier by ID.
         /// </summary>
         /// <param name="id">The ID of the category.</param>
         [HttpGet("{id}")]
         [Authorize]
-        public async Task<IActionResult> Supplier(Guid id)
+        public async Task<IActionResult> GetAsync(Guid id)
         {
             try
             {

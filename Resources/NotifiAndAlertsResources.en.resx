@@ -474,4 +474,34 @@
   <data name="General_UnexpectedError" xml:space="preserve">
     <value>An unexpected error occurred.</value>
   </data>
+  <data name="PurchaseOrder_CannotEditApprovedPO" xml:space="preserve">
+    <value>Purchase order cannot be edited after approval</value>
+  </data>
+  <data name="PurchaseInvoice_SavedAsDraft" xml:space="preserve">
+    <value>Purchase invoice has been saved as draft</value>
+  </data>
+  <data name="PurchaseInvoice_Approved" xml:space="preserve">
+    <value>Purchase invoice has been approved</value>
+  </data>
+  <data name="AtLeastOneInvoiceRequired" xml:space="preserve">
+    <value>At least one invoice must be selected</value>
+  </data>
+  <data name="PaymentAmountMustBeGreaterThanZero" xml:space="preserve">
+    <value>Payment amount must be greater than zero</value>
+  </data>
+  <data name="PaymentAmountExceedsRemainingInvoicesBalance" xml:space="preserve">
+    <value>Please enter a payment amount that does not exceed the remaining balance of the selected invoices</value>
+  </data>
+  <data name="VoucherAmountNotFullyAllocated" xml:space="preserve">
+    <value>The voucher amount has not been fully allocated</value>
+  </data>
+  <data name="InvoicesNotFoundOrFullyPaid" xml:space="preserve">
+    <value>Some of the selected invoices were not found or already fully paid. Please refresh the data before trying again.</value>
+  </data>
+  <data name="PurchaseReturn_SavedAsDraft" xml:space="preserve">
+    <value>Purchase return has been saved as draft</value>
+  </data>
+  <data name="PurchaseReturn_Approved" xml:space="preserve">
+    <value>Purchase return has been approved</value>
+  </data>
 </root>

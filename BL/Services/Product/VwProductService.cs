@@ -178,6 +178,21 @@ namespace BL.Services.Product
                 searchModel.PageSize,
                 extras);
         }
+
+        public async Task<IEnumerable<VwProductDto>> GetAllAsync()
+        {
+            try
+            {
+                var productsEntities = await _baseRepository.GetAsync(a => a.IsDeleted == false);
+                return _mapper.MapList<VwProduct, VwProductDto>(productsEntities);
+
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+        }
+
         public async Task<VwProductDto> FindByIdAsync(Guid productId)
         {
             var product = await _baseRepository.FindAsync(p => p.ProductId == productId && p.IsDeleted == false);

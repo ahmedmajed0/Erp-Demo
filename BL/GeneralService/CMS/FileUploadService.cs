@@ -1,4 +1,5 @@
 ﻿using BL.Contracts.GeneralService.CMS;
+using Common.StaticClasses;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 
@@ -55,12 +56,12 @@ namespace BL.GeneralService.CMS
             }
 
             // Generate a new GUID and append the original file extension
-            var uniqueFileName = $"{Guid.NewGuid()}.webp";
+            var extension = Path.GetExtension(file.FileName);
+            var uniqueFileName = $"{Guid.NewGuid()}{extension}";
             var filePath = Path.Combine(uploadsFolder, uniqueFileName);
 
-
             var finalPath = Path.Combine("uploads", folderName, uniqueFileName);
-            finalPath.Replace('\\', '/');
+            finalPath = finalPath.Replace('\\', '/');
 
             using (var fileStream = new FileStream(filePath, FileMode.Create))
             {
@@ -68,8 +69,6 @@ namespace BL.GeneralService.CMS
             }
 
             return uniqueFileName;
-
-
         }
 
         public async Task<string> UploadFileAsync(byte[] fileBytes, string folderName)
@@ -81,8 +80,8 @@ namespace BL.GeneralService.CMS
                 Directory.CreateDirectory(uploadsFolder);
             }
 
-            // Generate a new GUID and append the original file extension
-            var uniqueFileName = $"{Guid.NewGuid()}.webp";
+            // Generate a new GUID and append the .bin extension
+            var uniqueFileName = $"{Guid.NewGuid()}.bin";
             var filePath = Path.Combine(uploadsFolder, uniqueFileName);
 
             // Write the file bytes to the specified path
@@ -102,6 +101,38 @@ namespace BL.GeneralService.CMS
             // Implementation for base64 string validation
             var validation = ValidateFile(base64File);
             return validation.isValid;
+        }
+
+        public async Task<bool> DeleteFileAsync(string fileName, string folderName = null)
+        {
+            try
+            {
+                string filePath;
+
+                if (string.IsNullOrEmpty(folderName))
+                {
+                    // Delete from root uploads folder
+                    filePath = Path.Combine(_env.WebRootPath, "uploads", fileName);
+                }
+                else
+                {
+                    // Delete from specific subfolder
+                    filePath = Path.Combine(_env.WebRootPath, "uploads", folderName, fileName);
+                }
+
+                if (File.Exists(filePath))
+                {
+                    await Task.Run(() => File.Delete(filePath));
+                    return true;
+                }
+
+                return false; // File doesn't exist
+            }
+            catch (Exception)
+            {
+                // Log the exception if needed
+                return false;
+            }
         }
 
         public (bool isValid, string errorMessage) ValidateFile(IFormFile file, int maxFileSizeBytes = 5 * 1024 * 1024)
@@ -144,6 +175,79 @@ namespace BL.GeneralService.CMS
             {
                 return (false, "File is not a valid base64 string.");
             }
+        }
+
+
+        // Add this new method for document validation
+        public (bool isValid, string errorMessage) ValidateAttachment(IFormFile file, int maxFileSizeBytes = 5 * 1024 * 1024)
+        {
+            if (file == null)
+                return (false, "File is null.");
+
+            if (file.Length == 0)
+                return (false, "File is empty.");
+
+            // Check file size
+            if (file.Length > maxFileSizeBytes)
+                return (false, $"File is too large. Maximum size allowed is {maxFileSizeBytes / (1024 * 1024)}MB.");
+
+            // Validate extension
+            var extension = Path.GetExtension(file.FileName);
+            if (!FileUploadConfig.IsAllowedExtension(file.FileName))
+                return (false, $"File type '{extension}' is not allowed.");
+
+            // Optional: Validate MIME type
+            if (!IsValidMimeType(file.ContentType, extension))
+                return (false, $"Invalid file type for '{file.FileName}'.");
+
+            return (true, string.Empty);
+        }
+
+        // Add this helper method
+        private bool IsValidMimeType(string mimeType, string extension)
+        {
+            var validMimeTypes = new Dictionary<string, List<string>>
+    {
+        { ".pdf", new List<string> { "application/pdf" } },
+        { ".jpg", new List<string> { "image/jpeg" } },
+        { ".jpeg", new List<string> { "image/jpeg" } },
+        { ".png", new List<string> { "image/png" } },
+        { ".doc", new List<string> { "application/msword" } },
+        { ".docx", new List<string> { "application/vnd.openxmlformats-officedocument.wordprocessingml.document" } },
+        { ".xls", new List<string> { "application/vnd.ms-excel" } },
+        { ".xlsx", new List<string> { "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" } }
+    };
+
+            extension = extension?.ToLowerInvariant();
+            if (validMimeTypes.TryGetValue(extension, out var allowedMimeTypes))
+            {
+                return allowedMimeTypes.Contains(mimeType, StringComparer.OrdinalIgnoreCase);
+            }
+
+            return false;
+        }
+
+        // Add this method to validate multiple attachments
+        public (bool isValid, string errorMessage) ValidateAttachments(List<IFormFile> attachments, int maxFiles = 6, int maxFileSizeBytes = 5 * 1024 * 1024)
+        {
+            if (attachments == null || attachments.Count == 0)
+                return (true, string.Empty); // No attachments is valid
+
+            // Check max number of files
+            if (attachments.Count > maxFiles)
+                return (false, $"Maximum {maxFiles} files allowed.");
+
+            foreach (var file in attachments)
+            {
+                if (file == null || file.Length == 0)
+                    continue;
+
+                var validation = ValidateAttachment(file, maxFileSizeBytes);
+                if (!validation.isValid)
+                    return validation; // Return the first error
+            }
+
+            return (true, string.Empty);
         }
     }
 }

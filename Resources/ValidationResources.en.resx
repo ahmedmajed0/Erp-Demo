@@ -693,4 +693,34 @@
   <data name="RetrieveEntityError" xml:space="preserve">
     <value>Error while Retrieve Entity data</value>
   </data>
+  <data name="SupplierRequired" xml:space="preserve">
+    <value>Please select the supplier</value>
+  </data>
+  <data name="IssueDateRequired" xml:space="preserve">
+    <value>Issue date is required</value>
+  </data>
+  <data name="DueDateRequired" xml:space="preserve">
+    <value>Due date is required</value>
+  </data>
+  <data name="ProductRequired" xml:space="preserve">
+    <value>Please select a product</value>
+  </data>
+  <data name="WarehouseRequired" xml:space="preserve">
+    <value>Please select a warehouse</value>
+  </data>
+  <data name="InvalidTaxType" xml:space="preserve">
+    <value>Please select a tax type</value>
+  </data>
+  <data name="InvalidDiscountType" xml:space="preserve">
+    <value>Please select a discount type</value>
+  </data>
+  <data name="Attachment_FileSizeExceeded" xml:space="preserve">
+    <value>File '{0}' exceeds the maximum allowed size ({1} MB)</value>
+  </data>
+  <data name="Attachment_InvalidFileType" xml:space="preserve">
+    <value>File type '{0}' is not allowed</value>
+  </data>
+  <data name="SupplyDateRequired" xml:space="preserve">
+    <value>Supply date is required</value>
+  </data>
 </root>

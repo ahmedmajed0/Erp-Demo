@@ -18,6 +18,8 @@ using Resources;
 using Serilog;
 using Shared.DTOs.Inventory;
 using Shared.DTOs.Inventory.SearchDto;
+using Shared.DTOs.Purchase.PurchaseInvoice;
+using Shared.DTOs.Purchase.PurchaseReturn;
 using Shared.DTOs.Warehouse;
 using Shared.GeneralModels.ResultModels;
 using Shared.GeneralModels.SearchCriteriaModels;
@@ -38,6 +40,7 @@ namespace BL.Services.Inventory
         private readonly IUnitOfWork _unitOfWork;
         private readonly IClientService _clientService;
         private readonly IOrganizationService _organizationService;
+        private readonly IInventoryTransactionService _inventoryTransactionService;
 
 
         public InventoryService(
@@ -45,7 +48,8 @@ namespace BL.Services.Inventory
             IBaseMapper mapper,
             IUnitOfWork unitOfWork,
             IClientService clientService,
-            IOrganizationService organizationService)
+            IOrganizationService organizationService,
+            IInventoryTransactionService inventoryTransactionService)
             : base(unitOfWork.TableRepository<TbInventory>(), mapper)
         {
             _logger = logger;
@@ -53,6 +57,7 @@ namespace BL.Services.Inventory
             _unitOfWork = unitOfWork;
             _clientService = clientService;
             _organizationService = organizationService;
+            _inventoryTransactionService = inventoryTransactionService;
         }
 
         public async Task<OperationResult> IncreaseQuantityAsync(EditInventoryQuantityDto dto )
@@ -231,6 +236,102 @@ namespace BL.Services.Inventory
             {
                 _logger.Error(ex, ErpResources.Inventories);
                 throw new Exception(string.Format(ValidationResources.GetAllError, ErpResources.Inventories), ex);
+            }
+        }
+
+        public async Task<OperationResult> AddPurchasedItemsToInventoryAsync(Guid warehouseId, List<PurchaseInvoiceItemDto> items)
+        {
+            try
+            {
+                await _unitOfWork.BeginTransactionAsync();
+
+                foreach (var item in items)
+                {
+                    var inventory = await _unitOfWork.TableRepository<TbInventory>().FindAsync(a => a.ProductId == item.ProductId && a.WarehouseId == warehouseId);
+                    if (inventory != null)
+                    {
+                        inventory.AvailableQuantity += item.Quantity;
+                        await _unitOfWork.TableRepository<TbInventory>().UpdateAsync(inventory);
+                    }
+                    else
+                    {
+                        inventory = new TbInventory
+                        {
+                            ProductId = item.ProductId,
+                            WarehouseId = warehouseId,
+                            AvailableQuantity = item.Quantity
+                        };
+                        await _unitOfWork.TableRepository<TbInventory>().CreateAsync(inventory);
+                    }
+
+                    var transactionRefrenceCode = await _inventoryTransactionService.GenerateNextReferenceCodeAsync(item.ProductId, warehouseId);
+                    var transaction = new TbInventoryTransaction
+                    {
+                        ProductId = item.ProductId,
+                        WarehouseId = warehouseId,
+                        Quantity = item.Quantity,
+                        RunningBalance = inventory.AvailableQuantity,
+                        Type = TransactionType.PurchaseInvoice,
+                        CostPerUnit = item.UnitPrice,
+                        ReferenceCode = transactionRefrenceCode
+                    };
+                    await _unitOfWork.TableRepository<TbInventoryTransaction>().CreateAsync(transaction);
+                }
+
+                await _unitOfWork.CommitAsync();
+
+                return OperationResult.SuccessResult(NotifiAndAlertsResources.SavedSuccessfully);
+            }
+            catch (Exception ex)
+            {
+                _unitOfWork.Rollback();
+                _logger.Error(ex, "Error while increasing the inventory for purchase invoice ");
+                throw new Exception("Error while increasing the inventory for purchase invoice ", ex);
+            }
+        }
+
+        public async Task<OperationResult> DeductReturnedItemsToInventoryAsync(Guid warehouseId, List<PurchaseReturnItemDto> items)
+        {
+            try
+            {
+                await _unitOfWork.BeginTransactionAsync();
+
+                foreach (var item in items)
+                {
+                    var inventory = await _unitOfWork.TableRepository<TbInventory>().FindAsync(a => a.ProductId == item.ProductId && a.WarehouseId == warehouseId);
+                    if (inventory != null)
+                    {
+                        inventory.AvailableQuantity -= item.ReturnedQuantity;
+                        await _unitOfWork.TableRepository<TbInventory>().UpdateAsync(inventory);
+                    }
+                    else
+                    {
+                        throw new Exception("No Inventory exists for this product");
+                    }
+
+                    var transactionRefrenceCode = await _inventoryTransactionService.GenerateNextReferenceCodeAsync(item.ProductId, warehouseId);
+                    var transaction = new TbInventoryTransaction
+                    {
+                        ProductId = item.ProductId,
+                        WarehouseId = warehouseId,
+                        Quantity = item.ReturnedQuantity,
+                        RunningBalance = inventory.AvailableQuantity,
+                        Type = TransactionType.PurchaseReturn,
+                        CostPerUnit = item.UnitPrice,
+                        ReferenceCode = transactionRefrenceCode
+                    };
+                    await _unitOfWork.TableRepository<TbInventoryTransaction>().CreateAsync(transaction);
+                }
+
+                await _unitOfWork.CommitAsync();
+
+                return OperationResult.SuccessResult(NotifiAndAlertsResources.SavedSuccessfully);
+            }
+            catch (Exception ex)
+            {
+                _unitOfWork.Rollback();
+                _logger.Error(ex, "Error while increasing the inventory for purchase invoice ");
+                throw new Exception("Error while increasing the inventory for purchase invoice ", ex);
             }
         }
     }

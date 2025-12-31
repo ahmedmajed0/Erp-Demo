@@ -501,4 +501,10 @@
   <data name="CurrentCulture" xml:space="preserve">
     <value>ar</value>
   </data>
+  <data name="Yes" xml:space="preserve">
+    <value>نعم</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>لا</value>
+  </data>
 </root>

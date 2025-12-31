@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Common.Enumerations.Purchase.PurchaseOrder
 {
-    public enum PurchaseOrderAction
+    public enum SaveActionType
     {
         Draft = 1,
         Approve = 2

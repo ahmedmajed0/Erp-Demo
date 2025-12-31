@@ -21,7 +21,6 @@ namespace Shared.DTOs.Accounting.ChartOfAccount
         public string NameAr { get; set; } = null!;
         public string NameEn { get; set; } = null!;
         public string? Description { get; set; }
-        [JsonIgnore]
         public string Name
         => ResourceManager.CurrentLanguage == Language.Arabic ? NameAr : NameEn;
         public AccountCategory AccountCategory { get; set; } // Assets / Liabilities / Equity / Revenue / Expenses

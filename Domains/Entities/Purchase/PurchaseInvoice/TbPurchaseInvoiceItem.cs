@@ -3,6 +3,7 @@ using Common.Enumerations.Tax;
 using Domains.Entities.Base;
 using Domains.Entities.Organization;
 using Domains.Entities.Product;
+using Domains.Entities.Purchase.PurchaseReturn;
 using Domains.Entities.Tax;
 using Domains.Entities.Warehouse;
 using System;
@@ -18,8 +19,13 @@ namespace Domains.Entities.Purchase.PurchaseInvoice
         // Foreign Keys 
         public Guid InvoiceId { get; set; }
         public Guid ProductId { get; set; }
-        public Guid WarehouseId { get; set; }
-        public Guid? TaxId { get; set; }
+
+        public Guid TaxId { get; set; }
+
+
+        //Product Snapshot
+        public string ProductName { get; set; } = null!;
+        public string ProductCode { get; set; } = null!;
 
         // Pricing 
         public int Quantity { get; set; }
@@ -40,15 +46,11 @@ namespace Domains.Entities.Purchase.PurchaseInvoice
         public decimal DiscountAmount { get; set; }
 
 
-        // Snapshots 
-        public string ProductName { get; set; } = null!;
-        public string? ProductSKU { get; set; }
-        public string? ProductDescription { get; set; }
 
         //Relations
         public virtual TbTax? Tax { get; set; }
         public virtual TbProduct? Product { get; set; }
-        public virtual TbWarehouse? Warehouse { get; set; }
         public virtual TbPurchaseInvoice? PurchaseInvoice { get; set; }
+        public virtual ICollection<TbPurchaseReturnItem> PurchaseReturnItems { get; set; } = new HashSet<TbPurchaseReturnItem>();
     }
 }

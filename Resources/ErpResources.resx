@@ -1039,9 +1039,252 @@
     <value>السعر شامل الضريبة</value>
   </data>
   <data name="FixedDiscount" xml:space="preserve">
-    <value>خصم ثابت</value>
+    <value>  خصم ثابت</value>
   </data>
   <data name="Select" xml:space="preserve">
     <value>اختر</value>
+  </data>
+  <data name="TaxAmount" xml:space="preserve">
+    <value>قيمة الضريبة</value>
+  </data>
+  <data name="PurchaseOrder_BillingSuccess" xml:space="preserve">
+    <value>تم تحويل أمر الشراء إلى فاتورة بنجاح</value>
+  </data>
+  <data name="PurchaseOrder_BillingFailed" xml:space="preserve">
+    <value>فشل تحويل أمر الشراء إلى فاتورة. يرجى المحاولة مرة أخرى</value>
+  </data>
+  <data name="PurchaseOrder_NotFound" xml:space="preserve">
+    <value>أمر الشراء غير موجود</value>
+  </data>
+  <data name="PurchaseOrder_OnlyDraftCanBeApproved" xml:space="preserve">
+    <value>يمكن اعتماد أوامر الشراء المسودة فقط</value>
+  </data>
+  <data name="PurchaseOrder_ApprovedSuccess" xml:space="preserve">
+    <value>تم اعتماد أمر الشراء بنجاح</value>
+  </data>
+  <data name="PurchaseOrder_ApprovedFailed" xml:space="preserve">
+    <value>فشل اعتماد أمر الشراء. يرجى المحاولة مرة أخرى</value>
+  </data>
+  <data name="PurchaseOrder_CannotApproveInvoiced" xml:space="preserve">
+    <value>لا يمكن اعتماد أمر شراء تم إصدار فاتورة له</value>
+  </data>
+  <data name="DueAfterDays" xml:space="preserve">
+    <value>عدد الأيام حتى تاريخ الاستحقاق</value>
+  </data>
+  <data name="SendPurchaseOrder" xml:space="preserve">
+    <value>إرسال أمر الشراء</value>
+  </data>
+  <data name="PurchaseOrders" xml:space="preserve">
+    <value>أوامر الشراء</value>
+  </data>
+  <data name="PurchaseInvoice_NotFound" xml:space="preserve">
+    <value>فاتورة المشتريات غير موجودة</value>
+  </data>
+  <data name="PurchaseInvoice_OnlyDraftCanBeApproved" xml:space="preserve">
+    <value>يمكن اعتماد فواتير المشتريات المسودة فقط</value>
+  </data>
+  <data name="PurchaseInvoice_ApprovedSuccess" xml:space="preserve">
+    <value>تم اعتماد فاتورة المشتريات بنجاح</value>
+  </data>
+  <data name="PurchaseInvoice_ApprovedFailed" xml:space="preserve">
+    <value>فشل اعتماد فاتورة المشتريات. يرجى المحاولة مرة أخرى</value>
+  </data>
+  <data name="PurchaseInvoice_CannotApproveWithoutItems" xml:space="preserve">
+    <value>لا يمكن اعتماد فاتورة المشتريات قبل إضافة صنف واحد على الأقل</value>
+  </data>
+  <data name="PurchaseInvoice_CannotEditApprovedPI" xml:space="preserve">
+    <value>لا يمكن تعديل فاتورة مشتريات معتمدة</value>
+  </data>
+  <data name="PurchaseInvoices" xml:space="preserve">
+    <value>فواتير المشتريات</value>
+  </data>
+  <data name="PurchaseInvoice" xml:space="preserve">
+    <value>فاتورة مشتريات</value>
+  </data>
+  <data name="SendPurchaseInvoice" xml:space="preserve">
+    <value>إرسال فاتورة المشتريات</value>
+  </data>
+  <data name="SupplyDate" xml:space="preserve">
+    <value>تاريخ التوريد</value>
+  </data>
+  <data name="AddPayment" xml:space="preserve">
+    <value>إضافة دفعة</value>
+  </data>
+  <data name="InvoiceBalance" xml:space="preserve">
+    <value>رصيد الفاتورة</value>
+  </data>
+  <data name="PaymentAmount" xml:space="preserve">
+    <value>مبلغ السداد</value>
+  </data>
+  <data name="PaymentDate" xml:space="preserve">
+    <value>تاريخ السداد</value>
+  </data>
+  <data name="PaymentAccount" xml:space="preserve">
+    <value>حساب السداد</value>
+  </data>
+  <data name="PaidViaPaymentVoucher" xml:space="preserve">
+    <value>تم السداد بواسطة سند صرف</value>
+  </data>
+  <data name="RemainingAmountToPay" xml:space="preserve">
+    <value>المبلغ المتبقي للسداد</value>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>الملخص</value>
+  </data>
+  <data name="Payments" xml:space="preserve">
+    <value>المدفوعات</value>
+  </data>
+  <data name="SubtotalBeforeTax" xml:space="preserve">
+    <value>الإجمالي قبل الضريبة</value>
+  </data>
+  <data name="Unpaid" xml:space="preserve">
+    <value>غير مدفوعة</value>
+  </data>
+  <data name="PartiallyPaid" xml:space="preserve">
+    <value>مدفوعة جزئيًا</value>
+  </data>
+  <data name="FullyPaid" xml:space="preserve">
+    <value>مدفوعة بالكامل</value>
+  </data>
+  <data name="Overdue" xml:space="preserve">
+    <value>متأخرة</value>
+  </data>
+  <data name="Cancelled" xml:space="preserve">
+    <value>ملغي</value>
+  </data>
+  <data name="CreateSupplierVoucher" xml:space="preserve">
+    <value>إنشاء سند صرف مورد</value>
+  </data>
+  <data name="NoDataFound" xml:space="preserve">
+    <value>لا توجد بيانات</value>
+  </data>
+  <data name="SelectSupplierToLoadInvoices" xml:space="preserve">
+    <value>اختر موردًا لعرض الفواتير</value>
+  </data>
+  <data name="UnpaidInvoices" xml:space="preserve">
+    <value>الفواتير غير المسددة</value>
+  </data>
+  <data name="SelectInvoicesToPay" xml:space="preserve">
+    <value>اختر الفواتير المراد سدادها</value>
+  </data>
+  <data name="PayOldInvoicesFirst" xml:space="preserve">
+    <value>سداد الفواتير الأقدم أولًا</value>
+  </data>
+  <data name="SortInvoicesByOldestFirst" xml:space="preserve">
+    <value>عند التفعيل، يتم عرض الفواتير من الأقدم إلى الأحدث</value>
+  </data>
+  <data name="TotalAmount" xml:space="preserve">
+    <value>إجمالي المبلغ</value>
+  </data>
+  <data name="VoucherItems" xml:space="preserve">
+    <value>بنود السند</value>
+  </data>
+  <data name="SuppliersVouchers" xml:space="preserve">
+    <value>سندات الموردين</value>
+  </data>
+  <data name="MinAmount" xml:space="preserve">
+    <value>أقل مبلغ</value>
+  </data>
+  <data name="MaxAmount" xml:space="preserve">
+    <value>أعلى مبلغ</value>
+  </data>
+  <data name="Damaged" xml:space="preserve">
+    <value>تالف</value>
+  </data>
+  <data name="Excess" xml:space="preserve">
+    <value>زيادة عن الحاجة</value>
+  </data>
+  <data name="WrongItem" xml:space="preserve">
+    <value>خطأ في الصنف</value>
+  </data>
+  <data name="PoorQuality" xml:space="preserve">
+    <value>جودة رديئة</value>
+  </data>
+  <data name="Other" xml:space="preserve">
+    <value>أخرى</value>
+  </data>
+  <data name="ReturnedQuantity" xml:space="preserve">
+    <value>الكمية المرتجعة</value>
+  </data>
+  <data name="OriginalQuantity" xml:space="preserve">
+    <value>الكمية الأصلية</value>
+  </data>
+  <data name="ReturnReason" xml:space="preserve">
+    <value>سبب الإرجاع</value>
+  </data>
+  <data name="ItemReturnReason" xml:space="preserve">
+    <value>سبب إرجاع الصنف</value>
+  </data>
+  <data name="PurchaseReturnInvoice_NoReturnedItems" xml:space="preserve">
+    <value>يرجى إدخال كمية مرتجعة لصنف واحد على الأقل</value>
+  </data>
+  <data name="PurchaseReturnInvoice_ReturnedQuantityRequired" xml:space="preserve">
+    <value>يجب إدخال كمية مرتجعة أكبر من صفر لصنف واحد على الأقل</value>
+  </data>
+  <data name="PurchaseReturnInvoice_CannotApproveWithoutItems" xml:space="preserve">
+    <value>لا يمكن اعتماد فاتورة مرتجع المشتريات بدون أصناف</value>
+  </data>
+  <data name="PurchaseReturnInvoice_CannotEditApprovedPRI" xml:space="preserve">
+    <value>لا يمكن تعديل فاتورة مرتجع مشتريات معتمدة</value>
+  </data>
+  <data name="PurchaseReturns" xml:space="preserve">
+    <value>مرتجعات المشتريات</value>
+  </data>
+  <data name="ReturnDate" xml:space="preserve">
+    <value>تاريخ الإرجاع</value>
+  </data>
+  <data name="ReturnType" xml:space="preserve">
+    <value>نوع الإرجاع</value>
+  </data>
+  <data name="All" xml:space="preserve">
+    <value>الكل</value>
+  </data>
+  <data name="Approved_NotUsed" xml:space="preserve">
+    <value>معتمد (غير مستخدم)</value>
+  </data>
+  <data name="PartiallyUsed" xml:space="preserve">
+    <value>مستخدم جزئيًا</value>
+  </data>
+  <data name="FullyUsed" xml:space="preserve">
+    <value>مستخدم بالكامل</value>
+  </data>
+  <data name="AvailableBalance" xml:space="preserve">
+    <value>الرصيد المتاح</value>
+  </data>
+  <data name="CashRefundFromPurchaseReturn" xml:space="preserve">
+    <value>استرداد نقدي من مرتجع مشتريات</value>
+  </data>
+  <data name="PurchaseReturn_CashRefundExceedsAvailableBalance" xml:space="preserve">
+    <value>مبلغ الاسترداد النقدي أكبر من الرصيد المتاح للمرتجع</value>
+  </data>
+  <data name="Payment" xml:space="preserve">
+    <value>صرف</value>
+  </data>
+  <data name="Receipt" xml:space="preserve">
+    <value>قبض</value>
+  </data>
+  <data name="SelectType" xml:space="preserve">
+    <value>اختر النوع</value>
+  </data>
+  <data name="TotalReturnAmount" xml:space="preserve">
+    <value>إجمالي المرتجع</value>
+  </data>
+  <data name="OriginalInvoice" xml:space="preserve">
+    <value>الفاتورة الأصلية</value>
+  </data>
+  <data name="OriginalInvoiceRemainingAmount" xml:space="preserve">
+    <value>المبلغ المتبقي على الفاتورة الأصلية</value>
+  </data>
+  <data name="ReceivePurchaseReturnAmount" xml:space="preserve">
+    <value>استلام قيمة المرتجع من المورد</value>
+  </data>
+  <data name="Account" xml:space="preserve">
+    <value>الحساب</value>
+  </data>
+  <data name="ApplyPurchaseReturnAsCredit" xml:space="preserve">
+    <value>استخدام المرتجع لسداد فاتورة مشتريات</value>
+  </data>
+  <data name="PaidViaPurchaseReturn" xml:space="preserve">
+    <value>تم السداد باستخدام مرتجع مشتريات</value>
   </data>
 </root>

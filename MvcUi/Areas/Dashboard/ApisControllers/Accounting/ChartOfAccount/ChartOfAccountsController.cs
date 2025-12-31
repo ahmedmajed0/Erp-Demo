@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Accounting;
+using Shared.DTOs.Accounting.ChartOfAccount;
+using Shared.DTOs.Category;
 using Shared.DTOs.Product;
 using Shared.GeneralModels;
 using Shared.GeneralModels.SearchCriteriaModels;
@@ -23,6 +25,38 @@ namespace Ui.Areas.Dashboard.ApisControllers.Accounting.ChartOfAccount
             : base(logger)
         {
             _chartOfAccountService = chartOfAccountService;
+        }
+
+        /// <summary>
+        /// Retrieves a accounts 
+        /// </summary>
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> GetAsync()
+        {
+            try
+            {
+
+
+                var accounts = await _chartOfAccountService.GetAllAsync();
+                if (accounts == null || !accounts.Any())
+                    return NotFound(new ResponseModel<string>
+                    {
+                        Success = false,
+                        Message = NotifiAndAlertsResources.NoDataFound
+                    });
+
+                return Ok(new ResponseModel<IEnumerable<ChartOfAccountDto>>
+                {
+                    Success = true,
+                    Message = GetResource<NotifiAndAlertsResources>(nameof(NotifiAndAlertsResources.DataRetrieved)),
+                    Data = accounts
+                });
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
         }
 
 

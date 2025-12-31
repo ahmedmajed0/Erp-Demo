@@ -3,6 +3,7 @@ using Domains.Contracts;
 using Domains.Entities.Base;
 using Domains.Entities.Inventory.InventoryCount;
 using Domains.Entities.Organization;
+using Domains.Entities.SupplierPaymentVoucher;
 using Domains.Entities.Warehouse;
 using System;
 using System.Collections.Generic;
@@ -30,6 +31,7 @@ namespace Domains.Entities.Accounting.ChartOfAccount
         public virtual ICollection<TbChartOfAccount> Children { get; set; } = new HashSet<TbChartOfAccount>();
         public virtual ICollection<TbInventoryCount> InventoryGainCounts { get; set; } = new HashSet<TbInventoryCount>();
         public virtual ICollection<TbInventoryCount> InventoryLossCounts { get; set; } = new HashSet<TbInventoryCount>();
+        public virtual ICollection<TbSupplierPaymentVoucher> SupplierPaymentVouchers { get; set; } = new HashSet<TbSupplierPaymentVoucher>();
 
     }
 }

@@ -106,6 +106,24 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to حجم الملف &apos;{0}&apos; يتجاوز الحد الأقصى المسموح به ({1} ميجابايت).
+        /// </summary>
+        public static string Attachment_FileSizeExceeded {
+            get {
+                return ResourceManager.GetString("Attachment_FileSizeExceeded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to نوع الملف &apos;{0}&apos; غير مسموح به.
+        /// </summary>
+        public static string Attachment_InvalidFileType {
+            get {
+                return ResourceManager.GetString("Attachment_InvalidFileType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to يجب أن يكون عدد الحمامات عددًا صحيحًا إيجابيًا..
         /// </summary>
         public static string BathroomsRange {
@@ -448,6 +466,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to يجب تحديد تاريخ الاستحقاق.
+        /// </summary>
+        public static string DueDateRequired {
+            get {
+                return ResourceManager.GetString("DueDateRequired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to تنسيق البريد الإلكتروني غير صحيح.
         /// </summary>
         public static string EmailFormat {
@@ -763,6 +790,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to من فضلك اختر نوع الخصم.
+        /// </summary>
+        public static string InvalidDiscountType {
+            get {
+                return ResourceManager.GetString("InvalidDiscountType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to تنسيق الحقل غير صحيح..
         /// </summary>
         public static string InvalidFormat {
@@ -813,6 +849,24 @@ namespace Resources {
         public static string InvalidPhoneNumber {
             get {
                 return ResourceManager.GetString("InvalidPhoneNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to من فضلك اختر نوع الضريبة.
+        /// </summary>
+        public static string InvalidTaxType {
+            get {
+                return ResourceManager.GetString("InvalidTaxType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to يجب تحديد تاريخ الإصدار.
+        /// </summary>
+        public static string IssueDateRequired {
+            get {
+                return ResourceManager.GetString("IssueDateRequired", resourceCulture);
             }
         }
         
@@ -1375,6 +1429,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to من فضلك اختر الصنف.
+        /// </summary>
+        public static string ProductRequired {
+            get {
+                return ResourceManager.GetString("ProductRequired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to الوحدة مطلوبة..
         /// </summary>
         public static string PropertyIdRequired {
@@ -1600,6 +1663,24 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to من فضلك اختر المورد.
+        /// </summary>
+        public static string SupplierRequired {
+            get {
+                return ResourceManager.GetString("SupplierRequired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to يجب تحديد تاريخ التوريد.
+        /// </summary>
+        public static string SupplyDateRequired {
+            get {
+                return ResourceManager.GetString("SupplyDateRequired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to العنوان العربي يجب أن يكون بين {0} و {1} حرف..
         /// </summary>
         public static string TitleArLength {
@@ -1713,6 +1794,15 @@ namespace Resources {
         public static string ValueCannotBeNullOrEmpty {
             get {
                 return ResourceManager.GetString("ValueCannotBeNullOrEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to من فضلك اختر المخزن.
+        /// </summary>
+        public static string WarehouseRequired {
+            get {
+                return ResourceManager.GetString("WarehouseRequired", resourceCulture);
             }
         }
         

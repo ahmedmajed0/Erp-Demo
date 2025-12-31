@@ -1,0 +1,213 @@
+﻿using BL.Contracts.IMapper;
+using BL.Contracts.Services.Client;
+using BL.Contracts.Services.Organization;
+using BL.Contracts.Services.Purchase.PurchaseInvoice;
+using BL.Contracts.Services.Purchase.PurchaseReturn;
+using BL.Contracts.Services.SupplierPaymentVoucher;
+using BL.Services.Base;
+using Common.Enumerations.Payment;
+using Common.Enumerations.Purchase.PurchaseReturn;
+using DAL.Contracts.Repositories;
+using DAL.Contracts.UnitOfWork;
+using Domains.Entities.Purchase.PurchaseInvoice;
+using Domains.Entities.Purchase.PurchaseReturn;
+using Domains.Entities.SupplierPaymentVoucher;
+using Domains.Entities.Tax;
+using Resources;
+using Serilog;
+using Shared.DTOs.Purchase.PurchaseReturn;
+using Shared.DTOs.SupplierPaymentVoucher;
+using Shared.GeneralModels.ResultModels;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace BL.Services.Purchase.PurchaseReturn
+{
+    public class PurchaseReturnUsageService : BaseService<TbPurchaseReturnUsage, PurchaseReturnUsageDto>, IPurchaseReturnUsageService
+    {
+        private readonly ILogger _logger;
+        private readonly IBaseMapper _mapper;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly IPurchaseInvoiceFinancialService _purchaseInvoiceFinancialService;
+        private readonly ISupplierPaymentVoucherService _supplierPaymentVoucherService;
+
+
+
+        public PurchaseReturnUsageService(
+            ILogger logger,
+            IBaseMapper mapper,
+            IUnitOfWork unitOfWork,
+            IPurchaseInvoiceFinancialService purchaseInvoiceFinancialService,
+            ISupplierPaymentVoucherService supplierPaymentVoucherService)
+            : base(unitOfWork.TableRepository<TbPurchaseReturnUsage>(), mapper)
+        {
+            _logger = logger;
+            _mapper = mapper;
+            _unitOfWork = unitOfWork;
+            _purchaseInvoiceFinancialService = purchaseInvoiceFinancialService;
+            _supplierPaymentVoucherService = supplierPaymentVoucherService;
+        }
+
+        public async Task<OperationResult> UseReturnToPayInvoiceAsync(UseReturnToPayDto dto)
+        {
+            try
+            {
+                await _unitOfWork.BeginTransactionAsync();
+
+                var purchaseReturn = await _unitOfWork.TableRepository<TbPurchaseReturn>().FindByIdAsync(dto.PurchaseReturnId);
+
+                // Validation
+                if (purchaseReturn.AvailableBalance < dto.UsedAmount)
+                    return OperationResult.FailureResult("المبلغ المطلوب أكبر من الرصيد المتاح");
+
+
+
+                //update available balance
+                var totalUsedBalance  = (await GetTotalUsedAmountByPurchaseReturnIdAsync(dto.PurchaseReturnId)) + dto.UsedAmount;
+                purchaseReturn.AvailableBalance = purchaseReturn.NetTotal - totalUsedBalance;
+
+                if (purchaseReturn.AvailableBalance < purchaseReturn.NetTotal && purchaseReturn.AvailableBalance > 0)
+                    purchaseReturn.Status = PurchaseReturnStatus.PartiallyUsed;
+                else if(purchaseReturn.AvailableBalance == 0)
+                    purchaseReturn.Status = PurchaseReturnStatus.FullyUsed;
+
+                await _unitOfWork.TableRepository<TbPurchaseReturn>().UpdateAsync(purchaseReturn);
+
+                // get  Original Invoice to update remaining to pay
+                var invoice = await _unitOfWork.TableRepository<TbPurchaseInvoice>().FindByIdAsync(purchaseReturn.OriginalInvoiceId);
+
+                // Update remaing amount to pay
+                var totalPaid = (await _purchaseInvoiceFinancialService.CalculateTotalPaidAmountAsync(invoice.Id)) + dto.UsedAmount;
+                invoice.RemainingAmountToPay = invoice.NetTotal - totalPaid;
+
+                //check if no remiaing update status
+                if(invoice.RemainingAmountToPay == 0)
+                    invoice.PaymentStatus = PaymentStatus.FullyPaid;
+                else
+                    invoice.PaymentStatus = PaymentStatus.PartiallyPaid;
+
+                await _unitOfWork.TableRepository<TbPurchaseInvoice>().UpdateAsync(invoice);
+
+                // Record usage
+                var usage = new TbPurchaseReturnUsage
+                {
+                    PurchaseReturnId = dto.PurchaseReturnId,
+                    UsageType = PurchaseReturnUsageType.ApplyToInvoice,
+                    ReferenceId = purchaseReturn.OriginalInvoiceId,
+                    UsedAmount = dto.UsedAmount,
+                    UsedDate = DateTime.Now
+                };
+
+                await _unitOfWork.TableRepository<TbPurchaseReturnUsage>().CreateAsync(usage);
+
+                await _unitOfWork.CommitAsync();
+
+                return OperationResult.SuccessResult();
+            }
+            catch (Exception ex)
+            {
+                _unitOfWork.Rollback();
+                _logger.Error("Error in ApplyReturnToInvoiceAsync: {Message}", ex.Message);
+                throw;
+            }
+
+        }
+
+        public async Task<OperationResult> RefundFromSupplierAsync(RefundFromSupplierDto dto)
+        {
+            try
+            {
+                await _unitOfWork.BeginTransactionAsync();
+
+                var purchaseReturn = await _unitOfWork.TableRepository<TbPurchaseReturn>().FindByIdAsync(dto.PurchaseReturnId);
+
+                // Update return balance
+                var totalUsedBalance = await GetTotalUsedAmountByPurchaseReturnIdAsync(dto.PurchaseReturnId) ;
+                purchaseReturn.AvailableBalance = purchaseReturn.NetTotal - totalUsedBalance;
+
+                // Validation
+                if (purchaseReturn.AvailableBalance < dto.TotalAmount)
+                    return OperationResult.FailureResult(ErpResources.PurchaseReturn_CashRefundExceedsAvailableBalance);
+
+
+
+                //  إنشاء سند قبض من المورد
+                var paymentVoucher = new SupplierPaymentVoucherDto
+                {
+                    SupplierId = purchaseReturn.SupplierId,
+                    AccountId = dto.AccountId,
+                    TotalAmount = dto.TotalAmount,
+                    PaymentDate = dto.PaymentDate,
+                    Description = dto.Description ?? $"{ErpResources.CashRefundFromPurchaseReturn} {purchaseReturn.ReferenceCode}",
+                    Type = PaymentType.Receipt,
+                    PayOldFirst = false,
+                    PurchaseInvoiceIds = new List<Guid>
+                {
+                    purchaseReturn.OriginalInvoiceId,
+                }
+                };
+
+                var paymentVoucherResult = await _supplierPaymentVoucherService.CreateAsync(paymentVoucher);
+
+                //update purchase return available balance
+                purchaseReturn.AvailableBalance = purchaseReturn.NetTotal - totalUsedBalance - dto.TotalAmount;
+                await _unitOfWork.TableRepository<TbPurchaseReturn>().UpdateAsync(purchaseReturn);
+
+                // Record usage
+                var usage = new TbPurchaseReturnUsage
+                {
+                    PurchaseReturnId = dto.PurchaseReturnId,
+                    UsageType = PurchaseReturnUsageType.RefundCash,
+                    ReferenceId = paymentVoucherResult.Id,  //  ربط بسند القبض
+                    UsedAmount = dto.TotalAmount,
+                    UsedDate = DateTime.Now
+                };
+
+                await _unitOfWork.TableRepository<TbPurchaseReturnUsage>().CreateAsync(usage);
+
+                await _unitOfWork.CommitAsync();
+
+                return OperationResult.SuccessResult();
+            }
+            catch (Exception ex)
+            {
+                _unitOfWork.Rollback();
+                _logger.Error("Error in RefundFromSupplierAsync: {Message}", ex.Message);
+                throw;
+            }
+
+        }
+
+        public async Task<IEnumerable<PurchaseReturnUsageDto>> GetUsagesByInvoiceAsync(Guid invoiceId)
+        {
+            try
+            {
+                var usages = await _unitOfWork.TableRepository<TbPurchaseReturnUsage>().GetAsync(u => u.ReferenceId == invoiceId && u.UsageType == PurchaseReturnUsageType.ApplyToInvoice);
+                var usageDtos = _mapper.MapList<TbPurchaseReturnUsage, PurchaseReturnUsageDto>(usages);
+                return usageDtos;
+            }
+            catch (Exception ex)
+            {
+                _logger.Error("Error in GetUsagesByInvoiceAsync: {Message}", ex.Message);
+                throw;
+            }
+        }
+
+        public async Task<decimal> GetTotalUsedAmountByPurchaseReturnIdAsync(Guid purchaseReturnId)
+        {
+            try
+            {
+                var totalUsedAmount = (await _unitOfWork.TableRepository<TbPurchaseReturnUsage>().GetAsync(a => a.PurchaseReturnId == purchaseReturnId)).Sum(u => u.UsedAmount);
+                return totalUsedAmount;
+            }
+            catch (Exception ex)
+            {
+                _logger.Error("Error in GetTotalUsedAmountByPurchaseReturnIdAsync: {Message}", ex.Message);
+                throw;
+            }
+        }
+    }
+}

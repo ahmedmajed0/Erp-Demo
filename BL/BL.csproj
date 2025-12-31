@@ -9,17 +9,12 @@
   <ItemGroup>
     <PackageReference Include="AutoMapper" Version="14.0.0" />
     <PackageReference Include="ClosedXML" Version="0.105.0" />
-  </ItemGroup>
+<!---->  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\DAL\DAL.csproj" />
     <ProjectReference Include="..\Domains\Domains.csproj" />
     <ProjectReference Include="..\Shared\Shared.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Contracts\Services\Purchase\PurchaseInvoice\" />
-    <Folder Include="Services\Purchase\PurchaseInvoice\" />
   </ItemGroup>
 
 </Project>

@@ -1044,4 +1044,247 @@
   <data name="Select" xml:space="preserve">
     <value>Select</value>
   </data>
+  <data name="TaxAmount" xml:space="preserve">
+    <value>Tax Amount</value>
+  </data>
+  <data name="PurchaseOrder_BillingSuccess" xml:space="preserve">
+    <value>Purchase order has been successfully converted to an invoice</value>
+  </data>
+  <data name="PurchaseOrder_BillingFailed" xml:space="preserve">
+    <value>Failed to convert purchase order to invoice. Please try again</value>
+  </data>
+  <data name="PurchaseOrder_NotFound" xml:space="preserve">
+    <value>Purchase order not found</value>
+  </data>
+  <data name="PurchaseOrder_OnlyDraftCanBeApproved" xml:space="preserve">
+    <value>Only draft purchase orders can be approved</value>
+  </data>
+  <data name="PurchaseOrder_ApprovedSuccess" xml:space="preserve">
+    <value>Purchase order has been successfully approved</value>
+  </data>
+  <data name="PurchaseOrder_ApprovedFailed" xml:space="preserve">
+    <value>Failed to approve purchase order. Please try again</value>
+  </data>
+  <data name="PurchaseOrder_CannotApproveInvoiced" xml:space="preserve">
+    <value>Cannot approve a purchase order that has already been invoiced</value>
+  </data>
+  <data name="DueAfterDays" xml:space="preserve">
+    <value>Due After Days</value>
+  </data>
+  <data name="SendPurchaseOrder" xml:space="preserve">
+    <value>Send Purchase Order</value>
+  </data>
+  <data name="PurchaseOrders" xml:space="preserve">
+    <value>Purchase Orders</value>
+  </data>
+  <data name="PurchaseInvoice_NotFound" xml:space="preserve">
+    <value>Purchase invoice not found</value>
+  </data>
+  <data name="PurchaseInvoice_OnlyDraftCanBeApproved" xml:space="preserve">
+    <value>Only draft purchase invoices can be approved</value>
+  </data>
+  <data name="PurchaseInvoice_ApprovedSuccess" xml:space="preserve">
+    <value>Purchase invoice has been successfully approved</value>
+  </data>
+  <data name="PurchaseInvoice_ApprovedFailed" xml:space="preserve">
+    <value>Failed to approve purchase invoice. Please try again</value>
+  </data>
+  <data name="PurchaseInvoice_CannotApproveWithoutItems" xml:space="preserve">
+    <value>Purchase invoice cannot be approved unless at least one item is added</value>
+  </data>
+  <data name="PurchaseInvoice_CannotEditApprovedPI" xml:space="preserve">
+    <value>Cannot edit an approved purchase invoice</value>
+  </data>
+  <data name="PurchaseInvoices" xml:space="preserve">
+    <value>Purchase Invoices</value>
+  </data>
+  <data name="PurchaseInvoice" xml:space="preserve">
+    <value>Purchase Invoice</value>
+  </data>
+  <data name="SendPurchaseInvoice" xml:space="preserve">
+    <value>Send Purchase Invoice</value>
+  </data>
+  <data name="SupplyDate" xml:space="preserve">
+    <value>Supply Date</value>
+  </data>
+  <data name="AddPayment" xml:space="preserve">
+    <value>Add Payment</value>
+  </data>
+  <data name="InvoiceBalance" xml:space="preserve">
+    <value>Invoice Balance</value>
+  </data>
+  <data name="PaymentAmount" xml:space="preserve">
+    <value>Payment Amount</value>
+  </data>
+  <data name="PaymentDate" xml:space="preserve">
+    <value>Payment Date</value>
+  </data>
+  <data name="PaymentAccount" xml:space="preserve">
+    <value>Payment Account</value>
+  </data>
+  <data name="PaidViaPaymentVoucher" xml:space="preserve">
+    <value>Paid via Payment Voucher</value>
+  </data>
+  <data name="RemainingAmountToPay" xml:space="preserve">
+    <value>Remaining Amount to Pay</value>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>Summary</value>
+  </data>
+  <data name="Payments" xml:space="preserve">
+    <value>Payments</value>
+  </data>
+  <data name="SubtotalBeforeTax" xml:space="preserve">
+    <value>Subtotal (Before Tax)</value>
+  </data>
+  <data name="Unpaid" xml:space="preserve">
+    <value>Unpaid</value>
+  </data>
+  <data name="PartiallyPaid" xml:space="preserve">
+    <value>Partially Paid</value>
+  </data>
+  <data name="FullyPaid" xml:space="preserve">
+    <value>Fully Paid</value>
+  </data>
+  <data name="Overdue" xml:space="preserve">
+    <value>Overdue</value>
+  </data>
+  <data name="Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="CreateSupplierVoucher" xml:space="preserve">
+    <value>Create Supplier Payment Voucher</value>
+  </data>
+  <data name="NoDataFound" xml:space="preserve">
+    <value>No data found</value>
+  </data>
+  <data name="SelectSupplierToLoadInvoices" xml:space="preserve">
+    <value>Select a supplier to load invoices</value>
+  </data>
+  <data name="UnpaidInvoices" xml:space="preserve">
+    <value>Unpaid invoices</value>
+  </data>
+  <data name="SelectInvoicesToPay" xml:space="preserve">
+    <value>Select invoices to pay</value>
+  </data>
+  <data name="PayOldInvoicesFirst" xml:space="preserve">
+    <value>Pay old invoices first</value>
+  </data>
+  <data name="SortInvoicesByOldestFirst" xml:space="preserve">
+    <value>If enabled, invoices are listed from oldest to newest.</value>
+  </data>
+  <data name="TotalAmount" xml:space="preserve">
+    <value>Total Amount</value>
+  </data>
+  <data name="VoucherItems" xml:space="preserve">
+    <value>Voucher Items</value>
+  </data>
+  <data name="SuppliersVouchers" xml:space="preserve">
+    <value>Suppliers Vouchers</value>
+  </data>
+  <data name="MinAmount" xml:space="preserve">
+    <value>Min Amount</value>
+  </data>
+  <data name="MaxAmount" xml:space="preserve">
+    <value>Max Amount</value>
+  </data>
+  <data name="Damaged" xml:space="preserve">
+    <value>Damaged</value>
+  </data>
+  <data name="Excess" xml:space="preserve">
+    <value>Excess Quantity</value>
+  </data>
+  <data name="WrongItem" xml:space="preserve">
+    <value>Wrong Item</value>
+  </data>
+  <data name="PoorQuality" xml:space="preserve">
+    <value>Poor Quality</value>
+  </data>
+  <data name="Other" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="ReturnedQuantity" xml:space="preserve">
+    <value>Returned Quantity</value>
+  </data>
+  <data name="OriginalQuantity" xml:space="preserve">
+    <value>Original Quantity</value>
+  </data>
+  <data name="ReturnReason" xml:space="preserve">
+    <value>Return Reason</value>
+  </data>
+  <data name="ItemReturnReason" xml:space="preserve">
+    <value>Item Return Reason</value>
+  </data>
+  <data name="PurchaseReturnInvoice_NoReturnedItems" xml:space="preserve">
+    <value>Please enter a returned quantity for at least one item</value>
+  </data>
+  <data name="PurchaseReturnInvoice_ReturnedQuantityRequired" xml:space="preserve">
+    <value>You must enter a returned quantity greater than zero for at least one item</value>
+  </data>
+  <data name="PurchaseReturnInvoice_CannotApproveWithoutItems" xml:space="preserve">
+    <value>Purchase return invoice cannot be approved without items</value>
+  </data>
+  <data name="PurchaseReturnInvoice_CannotEditApprovedPRI" xml:space="preserve">
+    <value>Approved purchase return invoice cannot be edited</value>
+  </data>
+  <data name="PurchaseReturns" xml:space="preserve">
+    <value>Purchase Returns</value>
+  </data>
+  <data name="ReturnDate" xml:space="preserve">
+    <value>Return Date</value>
+  </data>
+  <data name="ReturnType" xml:space="preserve">
+    <value>Return Type</value>
+  </data>
+  <data name="All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Approved_NotUsed" xml:space="preserve">
+    <value>Approved</value>
+  </data>
+  <data name="PartiallyUsed" xml:space="preserve">
+    <value>Partially Used</value>
+  </data>
+  <data name="FullyUsed" xml:space="preserve">
+    <value>FullyUsed</value>
+  </data>
+  <data name="AvailableBalance" xml:space="preserve">
+    <value>Available Balance</value>
+  </data>
+  <data name="CashRefundFromPurchaseReturn" xml:space="preserve">
+    <value>Cash refund from purchase return</value>
+  </data>
+  <data name="PurchaseReturn_CashRefundExceedsAvailableBalance" xml:space="preserve">
+    <value>The cash refund amount exceeds the available balance of the purchase return</value>
+  </data>
+  <data name="Payment" xml:space="preserve">
+    <value>Payment </value>
+  </data>
+  <data name="Receipt" xml:space="preserve">
+    <value>Receipt</value>
+  </data>
+  <data name="SelectType" xml:space="preserve">
+    <value>Select Type</value>
+  </data>
+  <data name="TotalReturnAmount" xml:space="preserve">
+    <value>Total Return Amount</value>
+  </data>
+  <data name="OriginalInvoice" xml:space="preserve">
+    <value>Original Invoice</value>
+  </data>
+  <data name="OriginalInvoiceRemainingAmount" xml:space="preserve">
+    <value>Remaining amount on the original invoice</value>
+  </data>
+  <data name="ReceivePurchaseReturnAmount" xml:space="preserve">
+    <value>Receive return amount from supplier</value>
+  </data>
+  <data name="Account" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="ApplyPurchaseReturnAsCredit" xml:space="preserve">
+    <value>Apply return to purchase invoice</value>
+  </data>
+  <data name="PaidViaPurchaseReturn" xml:space="preserve">
+    <value>Paid via Purchase Return</value>
+  </data>
 </root>

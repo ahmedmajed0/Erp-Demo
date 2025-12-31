@@ -1,10 +1,15 @@
 ﻿using Common.Enumerations.CommonEntities;
+using Common.Enumerations.Payment;
 using Common.Enumerations.Purchase.PurchaseInvoice;
 using Domains.Contracts;
+using Domains.Entities.Attachment;
 using Domains.Entities.Base;
 using Domains.Entities.Organization;
 using Domains.Entities.PaymentTerm;
+using Domains.Entities.Purchase.PurchaseReturn;
 using Domains.Entities.Supplier;
+using Domains.Entities.SupplierPaymentVoucher;
+using Domains.Entities.Warehouse;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,6 +22,7 @@ namespace Domains.Entities.Purchase.PurchaseInvoice
     {
         public Guid OrganizationId { get; set; }
         public Guid PaymentTermId { get; set; }
+        public Guid WarehouseId { get; set; }
         public Guid SupplierId { get; set; }
         public PurchaseType Type { get; set; } // Order or Invoice
         public PurchaseStatus Status { get; set; }
@@ -32,11 +38,16 @@ namespace Domains.Entities.Purchase.PurchaseInvoice
         public decimal TotalTax { get; set; }
         public decimal TotalDiscount { get; set; }
         public decimal NetTotal { get; set; }
+        public decimal RemainingAmountToPay { get; set; } 
+        public PaymentStatus PaymentStatus { get; set; } 
 
         //Relations
         public virtual TbSupplier? Supplier { get; set; }
         public virtual TbPaymentTerm? PaymentTerm { get; set; }
         public virtual TbOrganization? Organization { get; set; }
+        public virtual TbWarehouse? Warehouse { get; set; }
         public virtual ICollection<TbPurchaseInvoiceItem> PurchaseInvoiceItems { get; set; } = new HashSet<TbPurchaseInvoiceItem>();
+        public virtual ICollection<TbPurchaseReturn> PurchaseReturns { get; set; } = new HashSet<TbPurchaseReturn>();
+        public virtual ICollection<TbSupplierPaymentVoucherItem> SupplierPaymentVoucherItems { get; set; } = new HashSet<TbSupplierPaymentVoucherItem>();
     }
 }

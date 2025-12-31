@@ -1,0 +1,533 @@
+@using Common.StaticClasses
+@using Common.Enumerations.Purchase.PurchaseOrder
+@model Shared.DTOs.Purchase.PurchaseReturn.PurchaseReturnFormDto
+
+@section Styles {
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/select2/select2.css" />
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/bootstrap-select/bootstrap-select.css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #3b82f6;
+            --muted: #6b7280;
+        }
+
+        .erp-invoice-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .erp-items-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+        }
+
+            .erp-items-header th {
+                font-weight: 600;
+                font-size: 12px;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                padding: 14px 12px;
+                border: none;
+            }
+
+        .erp-section-title {
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .erp-border-soft {
+            border: 1px solid #e5e7eb;
+            border-radius: .5rem;
+        }
+
+        .table-responsive {
+            border-radius: .5rem;
+            overflow-x: auto;
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+            .table td {
+                vertical-align: middle;
+                padding: 10px;
+                border-color: #e5e7eb;
+            }
+
+        .required-asterisk {
+            color: #ef4444;
+            margin-inline-start: 2px;
+        }
+
+        .supplier-card {
+            border: 1px solid #dee2e6;
+            border-radius: 0.375rem;
+            overflow: hidden;
+            background: white;
+        }
+
+        .card-header-custom {
+            background-color: #f8f9fa;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #dee2e6;
+            font-weight: 600;
+        }
+
+        .card-body-custom {
+            padding: 1rem;
+        }
+
+        .supplier-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .info-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .info-label {
+            font-weight: 500;
+            min-width: 120px;
+            color: #6c757d;
+        }
+
+        .info-value {
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .reference-code {
+            color: #764ba2;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .money {
+            font-variant-numeric: tabular-nums;
+        }
+    </style>
+}
+
+@{
+    var invoice = Model?.OriginalInvoiceDetails?.Invoice;
+    var invoiceItems = Model?.OriginalInvoiceDetails?.Items ?? new List<Shared.DTOs.Purchase.PurchaseInvoice.PurchaseInvoiceItemDto>();
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header card-header-custom erp-invoice-header d-flex justify-content-between align-items-center mb-9">
+                    <div class="d-flex align-items-center gap-3">
+                        <h5 class="mb-0 text-white">@ErpResources.PurchaseReturn</h5>
+                        <div class="reference-code-badge">
+                            <span class="badge bg-white reference-code px-3 py-2">
+                                @Model.PurchaseReturn.ReferenceCode
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body card-body-custom">
+                    <form id="purchaseReturnForm" method="post" asp-controller="PurchaseReturns" asp-action="Save" asp-area="Dashboard" class="row g-4" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" asp-for="PurchaseReturn.Id" />
+                        <input type="hidden" name="PurchaseReturn.OriginalInvoiceId" value="@invoice?.PurchaseInvoiceId" />
+                        <input type="hidden" name="PurchaseReturn.SupplierId" value="@invoice?.SupplierId" />
+                        <input type="hidden" name="PurchaseReturn.WarehouseId" value="@invoice?.WarehouseId" />
+                        <input type="hidden" name="PurchaseReturn.OrganizationId" value="@invoice?.OrganizationId" />
+                        <input type="hidden" name="PurchaseReturn.ReferenceCode" value="@Model.PurchaseReturn.ReferenceCode" />
+
+                        <div class="col-12">
+                            <div class="row g-3">
+                                <div class="col-md-7">
+                                    <div class="row g-3">
+
+                                        <div class="col-6 mb-1">
+                                            <div class="form-floating form-floating-outline">
+                                                <select class="select2 form-select" disabled>
+                                                    <option selected value="@invoice?.SupplierId">@invoice?.SupplierName</option>
+                                                </select>
+                                                <label class="form-label">@ErpResources.Supplier</label>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-6 mb-1">
+                                            <div class="form-floating form-floating-outline">
+                                                <select class="form-select" disabled>
+                                                    <option selected value="@invoice?.WarehouseId">@invoice?.WarehouseName</option>
+                                                </select>
+                                                <label class="form-label">@ErpResources.Warehouse</label>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6 mb-1">
+                                            <div class="form-floating form-floating-outline">
+                                                <input class="form-control" type="date" value="@invoice?.IssueDate.ToString("yyyy-MM-dd")" readonly disabled />
+                                                <label>@ErpResources.IssueDate</label>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6 mb-1">
+                                            <div class="form-floating form-floating-outline">
+                                                <input class="form-control" type="text" value="@invoice?.ReferenceCode" readonly disabled />
+                                                <label>@ErpResources.ReferenceCode</label>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6 mb-1">
+                                            <div class="form-floating form-floating-outline">
+                                                <input class="form-control" asp-for="PurchaseReturn.ReturnDate" type="date" value="@(Model.PurchaseReturn.ReturnDate == default ? DateTime.Today.ToString("yyyy-MM-dd") : Model.PurchaseReturn.ReturnDate.ToString("yyyy-MM-dd"))" />
+                                                <label>Return Date <span class="required-asterisk">*</span></label>
+                                            </div>
+                                            <span asp-validation-for="PurchaseReturn.ReturnDate" class="text-danger small"></span>
+                                        </div>
+
+
+                                        <div class="col-12 mb-1">
+                                            <div class="form-floating form-floating-outline">
+                                                <input class="form-control" asp-for="PurchaseReturn.Reason" />
+                                                <label>@ErpResources.ReturnReason</label>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <div class="form-floating form-floating-outline">
+                                                <textarea class="form-control autosizeform-control autosize" rows="2" asp-for="PurchaseReturn.Notes"></textarea>
+                                                <label>@FormResources.Notes</label>
+                                            </div>
+                                        </div>
+@* 
+                                        <div class="col-12">
+                                            <label class="form-label">@FormResources.Attachments</label>
+                                            <input type="file" class="form-control" name="attachments" multiple />
+                                        </div> *@
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-md-6 col-lg-5">
+                                    <div class="my-1 supplier-card">
+                                        <h6 class="card-header card-header-custom mb-3">@ErpResources.SupplierInformation:</h6>
+                                        <div class="supplier-info card-body">
+                                            <div class="info-row mb-2">
+                                                <span class="info-label">@ErpResources.Supplier:</span>
+                                                <span class="info-value" id="supNameText">@invoice?.SupplierName</span>
+                                            </div>
+                                            <div class="info-row mb-2">
+                                                <span class="info-label">@ErpResources.Phone:</span>
+                                                <span class="info-value" id="supPhoneText">@invoice?.SupplierPhone</span>
+                                            </div>
+                                            <div class="info-row mb-2">
+                                                <span class="info-label">@ErpResources.Email:</span>
+                                                <span class="info-value" id="supEmailText">@invoice?.SupplierEmail</span>
+                                            </div>
+                                            <div class="info-row mb-2">
+                                                <span class="info-label">@ErpResources.ReferenceCode:</span>
+                                                <span class="info-value" id="supReferenceText" >@invoice?.SupplierReferenceCode</span>
+                                            </div>
+                                        </div>
+                                    </div>
+@* 
+                                    <div class="my-3 supplier-card">
+                                        <h6 class="card-header card-header-custom mb-3">Original Invoice Totals:</h6>
+                                        <div class="supplier-info card-body">
+                                            <div class="info-row mb-2">
+                                                <span class="info-label">@ErpResources.SubTotal</span>
+                                                <span class="info-value money" dir="ltr">@invoice?.SubTotal.ToString("N2")</span>
+                                            </div>
+                                            <div class="info-row mb-2">
+                                                <span class="info-label">@ErpResources.TotalDiscount</span>
+                                                <span class="info-value money" dir="ltr">@invoice?.TotalDiscount.ToString("N2")</span>
+                                            </div>
+                                            <div class="info-row mb-2">
+                                                <span class="info-label">@ErpResources.TotalTax</span>
+                                                <span class="info-value money" dir="ltr">@invoice?.TotalTax.ToString("N2")</span>
+                                            </div>
+                                            <div class="info-row">
+                                                <span class="info-label">@ErpResources.NetTotal</span>
+                                                <span class="info-value money" dir="ltr">@invoice?.NetTotal.ToString("N2")</span>
+                                            </div>
+                                        </div>
+                                    </div> *@
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="table-responsive erp-border-soft">
+                                <table class="table">
+                                    <thead class="erp-items-header">
+                                        <tr>
+                                            <th style="width: 50px;" class="text-center">#</th>
+                                            <th>@ErpResources.Product</th>
+                                            <th class="text-center">@ErpResources.OriginalQuantity</th>
+                                            <th class="text-center">@ErpResources.ReturnedQuantity</th>
+                                            <th class="text-end">@ErpResources.UnitPrice</th>
+                                            <th class="text-end">@ErpResources.Discount</th>
+                                            <th class="text-end">@ErpResources.SubtotalBeforeTax</th>
+                                            <th class="text-center">@ErpResources.Tax %</th>
+                                            <th class="text-end">@ErpResources.TaxAmount</th>
+
+                                            <th class="text-end">@ErpResources.Total</th>
+                                            <th>@ErpResources.ItemReturnReason</th>
+                                            <th class="text-center" style="width: 60px;">@ActionsResources.Delete</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="returnItemsBody">
+                                        @{
+                                            var isEditMode = Model?.PurchaseReturn?.Id != Guid.Empty;
+                                            var mainIndex = 0;
+                                            var removedIndex = 0;
+                                        }
+                                        @for (var i = 0; i < invoiceItems.Count; i++)
+                                        {
+                                            var it = invoiceItems[i];
+                                            var existingItem = Model?.PurchaseReturn?.Items?.FirstOrDefault(x => x.OriginalInvoiceItemId == it.Id);
+                                            var returnedQty = existingItem?.ReturnedQuantity ?? 0;
+                                            var returnReason = existingItem?.ReturnReason ?? string.Empty;
+                                            var isReturned = isEditMode && returnedQty > 0;
+                                            
+                                            if (isReturned)
+                                            {
+                                                <tr class="return-item-row" data-index="@mainIndex">
+                                                    <td class="text-center">@(mainIndex + 1)</td>
+                                                    <td>
+                                                        <div class="fw-semibold">@it.ProductName</div>
+
+                                                        <input type="hidden" name="PurchaseReturn.Items[@mainIndex].OriginalInvoiceItemId" value="@it.Id" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@mainIndex].ProductId" value="@it.ProductId" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@mainIndex].UnitId" value="@it.UnitId" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@mainIndex].UnitOfMeasure" value="@it.UnitOfMeasure" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@mainIndex].UnitPrice" value="@it.UnitPrice" class="unit-price" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@mainIndex].TaxId" value="@(it.TaxId ?? Guid.Empty)" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@mainIndex].TaxRate" value="@it.TaxRate" class="tax-rate" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@mainIndex].TaxType" value="@((int)it.TaxType)" />
+                                                        <input type="hidden"
+                                                               name="PurchaseReturn.Items[@mainIndex].IsTaxIncluded"
+                                                               value="@(it.IsTaxIncluded.ToString().ToLower())" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@mainIndex].DiscountRate" value="@it.DiscountRate" class="discount-rate" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@mainIndex].DiscountType" value="@((int)it.DiscountType)" class="discount-type" />
+
+                                                        <input type="hidden" name="PurchaseReturn.Items[@mainIndex].SubTotal" value="0" class="line-subtotal" />
+ 
+                                                        <input type="hidden" name="PurchaseReturn.Items[@mainIndex].DiscountAmount" value="0" class="line-discount" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@mainIndex].TaxAmount" value="0" class="line-tax" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@mainIndex].TotalPrice" value="0" class="line-total" />
+
+                                                        <input type="hidden" name="PurchaseReturn.Items[@mainIndex].ProductName" value="@it.ProductName" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@mainIndex].ProductCode" value="@it.ProductCode" />
+                                                    </td>
+                                                    <td class="text-center" style="min-width: 140px;">
+                                                        <div class="text-muted small">@it.UnitOfMeasure: <span class="available-qty" data-available="@it.Quantity">@it.Quantity</span></div>
+                                                    </td>
+                                                    <td class="text-center" style="min-width: 120px;">
+                                                        <input type="number" class="form-control form-control-sm returned-qty" name="PurchaseReturn.Items[@mainIndex].ReturnedQuantity" value="@returnedQty" min="0" max="@it.Quantity" />
+                                                        <span class="text-danger small qty-error" style="display:none;"></span>
+                                                    </td>
+                                                    <td class="text-center money" >@it.UnitPrice.ToString("N2")</td>
+                                                    <td class="text-center money line-discount-text">@it.DiscountAmount</td>
+                                                    <td class="text-center money line-subtotal-text">@it.SubTotal</td>
+                                                    <td class="text-center money" >@it.TaxRate.ToString("N2")%</td>
+                                                    <td class="text-center money line-tax-text">@it.TaxAmount</td>
+                                                    <td class="ttext-center money line-total-text" dir="ltr">@it.TotalPrice</td>
+                                                    <td style="min-width: 200px;">
+                                                        <input type="text" class="form-control form-control-sm" name="PurchaseReturn.Items[@mainIndex].ReturnReason" value="@returnReason" />
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <button type="button" class="btn btn-danger btn-sm remove-return-item" title="@ActionsResources.Delete">
+                                                            <i class="fas fa-trash"></i>
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                                mainIndex++;
+                                            }
+                                            else if (isEditMode)
+                                            {
+                                                <tr class="return-item-row" data-index="@i" data-removed="true" style="display:none;">
+                                                    <td class="text-center">@(i + 1)</td>
+                                                    <td>
+                                                        <div class="fw-semibold">@it.ProductName</div>
+
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].OriginalInvoiceItemId" value="@it.Id" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].ProductId" value="@it.ProductId" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].UnitId" value="@it.UnitId" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].UnitOfMeasure" value="@it.UnitOfMeasure" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].UnitPrice" value="@it.UnitPrice" class="unit-price" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].TaxId" value="@(it.TaxId ?? Guid.Empty)" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].TaxRate" value="@it.TaxRate" class="tax-rate" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].TaxType" value="@((int)it.TaxType)" />
+                                                        <input type="hidden"
+                                                               name="PurchaseReturn.Items[@i].IsTaxIncluded"
+                                                               value="@(it.IsTaxIncluded.ToString().ToLower())" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].DiscountRate" value="@it.DiscountRate" class="discount-rate" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].DiscountType" value="@((int)it.DiscountType)" class="discount-type" />
+
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].SubTotal" value="0" class="line-subtotal" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].DiscountAmount" value="0" class="line-discount" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].TaxAmount" value="0" class="line-tax" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].TotalPrice" value="0" class="line-total" />
+
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].ProductName" value="@it.ProductName" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].ProductCode" value="@it.ProductCode" />
+                                                    </td>
+                                                    <td class="text-center" style="min-width: 140px;">
+                                                        <div class="text-muted small">@it.UnitOfMeasure: <span class="available-qty" data-available="@it.Quantity">@it.Quantity</span></div>
+                                                    </td>
+                                                    <td class="text-center" style="min-width: 120px;">
+                                                        <input type="number" class="form-control form-control-sm returned-qty" name="PurchaseReturn.Items[@i].ReturnedQuantity" value="@returnedQty" min="0" max="@it.Quantity" />
+                                                        <span class="text-danger small qty-error" style="display:none;"></span>
+                                                    </td>
+                                                    <td class="text-center money" >@it.UnitPrice.ToString("N2")</td>
+                                                    <td class="text-center money line-discount-text">@it.DiscountAmount</td>
+                                                    <td class="text-center money line-subtotal-text">@it.SubTotal</td>
+                                                    <td class="text-center money" >@it.TaxRate.ToString("N2")%</td>
+                                                    <td class="text-center money line-tax-text">@it.TaxAmount</td>
+                                                    <td class="ttext-center money line-total-text" dir="ltr">@it.TotalPrice</td>
+                                                    <td style="min-width: 200px;">
+                                                        <input type="text" class="form-control form-control-sm" name="PurchaseReturn.Items[@i].ReturnReason" value="@returnReason" />
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <button type="button" class="btn btn-danger btn-sm remove-return-item" title="@ActionsResources.Delete">
+                                                            <i class="fas fa-trash"></i>
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            }
+                                            else
+                                            {
+                                                <tr class="return-item-row" data-index="@i">
+                                                    <td class="text-center">@(i + 1)</td>
+                                                    <td>
+                                                        <div class="fw-semibold">@it.ProductName</div>
+
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].OriginalInvoiceItemId" value="@it.Id" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].ProductId" value="@it.ProductId" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].UnitId" value="@it.UnitId" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].UnitOfMeasure" value="@it.UnitOfMeasure" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].UnitPrice" value="@it.UnitPrice" class="unit-price" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].TaxId" value="@(it.TaxId ?? Guid.Empty)" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].TaxRate" value="@it.TaxRate" class="tax-rate" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].TaxType" value="@((int)it.TaxType)" />
+                                                        <input type="hidden"
+                                                               name="PurchaseReturn.Items[@i].IsTaxIncluded"
+                                                               value="@(it.IsTaxIncluded.ToString().ToLower())" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].DiscountRate" value="@it.DiscountRate" class="discount-rate" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].DiscountType" value="@((int)it.DiscountType)" class="discount-type" />
+
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].SubTotal" value="0" class="line-subtotal" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].DiscountAmount" value="0" class="line-discount" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].TaxAmount" value="0" class="line-tax" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].TotalPrice" value="0" class="line-total" />
+
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].ProductName" value="@it.ProductName" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].ProductCode" value="@it.ProductCode" />
+                                                    </td>
+                                                    <td class="text-center" style="min-width: 140px;">
+                                                        <div class="text-muted small">@it.UnitOfMeasure: <span class="available-qty" data-available="@it.Quantity">@it.Quantity</span></div>
+                                                    </td>
+                                                    <td class="text-center" style="min-width: 120px;">
+                                                        <input type="number" class="form-control form-control-sm returned-qty" name="PurchaseReturn.Items[@i].ReturnedQuantity" value="@returnedQty" min="0" max="@it.Quantity" />
+                                                        <span class="text-danger small qty-error" style="display:none;"></span>
+                                                    </td>
+                                                    <td class="text-center money" >@it.UnitPrice.ToString("N2")</td>
+                                                    <td class="text-center money line-discount-text">@it.DiscountAmount</td>
+                                                    <td class="text-center money line-subtotal-text">@it.SubTotal</td>
+                                                    <td class="text-center money" >@it.TaxRate.ToString("N2")%</td>
+                                                    <td class="text-center money line-tax-text">@it.TaxAmount</td>
+                                                    <td class="ttext-center money line-total-text" dir="ltr">@it.TotalPrice</td>
+                                                    <td style="min-width: 200px;">
+                                                        <input type="text" class="form-control form-control-sm" name="PurchaseReturn.Items[@i].ReturnReason" value="@returnReason" />
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <button type="button" class="btn btn-danger btn-sm remove-return-item" title="@ActionsResources.Delete">
+                                                            <i class="fas fa-trash"></i>
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="col-12 mt-3" id="removedItemsSection" style="display:none;">
+                            <div class="supplier-card">
+                                <div class="card-body">
+                                    <button type="button" id="showAddItemDropdown" class="btn btn-outline-primary">
+                                        <i class="fas fa-plus"></i> Add Item
+                                    </button>
+                                    <div id="addItemDropdown" style="display:none;" class="mt-2">
+                                        <select id="itemToAddSelect" class="form-select form-select-sm" style="max-width: 400px;">
+                                            <option value="">Select an item...</option>
+                                        </select>
+                                    </div>
+                                    <div id="removedItemsSummary" class="small text-muted mt-2"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 d-flex justify-content-end">
+                            <div class="erp-border-soft p-3 w-auto" style="min-width: 500px;">
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <div class="fw-medium">@ErpResources.SubtotalBeforeTax</div>
+                                    <div id="piSubTotalText" class="fw-bold">0.00</div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <div class="fw-medium">@ErpResources.TotalDiscount</div>
+                                    <div id="piTotalDiscountText" class="fw-bold">0.00</div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <div class="fw-medium">@ErpResources.TotalTax</div>
+                                    <div id="piTotalTaxText" class="fw-bold">0.00</div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center py-2">
+                                    <div class="fw-medium">@ErpResources.NetTotal</div>
+                                    <div id="piNetTotalText" class="fw-bold h5 mb-0">0.00</div>
+                                </div>
+
+                                <input name="PurchaseReturn.SubTotal" id="piSubTotal" type="hidden" />
+                                <input name="PurchaseReturn.TotalDiscount" id="piTotalDiscount" type="hidden" />
+                                <input name="PurchaseReturn.TotalTax" id="piTotalTax" type="hidden" />
+                                <input name="PurchaseReturn.NetTotal" id="piNetTotal" type="hidden" />
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="d-flex gap-2">
+                                <button type="submit" name="submitAction" value="@SaveActionType.Draft" class="btn btn-outline-primary px-4">
+                                    <i class="fas fa-save"></i> @ErpResources.SaveDraft
+                                </button>
+                                <button type="submit" name="submitAction" value="@SaveActionType.Approve" class="btn btn-primary px-4">
+                                    <i class="fas fa-check-circle"></i> @ErpResources.SaveAndApprove
+                                </button>
+                                <a href="@Url.Action("Index", "PurchaseReturns")" class="btn btn-outline-secondary px-4">
+                                    <i class="fas fa-times"></i> @ActionsResources.Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/Pages/PurchaseReturns/Details.js" asp-append-version="true"></script>
+    <script>
+        window.PurchaseReturnConfig = {
+            itemsCount: @invoiceItems.Count
+        };
+    </script>
+}

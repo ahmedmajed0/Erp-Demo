@@ -5,6 +5,7 @@ using BL.Contracts.GeneralService.Notification;
 using BL.Contracts.GeneralService.UserManagement;
 using BL.Contracts.IMapper;
 using BL.Contracts.Services.Accounting.ChartOfAccount;
+using BL.Contracts.Services.Attachment;
 using BL.Contracts.Services.Category;
 using BL.Contracts.Services.Client;
 using BL.Contracts.Services.Inventory;
@@ -13,10 +14,13 @@ using BL.Contracts.Services.Organization;
 using BL.Contracts.Services.Package;
 using BL.Contracts.Services.PaymentTerm;
 using BL.Contracts.Services.Product;
+using BL.Contracts.Services.Purchase.PurchaseInvoice;
 using BL.Contracts.Services.Purchase.PurchaseOrder;
+using BL.Contracts.Services.Purchase.PurchaseReturn;
 using BL.Contracts.Services.Settings;
 using BL.Contracts.Services.Subscription;
 using BL.Contracts.Services.Supplier;
+using BL.Contracts.Services.SupplierPaymentVoucher;
 using BL.Contracts.Services.Tax;
 using BL.Contracts.Services.Unit;
 using BL.Contracts.Services.Warehouse;
@@ -27,6 +31,7 @@ using BL.GeneralService.UserManagement;
 using BL.Mapper;
 using BL.Mapper.Base;
 using BL.Services.Accounting.ChartOfAccount;
+using BL.Services.Attachment;
 using BL.Services.Category;
 using BL.Services.Client;
 using BL.Services.GeneralService;
@@ -38,10 +43,13 @@ using BL.Services.Organization;
 using BL.Services.Package;
 using BL.Services.PaymentTerm;
 using BL.Services.Product;
+using BL.Services.Purchase.PurchaseInvoice;
 using BL.Services.Purchase.PurchaseOrder;
+using BL.Services.Purchase.PurchaseReturn;
 using BL.Services.Settings;
 using BL.Services.Subscription;
 using BL.Services.Supplier;
+using BL.Services.SupplierPaymentVoucher;
 using BL.Services.Tax;
 using BL.Services.Unit;
 using BL.Services.Warehouse;
@@ -57,6 +65,7 @@ using DAL.Sass.Context;
 using DAL.Sass.CurrentOrganization;
 using DAL.Sass.CurrentUser;
 using DAL.UnitOfWork;
+using Domains.Entities.SupplierPaymentVoucher;
 using Domains.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
@@ -164,11 +173,35 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 //Supplier
 builder.Services.AddScoped<ISupplierService, SupplierService>();
 
+//PurchaseInvoice
+builder.Services.AddScoped<IPurchaseInvoiceService, PurchaseInvoiceService>();
+builder.Services.AddScoped<IVwPurchaseInvoiceService, VwPurchaseInvoiceService>();
+builder.Services.AddScoped<IPurchaseInvoiceItemService, PurchaseInvoiceItemService>();
+builder.Services.AddScoped<IPurchaseInvoiceFinancialService, PurchaseInvoiceFinancialService>();
+
+//SupplierPaymentVoucher
+builder.Services.AddScoped<ISupplierPaymentVoucherService, SupplierPaymentVoucherService>();
+builder.Services.AddScoped<IVwSupplierPaymentDetailService, VwSupplierPaymentDetailService>();
+builder.Services.AddScoped<IVwSupplierPaymentService, VwSupplierPaymentService>();
+
+
+
 //Purchase Order
 builder.Services.AddScoped<IPurchaseOrderService, PurchaseOrderService>();
+builder.Services.AddScoped<IVwPurchaseOrderService, VwPurchaseOrderService>();
+
+//Purchase Returns
+builder.Services.AddScoped<IPurchaseReturnService, PurchaseReturnService>();
+builder.Services.AddScoped<IVwPurchaseReturnService, VwPurchaseReturnService>();
+builder.Services.AddScoped<IPurchaseReturnUsageService, PurchaseReturnUsageService>();
+
 
 //Payment Term
 builder.Services.AddScoped<IPaymentTermService, PaymentTermService>();
+
+//Attachment
+builder.Services.AddScoped<IAttachmentService, AttachmentService>();
+
 
 
 
@@ -262,6 +295,8 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthentication();

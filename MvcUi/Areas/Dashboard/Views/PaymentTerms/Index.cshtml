@@ -1,0 +1,190 @@
+@section Styles {
+
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css" />
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css" />
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+
+    <link href="~/pages/datatable/css/customdatatable.css" rel="stylesheet" />
+
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">@ErpResources.PaymentTerms</h5>
+        </div>
+        <hr />
+
+        <div class="card-body">
+            <div class="row">
+                <div class="col-6">
+                    <form id="searchForm" class="d-flex justify-content-start align-items-center mb-4">
+                        <div class="input-group input-group-merge" style="width:35%; margin-left:30px">
+                            <input type="text" id="searchInput" class="form-control" placeholder="@ActionsResources.Search" />
+                            <button type="submit" class="btn btn-danger d-flex align-items-center justify-content-center border-0 rounded-end">
+                                <i class="fas fa-search text-white m-0"></i>
+                            </button>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-2">
+                            <label class="col-form-label">@GeneralResources.Show:</label>
+                            <select id="pageSizeSelect" class="form-select form-select-sm" style="width: 80px;">
+                                <option value="10">10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="col-6 text-end">
+                    <div class="d-flex justify-content-end">
+                        <div class="dropdown">
+                            <button class="btn btn-info dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-download me-1"></i>@GeneralResources.Export
+                            </button>
+                            <ul class="dropdown-menu" aria-labelledby="exportDropdown" id="exportButtons">
+                                <!-- DataTables buttons will be inserted here -->
+                            </ul>
+                        </div>
+                        <button type="button" style="color: #fff; margin:0px 10px 0px; background-color: #13bd8a;"
+                                class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addNewPaymentTermModal">
+                            <i class="fas fa-plus me-1"></i>@ActionsResources.Add
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal fade" id="addNewPaymentTermModal" tabindex="-1" aria-hidden="true"
+                 data-add-title="@ActionsResources.Add @ErpResources.PaymentTerms"
+                 data-edit-title="@ActionsResources.Edit @ErpResources.PaymentTerms">
+                <div class="modal-dialog modal-dialog-centered1 modal-simple modal-add-new-cc">
+                    <div class="modal-content">
+                        <div class="modal-body p-0">
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            <div class="text-center mb-6">
+                                <h4 class="mb-2">@ActionsResources.Add @ErpResources.PaymentTerms</h4>
+                            </div>
+                            <form id="addNewPaymentTermForm" class="row g-5">
+                                <input type="hidden" id="paymentTermId" name="paymentTermId" />
+
+                                <div class="col-12 form-control-validation">
+                                    <div class="input-group input-group-merge">
+                                        <div class="form-floating form-floating-outline">
+                                            <input id="paymentTermNameAr"
+                                                   name="paymentTermNameAr"
+                                                   class="form-control"
+                                                   type="text"
+                                                   placeholder="@FormResources.ArabicTitle"
+                                                   required />
+                                            <label for="paymentTermNameAr">@FormResources.ArabicTitle</label>
+                                        </div>
+                                    </div>
+                                    <div class="invalid-feedback">@ValidationResources.FieldRequired</div>
+                                </div>
+
+                                <div class="col-12 form-control-validation">
+                                    <div class="input-group input-group-merge">
+                                        <div class="form-floating form-floating-outline">
+                                            <input id="paymentTermNameEn"
+                                                   name="paymentTermNameEn"
+                                                   class="form-control"
+                                                   type="text"
+                                                   placeholder="@FormResources.EnglishTitle"
+                                                   required />
+                                            <label for="paymentTermNameEn">@FormResources.EnglishTitle</label>
+                                        </div>
+                                    </div>
+                                    <div class="invalid-feedback">@ValidationResources.FieldRequired</div>
+                                </div>
+
+                                <div class="col-12 form-control-validation">
+                                    <div class="input-group input-group-merge">
+                                        <div class="form-floating form-floating-outline">
+                                            <input id="dueAfterDays"
+                                                   name="dueAfterDays"
+                                                   class="form-control"
+                                                   type="number"
+                                                   min="0"
+                                                   step="1"
+                                                   placeholder="0"
+                                                   required />
+                                            <label for="dueAfterDays">@ErpResources.DueAfterDays</label>
+                                        </div>
+                                    </div>
+                                    <div class="invalid-feedback">@ValidationResources.FieldRequired</div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="form-floating form-floating-outline">
+                                        <textarea id="paymentTermDescription" name="paymentTermDescription" class="form-control" style="height: 100px" placeholder="Description"></textarea>
+                                        <label for="paymentTermDescription">@FormResources.Description</label>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="isDefault" />
+                                        <label class="form-check-label" for="isDefault">@ErpResources.IsDefault</label>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 text-center">
+                                    <button type="submit" class="btn btn-primary me-3">@ActionsResources.Save</button>
+                                    <button type="button"
+                                            class="btn btn-outline-secondary btn-reset"
+                                            data-bs-dismiss="modal"
+                                            aria-label="Close">
+                                        @ActionsResources.Cancel
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive card-datatable">
+                <table id="paymentTermsTable" class="table table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="sorting" style="width: 35%;">@FormResources.Name</th>
+                            <th class="sorting" style="width: 25%;">@ErpResources.DueAfterDays</th>
+                            <th class="sorting" style="width: 15%;">@ErpResources.IsDefault</th>
+                            <th class="no-sort" style="width: 20%;">@FormResources.Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataTableBody" class="table-border-bottom-0"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card-footer d-flex flex-column flex-md-row justify-content-between align-items-center">
+            <nav aria-label="Page navigation">
+                <ul id="paginationList" class="pagination mb-0">
+                </ul>
+            </nav>
+            <div class="text-muted mb-2 mb-md-0">
+                @GeneralResources.Show <span id="startItem">1</span> @GeneralResources.to <span id="endItem">10</span> @GeneralResources.of
+                <span id="totalRecords">0</span> @GeneralResources.entries
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var resources = {
+            addTitle: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Add + " " + ErpResources.PaymentTerms))',
+            editTitle: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Edit + " " + ErpResources.PaymentTerms))',
+            SaveBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Save))'
+        };
+    </script>
+
+    <script src="~/Dashboard/assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js"></script>
+    <script src="~/Dashboard/assets/js/modal-add-new-cc.js"></script>
+    <script src="~/Pages/PaymentTerms/PaymentTerms.js"></script>
+}

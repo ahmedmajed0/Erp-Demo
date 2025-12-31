@@ -6,6 +6,8 @@ using BL.Services.Base;
 using DAL.Contracts.Repositories;
 using DAL.Models;
 using Domains.Entities.Inventory;
+using Domains.Entities.Inventory.InventoryCount;
+using Domains.Entities.Purchase.PurchaseInvoice;
 using Resources;
 using Serilog;
 using Shared.DTOs.Inventory;
@@ -123,6 +125,27 @@ namespace BL.Services.Inventory
                 _logger.Error(ex, ErpResources.InventoryMovement);
                 throw new Exception(string.Format(ValidationResources.GetAllError, ErpResources.InventoryMovement), ex);
             }
+        }
+
+        public async Task<string> GenerateNextReferenceCodeAsync(Guid productId, Guid warehouseId)
+        {
+            var prefix = "TRN-";
+
+            var existing = (await _baseRepository.GetAsync(a => a.ProductId == productId && a.WarehouseId == warehouseId))
+                    .OrderByDescending(t => t.CreatedDateUtc)
+                    .FirstOrDefault();
+
+            int nextNumber = 1;
+            if (existing != null && !string.IsNullOrWhiteSpace(existing.ReferenceCode))
+            {
+                var parts = existing.ReferenceCode.Split('-');
+                if (parts.Length >= 2 && int.TryParse(parts.Last(), out int parsed))
+                {
+                    nextNumber = parsed + 1;
+                }
+            }
+
+            return $"TRN-{nextNumber:D4}";
         }
 
     }

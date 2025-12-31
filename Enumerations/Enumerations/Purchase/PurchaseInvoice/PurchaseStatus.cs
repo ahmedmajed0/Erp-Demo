@@ -10,9 +10,7 @@ namespace Common.Enumerations.Purchase.PurchaseInvoice
     {
         Draft = 1,
         Approved = 2,
-        Completed = 3,
-        PartiallyPaid = 4,
-        Paid = 5,
-        Cancelled = 6
+        Invoiced = 3,
+        Cancelled = 4     
     }
 }

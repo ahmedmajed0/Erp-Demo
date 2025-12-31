@@ -17,5 +17,7 @@ namespace BL.Contracts.Services.Inventory
         Task<PaginatedDataModel<InventoryTransactionDto>> GetPageAsync(BaseSearchCriteriaModel criteriaModel);
         Task<IEnumerable<InventoryTransactionDto>> GetAllAsync(Guid productId);
         Task<LastInventoryTransactionDto> GetLastTransactionDataAsync(Guid productId, Guid warehouseId);
+
+        Task<string> GenerateNextReferenceCodeAsync(Guid productId, Guid warehouseId);
     }
 }

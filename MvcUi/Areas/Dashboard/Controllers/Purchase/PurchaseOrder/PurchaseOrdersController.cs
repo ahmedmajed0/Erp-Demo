@@ -1,13 +1,19 @@
-﻿using BL.Contracts.Services.PaymentTerm;
+﻿using BL.Contracts.Services.Organization;
+using BL.Contracts.Services.PaymentTerm;
+using BL.Contracts.Services.Product;
 using BL.Contracts.Services.Purchase.PurchaseOrder;
 using BL.Contracts.Services.Supplier;
 using BL.Contracts.Services.Tax;
 using BL.Contracts.Services.Warehouse;
 using Common.Enumerations.Purchase.PurchaseOrder;
+using Common.StaticClasses;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
+using Shared.DTOs.Attachment;
 using Shared.DTOs.Inventory.InventoryCount;
 using Shared.DTOs.Purchase.PurchaseOrder;
+using System.IO;
 using Ui.Areas.Client.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseOrder
@@ -20,13 +26,17 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseOrder
         private readonly ISupplierService _supplierService;
         private readonly IPaymentTermService _paymentTermService;
         private readonly ITaxService _taxService;
+        private readonly IVwProductService _vwProductService;
+        private readonly IOrganizationService _organizationService;
         public PurchaseOrdersController(
             IPurchaseOrderService purchaseOrderService,
             Serilog.ILogger logger,
             IWarehouseService warehouseService,
             ISupplierService supplierService,
             ITaxService taxService,
-            IPaymentTermService paymentTermService)
+            IPaymentTermService paymentTermService,
+            IVwProductService vwProductService,
+            IOrganizationService organizationService)
             : base(logger)
         {
             _purchaseOrderService = purchaseOrderService;
@@ -34,6 +44,8 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseOrder
             _supplierService = supplierService;
             _taxService = taxService;
             _paymentTermService = paymentTermService;
+            _vwProductService = vwProductService;
+            _organizationService = organizationService;
         }
         public IActionResult Index()
         {
@@ -49,11 +61,40 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseOrder
                     Warehouses = await _warehouseService.GetAllAsync(),
                     Suppliers = await _supplierService.GetAllAsync(),
                     Taxes = await _taxService.GetAllAsync(),
+                    Products = await _vwProductService.GetAllAsync(),
                     PaymentTerms = await _paymentTermService.GetAllAsync()
                 };
 
+
                 if (id != null)
+                {
                     dto.PurchaseOrder = await _purchaseOrderService.FindWithDetailsAsync(id.Value);
+                    // Set DefaultTaxId from the first item's tax (or most common tax)
+                    dto.PurchaseOrder.DefaultTaxId = dto.PurchaseOrder.Items.FirstOrDefault(x => x.TaxId.HasValue)?.TaxId;
+                }
+
+                else
+                    dto.PurchaseOrder.ReferenceCode = await _purchaseOrderService.GenerateNextReferenceCodeAsync();
+
+
+
+                return View(dto);
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
+        }
+
+        public async Task<IActionResult> View(Guid id)
+        {
+            try
+            {
+                PurchaseOrderPreviewDto dto = new PurchaseOrderPreviewDto();
+
+                dto.PurchaseOrder = await _purchaseOrderService.FindWithDetailsAsync(id);
+                dto.Supplier = await _supplierService.FindByIdAsync(dto.PurchaseOrder.SupplierId);
+                dto.Organization = await _organizationService.FindByIdAsync(dto.PurchaseOrder.OrganizationId);
 
                 return View(dto);
             }
@@ -65,13 +106,16 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseOrder
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Save(PurchaseOrderFormDto dto, PurchaseOrderAction submitAction)
+        public async Task<IActionResult> Save(PurchaseOrderFormDto dto, List<IFormFile> attachments, SaveActionType submitAction)
         {
             if (!ModelState.IsValid)
             {
                 // Repopulate lookup data before returning the view
                 dto.Warehouses = await _warehouseService.GetAllAsync();
                 dto.Suppliers = await _supplierService.GetAllAsync();
+                dto.Taxes = await _taxService.GetAllAsync();
+                dto.PaymentTerms = await _paymentTermService.GetAllAsync();
+                dto.Products = await _vwProductService.GetAllAsync();
 
                 TempData["ErrorMessage"] = ValidationResources.ValidationError;
                 return View(nameof(Details), dto);
@@ -79,14 +123,14 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseOrder
 
             try
             {
-                var result = await _purchaseOrderService.PurchaseOrderHandlerAsync(dto.PurchaseOrder, submitAction);
+                var result = await _purchaseOrderService.PurchaseOrderHandlerAsync(dto.PurchaseOrder, attachments, submitAction);
                 if (result.Success)
                 {
-                    TempData["SuccessMessage"] = NotifiAndAlertsResources.SavedSuccessfully;
+                    TempData["SuccessMessage"] = result.Message ?? NotifiAndAlertsResources.SavedSuccessfully;
                     return RedirectToAction(nameof(Index));
                 }
 
-                TempData["ErrorMessage"] = NotifiAndAlertsResources.SaveFailed;
+                TempData["ErrorMessage"] = result.Message ?? NotifiAndAlertsResources.SaveFailed;
             }
             catch (Exception)
             {
@@ -98,6 +142,7 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseOrder
             dto.Suppliers = await _supplierService.GetAllAsync();
             dto.Taxes = await _taxService.GetAllAsync();
             dto.PaymentTerms = await _paymentTermService.GetAllAsync();
+            dto.Products = await _vwProductService.GetAllAsync();
 
             return View(nameof(Details), dto);
         }

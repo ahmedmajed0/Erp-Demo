@@ -16,6 +16,8 @@ namespace BL.Contracts.Services.Product
 
         Task<PaginatedDataWithExtras<VwProductDto, ProductTabCounts>> GetPageWithExtrasAsync(
             ProductSearchDto searchModel);
+
+        Task<IEnumerable<VwProductDto>> GetAllAsync();
         Task<VwProductDto> FindByIdAsync(Guid productId);
     }
 }

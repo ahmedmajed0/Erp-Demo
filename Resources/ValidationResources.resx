@@ -693,4 +693,34 @@
   <data name="RetrieveEntityError" xml:space="preserve">
     <value>خطأ اثناء الحصول علي البيانات</value>
   </data>
+  <data name="SupplierRequired" xml:space="preserve">
+    <value>من فضلك اختر المورد</value>
+  </data>
+  <data name="IssueDateRequired" xml:space="preserve">
+    <value>يجب تحديد تاريخ الإصدار</value>
+  </data>
+  <data name="DueDateRequired" xml:space="preserve">
+    <value>يجب تحديد تاريخ الاستحقاق</value>
+  </data>
+  <data name="ProductRequired" xml:space="preserve">
+    <value>من فضلك اختر الصنف</value>
+  </data>
+  <data name="WarehouseRequired" xml:space="preserve">
+    <value>من فضلك اختر المخزن</value>
+  </data>
+  <data name="InvalidTaxType" xml:space="preserve">
+    <value>من فضلك اختر نوع الضريبة</value>
+  </data>
+  <data name="InvalidDiscountType" xml:space="preserve">
+    <value>من فضلك اختر نوع الخصم</value>
+  </data>
+  <data name="Attachment_FileSizeExceeded" xml:space="preserve">
+    <value>حجم الملف '{0}' يتجاوز الحد الأقصى المسموح به ({1} ميجابايت)</value>
+  </data>
+  <data name="Attachment_InvalidFileType" xml:space="preserve">
+    <value>نوع الملف '{0}' غير مسموح به</value>
+  </data>
+  <data name="SupplyDateRequired" xml:space="preserve">
+    <value>يجب تحديد تاريخ التوريد</value>
+  </data>
 </root>

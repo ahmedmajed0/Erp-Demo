@@ -142,6 +142,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to يجب اختيار فاتورة واحدة على الأقل.
+        /// </summary>
+        public static string AtLeastOneInvoiceRequired {
+            get {
+                return ResourceManager.GetString("AtLeastOneInvoiceRequired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to فشل التحقق من صحة البيانات..
         /// </summary>
         public static string BadRequest {
@@ -417,6 +426,15 @@ namespace Resources {
         public static string InvalidInputAlert {
             get {
                 return ResourceManager.GetString("InvalidInputAlert", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to بعض الفواتير المختارة غير موجودة أو تم سدادها بالكامل. يرجى تحديث البيانات قبل المحاولة مرة أخرى..
+        /// </summary>
+        public static string InvoicesNotFoundOrFullyPaid {
+            get {
+                return ResourceManager.GetString("InvoicesNotFoundOrFullyPaid", resourceCulture);
             }
         }
         
@@ -817,6 +835,24 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to يرجى إدخال مبلغ سداد لا يتجاوز المبلغ المتبقي على الفواتير المختارة.
+        /// </summary>
+        public static string PaymentAmountExceedsRemainingInvoicesBalance {
+            get {
+                return ResourceManager.GetString("PaymentAmountExceedsRemainingInvoicesBalance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to مبلغ السداد يجب أن يكون أكبر من صفر.
+        /// </summary>
+        public static string PaymentAmountMustBeGreaterThanZero {
+            get {
+                return ResourceManager.GetString("PaymentAmountMustBeGreaterThanZero", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to قيد الانتظار.
         /// </summary>
         public static string Pending {
@@ -889,6 +925,24 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to تم اعتماد فاتورة المشتريات.
+        /// </summary>
+        public static string PurchaseInvoice_Approved {
+            get {
+                return ResourceManager.GetString("PurchaseInvoice_Approved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to تم حفظ فاتورة المشتريات كمسودة.
+        /// </summary>
+        public static string PurchaseInvoice_SavedAsDraft {
+            get {
+                return ResourceManager.GetString("PurchaseInvoice_SavedAsDraft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to تم اعتماد أمر الشراء بنجاح..
         /// </summary>
         public static string PurchaseOrder_Approved {
@@ -907,11 +961,38 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to لا يمكن تعديل أمر الشراء بعد اعتماده.
+        /// </summary>
+        public static string PurchaseOrder_CannotEditApprovedPO {
+            get {
+                return ResourceManager.GetString("PurchaseOrder_CannotEditApprovedPO", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to تم حفظ أمر الشراء كمسودة بنجاح.
         /// </summary>
         public static string PurchaseOrder_SavedAsDraft {
             get {
                 return ResourceManager.GetString("PurchaseOrder_SavedAsDraft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to تم اعتماد مرتجع المشتريات.
+        /// </summary>
+        public static string PurchaseReturn_Approved {
+            get {
+                return ResourceManager.GetString("PurchaseReturn_Approved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to تم حفظ مرتجع المشتريات كمسودة.
+        /// </summary>
+        public static string PurchaseReturn_SavedAsDraft {
+            get {
+                return ResourceManager.GetString("PurchaseReturn_SavedAsDraft", resourceCulture);
             }
         }
         
@@ -1119,6 +1200,15 @@ namespace Resources {
         public static string UpdateImageFailed {
             get {
                 return ResourceManager.GetString("UpdateImageFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to لم يتم توزيع كامل مبلغ السند.
+        /// </summary>
+        public static string VoucherAmountNotFullyAllocated {
+            get {
+                return ResourceManager.GetString("VoucherAmountNotFullyAllocated", resourceCulture);
             }
         }
         

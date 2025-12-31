@@ -1,5 +1,8 @@
 ﻿using Common.Enumerations.Accounting;
 using Common.Enumerations.Inventory;
+using Common.Enumerations.Payment;
+using Common.Enumerations.Purchase.PurchaseInvoice;
+using Common.Enumerations.Purchase.PurchaseReturn;
 using Common.Enumerations.Transfer;
 using Resources;
 using System;
@@ -47,6 +50,19 @@ namespace Common.Extensions
             };
         }
 
+        public static string GetLocalizedName(this PaymentType type)
+        {
+            return type switch
+            {
+                PaymentType.Payment => ErpResources.Payment,
+                PaymentType.Receipt => ErpResources.Receipt,
+                _ => type.ToString()
+            };
+        }
+
+
+        
+
         public static string GetLocalizedName(this TransferStatus status)
         {
             return status switch
@@ -68,7 +84,20 @@ namespace Common.Extensions
             };
         }
 
+        public static string GetLocalizedName(this PurchaseReturnStatus status)
+        {
+            return status switch
+            {
+                PurchaseReturnStatus.Draft => ErpResources.Draft,
+                PurchaseReturnStatus.Approved => ErpResources.Approved_NotUsed,
+                PurchaseReturnStatus.PartiallyUsed => ErpResources.PartiallyUsed,
+                PurchaseReturnStatus.FullyUsed => ErpResources.FullyUsed,
+                PurchaseReturnStatus.Cancelled => ErpResources.Cancelled,
+                _ => status.ToString()
+            };
+        }
 
+        
         public static string GetLocalizedName(this TransactionType type)
         {
             return type switch
@@ -78,6 +107,28 @@ namespace Common.Extensions
                 TransactionType.ManualAdding => ErpResources.ManualAdd,
                 TransactionType.ManualRemoving => ErpResources.ManualRemove,
                 _ => type.ToString()
+            };
+        }
+
+        public static string GetLocalizedName(this PurchaseStatus status)
+        {
+            return status switch
+            {
+                PurchaseStatus.Draft => ErpResources.Draft,
+                PurchaseStatus.Approved => ErpResources.Approved,
+                _ => status.ToString()
+            };
+        }
+
+        public static string GetLocalizedName(this PaymentStatus status)
+        {
+            return status switch
+            {
+                PaymentStatus.Unpaid => ErpResources.Unpaid,
+                PaymentStatus.PartiallyPaid => ErpResources.PartiallyPaid,
+                PaymentStatus.FullyPaid => ErpResources.FullyPaid,
+                PaymentStatus.Overdue => ErpResources.Overdue,
+                _ => status.ToString()
             };
         }
 

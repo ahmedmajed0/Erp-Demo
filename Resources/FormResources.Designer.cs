@@ -187,6 +187,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to الحد الأقصى المسموح به هو {0} ملفات.
+        /// </summary>
+        public static string Attachment_TooManyFiles {
+            get {
+                return ResourceManager.GetString("Attachment_TooManyFiles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to المرفقات.
         /// </summary>
         public static string Attachments {
@@ -417,6 +426,24 @@ namespace Resources {
         public static string Document {
             get {
                 return ResourceManager.GetString("Document", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to اسحب الملفات هنا أو اضغط للرفع.
+        /// </summary>
+        public static string DropFilesHere {
+            get {
+                return ResourceManager.GetString("DropFilesHere", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to سيتم رفع الملفات وحفظها عند تأكيد العملية.
+        /// </summary>
+        public static string DropzoneFilesWillBeSaved {
+            get {
+                return ResourceManager.GetString("DropzoneFilesWillBeSaved", resourceCulture);
             }
         }
         

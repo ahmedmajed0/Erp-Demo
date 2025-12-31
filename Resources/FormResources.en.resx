@@ -603,4 +603,13 @@
   <data name="SaveChanges" xml:space="preserve">
     <value>Save changes</value>
   </data>
+  <data name="DropFilesHere" xml:space="preserve">
+    <value>Drop files here or click to upload</value>
+  </data>
+  <data name="DropzoneFilesWillBeSaved" xml:space="preserve">
+    <value>Files will be uploaded and saved upon confirmation</value>
+  </data>
+  <data name="Attachment_TooManyFiles" xml:space="preserve">
+    <value>Maximum {0} files are allowed</value>
+  </data>
 </root>

@@ -28,6 +28,20 @@ namespace Shared.GeneralModels.ResultModels
             };
         }
 
+        /// <summary>
+        /// SUCCESS RESULT with id
+        /// </summary>
+        public static OperationResult SuccessResult(Guid id, string? message = null)
+        {
+            return new OperationResult
+            {
+                Id = id,
+                Success = true,
+                Message = message,
+            };
+        }
+
+
         // -----------------------------
         // ERROR RESULT (one message)
         // -----------------------------

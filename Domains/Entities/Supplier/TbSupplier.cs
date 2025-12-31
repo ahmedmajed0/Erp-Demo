@@ -3,6 +3,8 @@ using Domains.Entities.Base;
 using Domains.Entities.CommonEntities;
 using Domains.Entities.Organization;
 using Domains.Entities.Purchase.PurchaseInvoice;
+using Domains.Entities.Purchase.PurchaseReturn;
+using Domains.Entities.SupplierPaymentVoucher;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -28,6 +30,8 @@ namespace Domains.Entities.Supplier
         public virtual ICollection<TbContactInfo> SupplierContactInfos { get; set; } = new List<TbContactInfo>();
         public virtual ICollection<TbBankAccount> SupplierBankAccounts { get; set; } = new List<TbBankAccount>();
         public virtual ICollection<TbPurchaseInvoice> PurchaseInvoices { get; set; } = new HashSet<TbPurchaseInvoice>();
+        public virtual ICollection<TbPurchaseReturn> PurchaseReturns { get; set; } = new HashSet<TbPurchaseReturn>();
+        public virtual ICollection<TbSupplierPaymentVoucher> SupplierPaymentVouchers { get; set; } = new HashSet<TbSupplierPaymentVoucher>();
 
     }
 }

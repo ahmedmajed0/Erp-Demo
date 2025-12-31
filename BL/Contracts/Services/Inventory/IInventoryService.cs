@@ -4,6 +4,8 @@ using Domains.Entities.Inventory;
 using Domains.Entities.Warehouse;
 using Shared.DTOs.Inventory;
 using Shared.DTOs.Inventory.SearchDto;
+using Shared.DTOs.Purchase.PurchaseInvoice;
+using Shared.DTOs.Purchase.PurchaseReturn;
 using Shared.DTOs.Warehouse;
 using Shared.GeneralModels.ResultModels;
 using Shared.GeneralModels.SearchCriteriaModels;
@@ -22,5 +24,8 @@ namespace BL.Contracts.Services.Inventory
         Task<PaginatedDataModel<InventoryDto>> GetPageAsync(BaseSearchCriteriaModel criteriaModel);
         Task<IEnumerable<InventoryDto>> GetAllAsync(Guid productId);
         Task<InventoryDto> FindByWarehouseIdAsync(Guid warehouseId, Guid productId);
+
+        Task<OperationResult> AddPurchasedItemsToInventoryAsync(Guid warehouseId, List<PurchaseInvoiceItemDto> items);
+        Task<OperationResult> DeductReturnedItemsToInventoryAsync(Guid warehouseId, List<PurchaseReturnItemDto> items);
     }
 }

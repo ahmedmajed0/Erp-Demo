@@ -5,6 +5,10 @@
 'use strict';
 
 (function () {
+  if (typeof Dropzone === 'undefined') return;
+  // Prevent Dropzone from auto-attaching twice (theme scripts + our script)
+  Dropzone.autoDiscover = false;
+
   // previewTemplate: Updated Dropzone default previewTemplate
   // ! Don't change it unless you really know what you are doing
   const previewTemplate = `<div class="dz-preview dz-file-preview">
@@ -30,7 +34,9 @@
   // --------------------------------------------------------------------
   const dropzoneBasic = document.querySelector('#dropzone-basic');
   if (dropzoneBasic) {
+    if (dropzoneBasic.dropzone) return;
     const myDropzone = new Dropzone(dropzoneBasic, {
+      url: dropzoneBasic.getAttribute('action') || dropzoneBasic.getAttribute('data-url') || '/upload',
       previewTemplate: previewTemplate,
       parallelUploads: 1,
       maxFilesize: 5,
@@ -43,11 +49,32 @@
   // --------------------------------------------------------------------
   const dropzoneMulti = document.querySelector('#dropzone-multi');
   if (dropzoneMulti) {
+    if (dropzoneMulti.dropzone) return;
     const myDropzoneMulti = new Dropzone(dropzoneMulti, {
+      url: dropzoneMulti.getAttribute('action') || dropzoneMulti.getAttribute('data-url') || '/upload',
       previewTemplate: previewTemplate,
       parallelUploads: 1,
       maxFilesize: 5,
-      addRemoveLinks: true
+      maxFiles: 6,
+      addRemoveLinks: true,
+      acceptedFiles: '.pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx',
+      dictMaxFilesExceeded: 'You can upload up to 6 files only',
+      dictFileTooBig: 'File is too big ({{filesize}}MB). Max allowed size: {{maxFilesize}}MB.'
+    });
+
+    myDropzoneMulti.on('maxfilesexceeded', function (file) {
+      this.removeFile(file);
+      const msg = this.options.dictMaxFilesExceeded || 'You can upload up to 6 files only';
+      if (typeof toastr !== 'undefined') toastr.warning(msg);
+      else alert(msg);
+    });
+
+    // Covers: invalid file type, too big, server errors, etc.
+    myDropzoneMulti.on('error', function (file, errorMessage) {
+      const msg = (typeof errorMessage === 'string' && errorMessage)
+        ? errorMessage
+        : 'Upload failed';
+      if (typeof toastr !== 'undefined') toastr.error(msg);
     });
   }
 })();

@@ -603,4 +603,13 @@
   <data name="SaveChanges" xml:space="preserve">
     <value>حفظ التغيرات</value>
   </data>
+  <data name="DropFilesHere" xml:space="preserve">
+    <value>اسحب الملفات هنا أو اضغط للرفع</value>
+  </data>
+  <data name="DropzoneFilesWillBeSaved" xml:space="preserve">
+    <value>سيتم رفع الملفات وحفظها عند تأكيد العملية</value>
+  </data>
+  <data name="Attachment_TooManyFiles" xml:space="preserve">
+    <value>الحد الأقصى المسموح به هو {0} ملفات</value>
+  </data>
 </root>
