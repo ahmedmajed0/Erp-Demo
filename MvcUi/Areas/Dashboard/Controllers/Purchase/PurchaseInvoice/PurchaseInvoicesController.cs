@@ -16,6 +16,7 @@ using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Purchase.PurchaseInvoice;
 using Shared.DTOs.Purchase.PurchaseOrder;
+using Shared.DTOs.SupplierPaymentVoucher;
 using Ui.Areas.Client.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseInvoice
@@ -24,6 +25,7 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseInvoice
     public class PurchaseInvoicesController : DashboardController
     {
         private readonly IPurchaseInvoiceService _purchaseInvoiceService;
+        private readonly IPurchaseInvoiceQueryService _purchaseInvoiceQueryService;
         private readonly IVwPurchaseInvoiceService _vwPurchaseInvoiceService;
         private readonly IPurchaseReturnUsageService _purchaseReturnUsageService;
         private readonly IWarehouseService _warehouseService;
@@ -36,6 +38,7 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseInvoice
         private readonly IOrganizationService _organizationService;
         public PurchaseInvoicesController(
             IPurchaseInvoiceService purchaseInvoiceService,
+            IPurchaseInvoiceQueryService purchaseInvoiceQueryService,
             IVwPurchaseInvoiceService vwPurchaseInvoiceService,
             IPurchaseReturnUsageService purchaseReturnUsageService,
             Serilog.ILogger logger,
@@ -50,6 +53,7 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseInvoice
             : base(logger)
         {
             _vwPurchaseInvoiceService = vwPurchaseInvoiceService;
+            _purchaseInvoiceQueryService = purchaseInvoiceQueryService;
             _purchaseInvoiceService = purchaseInvoiceService;
             _purchaseReturnUsageService = purchaseReturnUsageService;
             _warehouseService = warehouseService;
@@ -104,19 +108,7 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseInvoice
         {
             try
             {
-                PurchaseInvoicePreviewDto dto = new PurchaseInvoicePreviewDto();
-
-                dto.InvoiceDetails = await _vwPurchaseInvoiceService.GetInvoiceDetailsAsync(id);
-
-                //data for payment
-                dto.SupplierPayments = await _vwSupplierPaymentDetailService.GetByPurchaseInvoiceIdAsync(id);
-                dto.PurchaseReturnUsages = await _purchaseReturnUsageService.GetUsagesByInvoiceAsync(id);
-
-                dto.SupplierPaymentVoucher.PurchaseInvoiceIds.Add(dto.InvoiceDetails.Invoice.PurchaseInvoiceId);
-                dto.SupplierPaymentVoucher.SupplierId = dto.InvoiceDetails.Invoice.SupplierId;
-                dto.SupplierPaymentVoucher.OrganizationId = dto.InvoiceDetails.Invoice.OrganizationId;
-
-
+                var dto = await _purchaseInvoiceQueryService.GetInvoicePreviewAsync(id);
                 return View(dto);
             }
             catch (Exception ex)
@@ -131,12 +123,14 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseInvoice
         {
             if (!ModelState.IsValid)
             {
-                // Repopulate lookup data before returning the view
+                // Repopulate lookup data before returning the view 
                 dto.Warehouses = await _warehouseService.GetAllAsync();
                 dto.Suppliers = await _supplierService.GetAllAsync();
                 dto.Taxes = await _taxService.GetAllAsync();
                 dto.PaymentTerms = await _paymentTermService.GetAllAsync();
                 dto.Products = await _vwProductService.GetAllAsync();
+
+
 
                 TempData["ErrorMessage"] = ValidationResources.ValidationError;
                 return View(nameof(Details), dto);

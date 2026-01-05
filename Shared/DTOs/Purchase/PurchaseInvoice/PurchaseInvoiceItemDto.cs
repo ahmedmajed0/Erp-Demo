@@ -16,7 +16,7 @@ namespace Shared.DTOs.Purchase.PurchaseInvoice
     public class PurchaseInvoiceItemDto : BaseDto
     {
         // Foreign Keys 
-        public Guid PurchaseInvoiceId { get; set; }
+        public Guid InvoiceId { get; set; }
         [Required(ErrorMessageResourceName = "ProductRequired", ErrorMessageResourceType = typeof(ValidationResources))]
 
         [NotEmptyGuid(ErrorMessageResourceName = "ProductRequired", ErrorMessageResourceType = typeof(ValidationResources))]

@@ -5,6 +5,7 @@ using Domains.Entities.Inventory;
 using Domains.Entities.Inventory.InventoryCount;
 using Domains.Entities.Organization;
 using Domains.Entities.Purchase.PurchaseInvoice;
+using Domains.Entities.Purchase.PurchaseOrder;
 using Domains.Entities.Purchase.PurchaseReturn;
 using Domains.Entities.Tax;
 using Domains.Entities.Unit;
@@ -37,6 +38,7 @@ namespace Domains.Entities.Product
         public virtual TbCategory? Category { get; set; }
         public virtual TbOrganization? Organization { get; set; }
         public virtual ICollection<TbInventory> Inventories { get; set; } = new HashSet<TbInventory>();
+        public virtual ICollection<TbPurchaseOrderItem> PurchaseOrderItems { get; set; } = new HashSet<TbPurchaseOrderItem>();
         public virtual ICollection<TbWarehouseTransferItem> TransferItems { get; set; } = new HashSet<TbWarehouseTransferItem>();
         public virtual ICollection<TbPurchaseReturnItem> PurchaseReturnItems { get; set; } = new HashSet<TbPurchaseReturnItem>();
         public virtual ICollection<TbPurchaseInvoiceItem> PurchaseInvoiceItems { get; set; } = new HashSet<TbPurchaseInvoiceItem>();

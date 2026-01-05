@@ -15,6 +15,7 @@ namespace BL.Contracts.Services.Purchase.PurchaseReturn
         Task<OperationResult> UseReturnToPayInvoiceAsync(UseReturnToPayDto dto);
         Task<OperationResult> RefundFromSupplierAsync(RefundFromSupplierDto dto);
         Task<IEnumerable<PurchaseReturnUsageDto>> GetUsagesByInvoiceAsync(Guid invoiceId);
+        Task<IEnumerable<PurchaseReturnUsageDto>> GetUsagesByPurchaseReturnIdAsync(Guid purchaseReturnId);
         Task<decimal> GetTotalUsedAmountByPurchaseReturnIdAsync(Guid purchaseReturnId);
     }
 }

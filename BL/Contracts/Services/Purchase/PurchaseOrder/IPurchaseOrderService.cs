@@ -2,6 +2,7 @@
 using Common.Enumerations.Purchase.PurchaseOrder;
 using DAL.Models;
 using Domains.Entities.Purchase.PurchaseInvoice;
+using Domains.Entities.Purchase.PurchaseOrder;
 using Domains.Entities.Tax;
 using Microsoft.AspNetCore.Http;
 using Shared.DTOs.Category;
@@ -18,7 +19,7 @@ using System.Threading.Tasks;
 
 namespace BL.Contracts.Services.Purchase.PurchaseOrder
 {
-    public interface IPurchaseOrderService : IBaseService<TbPurchaseInvoice, PurchaseOrderDto>
+    public interface IPurchaseOrderService : IBaseService<TbPurchaseOrder, PurchaseOrderDto>
     {
         Task<OperationResult> CreatePurchaseInvoiceFromOrderAsync(Guid id);
         Task<OperationResult> ApproveAsync(Guid id);

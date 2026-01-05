@@ -13,15 +13,9 @@ namespace Shared.DTOs.Purchase.PurchaseInvoice
 {
     public class VwPurchaseInvoiceDto
     {
-        public Guid PurchaseInvoiceId { get; set; }
+        public Guid Id { get; set; }
         public Guid OrganizationId { get; set; }
-        public Guid PaymentTermId { get; set; }
         public Guid WarehouseId { get; set; }
-        public string WarehouseNameAr { get; set; } = null!;
-        public string WarehouseNameEn { get; set; } = null!;
-        public string WarehouseName
-        => ResourceManager.CurrentLanguage == Language.Arabic ? WarehouseNameAr : WarehouseNameEn;
-        public PurchaseType Type { get; set; } // Order or Invoice
         public PurchaseStatus Status { get; set; }
         public string StatusText => Status.GetLocalizedName();
         public DateTime IssueDate { get; set; }
@@ -47,12 +41,5 @@ namespace Shared.DTOs.Purchase.PurchaseInvoice
         public string SupplierPhone { get; set; } = null!;
         public string SupplierEmail { get; set; } = null!;
         public string SupplierReferenceCode { get; set; } = null!;
-
-        //Organization Info
-        public string OrganizationName { get; set; } = null!;
-        public string? OrganizationDistrict { get; set; }
-        public string? CommercialRegistrationNo { get; set; }
-        public string? OrganizationVATNumber { get; set; }
-        public string OrganizationImagePath { get; set; } = null!;
     }
 }

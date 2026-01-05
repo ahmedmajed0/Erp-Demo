@@ -36,6 +36,6 @@ namespace Shared.DTOs.Inventory
         public DateTime CreatedDateLocal => CreatedDateUtc.ToLocalTime();
         public Guid CreatedById { get; set; }
         public string CreatedByEmail { get; set; } = null!;
-        public int TotalRecords { get; set; }
+        public int TotalCount { get; set; }
     }
 }

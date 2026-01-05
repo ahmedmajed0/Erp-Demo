@@ -1,4 +1,5 @@
 ﻿using Shared.DTOs.Accounting.ChartOfAccount;
+using Shared.DTOs.Attachment;
 using Shared.DTOs.Organization;
 using Shared.DTOs.Purchase.PurchaseOrder;
 using Shared.DTOs.Purchase.PurchaseReturn;
@@ -14,7 +15,9 @@ namespace Shared.DTOs.Purchase.PurchaseInvoice
 {
     public class PurchaseInvoicePreviewDto
     {
-        public PurchaseInvoiceDetailsDto InvoiceDetails { get; set; } = new();
+        public VwPurchaseInvoiceDetailDto Invoice { get; set; } = new();
+        public List<PurchaseInvoiceItemDto> Items { get; set; } = new List<PurchaseInvoiceItemDto>();
+        public List<AttachmentDto> Attachments { get; set; } = new List<AttachmentDto>();
 
         //For Payments
         public SupplierPaymentVoucherDto SupplierPaymentVoucher { get; set; } = new();

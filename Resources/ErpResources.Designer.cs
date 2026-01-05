@@ -394,6 +394,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to تم استخدامه كرصيد.
+        /// </summary>
+        public static string AppliedAsCredit {
+            get {
+                return ResourceManager.GetString("AppliedAsCredit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to استخدام المرتجع لسداد فاتورة مشتريات.
         /// </summary>
         public static string ApplyPurchaseReturnAsCredit {
@@ -489,6 +498,15 @@ namespace Resources {
         public static string AvailableStock {
             get {
                 return ResourceManager.GetString("AvailableStock", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to الرصيد.
+        /// </summary>
+        public static string Balance {
+            get {
+                return ResourceManager.GetString("Balance", resourceCulture);
             }
         }
         
@@ -1888,6 +1906,24 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to المبلغ المتأخر.
+        /// </summary>
+        public static string OverdueAmount {
+            get {
+                return ResourceManager.GetString("OverdueAmount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to المتأخر فقط.
+        /// </summary>
+        public static string OverdueOnly {
+            get {
+                return ResourceManager.GetString("OverdueOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to تفاصيل الباقة.
         /// </summary>
         public static string PackageDetails {
@@ -2347,6 +2383,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to مرتجع المشتريات غير موجود.
+        /// </summary>
+        public static string PurchaseReturn_NotFound {
+            get {
+                return ResourceManager.GetString("PurchaseReturn_NotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to لا يمكن اعتماد فاتورة مرتجع المشتريات بدون أصناف.
         /// </summary>
         public static string PurchaseReturnInvoice_CannotApproveWithoutItems {
@@ -2487,6 +2532,15 @@ namespace Resources {
         public static string ReferenceCode {
             get {
                 return ResourceManager.GetString("ReferenceCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to استرداد من المورد.
+        /// </summary>
+        public static string RefundFromSupplier {
+            get {
+                return ResourceManager.GetString("RefundFromSupplier", resourceCulture);
             }
         }
         
@@ -2761,6 +2815,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to إرسال مرتجع مشتريات.
+        /// </summary>
+        public static string SendPurchaseReturn {
+            get {
+                return ResourceManager.GetString("SendPurchaseReturn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to الرقم التسلسلي.
         /// </summary>
         public static string SerialNumber {
@@ -2955,6 +3018,15 @@ namespace Resources {
         public static string SupplierName {
             get {
                 return ResourceManager.GetString("SupplierName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to الموردون.
+        /// </summary>
+        public static string Suppliers {
+            get {
+                return ResourceManager.GetString("Suppliers", resourceCulture);
             }
         }
         
@@ -3396,6 +3468,15 @@ namespace Resources {
         public static string UOM {
             get {
                 return ResourceManager.GetString("UOM", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to سجل الاستخدام.
+        /// </summary>
+        public static string UsageHistory {
+            get {
+                return ResourceManager.GetString("UsageHistory", resourceCulture);
             }
         }
         

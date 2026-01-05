@@ -5,6 +5,7 @@ using Domains.Entities.Inventory.InventoryCount;
 using Domains.Entities.PaymentTerm;
 using Domains.Entities.Supplier;
 using Domains.Procedures.Inventory;
+using Domains.Procedures.Supplier;
 using Domains.Views.Inventory;
 using Domains.Views.Inventory.InventoryCount;
 using Domains.Views.Warehouse;
@@ -28,7 +29,10 @@ namespace BL.Mapper
     {
         private void ConfigureCommonEntitiesMappings()
         {
+            // Supplier
             CreateMap<TbSupplier, SupplierDto>().ReverseMap();
+            CreateMap<SpGetSupplierWithBalance, SpGetSupplierWithBalanceDto>().ReverseMap();
+
             CreateMap<TbAddress, AddressDto>().ReverseMap();
             CreateMap<TbBankAccount, BankAccountDto>().ReverseMap();
             CreateMap<TbContactInfo, ContactInfoDto>().ReverseMap();

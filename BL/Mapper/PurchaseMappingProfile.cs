@@ -1,6 +1,7 @@
 ﻿using Domains.Entities.Inventory;
 using Domains.Entities.Inventory.InventoryCount;
 using Domains.Entities.Purchase.PurchaseInvoice;
+using Domains.Entities.Purchase.PurchaseOrder;
 using Domains.Entities.Purchase.PurchaseReturn;
 using Domains.Procedures.Inventory;
 using Domains.Views.Inventory;
@@ -31,29 +32,28 @@ namespace BL.Mapper
             //Purchase Invoice
             CreateMap<TbPurchaseInvoice, PurchaseInvoiceDto>().ReverseMap();
             CreateMap<VwPurchaseInvoice, VwPurchaseInvoiceDto>().ReverseMap();
+            CreateMap<VwPurchaseInvoiceDetail, VwPurchaseInvoiceDetailDto>().ReverseMap();
 
-            CreateMap<PurchaseInvoiceItemDto, TbPurchaseInvoiceItem>()
-            .ForMember(dest => dest.InvoiceId,
-                       opt => opt.MapFrom(src => src.PurchaseInvoiceId))
-            .ReverseMap()
-            .ForMember(dest => dest.PurchaseInvoiceId,
-                       opt => opt.MapFrom(src => src.InvoiceId));
+            CreateMap<PurchaseInvoiceItemDto, TbPurchaseInvoiceItem>().ReverseMap();
+
 
             //Purchase Order
-            CreateMap<TbPurchaseInvoice, PurchaseOrderDto>().ReverseMap();
+            CreateMap<TbPurchaseOrder, PurchaseOrderDto>().ReverseMap();
+            CreateMap<PurchaseOrderItemDto, TbPurchaseOrderItem>().ReverseMap();
             CreateMap<VwPurchaseOrder, VwPurchaseOrderDto>().ReverseMap();
+            CreateMap<VwPurchaseOrderDetail, VwPurchaseOrderDetailDto>().ReverseMap();
 
-            CreateMap<PurchaseOrderItemDto, TbPurchaseInvoiceItem>()
-                .ForMember(dest => dest.InvoiceId,
-                           opt => opt.MapFrom(src => src.PurchaseOrderId))
-                .ReverseMap()
-                .ForMember(dest => dest.PurchaseOrderId,
-                           opt => opt.MapFrom(src => src.InvoiceId));
+            //map po items and pi items
+            CreateMap<TbPurchaseInvoiceItem, TbPurchaseOrderItem>().ReverseMap();
+            CreateMap<TbPurchaseInvoice, TbPurchaseOrder>().ReverseMap();
+
+
 
             //Purchase Return
             CreateMap<TbPurchaseReturn, PurchaseReturnDto>().ReverseMap();
             CreateMap<TbPurchaseReturnItem, PurchaseReturnItemDto>().ReverseMap();
             CreateMap<VwPurchaseReturn, VwPurchaseReturnDto>().ReverseMap();
+            CreateMap<VwPurchaseReturnDetail, VwPurchaseReturnDetailDto>().ReverseMap();
             CreateMap<TbPurchaseReturnUsage, PurchaseReturnUsageDto>().ReverseMap();
         }
     }

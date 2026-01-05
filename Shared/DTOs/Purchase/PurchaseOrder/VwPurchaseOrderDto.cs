@@ -10,11 +10,9 @@ namespace Shared.DTOs.Purchase.PurchaseOrder
 {
     public class VwPurchaseOrderDto
     {
-        public Guid PurchaseOrderId { get; set; }
+        public Guid Id { get; set; }
         public Guid OrganizationId { get; set; }
-        public Guid PaymentTermId { get; set; }
         public Guid WarehouseId { get; set; }
-        public PurchaseType Type { get; set; } // Order or Invoice
         public PurchaseStatus Status { get; set; }
         public string StatusText => Status.GetLocalizedName();
         public DateTime IssueDate { get; set; }

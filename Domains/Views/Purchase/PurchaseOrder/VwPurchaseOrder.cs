@@ -10,11 +10,9 @@ namespace Domains.Views.Purchase.PurchaseOrder
 {
     public class VwPurchaseOrder : IOrganizationScoped
     {
-        public Guid PurchaseOrderId { get; set; }
+        public Guid Id { get; set; }
         public Guid OrganizationId { get; set; }
-        public Guid PaymentTermId { get; set; }
         public Guid WarehouseId { get; set; }
-        public PurchaseType Type { get; set; } // Order or Invoice
         public PurchaseStatus Status { get; set; }
         public DateTime IssueDate { get; set; }
         public DateTime DueDate { get; set; }

@@ -1287,4 +1287,31 @@
   <data name="PaidViaPurchaseReturn" xml:space="preserve">
     <value>تم السداد باستخدام مرتجع مشتريات</value>
   </data>
+  <data name="UsageHistory" xml:space="preserve">
+    <value>سجل الاستخدام</value>
+  </data>
+  <data name="AppliedAsCredit" xml:space="preserve">
+    <value>تم استخدامه كرصيد</value>
+  </data>
+  <data name="RefundFromSupplier" xml:space="preserve">
+    <value>استرداد من المورد</value>
+  </data>
+  <data name="SendPurchaseReturn" xml:space="preserve">
+    <value>إرسال مرتجع مشتريات</value>
+  </data>
+  <data name="PurchaseReturn_NotFound" xml:space="preserve">
+    <value>مرتجع المشتريات غير موجود</value>
+  </data>
+  <data name="Suppliers" xml:space="preserve">
+    <value>الموردون</value>
+  </data>
+  <data name="OverdueOnly" xml:space="preserve">
+    <value>المتأخر فقط</value>
+  </data>
+  <data name="Balance" xml:space="preserve">
+    <value>الرصيد</value>
+  </data>
+  <data name="OverdueAmount" xml:space="preserve">
+    <value>المبلغ المتأخر</value>
+  </data>
 </root>

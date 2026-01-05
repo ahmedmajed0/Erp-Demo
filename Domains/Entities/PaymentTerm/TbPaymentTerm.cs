@@ -18,7 +18,5 @@ namespace Domains.Entities.PaymentTerm
         public string? Description { get; set; }
         public bool IsDefault { get; set; }
 
-        //Relations
-        public virtual ICollection<TbPurchaseInvoice> PurchaseInvoices { get; set; } = new HashSet<TbPurchaseInvoice>();
     }
 }

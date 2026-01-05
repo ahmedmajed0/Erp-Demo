@@ -138,21 +138,21 @@ namespace BL.Services.Purchase.PurchaseReturn
             {
                 await _unitOfWork.BeginTransactionAsync();
 
-                var purchaseInvoice = await _unitOfWork.Repository<TbPurchaseInvoice>().FindAsyncNoTracking(x => x.Id == id && x.Type == PurchaseType.PurchaseInvoice);
+                var purchaseReturn = await _unitOfWork.Repository<TbPurchaseReturn>().FindAsyncNoTracking(x => x.Id == id);
 
-                if (purchaseInvoice == null)
+                if (purchaseReturn == null)
                     return OperationResult.FailureResult(ErpResources.PurchaseInvoice_NotFound);
 
-                if (purchaseInvoice.Status != PurchaseStatus.Draft)
+                if (purchaseReturn.Status != PurchaseReturnStatus.Draft)
                     return OperationResult.FailureResult(ErpResources.PurchaseInvoice_OnlyDraftCanBeApproved);
 
-                purchaseInvoice.Status = PurchaseStatus.Approved;
-                await _unitOfWork.TableRepository<TbPurchaseInvoice>().UpdateAsync(purchaseInvoice);
+                purchaseReturn.Status = PurchaseReturnStatus.Approved;
+                await _unitOfWork.TableRepository<TbPurchaseReturn>().UpdateAsync(purchaseReturn);
 
-                var items = await _unitOfWork.Repository<TbPurchaseInvoiceItem>().GetAsync(a => a.InvoiceId == id);
-                var itemsDtos = _mapper.MapList<TbPurchaseInvoiceItem, PurchaseInvoiceItemDto>(items).ToList();
+                var items = await _unitOfWork.Repository<TbPurchaseReturnItem>().GetAsync(a => a.Id == id);
+                var itemsDtos = _mapper.MapList<TbPurchaseReturnItem, PurchaseReturnItemDto>(items).ToList();
 
-                var inventoryResult = await _inventoryService.AddPurchasedItemsToInventoryAsync(purchaseInvoice.WarehouseId, itemsDtos);
+                var inventoryResult = await _inventoryService.DeductReturnedItemsToInventoryAsync(purchaseReturn.WarehouseId, itemsDtos);
                 if (!inventoryResult.Success)
                 {
                     _unitOfWork.Rollback();
@@ -300,7 +300,7 @@ namespace BL.Services.Purchase.PurchaseReturn
 
                 formDto.PurchaseReturn = new PurchaseReturnDto
                 {
-                    OriginalInvoiceId = formDto.OriginalInvoiceDetails.Invoice.PurchaseInvoiceId,
+                    OriginalInvoiceId = formDto.OriginalInvoiceDetails.Invoice.Id,
                     SupplierId = formDto.OriginalInvoiceDetails.Invoice.SupplierId,
                     WarehouseId = formDto.OriginalInvoiceDetails.Invoice.WarehouseId,
                     ReferenceCode = await GenerateNextReferenceCodeAsync(),
@@ -471,7 +471,7 @@ namespace BL.Services.Purchase.PurchaseReturn
             return $"{ReferenceCodePrefixes.PurchaseReturn}{ReferenceCodePrefixes.Separator}{nextNumber:D4}";
         }
 
-        private async Task<PurchaseInvoiceDetailsDto> CheckAndUpdateReturnableItems(Guid invoiceId)
+        private async Task<PurchaseInvoiceFullDto> CheckAndUpdateReturnableItems(Guid invoiceId)
         {
             var originalInvoiceDetails = await _vwPurchaseInvoiceService.GetInvoiceDetailsAsync(invoiceId);
             // update the quantity returnable

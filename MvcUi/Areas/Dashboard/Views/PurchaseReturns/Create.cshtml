@@ -142,7 +142,7 @@
                         @Html.AntiForgeryToken()
 
                         <input type="hidden" asp-for="PurchaseReturn.Id" />
-                        <input type="hidden" name="PurchaseReturn.OriginalInvoiceId" value="@invoice?.PurchaseInvoiceId" />
+                        <input type="hidden" name="PurchaseReturn.OriginalInvoiceId" value="@invoice?.Id" />
                         <input type="hidden" name="PurchaseReturn.SupplierId" value="@invoice?.SupplierId" />
                         <input type="hidden" name="PurchaseReturn.WarehouseId" value="@invoice?.WarehouseId" />
                         <input type="hidden" name="PurchaseReturn.OrganizationId" value="@invoice?.OrganizationId" />

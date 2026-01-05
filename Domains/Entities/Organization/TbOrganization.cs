@@ -5,6 +5,7 @@ using Domains.Entities.Category;
 using Domains.Entities.Inventory;
 using Domains.Entities.Product;
 using Domains.Entities.Purchase.PurchaseInvoice;
+using Domains.Entities.Purchase.PurchaseOrder;
 using Domains.Entities.Purchase.PurchaseReturn;
 using Domains.Entities.Supplier;
 using Domains.Entities.SupplierPaymentVoucher;
@@ -52,6 +53,7 @@ namespace Domains.Entities.Organization
         public virtual ICollection<TbChartOfAccount> ChartOfAccounts { get; set; } = new HashSet<TbChartOfAccount>();
         public virtual ICollection<TbPurchaseReturn> PurchaseReturns { get; set; } = new HashSet<TbPurchaseReturn>();
         public virtual ICollection<TbPurchaseInvoice> PurchaseInvoices { get; set; } = new HashSet<TbPurchaseInvoice>();
+        public virtual ICollection<TbPurchaseOrder> PurchaseOrders { get; set; } = new HashSet<TbPurchaseOrder>();
         public virtual ICollection<TbOrganizationCurrency> OrganizationCurrencies { get; set; } = new HashSet<TbOrganizationCurrency>();
         public virtual ICollection<TbSupplierPaymentVoucher> SupplierPaymentVouchers { get; set; } = new HashSet<TbSupplierPaymentVoucher>();
 

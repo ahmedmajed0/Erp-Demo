@@ -468,7 +468,7 @@
                                                         <!-- Product -->
                                                         <td>
                                                             <input type="hidden" asp-for="PurchaseOrder.Items[@i].Id" />
-                                                            <input type="hidden" asp-for="PurchaseOrder.Items[@i].PurchaseOrderId" />
+                                                            <input type="hidden" asp-for="PurchaseOrder.Items[@i].OrderId" />
                                                             <select asp-for="PurchaseOrder.Items[@i].ProductId"
                                                                     class="form-select form-select-sm product-select select2"
                                                                     data-index="@i"

@@ -9,8 +9,10 @@ using Domains.Entities.Inventory;
 using Domains.Entities.Inventory.InventoryCount;
 using Domains.Entities.Organization;
 using Domains.Entities.Package;
+using Domains.Entities.PaymentTerm;
 using Domains.Entities.Product;
 using Domains.Entities.Purchase.PurchaseInvoice;
+using Domains.Entities.Purchase.PurchaseOrder;
 using Domains.Entities.Purchase.PurchaseReturn;
 using Domains.Entities.Settings;
 using Domains.Entities.Supplier;
@@ -21,6 +23,7 @@ using Domains.Entities.Warehouse;
 using Domains.Entities.Warehouse.WarehouseTransfer;
 using Domains.Identity;
 using Domains.Procedures.Inventory;
+using Domains.Procedures.Supplier;
 using Domains.Views.Accounting;
 using Domains.Views.Inventory;
 using Domains.Views.Inventory.InventoryCount;
@@ -69,6 +72,7 @@ namespace DAL.ApplicationContext
         public virtual DbSet<TbCategory> TbCategories { get; set; }
         public virtual DbSet<TbPlanField> TbplanFields { get; set; }
         public virtual DbSet<TbWarehouse> TbWarehouses { get; set; }
+        public virtual DbSet<TbPaymentTerm> TbPaymentTerms { get; set; }
         public virtual DbSet<TbInventory> TbInventories { get; set; }
         public virtual DbSet<TbSubscription> TbSubscriptions { get; set; }
         public virtual DbSet<TbOrganization> TbOrganizations { get; set; }
@@ -83,6 +87,8 @@ namespace DAL.ApplicationContext
         public virtual DbSet<TbPurchaseInvoiceItem> TbPurchaseInvoiceItems { get; set; }
         public virtual DbSet<TbPurchaseReturn> TbPurchaseReturns { get; set; }
         public virtual DbSet<TbPurchaseReturnItem> TbPurchaseReturnItems { get; set; }
+        public virtual DbSet<TbPurchaseOrder> TbPurchaseOrders { get; set; }
+        public virtual DbSet<TbPurchaseOrderItem> TbPurchaseOrderItems { get; set; }
         public virtual DbSet<TbPurchaseReturnUsage> TbPurchaseReturnUsages { get; set; }
         public virtual DbSet<TbAttachment> TbAttachments { get; set; }
         public virtual DbSet<TbSupplierPaymentVoucher> TbSupplierPaymentVouchers { get; set; }
@@ -104,10 +110,14 @@ namespace DAL.ApplicationContext
         public virtual DbSet<VwSupplierPaymentDetail> VwSupplierPaymentDetails { get; set; }
         public virtual DbSet<VwSupplierPayment> VwSupplierPayments { get; set; }
         public virtual DbSet<VwPurchaseReturn> VwPurchaseReturns { get; set; }
+        public virtual DbSet<VwPurchaseInvoiceDetail> VwPurchaseInvoiceDetails { get; set; }
+        public virtual DbSet<VwPurchaseOrderDetail> VwPurchaseOrderDetails { get; set; }
+        public virtual DbSet<VwPurchaseReturnDetail> VwPurchaseReturnDetails { get; set; }
 
         //Stored Procedure
 
         public virtual DbSet<SpGetInventoryTransaction> SpGetInventoryTransactions { get; set; }
+        public virtual DbSet<SpGetSupplierWithBalance> SpGetSupplierWithBalances { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -215,26 +225,41 @@ namespace DAL.ApplicationContext
                 entity.HasOne(a => a.Organization)
                       .WithMany(a => a.PurchaseInvoices)
                       .HasForeignKey(uc => uc.OrganizationId)
-                      .OnDelete(DeleteBehavior.Restrict); ;
-
-                entity.HasOne(a => a.PaymentTerm)
-                      .WithMany(a => a.PurchaseInvoices)
-                      .HasForeignKey(uc => uc.PaymentTermId)
-                      .OnDelete(DeleteBehavior.Restrict);
+                      .OnDelete(DeleteBehavior.Restrict); 
 
                 entity.HasOne(a => a.Warehouse)
                       .WithMany(a => a.PurchaseInvoices)
                       .HasForeignKey(uc => uc.WarehouseId)
-                      .OnDelete(DeleteBehavior.Restrict); ;
+                      .OnDelete(DeleteBehavior.Restrict); 
 
                 entity.HasOne(a => a.Supplier)
                       .WithMany(a => a.PurchaseInvoices)
                       .HasForeignKey(uc => uc.SupplierId)
-                      .OnDelete(DeleteBehavior.Restrict); ;
+                      .OnDelete(DeleteBehavior.Restrict); 
 
             });
 
+            modelBuilder.Entity<TbPurchaseOrder>(entity =>
+            {
 
+                entity.HasOne(a => a.Organization)
+                      .WithMany(a => a.PurchaseOrders)
+                      .HasForeignKey(uc => uc.OrganizationId)
+                      .OnDelete(DeleteBehavior.Restrict); 
+
+                entity.HasOne(a => a.Warehouse)
+                      .WithMany(a => a.PurchaseOrders)
+                      .HasForeignKey(uc => uc.WarehouseId)
+                      .OnDelete(DeleteBehavior.Restrict); 
+
+                entity.HasOne(a => a.Supplier)
+                      .WithMany(a => a.PurchaseOrders)
+                      .HasForeignKey(uc => uc.SupplierId)
+                      .OnDelete(DeleteBehavior.Restrict); 
+
+            });
+
+            
 
             modelBuilder.Entity<TbPurchaseReturn>(entity =>
             {
@@ -319,7 +344,27 @@ namespace DAL.ApplicationContext
 
             });
 
-           
+
+            modelBuilder.Entity<TbPurchaseOrderItem>(entity =>
+            {
+
+                entity.HasOne(a => a.PurchaseOrder)
+                      .WithMany(a => a.PurchaseOrderItems)
+                      .HasForeignKey(uc => uc.OrderId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(a => a.Product)
+                      .WithMany(a => a.PurchaseOrderItems)
+                      .HasForeignKey(uc => uc.ProductId)
+                       .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(a => a.Tax)
+                      .WithMany(a => a.PurchaseOrderItems)
+                      .HasForeignKey(uc => uc.TaxId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+            });
+
             modelBuilder.Entity<TbAddress>(entity =>
             {
 
@@ -590,10 +635,14 @@ namespace DAL.ApplicationContext
             modelBuilder.Entity<VwSupplierPaymentDetail>().HasNoKey().ToView("VwSupplierPaymentDetails");
             modelBuilder.Entity<VwSupplierPayment>().HasNoKey().ToView("VwSupplierPayments");
             modelBuilder.Entity<VwPurchaseReturn>().HasNoKey().ToView("VwPurchaseReturns");
+            modelBuilder.Entity<VwPurchaseInvoiceDetail>().HasNoKey().ToView("VwPurchaseInvoiceDetails");
+            modelBuilder.Entity<VwPurchaseOrderDetail>().HasNoKey().ToView("VwPurchaseOrderDetails");
+            modelBuilder.Entity<VwPurchaseReturnDetail>().HasNoKey().ToView("VwPurchaseReturnDetails");
 
 
             //Stored Procedures
             modelBuilder.Entity<SpGetInventoryTransaction>().HasNoKey().ToView("SpGetInventoryTransactions");
+            modelBuilder.Entity<SpGetSupplierWithBalance>().HasNoKey().ToView("SpGetSupplierWithBalances");
             
         }
 

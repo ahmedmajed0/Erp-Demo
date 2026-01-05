@@ -31,6 +31,7 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseReturn
         private readonly IVwSupplierPaymentDetailService _vwSupplierPaymentDetailService;
         private readonly IVwProductService _vwProductService;
         private readonly IOrganizationService _organizationService;
+        private readonly IPurchaseReturnQueryService _purchaseReturnQueryService;
         public PurchaseReturnsController(
             IVwPurchaseInvoiceService vwPurchaseInvoiceService,
             IPurchaseReturnService purchaseReturnService,
@@ -42,7 +43,8 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseReturn
             IVwProductService vwProductService,
             IOrganizationService organizationService,
             IChartOfAccountService chartOfAccountService,
-            IVwSupplierPaymentDetailService vwSupplierPaymentDetailService)
+            IVwSupplierPaymentDetailService vwSupplierPaymentDetailService,
+            IPurchaseReturnQueryService purchaseReturnQueryService)
             : base(logger)
         {
             _vwPurchaseInvoiceService = vwPurchaseInvoiceService;
@@ -55,10 +57,25 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseReturn
             _organizationService = organizationService;
             _chartOfAccountService = chartOfAccountService;
             _vwSupplierPaymentDetailService = vwSupplierPaymentDetailService;
+            _purchaseReturnQueryService = purchaseReturnQueryService;
         }
         public IActionResult Index()
         {
             return View();
+        }
+
+        public async Task<IActionResult> View(Guid id)
+        {
+            try
+            {
+                var dto = await _purchaseReturnQueryService.GetPurchaseReturnePreviewAsync(id);
+
+                return View(dto);
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
         }
 
         public async Task<IActionResult> Create(Guid purchaseInvoiceId)

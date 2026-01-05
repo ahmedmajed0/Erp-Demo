@@ -4,6 +4,7 @@ using Domains.Entities.Base;
 using Domains.Entities.Organization;
 using Domains.Entities.Product;
 using Domains.Entities.Purchase.PurchaseInvoice;
+using Domains.Entities.Purchase.PurchaseOrder;
 using Domains.Entities.Purchase.PurchaseReturn;
 using System;
 using System.Collections.Generic;
@@ -25,5 +26,6 @@ namespace Domains.Entities.Tax
         public virtual TbOrganization? Organization { get; set; }
         public virtual ICollection<TbPurchaseReturnItem> PurchaseReturnItems { get; set; } = new HashSet<TbPurchaseReturnItem>();
         public virtual ICollection<TbPurchaseInvoiceItem> PurchaseInvoiceItems { get; set; } = new HashSet<TbPurchaseInvoiceItem>();
+        public virtual ICollection<TbPurchaseOrderItem> PurchaseOrderItems { get; set; } = new HashSet<TbPurchaseOrderItem>();
     }
 }

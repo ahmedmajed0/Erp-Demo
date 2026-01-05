@@ -1287,4 +1287,31 @@
   <data name="PaidViaPurchaseReturn" xml:space="preserve">
     <value>Paid via Purchase Return</value>
   </data>
+  <data name="UsageHistory" xml:space="preserve">
+    <value>Usage History</value>
+  </data>
+  <data name="AppliedAsCredit" xml:space="preserve">
+    <value>Applied as Credit</value>
+  </data>
+  <data name="RefundFromSupplier" xml:space="preserve">
+    <value>Refund from Supplier</value>
+  </data>
+  <data name="SendPurchaseReturn" xml:space="preserve">
+    <value>Send Purchase Return</value>
+  </data>
+  <data name="PurchaseReturn_NotFound" xml:space="preserve">
+    <value>Purchase return not found</value>
+  </data>
+  <data name="Suppliers" xml:space="preserve">
+    <value>Suppliers</value>
+  </data>
+  <data name="OverdueOnly" xml:space="preserve">
+    <value>Overdue Only</value>
+  </data>
+  <data name="Balance" xml:space="preserve">
+    <value>Balance</value>
+  </data>
+  <data name="OverdueAmount" xml:space="preserve">
+    <value>Overdue Amount</value>
+  </data>
 </root>

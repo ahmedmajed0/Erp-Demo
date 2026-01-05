@@ -156,8 +156,16 @@ namespace BL.Services.Attachment
 
         public async Task<List<AttachmentDto>> GetAttachmentsByReferenceIdAsync(Guid referenceId)
         {
-            var attachments = await _unitOfWork.Repository<TbAttachment>().GetAsync(a => a.ReferenceId == referenceId);
-            return _mapper.MapList<TbAttachment, AttachmentDto>(attachments).ToList();
+            try
+            {
+                var attachments = await _unitOfWork.TableRepository<TbAttachment>().GetAsync(a => a.ReferenceId == referenceId);
+                return _mapper.MapList<TbAttachment, AttachmentDto>(attachments).ToList();
+            }
+            catch (Exception ex)
+            {
+                _logger.Error($"Error in GetAttachmentsByReferenceIdAsync: {ex}");
+                throw;
+            }
         }
     }
 }

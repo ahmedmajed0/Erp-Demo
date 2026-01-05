@@ -533,9 +533,8 @@ class PurchaseInvoicesPagination {
         }
 
         items.forEach((pi) => {
-            const id = pi.PurchaseInvoiceId || pi.purchaseInvoiceId || pi.Id || pi.id || pi.PurchaseOrderId || pi.purchaseOrderId;
+            const id =  pi.Id || pi.id ;
             const referenceCode = pi.ReferenceCode || pi.referenceCode || '-';
-            const warehouseName = pi.WarehouseName || pi.warehouseName || '-';
             const supplierName = pi.SupplierName || pi.supplierName || '-';
             const notes = pi.Notes || pi.notes || '-';
 
@@ -629,7 +628,6 @@ class PurchaseInvoicesPagination {
             const row = `
             <tr>
                 <td class="text-center" dir="ltr">${referenceCode}</td>
-                <td class="text-center">${warehouseName}</td>
                 <td class="text-center">${formattedIssue}</td>
                 <td class="text-center">${formattedDue}</td>
                 <td class="text-center">${supplierName}</td>

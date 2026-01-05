@@ -578,7 +578,7 @@ class PurchaseOrdersPagination {
         }
 
         items.forEach((po) => {
-            const id = po.PurchaseOrderId || po.purchaseOrderId || po.Id || po.id;
+            const id =  po.Id || po.id;
             const referenceCode = po.ReferenceCode || po.referenceCode || '-';
             const supplierName = po.SupplierName || po.supplierName || '-';
             const notes = po.Notes || po.notes || '-';

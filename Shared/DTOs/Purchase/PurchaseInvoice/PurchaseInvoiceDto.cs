@@ -19,7 +19,6 @@ namespace Shared.DTOs.Purchase.PurchaseInvoice
     public class PurchaseInvoiceDto : BaseDto
     {
         public Guid OrganizationId { get; set; }
-        public Guid PaymentTermId { get; set; }
 
         // UI convenience field - not persisted to database
         public Guid? DefaultTaxId { get; set; }
@@ -30,7 +29,6 @@ namespace Shared.DTOs.Purchase.PurchaseInvoice
         [Required(ErrorMessageResourceName = "WarehouseRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         [NotEmptyGuid(ErrorMessageResourceName = "WarehouseRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         public Guid WarehouseId { get; set; }
-        public PurchaseType Type { get; set; } // Order or Invoice
         public PurchaseStatus Status { get; set; }
         public string StatusText => Status.GetLocalizedName();
 

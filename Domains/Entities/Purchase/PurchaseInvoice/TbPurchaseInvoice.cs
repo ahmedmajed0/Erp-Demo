@@ -21,14 +21,12 @@ namespace Domains.Entities.Purchase.PurchaseInvoice
     public class TbPurchaseInvoice : BaseEntity , IOrganizationScoped
     {
         public Guid OrganizationId { get; set; }
-        public Guid PaymentTermId { get; set; }
         public Guid WarehouseId { get; set; }
         public Guid SupplierId { get; set; }
-        public PurchaseType Type { get; set; } // Order or Invoice
         public PurchaseStatus Status { get; set; }
         public DateTime IssueDate { get; set; }
         public DateTime DueDate { get; set; }
-        public DateTime? SupplyDate { get; set; }
+        public DateTime SupplyDate { get; set; }
         public string ReferenceCode { get; set; } = null!;  
         public Guid? ConvertedFromPOId { get; set; }      // Link to original PO
         public string? Description { get; set; }
@@ -43,7 +41,6 @@ namespace Domains.Entities.Purchase.PurchaseInvoice
 
         //Relations
         public virtual TbSupplier? Supplier { get; set; }
-        public virtual TbPaymentTerm? PaymentTerm { get; set; }
         public virtual TbOrganization? Organization { get; set; }
         public virtual TbWarehouse? Warehouse { get; set; }
         public virtual ICollection<TbPurchaseInvoiceItem> PurchaseInvoiceItems { get; set; } = new HashSet<TbPurchaseInvoiceItem>();

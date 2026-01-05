@@ -124,8 +124,7 @@ namespace BL.Services.Purchase.PurchaseInvoice
         {
             try
             {
-                var entities = await _unitOfWork.TableRepository<TbPurchaseInvoice>().GetAsync(a => a.SupplierId == supplierId && a.Type == PurchaseType.PurchaseInvoice
-                && a.PaymentStatus != PaymentStatus.FullyPaid
+                var entities = await _unitOfWork.TableRepository<TbPurchaseInvoice>().GetAsync(a => a.SupplierId == supplierId &&  a.PaymentStatus != PaymentStatus.FullyPaid
                 && (a.Status != PurchaseStatus.Draft || a.Status != PurchaseStatus.Cancelled));
 
                 return _mapper.MapList<TbPurchaseInvoice, PurchaseInvoiceDto>(entities);
@@ -142,7 +141,7 @@ namespace BL.Services.Purchase.PurchaseInvoice
             {
                 await _unitOfWork.BeginTransactionAsync();
 
-                var purchaseInvoice= await _unitOfWork.Repository<TbPurchaseInvoice>().FindAsyncNoTracking(x => x.Id == id && x.Type == PurchaseType.PurchaseInvoice);
+                var purchaseInvoice= await _unitOfWork.Repository<TbPurchaseInvoice>().FindAsyncNoTracking(x => x.Id == id);
 
                 if (purchaseInvoice == null)
                     return OperationResult.FailureResult(ErpResources.PurchaseInvoice_NotFound);
@@ -181,12 +180,11 @@ namespace BL.Services.Purchase.PurchaseInvoice
             {
                 await _unitOfWork.BeginTransactionAsync();
 
-                var purchaseInvoiceEntity = _mapper.MapModel<PurchaseInvoiceDto, TbPurchaseInvoice>(dto);
-                purchaseInvoiceEntity.Type = PurchaseType.PurchaseInvoice;
-                purchaseInvoiceEntity.ReferenceCode = await GenerateNextReferenceCodeAsync();
-
                 //  Calculate totals using reusable method
                 await CalculateItemTotals(dto);
+
+                var purchaseInvoiceEntity = _mapper.MapModel<PurchaseInvoiceDto, TbPurchaseInvoice>(dto);
+                purchaseInvoiceEntity.ReferenceCode = await GenerateNextReferenceCodeAsync();
 
                 var result = await _unitOfWork.TableRepository<TbPurchaseInvoice>().CreateAsync(purchaseInvoiceEntity);
 
@@ -194,7 +192,7 @@ namespace BL.Services.Purchase.PurchaseInvoice
                 {
                     foreach (var item in dto.Items)
                     {
-                        item.PurchaseInvoiceId = result.Id;
+                        item.InvoiceId = result.Id;
                     }
 
                     var itemEntities = _mapper.MapList<PurchaseInvoiceItemDto, TbPurchaseInvoiceItem>(dto.Items);
@@ -261,7 +259,6 @@ namespace BL.Services.Purchase.PurchaseInvoice
 
 
                 var purchaseInvoiceEntity = _mapper.MapModel<PurchaseInvoiceDto, TbPurchaseInvoice>(dto);
-                purchaseInvoiceEntity.Type = PurchaseType.PurchaseInvoice; // ensure type is set correctly
 
                 //  Calculate totals using reusable method
                 await CalculateItemTotals(dto);
@@ -318,8 +315,7 @@ namespace BL.Services.Purchase.PurchaseInvoice
         {
             var dto = new PurchaseInvoiceDto();
 
-            var purchaseInvoice = await _unitOfWork.Repository<TbPurchaseInvoice>()
-                .FindAsync(a => a.Id == id && a.Type == PurchaseType.PurchaseInvoice);
+            var purchaseInvoice = await _unitOfWork.Repository<TbPurchaseInvoice>().FindAsync(a => a.Id == id);
 
             if (purchaseInvoice == null)
                 throw new NotFoundException("Purchase invoice not found.", _logger);
@@ -482,7 +478,7 @@ namespace BL.Services.Purchase.PurchaseInvoice
                 var newOnes = newItems.Where(x => x.Id == Guid.Empty).ToList();
                 foreach (var item in newOnes)
                 {
-                    item.PurchaseInvoiceId = purchaseInvoiceId;
+                    item.InvoiceId = purchaseInvoiceId;
                     var entity = _mapper.MapModel<PurchaseInvoiceItemDto, TbPurchaseInvoiceItem>(item);
                     await repo.CreateAsync(entity);
                 }
@@ -525,8 +521,7 @@ namespace BL.Services.Purchase.PurchaseInvoice
             var prefix = $"{ReferenceCodePrefixes.PurchaseInvoice}{ReferenceCodePrefixes.Separator}";
 
             var existing = (await _unitOfWork.Repository<TbPurchaseInvoice>()
-                .GetAsync(a => a.Type == PurchaseType.PurchaseInvoice
-                            && a.ReferenceCode.StartsWith(prefix)))
+                .GetAsync(a => a.ReferenceCode.StartsWith(prefix)))
                 .OrderByDescending(t => t.CreatedDateUtc)
                 .FirstOrDefault();
 

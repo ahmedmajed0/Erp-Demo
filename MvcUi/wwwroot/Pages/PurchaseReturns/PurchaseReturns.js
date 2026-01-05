@@ -341,23 +341,62 @@ class PurchaseReturnsPagination {
             // TODO: Implement delete logic
         });
 
-        // Export buttons
-        this.setupExportButtons();
-    }
-
-    setupExportButtons() {
-        const $exportButtons = $('#exportButtons');
-        $exportButtons.empty();
-        $exportButtons.append(`
-            <li><a class="dropdown-item" href="#" data-export="excel"><i class="fas fa-file-excel me-2"></i>Excel</a></li>
-            <li><a class="dropdown-item" href="#" data-export="pdf"><i class="fas fa-file-pdf me-2"></i>PDF</a></li>
-        `);
-
-        $exportButtons.find('a').on('click', (e) => {
-            e.preventDefault();
-            const exportType = $(e.target).closest('a').data('export');
-            this.handleExport(exportType);
+        // Print button
+        $(document).on('click', '.print-btn', function () {
+            const id = $(this).data('id');
+            console.log('Print button clicked for ID:', id);
+            
+            const printUrl = `/Dashboard/PurchaseReturns/View?id=${id}`;
+            console.log('Opening print URL:', printUrl);
+            
+            // Open the view page in a new window
+            const printWindow = window.open(printUrl, '_blank', 'width=1000,height=800');
+            
+            if (!printWindow) {
+                console.error('Failed to open print window. Please check popup blocker.');
+                alert('Failed to open print window. Please allow popups for this site.');
+                return;
+            }
+            
+            // Try multiple approaches to trigger print
+            let attempts = 0;
+            const maxAttempts = 3;
+            
+            const tryPrint = () => {
+                attempts++;
+                console.log(`Print attempt ${attempts}`);
+                
+                try {
+                    if (printWindow.document.readyState === 'complete') {
+                        console.log('Document ready, triggering print');
+                        printWindow.print();
+                        printWindow.close();
+                    } else if (attempts < maxAttempts) {
+                        console.log('Document not ready, retrying...');
+                        setTimeout(tryPrint, 1000);
+                    } else {
+                        console.log('Max attempts reached, forcing print');
+                        printWindow.print();
+                        printWindow.close();
+                    }
+                } catch (error) {
+                    console.error('Error during print:', error);
+                    if (attempts < maxAttempts) {
+                        setTimeout(tryPrint, 1000);
+                    } else {
+                        printWindow.close();
+                    }
+                }
+            };
+            
+            // Start trying to print after a short delay
+            setTimeout(tryPrint, 500);
         });
+
+        // Initialize tooltips for status badges and buttons
+        setTimeout(() => {
+            this.initializeTooltips();
+        }, 10);
     }
 
     async loadData(criteria) {
@@ -400,32 +439,39 @@ class PurchaseReturnsPagination {
             // Determine which buttons to show based on status
             const showEdit = (status === 1); // Draft
             const showDelete = true; // Draft
+            const showPay = !(status == 4 || status == 5);
 
             const editButton = showEdit
                 ? `<a class="btn btn-sm btn-primary" href="/PurchaseReturns/Edit/${id}" data-bs-toggle="tooltip" title="Edit"><i class="fas fa-edit"></i></a>`
                 : '';
 
-            const viewButton = `<a class="btn btn-sm btn-info" href="/PurchaseReturns/Details/${id}" data-bs-toggle="tooltip" title="View"><i class="fas fa-eye"></i></a>`;
+            const viewButton = `<a class="btn btn-sm btn-info"  href="/Dashboard/PurchaseReturns/View?id=${id}" data-bs-toggle="tooltip" title="View"><i class="fas fa-eye"></i></a>`;
 
-            const printButton = `<a class="btn btn-sm btn-secondary" href="/PurchaseReturns/Preview/${id}" data-bs-toggle="tooltip" title="Print"><i class="fas fa-print"></i></a>`;
+            const printButton = `<button class="btn btn-sm btn-secondary print-btn" data-id="${id}" data-bs-toggle="tooltip" title="Print"><i class="fas fa-print"></i></button>`;
 
-            const applyAsCreditButton = `<button class="btn btn-sm btn-warning apply-as-credit-btn" 
+            const applyAsCreditButton = showPay
+            ?
+            `<button class="btn btn-sm btn-warning apply-as-credit-btn"
                 data-id="${id}" 
                 data-reference-code="${item.referenceCode || ''}" 
                 data-supplier-name="${item.supplierName || ''}" 
                 data-available-balance="${item.availableBalance || 0}"
                 data-original-invoice-ref-code="${item.originalInvoiceRefCode || ''}"
                 data-original-invoice-remaining-to-pay="${item.originalInvoiceRemainingToPay || 0}"
-                data-bs-toggle="tooltip" title="استخدام المرتجع كرصيد على فاتورة مشتريات"><i class="fas fa-credit-card"></i></button>`;
+                data-bs-toggle="tooltip" title="استخدام المرتجع كرصيد على فاتورة مشتريات"><i class="fas fa-credit-card"></i></button>`
+                : '';
 
-            const receiveRefundButton = `<button class="btn btn-sm btn-success receive-refund-btn" 
+            const receiveRefundButton = showPay
+                ?
+            `<button class="btn btn-sm btn-success receive-refund-btn"
                 data-id="${id}" 
                 data-reference-code="${item.referenceCode || ''}" 
                 data-supplier-name="${item.supplierName || ''}" 
                 data-available-balance="${item.availableBalance || 0}"
                 data-original-invoice-ref-code="${item.originalInvoiceRefCode || ''}"
                 data-original-invoice-remaining-to-pay="${item.originalInvoiceRemainingToPay || 0}"
-                data-bs-toggle="tooltip" title="استلام قيمة المرتجع من المورد"><i class="fas fa-hand-holding-usd"></i></button>`;
+                data-bs-toggle="tooltip" title="استلام قيمة المرتجع من المورد"><i class="fas fa-hand-holding-usd"></i></button>`
+                : '';
 
             const deleteButton = showDelete
                 ? `<button class="btn btn-sm btn-danger delete-btn" data-id="${id}" data-bs-toggle="tooltip" title="Delete"><i class="fas fa-trash"></i></button>`
@@ -580,14 +626,59 @@ class PurchaseReturnsPagination {
     }
 
     initializeDataTable() {
-        // DataTables is initialized via CDN, but we use custom pagination
-        // This is kept for compatibility with existing styles
+        // Initialize DataTable with export functionality
         this.dataTable = $('#purchaseReturnsTable').DataTable({
             paging: false,
             searching: false,
             ordering: false,
             info: false,
-            lengthChange: false
+            lengthChange: false,
+            dom: 'Bfrtip',
+            buttons: [
+                {
+                    extend: 'excel',
+                    text: '<i class="fas fa-file-excel me-2"></i>Excel',
+                    className: 'dropdown-item',
+                    title: 'Purchase Returns Report',
+                    filename: function () {
+                        const date = new Date().toISOString().split('T')[0];
+                        return `PurchaseReturns_${date}`;
+                    },
+                    exportOptions: {
+                        columns: ':not(:last-child)'
+                    }
+                },
+                {
+                    extend: 'print',
+                    text: '<i class="fas fa-print me-2"></i>Print',
+                    className: 'dropdown-item',
+                    title: 'Purchase Returns Report',
+                    exportOptions: {
+                        columns: ':not(:last-child)'
+                    },
+                    customize: function (win) {
+                        $(win.document.body).find('table')
+                            .addClass('compact')
+                            .css('font-size', 'inherit');
+                        $(win.document.body).prepend(
+                            '<div style="text-align: right; margin-bottom: 20px; font-size: 10pt; color: #666;">' +
+                            'Printed on: ' + new Date().toLocaleDateString() +
+                            '</div>'
+                        );
+                    }
+                }
+            ]
+        });
+
+        // Move DataTables buttons to custom dropdown
+        $('.dt-buttons').hide();
+        $('.dt-buttons button').each(function () {
+            const $button = $(this);
+            const $listItem = $('<li>')
+                .addClass('dropdown-item');
+
+            $listItem.append($button);
+            $('#exportButtons').append($listItem);
         });
     }
 
@@ -635,11 +726,6 @@ class PurchaseReturnsPagination {
             default:
                 return 'bg-secondary';
         }
-    }
-
-    handleExport(format) {
-        const params = new URLSearchParams(this.currentState);
-        window.open(`/api/PurchaseReturns/export/${format}?${params.toString()}`, '_blank');
     }
 
     // Load accounts for refund modal

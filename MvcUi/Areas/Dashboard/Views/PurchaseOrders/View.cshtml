@@ -105,13 +105,13 @@
                             <div class="d-flex svg-illustration align-items-center gap-3 mb-6">
                                 <span class="app-brand-logo demo">
                                     <span class="text-primary">
-                                        @if (string.IsNullOrEmpty(Model?.Organization?.ImagePath))
+                                        @if (string.IsNullOrEmpty(Model?.PurchaseOrder?.OrganizationImagePath))
                                         {
                                             <img src="~/Dashboard/images.png" class="img-fluid rounded-3 shadow-sm border" style="max-height: 80px; object-fit: contain;" />
                                         }   
                                         else
                                         {
-                                            <img src="/Uploads/Logo/@Model.Organization.ImagePath" class="img-fluid rounded-3 shadow-sm border" style="max-width:130px; object-fit: contain;" />
+                                            <img src="/Uploads/Logo/@Model.PurchaseOrder.OrganizationImagePath" class="img-fluid rounded-3 shadow-sm border" style="max-width:130px; object-fit: contain;" />
                                         }
                                     </span>
                                 </span>
@@ -130,19 +130,19 @@
                                 <tbody>
                                     <tr>
                                         <td class="pe-4">@FormResources.Name:</td>
-                                        <td>@(Model?.Organization.Name ?? "-")</td>
+                                        <td>@(Model?.PurchaseOrder.OrganizationName ?? "-")</td>
                                     </tr>
                                     <tr>
                                         <td class="pe-4">@ErpResources.CommercialRegistrationNo:</td>
-                                        <td>@(Model?.Organization?.CommercialRegistrationNo ?? "-")</td>
+                                        <td>@(Model?.PurchaseOrder?.CommercialRegistrationNo ?? "-")</td>
                                     </tr>
                                     <tr>
                                         <td class="pe-4">@ErpResources.VATNumber:</td>
-                                        <td>@(Model?.Organization?.VATNumber ?? "-")</td>
+                                        <td>@(Model?.PurchaseOrder?.OrganizationVATNumber ?? "-")</td>
                                     </tr>
                                     <tr>
                                         <td class="pe-4">@ErpResources.District:</td>
-                                        <td>@(Model?.Organization?.District ?? "-")</td>
+                                        <td>@(Model?.PurchaseOrder?.OrganizationDistrict ?? "-")</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -153,20 +153,20 @@
                                 <tbody>
                                     <tr>
                                         <td class="pe-4">@FormResources.Name:</td>
-                                        <td>@(Model?.Supplier.Name ?? "-")</td>
+                                        <td>@(Model?.PurchaseOrder.SupplierName ?? "-")</td>
                                     </tr>
                                     <tr>
                                         <td class="pe-4">@ErpResources.Phone:</td>
-                                        <td>@(Model?.Supplier?.Phone ?? "-")</td>
+                                        <td>@(Model?.PurchaseOrder?.SupplierPhone ?? "-")</td>
                                     </tr>
                                     <tr>
                                         <td class="pe-4">@ErpResources.Email:</td>
-                                        <td>@(Model?.Supplier?.Email ?? "-")</td>
+                                        <td>@(Model?.PurchaseOrder?.SupplierEmail ?? "-")</td>
                                     </tr>
-                                    <tr>
+@*                                     <tr>
                                         <td class="pe-4">@ErpResources.VATNumber:</td>
-                                        <td>@(Model?.Supplier?.VATNumber ?? "-")</td>
-                                    </tr>
+                                        <td>@(Model?.PurchaseOrder?. ?? "-")</td>
+                                    </tr> *@
                                 </tbody>
                             </table>
                         </div>
@@ -186,12 +186,12 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @if (Model?.PurchaseOrder?.Items != null && Model.PurchaseOrder.Items.Any())
+                            @if (Model?.Items != null && Model.Items.Any())
                             {
-                                for (int i = 0; i < Model.PurchaseOrder.Items.Count; i++)
+                                for (int i = 0; i < Model.Items.Count; i++)
                                 {
-                                    var item = Model.PurchaseOrder.Items[i];
-                                    <tr class="@(i == Model.PurchaseOrder.Items.Count - 1 ? "border-bottom" : "")">
+                                    var item = Model.Items[i];
+                                    <tr class="@(i == Model.Items.Count - 1 ? "border-bottom" : "")">
                                         <td class="text-nowrap">@(i + 1)</td>
                                         <td class="text-nowrap text-heading">@item.ProductName</td>
                                         <td class="text-center">@item.Quantity @item.UnitOfMeasure</td>
@@ -283,10 +283,10 @@
                 <div class="card-body">
                     <h6 class="mb-3">@FormResources.Attachments</h6>
 
-                    @if (Model?.PurchaseOrder?.Attachments != null && Model.PurchaseOrder.Attachments.Any())
+                    @if (Model?.Attachments != null && Model.Attachments.Any())
                     {
                         <ul class="list-unstyled mb-0">
-                            @foreach (var att in Model.PurchaseOrder.Attachments)
+                            @foreach (var att in Model.Attachments)
                             {
                                 var fileUrl = Url.Content($"~/uploads/{UploadFolders.PurchaseOrders.Attachments}/{att.FilePath}");
                                 <li class="d-flex align-items-start justify-content-between mb-2">

@@ -5,6 +5,7 @@ using BL.Contracts.Services.Purchase.PurchaseOrder;
 using BL.Contracts.Services.Supplier;
 using BL.Contracts.Services.Tax;
 using BL.Contracts.Services.Warehouse;
+using BL.Services.Purchase.PurchaseOrder;
 using Common.Enumerations.Purchase.PurchaseOrder;
 using Common.StaticClasses;
 using Microsoft.AspNetCore.Http;
@@ -22,6 +23,8 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseOrder
     public class PurchaseOrdersController : DashboardController
     {
         private readonly IPurchaseOrderService _purchaseOrderService;
+        private readonly IVwPurchaseOrderDetailService _vwPurchaseOrderDetailService;
+        private readonly IPurchaseOrderQueryService _purchaseOrderQueryService;
         private readonly IWarehouseService _warehouseService;
         private readonly ISupplierService _supplierService;
         private readonly IPaymentTermService _paymentTermService;
@@ -30,22 +33,26 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseOrder
         private readonly IOrganizationService _organizationService;
         public PurchaseOrdersController(
             IPurchaseOrderService purchaseOrderService,
+            IVwPurchaseOrderDetailService vwPurchaseOrderDetailService,
             Serilog.ILogger logger,
             IWarehouseService warehouseService,
             ISupplierService supplierService,
             ITaxService taxService,
             IPaymentTermService paymentTermService,
             IVwProductService vwProductService,
-            IOrganizationService organizationService)
+            IOrganizationService organizationService,
+            IPurchaseOrderQueryService purchaseOrderQueryService)
             : base(logger)
         {
             _purchaseOrderService = purchaseOrderService;
+            _vwPurchaseOrderDetailService = vwPurchaseOrderDetailService;
             _warehouseService = warehouseService;
             _supplierService = supplierService;
             _taxService = taxService;
             _paymentTermService = paymentTermService;
             _vwProductService = vwProductService;
             _organizationService = organizationService;
+            _purchaseOrderQueryService = purchaseOrderQueryService;
         }
         public IActionResult Index()
         {
@@ -90,11 +97,7 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseOrder
         {
             try
             {
-                PurchaseOrderPreviewDto dto = new PurchaseOrderPreviewDto();
-
-                dto.PurchaseOrder = await _purchaseOrderService.FindWithDetailsAsync(id);
-                dto.Supplier = await _supplierService.FindByIdAsync(dto.PurchaseOrder.SupplierId);
-                dto.Organization = await _organizationService.FindByIdAsync(dto.PurchaseOrder.OrganizationId);
+                var dto = await _purchaseOrderQueryService.GetPurchaseOrderePreviewAsync(id);
 
                 return View(dto);
             }

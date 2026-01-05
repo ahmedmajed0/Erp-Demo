@@ -33,6 +33,7 @@ namespace BL.Services.Purchase.PurchaseInvoice
         private readonly IPurchaseInvoiceItemService _purchaseInvoiceItemService;
         private readonly IAttachmentService _attachmentService;
         private readonly IRepository<VwPurchaseInvoice> _baseRepository;
+        private readonly IRepository<VwPurchaseInvoiceDetail> _invoiceDetailsRepository;
         private readonly IBaseMapper _mapper;
         private readonly ILogger _logger;
 
@@ -40,12 +41,14 @@ namespace BL.Services.Purchase.PurchaseInvoice
             IPurchaseInvoiceItemService purchaseInvoiceItemService,
             IAttachmentService attachmentService,
             IRepository<VwPurchaseInvoice> baseRepository,
+            IRepository<VwPurchaseInvoiceDetail> invoiceDetailsRepository,
             IBaseMapper mapper,
             ILogger logger)
         {
             _purchaseInvoiceItemService = purchaseInvoiceItemService;
             _attachmentService = attachmentService;
             _baseRepository = baseRepository;
+            _invoiceDetailsRepository = invoiceDetailsRepository;
             _mapper = mapper;
             _logger = logger;
         }
@@ -129,16 +132,16 @@ namespace BL.Services.Purchase.PurchaseInvoice
                 criteriaModel.PageSize);
         }
 
-        public async Task<PurchaseInvoiceDetailsDto> GetInvoiceDetailsAsync(Guid invoiceId)
+        public async Task<PurchaseInvoiceFullDto> GetInvoiceDetailsAsync(Guid invoiceId)
         {
-            var detailsDto = new PurchaseInvoiceDetailsDto();
+            var detailsDto = new PurchaseInvoiceFullDto();
 
-            var purchaseInvoice = await _baseRepository.FindAsync(a => a.PurchaseInvoiceId == invoiceId);
+            var purchaseInvoice = await _invoiceDetailsRepository.FindAsync(a => a.Id == invoiceId);
 
             if (purchaseInvoice == null)
                 throw new NotFoundException("Purchase invoice not found.", _logger);
 
-            detailsDto.Invoice = _mapper.MapModel<VwPurchaseInvoice, VwPurchaseInvoiceDto>(purchaseInvoice);
+            detailsDto.Invoice = _mapper.MapModel<VwPurchaseInvoiceDetail, VwPurchaseInvoiceDetailDto>(purchaseInvoice);
             detailsDto.Items = await _purchaseInvoiceItemService.GetItemsByInvoiceIdAsync(invoiceId);
             detailsDto.Attachments = await _attachmentService.GetAttachmentsByReferenceIdAsync(invoiceId);
 

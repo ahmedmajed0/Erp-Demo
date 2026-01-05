@@ -82,6 +82,7 @@ builder.Services.AddControllersWithViews();
 
 builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     // Password settings
@@ -172,12 +173,20 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 //Supplier
 builder.Services.AddScoped<ISupplierService, SupplierService>();
+builder.Services.AddScoped<ISpGetSupplierWithBalanceService, SpGetSupplierWithBalanceService>();
 
 //PurchaseInvoice
 builder.Services.AddScoped<IPurchaseInvoiceService, PurchaseInvoiceService>();
 builder.Services.AddScoped<IVwPurchaseInvoiceService, VwPurchaseInvoiceService>();
 builder.Services.AddScoped<IPurchaseInvoiceItemService, PurchaseInvoiceItemService>();
+builder.Services.AddScoped<IVwPurchaseInvoiceDetailService, VwPurchaseInvoiceDetailService>();
+
+//Custom for Purchase Invoice
 builder.Services.AddScoped<IPurchaseInvoiceFinancialService, PurchaseInvoiceFinancialService>();
+builder.Services.AddScoped<IPurchaseInvoiceQueryService, PurchaseInvoiceQueryService>();
+
+
+
 
 //SupplierPaymentVoucher
 builder.Services.AddScoped<ISupplierPaymentVoucherService, SupplierPaymentVoucherService>();
@@ -189,11 +198,17 @@ builder.Services.AddScoped<IVwSupplierPaymentService, VwSupplierPaymentService>(
 //Purchase Order
 builder.Services.AddScoped<IPurchaseOrderService, PurchaseOrderService>();
 builder.Services.AddScoped<IVwPurchaseOrderService, VwPurchaseOrderService>();
+builder.Services.AddScoped<IVwPurchaseOrderDetailService, VwPurchaseOrderDetailService>();
+builder.Services.AddScoped<IPurchaseOrderItemService, PurchaseOrderItemService>();
+builder.Services.AddScoped<IPurchaseOrderQueryService, PurchaseOrderQueryService>();
 
 //Purchase Returns
 builder.Services.AddScoped<IPurchaseReturnService, PurchaseReturnService>();
 builder.Services.AddScoped<IVwPurchaseReturnService, VwPurchaseReturnService>();
 builder.Services.AddScoped<IPurchaseReturnUsageService, PurchaseReturnUsageService>();
+builder.Services.AddScoped<IVwPurchaseReturnDetailService, VwPurchaseReturnDetailService>();
+builder.Services.AddScoped<IPurchaseReturnItemService, PurchaseReturnItemService>();
+builder.Services.AddScoped<IPurchaseReturnQueryService, PurchaseReturnQueryService>();
 
 
 //Payment Term

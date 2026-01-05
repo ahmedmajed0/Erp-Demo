@@ -381,7 +381,7 @@
                                         </div>
                                         <div class="col-md-6 mb-1">
                                             <div class="form-floating form-floating-outline">
-                                                <select asp-for="PurchaseInvoice.PaymentTermId" class="form-select">
+                                                <select  class="form-select">
                                                     <option value="">@ErpResources.PaymentTerms</option>
                                                     @foreach (var pt in Model.PaymentTerms)
                                                     {
@@ -474,7 +474,7 @@
                                                         <!-- Product -->
                                                         <td>
                                                             <input type="hidden" asp-for="PurchaseInvoice.Items[@i].Id" />
-                                                            <input type="hidden" asp-for="PurchaseInvoice.Items[@i].PurchaseInvoiceId" />
+                                                            <input type="hidden" asp-for="PurchaseInvoice.Items[@i].InvoiceId" />
                                                             <select asp-for="PurchaseInvoice.Items[@i].ProductId"
                                                                     class="form-select form-select-sm product-select select2"
                                                                     data-index="@i"

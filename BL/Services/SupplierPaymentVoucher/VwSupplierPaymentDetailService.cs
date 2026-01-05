@@ -50,6 +50,7 @@ namespace BL.Services.SupplierPaymentVoucher
             }
             catch (Exception ex)
             {
+                _logger.Error($"Error in GetByPurchaseInvoiceIdAsync: {purchaseInvoiceId}");
                 throw;
             }
         }

@@ -5,6 +5,7 @@ using Domains.Entities.Inventory;
 using Domains.Entities.Inventory.InventoryCount;
 using Domains.Entities.Organization;
 using Domains.Entities.Purchase.PurchaseInvoice;
+using Domains.Entities.Purchase.PurchaseOrder;
 using Domains.Entities.Purchase.PurchaseReturn;
 using Domains.Entities.Warehouse.WarehouseTransfer;
 using System;
@@ -31,6 +32,7 @@ namespace Domains.Entities.Warehouse
         public virtual ICollection<TbInventoryCount> InventoryCounts { get; set; } = new HashSet<TbInventoryCount>();
         public virtual ICollection<TbWarehouseTransfer> SourceTransferes { get; set; } = new HashSet<TbWarehouseTransfer>();
         public virtual ICollection<TbPurchaseReturn> PurchaseReturns { get; set; } = new HashSet<TbPurchaseReturn>();
+        public virtual ICollection<TbPurchaseOrder> PurchaseOrders { get; set; } = new HashSet<TbPurchaseOrder>();
         public virtual ICollection<TbPurchaseInvoice> PurchaseInvoices { get; set; } = new HashSet<TbPurchaseInvoice>();
         public virtual ICollection<TbWarehouseTransfer> DestinationTransferes { get; set; } = new HashSet<TbWarehouseTransfer>();
         public virtual ICollection<TbInventoryTransaction> InventoryTransaction { get; set; } = new HashSet<TbInventoryTransaction>();

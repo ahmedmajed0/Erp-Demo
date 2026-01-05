@@ -4,6 +4,7 @@ using BL.Contracts.IMapper;
 using BL.Contracts.Services.Attachment;
 using BL.Contracts.Services.Inventory;
 using BL.Contracts.Services.Inventory.InventoryCount;
+using BL.Contracts.Services.Purchase.PurchaseInvoice;
 using BL.Contracts.Services.Purchase.PurchaseOrder;
 using BL.Services.Base;
 using Common.Enumerations.Attachment;
@@ -20,6 +21,7 @@ using Domains.Entities.Attachment;
 using Domains.Entities.Inventory.InventoryCount;
 using Domains.Entities.Product;
 using Domains.Entities.Purchase.PurchaseInvoice;
+using Domains.Entities.Purchase.PurchaseOrder;
 using Domains.Entities.Tax;
 using Domains.Entities.Unit;
 using Microsoft.AspNetCore.Http;
@@ -38,13 +40,14 @@ using System.Threading.Tasks;
 
 namespace BL.Services.Purchase.PurchaseOrder
 {
-    public class PurchaseOrderService : BaseService<TbPurchaseInvoice, PurchaseOrderDto>, IPurchaseOrderService
+    public class PurchaseOrderService : BaseService<TbPurchaseOrder, PurchaseOrderDto>, IPurchaseOrderService
     {
         private readonly ILogger _logger;
         private readonly IBaseMapper _mapper;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IDateTimeService _dateTimeService;
         private readonly IAttachmentService _attachmentService;
+        private readonly IPurchaseInvoiceService _purchaseInvoiceService;
         private readonly IFileUploadService _fileUploadService;
 
         public PurchaseOrderService(
@@ -53,8 +56,9 @@ namespace BL.Services.Purchase.PurchaseOrder
             IUnitOfWork unitOfWork,
             IDateTimeService dateTimeService,
             IAttachmentService attachmentService,
+            IPurchaseInvoiceService purchaseInvoiceService,
             IFileUploadService fileUploadService)
-            : base(unitOfWork.TableRepository<TbPurchaseInvoice>(), mapper)
+            : base(unitOfWork.TableRepository<TbPurchaseOrder>(), mapper)
         {
             _logger = logger;
             _mapper = mapper;
@@ -62,6 +66,7 @@ namespace BL.Services.Purchase.PurchaseOrder
             _dateTimeService = dateTimeService;
             _attachmentService = attachmentService;
             _fileUploadService = fileUploadService;
+            _purchaseInvoiceService = purchaseInvoiceService;
         }
 
         public async Task<OperationResult> PurchaseOrderHandlerAsync(PurchaseOrderDto dto, List<IFormFile> attachments, SaveActionType submitAction)
@@ -84,14 +89,22 @@ namespace BL.Services.Purchase.PurchaseOrder
                     }
                 }
 
+                // Validate items if approving
+                if (submitAction == SaveActionType.Approve && (dto.Items?.Any() != true))
+                {
+                    return OperationResult.FailureResult(NotifiAndAlertsResources.PurchaseOrder_CannotApproveWithoutItems);
+                }
+
+                // Determine and set status
+                dto.Status = DetermineStatus(submitAction);
 
                 OperationResult result = new OperationResult();
 
                 if (dto.Id == Guid.Empty)
-                    result = await CreateAsync(dto, attachments, submitAction);
+                    result = await CreateAsync(dto, attachments);
 
                 else
-                    result = await UpdateAsync(dto, attachments, submitAction);
+                    result = await UpdateAsync(dto, attachments);
 
                 if (!result.Success)
                     return result;
@@ -110,6 +123,27 @@ namespace BL.Services.Purchase.PurchaseOrder
             }
         }
 
+        public async Task<PurchaseOrderDto> FindWithDetailsAsync(Guid id)
+        {
+            var dto = new PurchaseOrderDto();
+
+            var purchaseOrder = await _unitOfWork.Repository<TbPurchaseOrder>().FindAsync(a => a.Id == id);
+
+            if (purchaseOrder == null)
+                throw new NotFoundException("Purchase order not found.", _logger);
+
+            dto = _mapper.MapModel<TbPurchaseOrder, PurchaseOrderDto>(purchaseOrder);
+
+            var items = await _unitOfWork.Repository<TbPurchaseOrderItem>().GetAsync(a => a.OrderId == id);
+            dto.Items = _mapper.MapList<TbPurchaseOrderItem, PurchaseOrderItemDto>(items).ToList();
+
+            var attachments = await _unitOfWork.Repository<TbAttachment>()
+                .GetAsync(a => a.ReferenceId == id);
+
+            dto.Attachments = _mapper.MapList<TbAttachment, Shared.DTOs.Attachment.AttachmentDto>(attachments).ToList();
+
+            return dto;
+        }
         // Approve existing draft
 
         public async Task<OperationResult> ApproveAsync(Guid id)
@@ -118,7 +152,7 @@ namespace BL.Services.Purchase.PurchaseOrder
             {
                 await _unitOfWork.BeginTransactionAsync();
 
-                var purchaseOrder = await _unitOfWork.Repository<TbPurchaseInvoice>().FindAsyncNoTracking(x => x.Id == id && x.Type == PurchaseType.PurchaseOrder);
+                var purchaseOrder = await _unitOfWork.Repository<TbPurchaseOrder>().FindAsyncNoTracking(x => x.Id == id);
 
                 if (purchaseOrder == null)
                     return OperationResult.FailureResult(ErpResources.PurchaseOrder_NotFound);
@@ -127,7 +161,7 @@ namespace BL.Services.Purchase.PurchaseOrder
                     return OperationResult.FailureResult(ErpResources.PurchaseOrder_OnlyDraftCanBeApproved);
 
                 purchaseOrder.Status = PurchaseStatus.Approved;
-                await _unitOfWork.TableRepository<TbPurchaseInvoice>().UpdateAsync(purchaseOrder);
+                await _unitOfWork.TableRepository<TbPurchaseOrder>().UpdateAsync(purchaseOrder);
 
                 await _unitOfWork.CommitAsync();
 
@@ -146,8 +180,7 @@ namespace BL.Services.Purchase.PurchaseOrder
             {
                 await _unitOfWork.BeginTransactionAsync();
 
-                var purchaseOrder = await _unitOfWork.Repository<TbPurchaseInvoice>()
-                    .FindAsyncNoTracking(x => x.Id == id && x.Type == PurchaseType.PurchaseOrder);
+                var purchaseOrder = await _unitOfWork.Repository<TbPurchaseOrder>().FindAsyncNoTracking(x => x.Id == id);
 
                 if (purchaseOrder == null)
                     return OperationResult.FailureResult(ErpResources.PurchaseOrder_NotFound);
@@ -156,22 +189,26 @@ namespace BL.Services.Purchase.PurchaseOrder
                     return OperationResult.FailureResult(ErpResources.PurchaseOrder_CannotApproveInvoiced);
 
                 purchaseOrder.Status = PurchaseStatus.Invoiced;
-                await _unitOfWork.TableRepository<TbPurchaseInvoice>().UpdateAsync(purchaseOrder);
+                await _unitOfWork.TableRepository<TbPurchaseOrder>().UpdateAsync(purchaseOrder);
 
                 // now create copy of PO to Purchase Invoice
+                TbPurchaseInvoice purchaseInvoice = _mapper.MapModel<TbPurchaseOrder,TbPurchaseInvoice>(purchaseOrder);
 
-                TbPurchaseInvoice purchaseInvoice = purchaseOrder;
                 purchaseInvoice.Id = Guid.Empty;
-                purchaseInvoice.Type = PurchaseType.PurchaseInvoice;
                 purchaseInvoice.Status = PurchaseStatus.Draft;
+                purchaseInvoice.SupplyDate = DateTime.Now;
+                purchaseInvoice.ReferenceCode = await _purchaseInvoiceService.GenerateNextReferenceCodeAsync();
+                purchaseInvoice.RemainingAmountToPay = purchaseOrder.NetTotal;
                 purchaseInvoice.ConvertedFromPOId = purchaseOrder.Id;
 
                 var result = await _unitOfWork.TableRepository<TbPurchaseInvoice>().CreateAsync(purchaseInvoice);
 
                 //Copy PO Items to PurchaseInvoice
 
-                var purchaseOrderItems = (await _unitOfWork.TableRepository<TbPurchaseInvoiceItem>().GetAsync(a => a.InvoiceId == id && a.IsDeleted == false)).ToList();
-                List<TbPurchaseInvoiceItem> purchaseInvoiceItems = purchaseOrderItems;
+                var purchaseOrderItems = (await _unitOfWork.TableRepository<TbPurchaseOrderItem>().GetAsync(a => a.OrderId == id && a.IsDeleted == false)).ToList();
+
+                //map to invoice items
+                List<TbPurchaseInvoiceItem> purchaseInvoiceItems = _mapper.MapList<TbPurchaseOrderItem, TbPurchaseInvoiceItem>(purchaseOrderItems).ToList();
 
                 foreach (var item in purchaseInvoiceItems)
                 {
@@ -207,50 +244,36 @@ namespace BL.Services.Purchase.PurchaseOrder
             }
         }
 
-        private async Task<OperationResult> CreateAsync(PurchaseOrderDto dto, List<IFormFile> attachments, SaveActionType submitAction)
+        private async Task<OperationResult> CreateAsync(PurchaseOrderDto dto, List<IFormFile> attachments)
         {
             try
             {
-                if (submitAction == SaveActionType.Approve && (dto.Items?.Any() != true))
-                    return OperationResult.FailureResult(NotifiAndAlertsResources.PurchaseOrder_CannotApproveWithoutItems);
-
                 await _unitOfWork.BeginTransactionAsync();
 
-                if (submitAction == SaveActionType.Draft)
-                    dto.Status = PurchaseStatus.Draft;
-
-                else if (submitAction == SaveActionType.Approve)
-                    dto.Status = PurchaseStatus.Approved;
-
-                else
-                    throw new ArgumentException("Invalid submit action.");
-
-                var poEntity = _mapper.MapModel<PurchaseOrderDto, TbPurchaseInvoice>(dto);
-                poEntity.Type = PurchaseType.PurchaseOrder;
+                var poEntity = _mapper.MapModel<PurchaseOrderDto, TbPurchaseOrder>(dto);
                 poEntity.ReferenceCode = await GenerateNextReferenceCodeAsync();
-
 
                 //  Calculate totals using reusable method
                 await CalculateItemTotals(dto);
 
-                var poResult = await _unitOfWork.TableRepository<TbPurchaseInvoice>().CreateAsync(poEntity);
+                var poResult = await _unitOfWork.TableRepository<TbPurchaseOrder>().CreateAsync(poEntity);
 
                 if (dto.Items != null && dto.Items.Any())
                 {
                     foreach (var item in dto.Items)
                     {
-                        item.PurchaseOrderId = poResult.Id;
+                        item.OrderId = poResult.Id;
                     }
 
-                    var itemEntities = _mapper.MapList<PurchaseOrderItemDto, TbPurchaseInvoiceItem>(dto.Items);
-                    await _unitOfWork.TableRepository<TbPurchaseInvoiceItem>().AddRangeAsync(itemEntities);
+                    var itemEntities = _mapper.MapList<PurchaseOrderItemDto, TbPurchaseOrderItem>(dto.Items);
+                    await _unitOfWork.TableRepository<TbPurchaseOrderItem>().AddRangeAsync(itemEntities);
                 }
 
                 // prepare the dto for upload attachments
                 var uploadAttachmentDto = new UploadAttachmentsDto
                 {
                     ReferenceId = poResult.Id,
-                    ReferenceType = AttachmentReferenceType.PurchaseInvoice,
+                    ReferenceType = AttachmentReferenceType.PurchaseOrder,
                     ExistingAttachments = dto.Attachments,
                     NewAttachments = attachments,
                     UploadPath = UploadFolders.PurchaseOrders.Attachments
@@ -276,39 +299,25 @@ namespace BL.Services.Purchase.PurchaseOrder
             }
         }
 
-        private async Task<OperationResult> UpdateAsync(PurchaseOrderDto dto, List<IFormFile> attachments, SaveActionType submitAction)
+        private async Task<OperationResult> UpdateAsync(PurchaseOrderDto dto, List<IFormFile> attachments )
         {
 
             try
             {
-                // first check if he try to update approved PO
-                var oldPO = await _unitOfWork.TableRepository<TbPurchaseInvoice>().FindAsyncNoTracking(a => a.Id == dto.Id);
-                if (oldPO.Status == PurchaseStatus.Approved)
-                {
-                    return OperationResult.FailureResult(NotifiAndAlertsResources.PurchaseOrder_CannotEditApprovedPO);
-                }
-
-                if (submitAction == SaveActionType.Approve && (dto.Items?.Any() != true))
-                    return OperationResult.FailureResult(NotifiAndAlertsResources.PurchaseOrder_CannotApproveWithoutItems);
-
                 await _unitOfWork.BeginTransactionAsync();
-                var poEntity = _mapper.MapModel<PurchaseOrderDto, TbPurchaseInvoice>(dto);
-                if (submitAction == SaveActionType.Draft)
-                    poEntity.Status = PurchaseStatus.Draft;
 
-                else if (submitAction == SaveActionType.Approve)
-                    poEntity.Status = PurchaseStatus.Approved;
+                // first check if he try to update approved PO
+                var oldPO = await _unitOfWork.TableRepository<TbPurchaseOrder>().FindAsyncNoTracking(a => a.Id == dto.Id);
 
-                else
-                    throw new ArgumentException("Invalid submit action.");
+                if (oldPO.Status == PurchaseStatus.Approved)
+                    return OperationResult.FailureResult(NotifiAndAlertsResources.PurchaseOrder_CannotEditApprovedPO);
 
+                var poEntity = _mapper.MapModel<PurchaseOrderDto, TbPurchaseOrder>(dto);
 
                 //  Calculate totals using reusable method
                 await CalculateItemTotals(dto);
 
-                // ensure type is set correctly
-                poEntity.Type = PurchaseType.PurchaseOrder;
-                var poResult = await _unitOfWork.TableRepository<TbPurchaseInvoice>().UpdateAsync(poEntity);
+                var poResult = await _unitOfWork.TableRepository<TbPurchaseOrder>().UpdateAsync(poEntity);
 
                 await SyncItems(poResult.Id, dto.Items);
 
@@ -349,17 +358,17 @@ namespace BL.Services.Purchase.PurchaseOrder
         {
             try
             {
-                var repo = _unitOfWork.TableRepository<TbPurchaseInvoiceItem>();
+                var repo = _unitOfWork.TableRepository<TbPurchaseOrderItem>();
 
                 // Get existing items
-                var oldItems = (await repo.GetAsync(x => x.InvoiceId == purchaseOrderId)).ToList();
+                var oldItems = (await repo.GetAsync(x => x.OrderId == purchaseOrderId)).ToList();
 
                 // Insert new items
                 var newOnes = newItems.Where(x => x.Id == Guid.Empty).ToList();
                 foreach (var item in newOnes)
                 {
-                    item.PurchaseOrderId = purchaseOrderId;
-                    var entity = _mapper.MapModel<PurchaseOrderItemDto, TbPurchaseInvoiceItem>(item);
+                    item.OrderId = purchaseOrderId;
+                    var entity = _mapper.MapModel<PurchaseOrderItemDto, TbPurchaseOrderItem>(item);
                     await repo.CreateAsync(entity);
                 }
 
@@ -367,7 +376,7 @@ namespace BL.Services.Purchase.PurchaseOrder
                 var updatedOnes = newItems.Where(x => x.Id != Guid.Empty).ToList();
                 foreach (var item in updatedOnes)
                 {
-                    var entity = _mapper.MapModel<PurchaseOrderItemDto, TbPurchaseInvoiceItem>(item);
+                    var entity = _mapper.MapModel<PurchaseOrderItemDto, TbPurchaseOrderItem>(item);
                     await repo.UpdateAsync(entity);
                 }
 
@@ -513,53 +522,38 @@ namespace BL.Services.Purchase.PurchaseOrder
             dto.TotalTax = totalTax;
             dto.TotalDiscount = totalDiscount;
             dto.NetTotal = netTotal;
+            
         }
 
-        public async Task<PurchaseOrderDto> FindWithDetailsAsync(Guid id)
+        private PurchaseStatus DetermineStatus(SaveActionType submitAction)
         {
-            var dto = new PurchaseOrderDto();
-
-            var purchaseOrder = await _unitOfWork.Repository<TbPurchaseInvoice>()
-                .FindAsync(a => a.Id == id && a.Type == PurchaseType.PurchaseOrder);
-
-            if (purchaseOrder == null)
-                throw new NotFoundException("Purchase order not found.", _logger);
-
-            dto = _mapper.MapModel<TbPurchaseInvoice, PurchaseOrderDto>(purchaseOrder);
-
-            var items = await _unitOfWork.Repository<TbPurchaseInvoiceItem>()
-                .GetAsync(a => a.InvoiceId == id);
-            dto.Items = _mapper.MapList<TbPurchaseInvoiceItem, PurchaseOrderItemDto>(items).ToList();
-
-            var attachments = await _unitOfWork.Repository<TbAttachment>()
-                .GetAsync(a => a.ReferenceId == id);
-
-            dto.Attachments = _mapper.MapList<TbAttachment, Shared.DTOs.Attachment.AttachmentDto>(attachments).ToList();
-
-            return dto;
+            return submitAction switch
+            {
+                SaveActionType.Draft => PurchaseStatus.Draft,
+                SaveActionType.Approve => PurchaseStatus.Approved,
+                _ => throw new ArgumentException("Invalid submit action.", nameof(submitAction))
+            };
         }
-
         public async Task<string> GenerateNextReferenceCodeAsync()
         {
-            var prefix = "PO-";
+            var prefix = $"{ReferenceCodePrefixes.PurchaseOrder}{ReferenceCodePrefixes.Separator}";
 
             var existing = (await _unitOfWork.Repository<TbPurchaseInvoice>()
-                .GetAsync(a => a.Type == PurchaseType.PurchaseOrder
-                            && a.ReferenceCode.StartsWith(prefix)))
+                .GetAsync(a => a.ReferenceCode.StartsWith(prefix)))
                 .OrderByDescending(t => t.CreatedDateUtc)
                 .FirstOrDefault();
 
             int nextNumber = 1;
             if (existing != null && !string.IsNullOrWhiteSpace(existing.ReferenceCode))
             {
-                var parts = existing.ReferenceCode.Split('-');
+                var parts = existing.ReferenceCode.Split(ReferenceCodePrefixes.Separator);
                 if (parts.Length >= 2 && int.TryParse(parts.Last(), out int parsed))
                 {
                     nextNumber = parsed + 1;
                 }
             }
 
-            return $"PO-{nextNumber:D4}";
+            return $"{ReferenceCodePrefixes.PurchaseOrder}{ReferenceCodePrefixes.Separator}{nextNumber:D4}";
         }
     }
 }

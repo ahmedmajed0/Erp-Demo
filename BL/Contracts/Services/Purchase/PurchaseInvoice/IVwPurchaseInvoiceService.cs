@@ -13,6 +13,6 @@ namespace BL.Contracts.Services.Purchase.PurchaseInvoice
     public interface IVwPurchaseInvoiceService
     {
         Task<PaginatedDataModel<VwPurchaseInvoiceDto>> GetPageAsync(PurchaseSearchDto criteriaModel);
-        Task<PurchaseInvoiceDetailsDto> GetInvoiceDetailsAsync(Guid invoiceId);
+        Task<PurchaseInvoiceFullDto> GetInvoiceDetailsAsync(Guid invoiceId);
     }
 }

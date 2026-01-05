@@ -1,0 +1,47 @@
+﻿using Common.Enumerations.Purchase.PurchaseInvoice;
+using Common.Enumerations.Purchase.PurchaseReturn;
+using Domains.Contracts;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Domains.Views.Purchase.PurchaseReturn
+{
+    public class VwPurchaseReturnDetail : IOrganizationScoped
+    {
+        public Guid Id { get; set; }
+        public Guid OrganizationId { get; set; }
+        public Guid WarehouseId { get; set; }
+        public string WarehouseNameAr { get; set; } = null!;
+        public string WarehouseNameEn { get; set; } = null!;
+        public PurchaseReturnStatus Status { get; set; }
+        public DateTime ReturnDate { get; set; }
+        public string ReferenceCode { get; set; } = null!;
+        public string? Reason { get; set; }
+        public string? Notes { get; set; }
+
+        public decimal SubTotal { get; set; }
+        public decimal TotalTax { get; set; }
+        public decimal TotalDiscount { get; set; }
+        public decimal NetTotal { get; set; }
+        public decimal AvailableBalance { get; set; }
+        public DateTime CreatedDateUtc { get; set; }
+        public bool IsDeleted { get; set; }
+
+        // Supplier Info
+        public Guid SupplierId { get; set; }
+        public string SupplierName { get; set; } = null!;
+        public string SupplierPhone { get; set; } = null!;
+        public string SupplierEmail { get; set; } = null!;
+        public string SupplierReferenceCode { get; set; } = null!;
+
+        //Organization Info
+        public string OrganizationName { get; set; } = null!;
+        public string? OrganizationDistrict { get; set; }
+        public string? CommercialRegistrationNo { get; set; }
+        public string? OrganizationVATNumber { get; set; }
+        public string OrganizationImagePath { get; set; } = null!;
+    }
+}

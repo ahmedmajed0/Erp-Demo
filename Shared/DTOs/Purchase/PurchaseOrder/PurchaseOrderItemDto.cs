@@ -17,7 +17,7 @@ namespace Shared.DTOs.Purchase.PurchaseOrder
     public class PurchaseOrderItemDto : BaseDto
     {
         // Foreign Keys 
-        public Guid PurchaseOrderId { get; set; }
+        public Guid OrderId { get; set; }
         [Required(ErrorMessageResourceName = "ProductRequired", ErrorMessageResourceType = typeof(ValidationResources))]
 
         [NotEmptyGuid(ErrorMessageResourceName = "ProductRequired", ErrorMessageResourceType = typeof(ValidationResources))]

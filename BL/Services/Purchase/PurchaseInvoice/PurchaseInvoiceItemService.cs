@@ -42,8 +42,18 @@ namespace BL.Services.Purchase.PurchaseInvoice
 
         public async Task<List<PurchaseInvoiceItemDto>> GetItemsByInvoiceIdAsync(Guid purchaseInvoiceId)
         {
-            var items = await _baseRepository.GetAsync(x => x.InvoiceId == purchaseInvoiceId && x.IsDeleted == false);
-            return _mapper.MapList<TbPurchaseInvoiceItem, PurchaseInvoiceItemDto>(items).ToList();
+            try
+            {
+                var items = await _baseRepository.GetAsync(x => x.InvoiceId == purchaseInvoiceId);
+                var dtos = _mapper.MapList<TbPurchaseInvoiceItem, PurchaseInvoiceItemDto>(items).ToList();
+                return dtos;
+            }
+            catch (Exception ex)
+            {
+                _logger.Error("Error in GetItemsByInvoiceIdAsync: ", ex.Message);
+                throw;
+            }
+
         }   
     }
 }

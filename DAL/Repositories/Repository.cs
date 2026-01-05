@@ -83,6 +83,7 @@ namespace DAL.Repositories
             }
         }
 
+
         /// <summary>
         /// Retrieves entities with optional filtering, ordering, and eager loading.
         /// </summary>
@@ -378,7 +379,7 @@ namespace DAL.Repositories
                     {
                         // Assuming your entity T has a TotalRecords property
                         var firstItem = data.First();
-                        var totalRecordsProperty = typeof(T).GetProperty("TotalRecords");
+                        var totalRecordsProperty = typeof(T).GetProperty("TotalCount");
                         if (totalRecordsProperty != null)
                         {
                             totalCount = Convert.ToInt32(totalRecordsProperty.GetValue(firstItem));

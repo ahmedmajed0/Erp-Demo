@@ -11,17 +11,13 @@ namespace Domains.Views.Purchase.PurchaseInvoice
 {
     public class VwPurchaseInvoice : IOrganizationScoped
     {
-        public Guid PurchaseInvoiceId { get; set; }
+        public Guid Id { get; set; }
         public Guid OrganizationId { get; set; }
-        public Guid PaymentTermId { get; set; }
         public Guid WarehouseId { get; set; }
-        public string WarehouseNameAr { get; set; } = null!;
-        public string WarehouseNameEn { get; set; } = null!;
-        public PurchaseType Type { get; set; } // Order or Invoice
         public PurchaseStatus Status { get; set; }
         public DateTime IssueDate { get; set; }
         public DateTime DueDate { get; set; }
-        public DateTime? SupplyDate { get; set; }
+        public DateTime SupplyDate { get; set; }
         public string ReferenceCode { get; set; } = null!;
         public string? Description { get; set; }
         public string? Notes { get; set; }
@@ -42,11 +38,5 @@ namespace Domains.Views.Purchase.PurchaseInvoice
         public string SupplierEmail { get; set; } = null!;
         public string SupplierReferenceCode { get; set; } = null!;
 
-        //Organization Info
-        public string OrganizationName { get; set; } = null!;
-        public string? OrganizationDistrict { get; set; } 
-        public string? CommercialRegistrationNo { get; set; }
-        public string? OrganizationVATNumber { get; set; }
-        public string OrganizationImagePath { get; set; } = null!;
     }
 }

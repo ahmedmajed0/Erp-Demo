@@ -196,6 +196,21 @@ namespace BL.Services.Purchase.PurchaseReturn
             }
         }
 
+        public async Task<IEnumerable<PurchaseReturnUsageDto>> GetUsagesByPurchaseReturnIdAsync(Guid purchaseReturnId)
+        {
+            try
+            {
+                var usages = await _unitOfWork.TableRepository<TbPurchaseReturnUsage>().GetAsync(u => u.PurchaseReturnId == purchaseReturnId);
+                var usageDtos = _mapper.MapList<TbPurchaseReturnUsage, PurchaseReturnUsageDto>(usages);
+                return usageDtos;
+            }
+            catch (Exception ex)
+            {
+                _logger.Error("Error in GetUsagesByPurchaseReturnIdAsync: {Message}", ex.Message);
+                throw;
+            }
+        }
+
         public async Task<decimal> GetTotalUsedAmountByPurchaseReturnIdAsync(Guid purchaseReturnId)
         {
             try

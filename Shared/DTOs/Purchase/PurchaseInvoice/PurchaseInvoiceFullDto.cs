@@ -7,9 +7,9 @@ using System.Threading.Tasks;
 
 namespace Shared.DTOs.Purchase.PurchaseInvoice
 {
-    public class PurchaseInvoiceDetailsDto
+    public class PurchaseInvoiceFullDto
     {
-        public VwPurchaseInvoiceDto Invoice { get; set; } = new();
+        public VwPurchaseInvoiceDetailDto Invoice { get; set; } = new();
         public List<PurchaseInvoiceItemDto> Items { get; set; } = new List<PurchaseInvoiceItemDto>();
         public List<AttachmentDto> Attachments { get; set; } = new List<AttachmentDto>();
     }

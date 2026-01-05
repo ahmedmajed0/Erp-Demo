@@ -23,5 +23,11 @@ namespace Common.StaticClasses
             public static readonly string PurchaseInvoice = "PurchaseInvoices";
             public static readonly string Attachments = "PurchaseInvoices/Attachments";
         }
+
+        public static class PurchaseReturns
+        {
+            public static readonly string PurchaseReturn = "PurchaseReturns";
+            public static readonly string Attachments = "PurchaseReturns/Attachments";
+        }
     }
 }
