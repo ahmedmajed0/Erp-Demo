@@ -504,4 +504,19 @@
   <data name="PurchaseReturn_Approved" xml:space="preserve">
     <value>Purchase return has been approved</value>
   </data>
+  <data name="CustomerNameRequired" xml:space="preserve">
+    <value>Customer name is required</value>
+  </data>
+  <data name="SupplierNameRequired" xml:space="preserve">
+    <value>Supplier name is required</value>
+  </data>
+  <data name="SalesQuote_CannotApproveWithoutItems" xml:space="preserve">
+    <value>Sales quote cannot be approved without items</value>
+  </data>
+  <data name="SavedAsDraft" xml:space="preserve">
+    <value>Saved as draft</value>
+  </data>
+  <data name="ApprovedSuccessfully" xml:space="preserve">
+    <value>Approved Successfully</value>
+  </data>
 </root>

@@ -1,0 +1,566 @@
+﻿@section Styles {
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/flatpickr/flatpickr.css" />
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/css/pages/app-invoice.css" />
+
+    <style>
+        @@page {
+            size: A4;
+            margin: 12mm;
+        }
+
+        @@media print {
+            html,
+            body {
+                background: #fff !important;
+            }
+
+            .invoice-actions,
+            .offcanvas,
+            .navbar,
+            .layout-navbar,
+            .footer,
+            .btn,
+            #sendInvoiceOffcanvas,
+            #addPaymentOffcanvas {
+                display: none !important;
+            }
+
+            #salesinvoice-print-container {
+                width: 100% !important;
+                max-width: 100% !important;
+                flex: 0 0 100% !important;
+            }
+
+            #salesinvoice-print-container .card {
+                border: 0 !important;
+                box-shadow: none !important;
+            }
+
+            #salesinvoice-print-container .invoice-preview-header {
+                background: transparent !important;
+            }
+
+            #salesinvoice-print-container .table {
+                font-size: 12px;
+            }
+
+            #salesinvoice-print-container .table th,
+            #salesinvoice-print-container .table td {
+                padding: 0.35rem 0.5rem !important;
+            }
+
+            #salesinvoice-print-container h5 {
+                font-size: 16px;
+                margin-bottom: 0.5rem !important;
+            }
+
+            #salesinvoice-print-container h6 {
+                font-size: 13px;
+                margin-bottom: 0.35rem !important;
+            }
+
+            #salesinvoice-print-container hr {
+                opacity: 0.25 !important;
+            }
+
+            #salesinvoice-print-container img {
+                max-height: 70px !important;
+            }
+
+            .container-xxl,
+            .container-fluid,
+            .container {
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+            }
+        }
+    </style>
+}
+
+@using Common.Enumerations.Payment
+@using Common.Enumerations.Purchase.PurchaseInvoice
+@using Resources
+@using Common.StaticClasses
+@model Shared.DTOs.Sales.SalesInvoice.SalesInvoicePreviewDto
+
+@{
+    var paymentHasErrors = ViewData?.ModelState != null
+        && ViewData.ModelState.Any(x => x.Key != null
+            && x.Key.StartsWith("CustomerPaymentVoucher", StringComparison.OrdinalIgnoreCase)
+            && x.Value != null
+            && x.Value.Errors != null
+            && x.Value.Errors.Count > 0);
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+    <div class="row invoice-preview">
+        <!-- Invoice -->
+        <div class="col-xl-9 col-md-8 col-12 mb-md-0 mb-6" id="salesinvoice-print-container">
+            <div class="card invoice-preview-card p-sm-12 p-6">
+                <div class="card-body invoice-preview-header rounded p-6 text-heading">
+                    <div class="d-flex justify-content-between flex-xl-row flex-md-column flex-sm-row flex-column">
+                        <div>
+                            <h5 class="mb-6 text-nowrap">@ErpResources.SalesInvoice @(Model?.Invoice?.ReferenceCode ?? "-")</h5>
+                            <div class="mb-1">
+                                <span>@ErpResources.IssueDate:</span>
+                                <span>@(Model?.Invoice?.IssueDate.ToString("yyyy-MM-dd") ?? "-")</span>
+                            </div>
+                            <div>
+                                <span>@ErpResources.DueDate:</span>
+                                <span>@(Model?.Invoice?.DueDate.ToString("yyyy-MM-dd") ?? "-")</span>
+                            </div>
+                        </div>
+                        <div class="mb-xl-0 mb-6">
+                            <div class="d-flex svg-illustration align-items-center gap-3 mb-6">
+                                <span class="app-brand-logo demo">
+                                    <span class="text-primary">
+                                        @if (string.IsNullOrEmpty(Model?.Invoice?.OrganizationImagePath))
+                                        {
+                                            <img src="~/Dashboard/images.png" class="img-fluid rounded-3 shadow-sm border" style="max-height: 80px; object-fit: contain;" />
+                                        }
+                                        else
+                                        {
+                                            <img src="/Uploads/Logo/@Model.Invoice?.OrganizationImagePath" class="img-fluid rounded-3 shadow-sm border" style="max-width:130px; object-fit: contain;" />
+                                        }
+                                    </span>
+                                </span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="card-body px-0">
+                    <div class="d-flex justify-content-between flex-wrap row-gap-2">
+                        <div class="my-1">
+                            <h6>@ErpResources.Organization:</h6>
+                            <table>
+                                <tbody>
+                                    <tr>
+                                        <td class="pe-4">@FormResources.Name:</td>
+                                        <td>@(Model?.Invoice?.OrganizationName ?? "-")</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="pe-4">@ErpResources.CommercialRegistrationNo:</td>
+                                        <td>@(Model?.Invoice?.CommercialRegistrationNo ?? "-")</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="pe-4">@ErpResources.VATNumber:</td>
+                                        <td>@(Model?.Invoice?.OrganizationVATNumber ?? "-")</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="pe-4">@ErpResources.District:</td>
+                                        <td>@(Model?.Invoice?.OrganizationDistrict ?? "-")</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="my-1">
+                            <h6>@ErpResources.CustomerInformation:</h6>
+                            <table>
+                                <tbody>
+                                    <tr>
+                                        <td class="pe-4">@FormResources.Name:</td>
+                                        <td>@(Model?.Invoice?.CustomerName ?? "-")</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="pe-4">@ErpResources.Phone:</td>
+                                        <td>@(Model?.Invoice?.CustomerPhone ?? "-")</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="pe-4">@ErpResources.Email:</td>
+                                        <td>@(Model?.Invoice?.CustomerEmail ?? "-")</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-responsive border rounded border-bottom-0">
+                    <table class="table m-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>@ErpResources.Product</th>
+                                <th class="text-center">@ErpResources.Quantity</th>
+                                <th class="text-center">@ErpResources.UnitPrice</th>
+                                <th class="text-center">@ErpResources.Discount</th>
+                                <th class="text-center">@ErpResources.Tax</th>
+                                <th class="text-end">@ErpResources.Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model?.Items != null && Model.Items.Any())
+                            {
+                                for (int i = 0; i < Model.Items.Count; i++)
+                                {
+                                    var item = Model.Items[i];
+                                    <tr class="@(i == Model.Items.Count - 1 ? "border-bottom" : "")">
+                                        <td class="text-nowrap">@(i + 1)</td>
+                                        <td class="text-nowrap text-heading">@item.ProductName</td>
+                                        <td class="text-center">@item.Quantity @item.UnitOfMeasure</td>
+                                        <td class="text-center">@item.UnitPrice</td>
+                                        <td class="text-center">@item.DiscountAmount</td>
+                                        <td class="text-center">@item.TaxAmount</td>
+                                        <td class="text-end">@item.TotalPrice</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr class="border-bottom">
+                                    <td colspan="7" class="text-center">@NotifiAndAlertsResources.NoDataFound</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="row justify-content-between align-items-start g-6 py-6">
+                    <div class="col-7 col-md-7">
+                        <div class="mb-2">
+                            <div class="text-muted">@ErpResources.SalesInvoice:</div>
+                            <div class="h6 mb-0">@(Model?.Invoice?.ReferenceCode ?? "-")</div>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(Model?.Invoice?.Description))
+                        {
+                            <div class="text-muted">@Model!.Invoice.Description</div>
+                        }
+                    </div>
+                    <div class="col-5 col-md-5 col-lg-4">
+                        <div class="border rounded p-4">
+                            <div class="d-flex align-items-center justify-content-between mb-4">
+                                <div class="fw-semibold text-heading">@ErpResources.Summary</div>
+                                <span class="badge bg-label-primary">@Model?.Invoice?.PaymentStatusText</span>
+                            </div>
+
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">@ErpResources.SubtotalBeforeTax</span>
+                                <span class="fw-medium text-heading">@(Model?.Invoice?.SubTotal ?? 0)</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">@ErpResources.Discount</span>
+                                <span class="fw-medium text-heading">@(Model?.Invoice?.TotalDiscount ?? 0)</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-3">
+                                <span class="text-muted">@ErpResources.Tax</span>
+                                <span class="fw-medium text-heading">@(Model?.Invoice?.TotalTax ?? 0)</span>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center py-2 px-2 rounded bg-lighter">
+                                <span class="fw-semibold">@ErpResources.Total</span>
+                                <span class="fw-semibold text-heading">@(Model?.Invoice?.NetTotal ?? 0)</span>
+                            </div>
+
+                            @if (Model?.CustomerPayments != null && Model.CustomerPayments.Any())
+                            {
+                                <hr class="my-4" />
+                                <div class="fw-semibold text-heading mb-2">@ErpResources.PaidViaReceiptVoucher</div>
+
+                                <div class="list-group list-group-flush">
+                                    @foreach (var paymentVoucher in Model.CustomerPayments)
+                                    {
+                                        <div class="list-group-item px-0">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <div class="text-muted small">@paymentVoucher.AccountName - @paymentVoucher.PaymentDate.ToShortDateString()</div>
+                                                </div>
+                                                <div class="text-end">
+                                                    <div class="fw-semibold text-heading">@paymentVoucher.PaidAmount</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+
+                            @if (Model?.CustomerPayments != null && Model.SalesReturnUsages.Any())
+                            {
+                                <hr class="my-4" />
+                                <div class="fw-semibold text-heading mb-2">@ErpResources.PaidViaReceiptReturn</div>
+
+                                <div class="list-group list-group-flush">
+                                    @foreach (var usage in Model.SalesReturnUsages)
+                                    {
+                                        <div class="list-group-item px-0">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <div class="text-muted small">@usage.UsedDate.ToShortDateString()</div>
+                                                </div>
+                                                <div class="text-end">
+                                                    <div class="fw-semibold text-heading">@usage.UsedAmount</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+
+                            <hr class="my-4" />
+                            <div class="d-flex justify-content-between align-items-center p-3 rounded bg-label-success">
+                                <span class="fw-semibold">@ErpResources.RemainingAmountToPay</span>
+                                <span class="fw-semibold text-heading">@(Model?.Invoice?.RemainingAmountToPay ?? 0)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="mt-0 mb-6">
+                <div class="card-body p-0">
+                    <div class="row">
+                        <div class="col-12">
+                            <span class="fw-medium text-heading">@FormResources.Notes:</span>
+                            <span>
+                                @Model?.Invoice?.Notes
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- /Invoice -->
+        <!-- Invoice Actions -->
+        <div class="col-xl-3 col-md-4 col-12 invoice-actions">
+            <div class="card">
+                <div class="card-body">
+                    <button class="btn btn-primary d-grid w-100 mb-4 waves-effect waves-light" data-bs-toggle="offcanvas" data-bs-target="#sendInvoiceOffcanvas">
+                        <span class="d-flex align-items-center justify-content-center text-nowrap">
+                            <i class="icon-base ri ri-send-plane-line icon-16px scaleX-n1-rtl me-1_5"></i>@ErpResources.SendInvoice
+                        </span>
+                    </button>
+
+
+
+                    @if (Model?.Invoice?.Status != DocumentStatus.Draft && Model?.Invoice?.PaymentStatus != PaymentStatus.FullyPaid)
+                    {
+                        <a class="btn btn-primary d-grid w-100 mb-4 waves-effect waves-light" asp-controller="SalesReturns" asp-action="Create" asp-route-salesInvoiceId="@Model?.Invoice?.Id">
+                            <span class="d-flex align-items-center justify-content-center text-nowrap">
+                                <i class="icon-base ri ri-send-plane-line icon-16px scaleX-n1-rtl me-1_5"></i>Return
+                            </span>
+                        </a>
+                    }
+
+                    <div class="d-flex mb-4">
+                        <button type="button" id="salesInvoicePrintBtn" class="btn btn-outline-secondary d-grid w-100  waves-effect">@ActionsResources.Print</button>
+                        @if (Model.Invoice.Status == DocumentStatus.Draft)
+                        {
+                            <a asp-controller="SalesInvoices" asp-action="Edit" asp-route-id="@Model.Invoice.Id" class="btn btn-outline-secondary d-grid w-100 waves-effect"> @ActionsResources.Edit </a>
+                        }
+                    </div>
+
+                    @if (Model.Invoice.PaymentStatus != PaymentStatus.FullyPaid)
+                    {
+                        <button class="btn btn-success d-grid w-100"
+                                data-bs-toggle="offcanvas"
+                                data-bs-target="#addPaymentOffcanvas">
+                            <span class="d-flex align-items-center justify-content-center text-nowrap">
+                                <i class="icon-base ri ri-money-dollar-circle-line icon-16px scaleX-n1-rtl me-1_5"></i>@ErpResources.AddPayment
+                            </span>
+                        </button>
+                    }
+
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h6 class="mb-3">@FormResources.Attachments</h6>
+
+                    @if (Model?.Attachments != null && Model.Attachments.Any())
+                    {
+                        <ul class="list-unstyled mb-0">
+                            @foreach (var att in Model.Attachments)
+                            {
+                                var fileUrl = Url.Content($"~/uploads/{UploadFolders.SalesInvoices.Attachments}/{att.FilePath}");
+                                <li class="d-flex align-items-start justify-content-between mb-2">
+                                    <div class="me-2">
+                                        <div class="fw-medium text-heading">@att.FileName</div>
+                                        <small class="text-muted"> @(Math.Round(att.FileSize / 1024d, 1)) KB</small>
+                                    </div>
+                                    <div class="text-nowrap">
+                                        <a class="btn btn-sm btn-outline-secondary waves-effect" href="@fileUrl" download="@att.FileName">
+                                            @ActionsResources.Download
+                                        </a>
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <div class="text-muted">@NotifiAndAlertsResources.NoDataFound</div>
+                    }
+                </div>
+            </div>
+        </div>
+        <!-- /Invoice Actions -->
+    </div>
+
+    <div class="offcanvas offcanvas-end" id="sendInvoiceOffcanvas" aria-hidden="true">
+        <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title">Send Invoice</h5>
+            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body flex-grow-1">
+            <form>
+                <div class="form-floating form-floating-outline mb-5">
+                    <input type="text" class="form-control" id="invoice-from" value="company@email.com" placeholder="company@email.com">
+                    <label for="invoice-from">From</label>
+                </div>
+                <div class="form-floating form-floating-outline mb-5">
+                    <input type="text" class="form-control" id="invoice-to" value="customer@email.com" placeholder="company@email.com">
+                    <label for="invoice-to">To</label>
+                </div>
+                <div class="form-floating form-floating-outline mb-5">
+                    <input type="text" class="form-control" id="invoice-subject" value="Invoice" placeholder="Invoice regarding goods">
+                    <label for="invoice-subject">Subject</label>
+                </div>
+                <div class="form-floating form-floating-outline mb-5">
+                    <textarea class="form-control" name="invoice-message" id="invoice-message" style="height: 190px">Dear Customer,
+Thank you for your business!</textarea>
+                    <label for="invoice-message">Message</label>
+                </div>
+                <div class="mb-4 d-flex flex-wrap">
+                    <button type="button" class="btn btn-primary me-4 waves-effect waves-light" data-bs-dismiss="offcanvas">Send</button>
+                    <button type="button" class="btn btn-outline-secondary waves-effect" data-bs-dismiss="offcanvas">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Payment Sidebar -->
+    <div class="offcanvas offcanvas-end@(paymentHasErrors ? " show" : "")" id="addPaymentOffcanvas" aria-hidden="@(paymentHasErrors ? "false" : "true")" style="@(paymentHasErrors ? "visibility: visible;" : "")">
+        <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title">@ErpResources.AddPayment</h5>
+            <button type="button"
+                    class="btn-close text-reset"
+                    data-bs-dismiss="offcanvas"
+                    aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body flex-grow-1">
+            <div class="d-flex justify-content-between bg-lighter p-2 mb-5">
+                <p class="mb-0">@ErpResources.InvoiceBalance:</p>
+                <p class="fw-medium mb-0">@Model?.Invoice.RemainingAmountToPay</p>
+            </div>
+
+            <form role="form" method="post" asp-controller="CustomerPaymentVouchers" asp-action="PaySingleInvoice">
+                <input type="hidden" asp-for="CustomerPaymentVoucher.CustomerId" />
+                <input type="hidden" asp-for="CustomerPaymentVoucher.OrganizationId" />
+                <input type="hidden" asp-for="CustomerPaymentVoucher.Type" value="@PaymentType.Receipt" />
+
+                @if (Model?.CustomerPaymentVoucher?.SalesInvoiceIds != null && Model.CustomerPaymentVoucher.SalesInvoiceIds.Any())
+                {
+                    for (int i = 0; i < Model.CustomerPaymentVoucher.SalesInvoiceIds.Count; i++)
+                    {
+                        <input type="hidden" asp-for="CustomerPaymentVoucher.SalesInvoiceIds[i]" />
+                    }
+                }
+
+                <div class="form-floating form-floating-outline mb-5">
+                    <input type="number"
+                           asp-for="CustomerPaymentVoucher.TotalAmount"
+                           class="form-control" />
+                    <label for="invoiceAmount">@ErpResources.PaymentAmount <span class="required-asterisk">*</span></label>
+                    <span asp-validation-for="CustomerPaymentVoucher.TotalAmount" class="text-danger"></span>
+                </div>
+
+                <div class="form-floating form-floating-outline mb-5">
+                    <input id="payment-date" class="form-control invoice-date" type="text" asp-for="CustomerPaymentVoucher.PaymentDate" />
+                    <label for="payment-date" class="form-label">@ErpResources.PaymentDate <span class="required-asterisk">*</span></label>
+                    <span asp-validation-for="CustomerPaymentVoucher.PaymentDate" class="text-danger"></span>
+                </div>
+
+                <div class="form-floating form-floating-outline mb-5">
+                    <select asp-for="CustomerPaymentVoucher.AccountId" class="select2 form-select">
+                        <option value="">@ErpResources.PaymentAccount</option>
+                    </select>
+
+                    <label class="form-label">@ErpResources.PaymentAccount <span class="required-asterisk">*</span></label>
+                    <span asp-validation-for="CustomerPaymentVoucher.AccountId" class="text-danger small"></span>
+                </div>
+
+                <div class="form-floating form-floating-outline mb-5">
+                    <textarea class="form-control" asp-for="CustomerPaymentVoucher.Description" id="payment-note" style="height: 62px"></textarea>
+                    <label for="payment-note">@FormResources.Description</label>
+                </div>
+                <div class="mb-4 d-flex flex-wrap">
+                    <button type="submit" class="btn btn-primary me-4">@ActionsResources.Save</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas">
+                        @ActionsResources.Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- /Add Payment Sidebar -->
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="~/Dashboard/assets/vendor/libs/moment/moment.js"></script>
+    <script src="~/Dashboard/assets/vendor/libs/flatpickr/flatpickr.js"></script>
+    <script src="~/Dashboard/assets/vendor/libs/cleave-zen/cleave-zen.js"></script>
+
+    <script src="~/Dashboard/assets/js/offcanvas-add-payment.js"></script>
+    <script src="~/Dashboard/assets/js/offcanvas-send-invoice.js"></script>
+
+    <script>
+        (function () {
+            var btn = document.getElementById('salesInvoicePrintBtn');
+            if (btn) {
+                btn.addEventListener('click', function () {
+                    window.print();
+                });
+            }
+        })();
+    </script>
+
+    <script>
+        (function () {
+            async function loadAccounts() {
+                var ddl = document.getElementById('CustomerPaymentVoucher_AccountId');
+                if (!ddl) return;
+
+                if (ddl.dataset.loaded === 'true') return;
+
+                try {
+                    const res = await fetch('/api/ChartOfAccounts', {
+                        method: 'GET',
+                        headers: { 'Accept': 'application/json' }
+                    });
+
+                    if (!res.ok) return;
+
+                    const payload = await res.json();
+                    const accounts = payload && payload.data ? payload.data : [];
+
+                    const placeholder = ddl.querySelector('option[value=""]');
+                    ddl.innerHTML = '';
+                    if (placeholder) ddl.appendChild(placeholder);
+
+                    for (const acc of accounts) {
+                        const opt = document.createElement('option');
+                        opt.value = acc.id || acc.Id;
+                        opt.textContent = acc.name || acc.Name || acc.nameEn || acc.NameEn || acc.nameAr || acc.NameAr || '';
+                        ddl.appendChild(opt);
+                    }
+
+                    ddl.dataset.loaded = 'true';
+                } catch (e) {
+                    // silent
+                }
+            }
+
+            var offcanvasEl = document.getElementById('addPaymentOffcanvas');
+            if (offcanvasEl) {
+                offcanvasEl.addEventListener('shown.bs.offcanvas', function () {
+                    loadAccounts();
+                });
+            } else {
+                document.addEventListener('DOMContentLoaded', loadAccounts);
+            }
+        })();
+    </script>
+}

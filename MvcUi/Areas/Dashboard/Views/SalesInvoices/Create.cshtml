@@ -1,0 +1,849 @@
+﻿@using Common.StaticClasses
+@model Shared.DTOs.Sales.SalesInvoice.SalesInvoiceFormDto
+
+@section Styles {
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/select2/select2.css" />
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/bootstrap-select/bootstrap-select.css" />
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/dropzone/dropzone.css" />
+
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #3b82f6;
+            --muted: #6b7280;
+        }
+
+        .erp-invoice-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .erp-items-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+        }
+
+            .erp-items-header th {
+                font-weight: 600;
+                font-size: 12px;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                padding: 14px 12px;
+                border: none;
+            }
+
+        .erp-section-title {
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .erp-border-soft {
+            border: 1px solid #e5e7eb;
+            border-radius: .5rem;
+        }
+
+        .erp-item-row {
+            background: #fff;
+        }
+
+            .erp-item-row:hover {
+                background-color: #fafafa;
+            }
+
+        .erp-totals .form-control[readonly] {
+            background: #f9fafb;
+        }
+
+        .required-asterisk {
+            color: #ef4444;
+            margin-inline-start: 2px;
+        }
+
+        .table-responsive {
+            border-radius: .5rem;
+            overflow-x: auto;
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+            .table td {
+                vertical-align: middle;
+                padding: 10px;
+                border-color: #e5e7eb;
+            }
+
+            .table tbody tr {
+                border-bottom: 1px solid #e5e7eb;
+            }
+
+                .table tbody tr:last-child {
+                    border-bottom: none;
+                }
+
+            .table .form-select,
+            .table .form-control {
+                font-size: 14px;
+            }
+
+            .table .input-group {
+                min-width: 120px;
+            }
+
+            .table .form-check {
+                margin-top: 5px;
+            }
+
+        .table .input-validation-error {
+            border-color: #ef4444 !important;
+            box-shadow: 0 0 0 0.2rem rgba(239, 68, 68, 0.25);
+        }
+
+        .table .field-validation-error {
+            display: block !important;
+            margin-top: 4px;
+            font-size: 12px;
+        }
+
+        .table .field-validation-valid {
+            display: none;
+        }
+
+        .select2-container--default .select2-selection--single.input-validation-error {
+            border-color: #ef4444 !important;
+        }
+
+        .table td .text-danger {
+            white-space: nowrap;
+            font-size: 11px;
+        }
+
+        .table td > .field-validation-error,
+        .table td > .text-danger.small {
+            margin-top: 2px;
+            line-height: 1.2;
+        }
+
+        .actions-column {
+            text-align: center !important;
+            vertical-align: middle !important;
+        }
+
+        .remove-item-btn {
+            opacity: 0.8;
+            transition: opacity 0.2s ease;
+        }
+
+            .remove-item-btn:hover {
+                opacity: 1;
+            }
+
+        .hide-delete .remove-item-btn {
+            display: none;
+        }
+
+        .input-validation-error {
+            border-color: #ef4444 !important;
+            box-shadow: 0 0 0 0.2rem rgba(239, 68, 68, 0.25) !important;
+        }
+
+        .field-validation-error {
+            color: #ef4444;
+            font-size: 12px;
+            margin-top: 4px;
+            display: block !important;
+        }
+
+        .field-validation-valid {
+            display: none !important;
+        }
+
+        .select2-container--default .select2-selection--single.input-validation-error {
+            border-color: #ef4444 !important;
+        }
+
+        .table td .field-validation-error {
+            white-space: normal;
+            word-wrap: break-word;
+        }
+
+        .erp-item-row.has-error {
+            background-color: #fef2f2;
+        }
+
+        .reference-code {
+            color: #764ba2;
+            font-weight: 700;
+            font-size: 1rem
+        }
+
+        .customer-card {
+            border: 1px solid #dee2e6;
+            border-radius: 0.375rem;
+            overflow: hidden;
+            background: white;
+        }
+
+        .card-header-custom {
+            background-color: #f8f9fa;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #dee2e6;
+            font-weight: 600;
+        }
+
+        .card-body-custom {
+            padding: 1rem;
+        }
+
+        .customer-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .info-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .info-label {
+            font-weight: 500;
+            min-width: 120px;
+            color: #6c757d;
+        }
+
+        .info-value {
+            flex: 1;
+            word-break: break-word;
+        }
+
+        @@media (max-width: 576px) {
+            .info-row {
+                flex-direction: column;
+                gap: 0.25rem;
+            }
+
+            .info-label {
+                min-width: auto;
+            }
+        }
+    </style>
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header card-header-custom erp-invoice-header d-flex justify-content-between align-items-center mb-9">
+                    <div class="d-flex align-items-center gap-3">
+                        <h5 class="mb-0 text-white">@ErpResources.SalesInvoice</h5>
+                        <div class="reference-code-badge">
+                            <span class="badge bg-white reference-code px-3 py-2">
+                                @Model.SalesInvoice.ReferenceCode
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body card-body-custom">
+                    <form id="salesInvoiceForm" method="post" asp-controller="SalesInvoices" asp-action="Save" class="row g-4" enctype="multipart/form-data">
+                        <input type="hidden" asp-for="SalesInvoice.Id" />
+
+                        <div class="col-12">
+                            <div class="row g-3">
+                                <div class="col-md-7">
+                                    <div class="row g-3">
+                                        <input type="hidden" asp-for="SalesInvoice.ReferenceCode" />
+
+                                        <div class="col-6 mb-1">
+                                            <div class="form-floating form-floating-outline">
+                                                <select asp-for="SalesInvoice.CustomerId" id="customerSelect" class="select2 form-select">
+                                                    <option value="">@ErpResources.Customer</option>
+                                                    @foreach (var c in Model.Customers)
+                                                    {
+                                                        <option value="@c.Id"
+                                                                data-phone="@c.Phone"
+                                                                data-email="@c.Email"
+                                                                data-vat="@c.VATNumber">
+                                                            @c.Name
+                                                        </option>
+                                                    }
+                                                </select>
+                                                <label class="form-label">@ErpResources.Customer <span class="required-asterisk">*</span></label>
+                                            </div>
+                                            <span asp-validation-for="SalesInvoice.CustomerId" class="text-danger small"></span>
+                                        </div>
+
+                                        <div class="col-6 mb-1">
+                                            <div class="form-floating form-floating-outline">
+                                                <select asp-for="SalesInvoice.WarehouseId"
+                                                        asp-items="@(new SelectList(Model.Warehouses, "Id", "Name"))"
+                                                        class="form-select">
+                                                    <option value="">@ErpResources.SelectWarehouse</option>
+                                                </select>
+                                                <label class="form-label">@ErpResources.Warehouse <span class="required-asterisk">*</span></label>
+                                            </div>
+                                            <span asp-validation-for="SalesInvoice.WarehouseId" class="text-danger small"></span>
+                                        </div>
+
+                                        <div class="col-6 mb-1">
+                                            <div class="form-floating form-floating-outline">
+                                                <select asp-for="SalesInvoice.DefaultTaxId" class="form-select" id="defaultTax">
+                                                    <option value="">@ErpResources.SelectTax</option>
+                                                    @foreach (var t in Model.Taxes)
+                                                    {
+                                                        <option value="@t.Id">@t.Title (@t.Rate%)</option>
+                                                    }
+                                                </select>
+                                                <label class="form-label">@ErpResources.Tax</label>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6 mb-1">
+                                            <div class="form-floating form-floating-outline">
+                                                <input class="form-control" asp-for="SalesInvoice.IssueDate" type="date" />
+                                                <label>@ErpResources.IssueDate <span class="required-asterisk">*</span></label>
+                                            </div>
+                                            <span asp-validation-for="SalesInvoice.IssueDate" class="text-danger small"></span>
+                                        </div>
+
+                                        <div class="col-md-6 mb-1">
+                                            <div class="form-floating form-floating-outline">
+                                                <input class="form-control" asp-for="SalesInvoice.DueDate" type="date" />
+                                                <label>@ErpResources.DueDate <span class="required-asterisk">*</span></label>
+                                            </div>
+                                            <span asp-validation-for="SalesInvoice.DueDate" class="text-danger small"></span>
+                                        </div>
+
+                                        <div class="col-md-6 mb-1">
+                                            <div class="form-floating form-floating-outline">
+                                                <input class="form-control" asp-for="SalesInvoice.SupplyDate" type="date" />
+                                                <label>@ErpResources.SupplyDate <span class="required-asterisk">*</span></label>
+                                            </div>
+                                            <span asp-validation-for="SalesInvoice.SupplyDate" class="text-danger small"></span>
+                                        </div>
+
+                                        <div class="col-12 mb-1">
+                                            <div class="form-floating form-floating-outline">
+                                                <input class="form-control" asp-for="SalesInvoice.Description" />
+                                                <label>@FormResources.Description</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-12 ">
+                                            <div class="form-floating form-floating-outline">
+                                                <textarea class="form-control autosizeform-control autosize" rows="2" asp-for="SalesInvoice.Notes"></textarea>
+                                                <label>@FormResources.Notes</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-md-6 col-lg-5">
+                                    <div class="my-1 customer-card">
+                                        <h6 class="card-header card-header-custom mb-3">@ErpResources.CustomerInformation:</h6>
+                                        <div class="customer-info card-body">
+                                            <div class="info-row mb-2">
+                                                <span class="info-label">@ErpResources.Customer:</span>
+                                                <span class="info-value" id="cusNameText"></span>
+                                            </div>
+                                            <div class="info-row mb-2">
+                                                <span class="info-label">@ErpResources.Phone:</span>
+                                                <span class="info-value" id="cusPhoneText"></span>
+                                            </div>
+                                            <div class="info-row mb-2">
+                                                <span class="info-label">@ErpResources.Email:</span>
+                                                <span class="info-value" id="cusEmailText"></span>
+                                            </div>
+                                            <div class="info-row mb-2">
+                                                <span class="info-label">@ErpResources.VATNumber:</span>
+                                                <span class="info-value" id="cusVATText"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="erp-border-soft p-3">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered align-middle mb-0">
+                                        <thead class="erp-items-header">
+                                            <tr>
+                                                <th style="min-width: 200px;">@ErpResources.Product</th>
+                                                <th class="text-center" style="min-width: 120px;">@ErpResources.Quantity</th>
+                                                <th class="text-center" style="min-width: 120px;">@ErpResources.UnitPrice</th>
+                                                <th class="text-center" style="min-width: 120px;">@ErpResources.Discount</th>
+                                                <th class="text-center" style="min-width: 160px;">@ErpResources.SubtotalBeforeTax</th>
+                                                <th class="text-center" style="min-width: 120px;">@ErpResources.Tax</th>
+                                                <th class="text-center" style="min-width: 160px;">@ErpResources.Total</th>
+                                                <th class="text-center" style="min-width: 80px;">@FormResources.Actions</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody id="siItemsContainer">
+                                            @if (Model.SalesInvoice?.Items != null && Model.SalesInvoice.Items.Any())
+                                            {
+                                                for (int i = 0; i < Model.SalesInvoice.Items.Count; i++)
+                                                {
+                                                    <tr class="erp-item-row" data-index="@i">
+                                                        <td>
+                                                            <input type="hidden" asp-for="SalesInvoice.Items[@i].Id" />
+                                                            <input type="hidden" asp-for="SalesInvoice.Items[@i].SalesInvoiceId" />
+                                                            <select asp-for="SalesInvoice.Items[@i].ProductId"
+                                                                    class="form-select form-select-sm product-select select2"
+                                                                    data-index="@i"
+                                                                    data-selected-product-id="@Model.SalesInvoice.Items[i].ProductId">
+                                                                <option value="">@ErpResources.SelectProduct</option>
+                                                            </select>
+                                                            <span asp-validation-for="SalesInvoice.Items[@i].ProductId" class="text-danger small"></span>
+                                                        </td>
+
+                                                        <td>
+                                                            <div class="input-group input-group-sm">
+                                                                <input asp-for="SalesInvoice.Items[@i].Quantity" class="form-control text-center quantity" type="number" min="0" placeholder="0" value="1" />
+                                                                <span class="input-group-text uom-suffix"></span>
+                                                            </div>
+                                                            <span asp-validation-for="SalesInvoice.Items[@i].Quantity" class="text-danger small d-block"></span>
+
+                                                            <input asp-for="SalesInvoice.Items[@i].UnitOfMeasure" type="hidden" class="unit-of-measure" />
+                                                            <input name="SalesInvoice.Items[@i].UnitId" type="hidden" class="unit-id" />
+                                                        </td>
+
+                                                        <td>
+                                                            <input asp-for="SalesInvoice.Items[@i].UnitPrice" class="form-control form-control-sm text-center unit-price" type="number" step="0.01" placeholder="0" />
+                                                            <span asp-validation-for="SalesInvoice.Items[@i].UnitPrice" class="text-danger small d-block"></span>
+                                                        </td>
+
+                                                        <td>
+                                                            <div class="input-group input-group-sm">
+                                                                <input asp-for="SalesInvoice.Items[@i].DiscountRate" class="form-control text-end discount-rate" type="number" step="0.01" placeholder="0" value="0" />
+                                                                <select asp-for="SalesInvoice.Items[@i].DiscountType" class="form-select discount-type" style="max-width: 70px;">
+                                                                    <option value="1">%</option>
+                                                                    <option value="2">Fixed</option>
+                                                                </select>
+                                                            </div>
+                                                        </td>
+
+                                                        <td>
+                                                            <input class="form-control form-control-sm text-center line-before-tax" type="number" step="0.01" readonly />
+                                                        </td>
+
+                                                        <td>
+                                                            <div>
+                                                                <select asp-for="SalesInvoice.Items[@i].TaxId"
+                                                                        class="form-select form-select-sm tax-select"
+                                                                        data-rate-target="Items[@i]">
+                                                                    <option value="">@ErpResources.SelectTax</option>
+                                                                    @foreach (var t in Model.Taxes)
+                                                                    {
+                                                                        <option value="@t.Id" data-rate="@t.Rate" selected="@(Model.SalesInvoice.Items[i].TaxId == t.Id)">
+                                                                            @t.Title (@t.Rate%)
+                                                                        </option>
+                                                                    }
+                                                                </select>
+
+                                                                <input asp-for="SalesInvoice.Items[@i].TaxRate" class="tax-rate" type="hidden" />
+
+                                                                <div class="form-check mt-1 tax-included-wrapper @(Model.SalesInvoice?.Items[i].TaxId == null ? "d-none" : "")">
+                                                                    <input asp-for="SalesInvoice.Items[@i].IsTaxIncluded" class="form-check-input is-tax-included" type="checkbox" />
+                                                                    <label class="form-check-label small">@ErpResources.TaxIncluded</label>
+                                                                </div>
+
+                                                                <small class="text-muted tax-amount-display">
+                                                                    @Model.SalesInvoice.Items[i].TaxAmount.ToString("0.00")
+                                                                </small>
+                                                            </div>
+                                                        </td>
+
+                                                        <td>
+                                                            <input asp-for="SalesInvoice.Items[@i].TotalPrice" class="form-control form-control-sm text-center line-total" type="number" step="0.01" readonly />
+                                                        </td>
+
+                                                        <td class="text-center">
+                                                            <button type="button" class="btn btn-danger btn-sm remove-item-btn">
+                                                                <i class="fas fa-trash"></i>
+                                                            </button>
+
+                                                            <input asp-for="SalesInvoice.Items[@i].SubTotal" type="hidden" class="line-subtotal" />
+                                                            <input asp-for="SalesInvoice.Items[@i].DiscountAmount" type="hidden" class="line-discount" />
+                                                            <input asp-for="SalesInvoice.Items[@i].TaxAmount" type="hidden" class="line-tax" />
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <table style="display:none;">
+                                    <tbody>
+                                        <tr id="siItemTemplate" class="erp-item-row">
+                                            <td>
+                                                <select name="SalesInvoice.Items[INDEX].ProductId"
+                                                        class="form-select form-select-sm product-select select2"
+                                                        data-index="INDEX"
+                                                        data-selected-product-id="">
+                                                    <option value="">@ErpResources.SelectProduct</option>
+                                                </select>
+                                                <span data-valmsg-for="SalesInvoice.Items[INDEX].ProductId"
+                                                      data-valmsg-replace="true"
+                                                      class="text-danger small d-block field-validation-valid"></span>
+                                            </td>
+
+                                            <td>
+                                                <div class="input-group input-group-sm">
+                                                    <input name="SalesInvoice.Items[INDEX].Quantity" class="form-control text-center quantity" type="number" min="0" placeholder="0" value="1" />
+                                                    <span class="input-group-text uom-suffix"></span>
+                                                </div>
+                                                <span data-valmsg-for="SalesInvoice.Items[INDEX].Quantity"
+                                                      data-valmsg-replace="true"
+                                                      class="text-danger small d-block field-validation-valid"></span>
+
+                                                <input name="SalesInvoice.Items[INDEX].UnitOfMeasure" type="hidden" class="unit-of-measure" />
+                                                <input name="SalesInvoice.Items[INDEX].UnitId" type="hidden" class="unit-id" />
+                                            </td>
+
+                                            <td>
+                                                <input name="SalesInvoice.Items[INDEX].UnitPrice"
+                                                       class="form-control form-control-sm text-center unit-price"
+                                                       type="number" step="0.01" placeholder="0" />
+                                                <span data-valmsg-for="SalesInvoice.Items[INDEX].UnitPrice"
+                                                      data-valmsg-replace="true"
+                                                      class="text-danger small d-block field-validation-valid"></span>
+                                            </td>
+
+                                            <td>
+                                                <div class="input-group input-group-sm">
+                                                    <input name="SalesInvoice.Items[INDEX].DiscountRate"
+                                                           class="form-control text-end discount-rate"
+                                                           type="number" step="0.01" placeholder="0" value="0" />
+                                                    <select name="SalesInvoice.Items[INDEX].DiscountType"
+                                                            class="form-select discount-type"
+                                                            style="max-width: 70px;">
+                                                        <option value="1">%</option>
+                                                        <option value="2">Fixed</option>
+                                                    </select>
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <input class="form-control form-control-sm text-center line-before-tax" type="number" step="0.01" readonly />
+                                            </td>
+
+                                            <td>
+                                                <div>
+                                                    <select name="SalesInvoice.Items[INDEX].TaxId"
+                                                            class="form-select form-select-sm tax-select"
+                                                            data-rate-target="Items[INDEX]">
+                                                        <option value="">@ErpResources.SelectTax</option>
+                                                        @foreach (var t in Model.Taxes)
+                                                        {
+                                                            <option value="@t.Id" data-rate="@t.Rate">@t.Title (@t.Rate%)</option>
+                                                        }
+                                                    </select>
+
+                                                    <input name="SalesInvoice.Items[INDEX].TaxRate" class="tax-rate" type="hidden" />
+
+                                                    <div class="form-check mt-1 tax-included-wrapper d-none">
+                                                        <input type="hidden" name="SalesInvoice.Items[INDEX].IsTaxIncluded" value="false" />
+                                                        <input name="SalesInvoice.Items[INDEX].IsTaxIncluded"
+                                                               class="form-check-input is-tax-included"
+                                                               type="checkbox"
+                                                               value="true" />
+                                                        <label class="form-check-label small">@ErpResources.TaxIncluded</label>
+                                                    </div>
+
+                                                    <small class="text-muted tax-amount-display">0.00</small>
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <input name="SalesInvoice.Items[INDEX].TotalPrice"
+                                                       class="form-control form-control-sm text-center line-total"
+                                                       type="number" step="0.01" readonly />
+                                            </td>
+
+                                            <td class="text-center">
+                                                <button type="button" class="btn btn-danger btn-sm remove-item-btn">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+
+                                                <input name="SalesInvoice.Items[INDEX].SubTotal" type="hidden" class="line-subtotal" />
+                                                <input name="SalesInvoice.Items[INDEX].DiscountAmount" type="hidden" class="line-discount" />
+                                                <input name="SalesInvoice.Items[INDEX].TaxAmount" type="hidden" class="line-tax" />
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <div class="mt-3">
+                                    <button type="button" class="btn btn-outline-primary" id="addSiItemBtn">
+                                        <i class="fas fa-plus"></i> @ErpResources.AddProduct
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 d-flex justify-content-end">
+                            <div class="erp-border-soft p-3 w-auto" style="min-width: 500px;">
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <div class="fw-medium">@ErpResources.SubTotal</div>
+                                    <div id="siSubTotalText" class="fw-bold">0.00</div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <div class="fw-medium">@ErpResources.TotalDiscount</div>
+                                    <div id="siTotalDiscountText" class="fw-bold">0.00</div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <div class="fw-medium">@ErpResources.TotalTax</div>
+                                    <div id="siTotalTaxText" class="fw-bold">0.00</div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center py-2">
+                                    <div class="fw-medium">@ErpResources.NetTotal</div>
+                                    <div id="siNetTotalText" class="fw-bold h5 mb-0">0.00</div>
+                                </div>
+
+                                <input asp-for="SalesInvoice.SubTotal" id="siSubTotal" type="hidden" />
+                                <input asp-for="SalesInvoice.TotalDiscount" id="siTotalDiscount" type="hidden" />
+                                <input asp-for="SalesInvoice.TotalTax" id="siTotalTax" type="hidden" />
+                                <input asp-for="SalesInvoice.NetTotal" id="siNetTotal" type="hidden" />
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="card">
+                                <h5 class="card-header">@FormResources.Attachments</h5>
+                                <div class="card-body">
+                                    <div class="dropzone needsclick" id="dropzone-multi" data-url="/upload">
+                                        <div class="dz-message needsclick">
+                                            @FormResources.DropFilesHere
+                                            <span class="note needsclick">
+                                                @FormResources.DropzoneFilesWillBeSaved
+                                            </span>
+                                        </div>
+                                        <div class="fallback">
+                                            <input name="attachments_fallback" type="file" multiple />
+                                        </div>
+                                    </div>
+                                    <input id="siAttachmentsInput" name="attachments" type="file" multiple style="display:none" />
+                                </div>
+                            </div>
+
+                            @if (Model.SalesInvoice?.Attachments != null && Model.SalesInvoice.Attachments.Any())
+                            {
+                                for (var i = 0; i < Model.SalesInvoice.Attachments.Count; i++)
+                                {
+                                    var a = Model.SalesInvoice.Attachments[i];
+                                    <div class="si-existing-attachment" data-attachment-id="@a.Id" data-index="@i" style="display:none;">
+                                        <input type="hidden" name="SalesInvoice.Attachments[@i].Id" value="@a.Id" />
+                                        <input type="hidden" name="SalesInvoice.Attachments[@i].ReferenceId" value="@a.ReferenceId" />
+                                        <input type="hidden" name="SalesInvoice.Attachments[@i].ReferenceType" value="@((int)a.ReferenceType)" />
+                                        <input type="hidden" name="SalesInvoice.Attachments[@i].FileName" value="@a.FileName" />
+                                        <input type="hidden" name="SalesInvoice.Attachments[@i].FileType" value="@a.FileType" />
+                                        <input type="hidden" name="SalesInvoice.Attachments[@i].FileSize" value="@a.FileSize" />
+                                        <input type="hidden" name="SalesInvoice.Attachments[@i].FilePath" value="@a.FilePath" />
+                                        <input type="hidden" name="SalesInvoice.Attachments[@i].Description" value="@a.Description" />
+                                    </div>
+                                }
+                            }
+                        </div>
+
+                        <div class="col-12">
+                            <div class="d-flex gap-2">
+                                <button type="submit" name="submitAction" value="@SaveActionType.Draft" class="btn btn-outline-primary px-4">
+                                    <i class="fas fa-save"></i> @ErpResources.SaveDraft
+                                </button>
+                                <button type="submit" name="submitAction" value="@SaveActionType.Approve" class="btn btn-primary px-4">
+                                    <i class="fas fa-check-circle"></i> @ErpResources.SaveAndApprove
+                                </button>
+                                <a href="@Url.Action("Index", "SalesInvoices")" class="btn btn-outline-secondary px-4">
+                                    <i class="fas fa-times"></i> @ActionsResources.Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/Dashboard/assets/vendor/libs/select2/select2.js"></script>
+    <script src="~/Dashboard/assets/vendor/libs/bootstrap-select/bootstrap-select.js"></script>
+    <script src="~/Dashboard/assets/js/forms-selects.js"></script>
+
+    <script>
+        window.salesInvoiceConfig = {
+            initialItemCount: @(Model.SalesInvoice?.Items?.Count ?? 0),
+            products: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                (Model.Products ?? Enumerable.Empty<Shared.DTOs.Product.VwProductDto>())
+                    .Select(p => new {
+                        productId = p.ProductId,
+                        productTitle = p.ProductName,
+                        unitId = p.UnitId,
+                        unitTitle = (p.UnitTitleEn ?? p.UnitTitleAr),
+                        salesPrice = p.SalesPrice
+                    })
+            )),
+            resources: {
+                productRequired: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ValidationResources.ProductRequired))',
+                fieldRequired: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ValidationResources.FieldRequired))',
+                positiveRange: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ValidationResources.PositiveRange))'
+            },
+            attachments: [
+                @if (Model.SalesInvoice?.Attachments != null && Model.SalesInvoice.Attachments.Any())
+                {
+                    for (var i = 0; i < Model.SalesInvoice.Attachments.Count; i++)
+                    {
+                        var a = Model.SalesInvoice.Attachments[i];
+                        var filepath = UploadFolders.SalesInvoices.Attachments;
+                        var url = Url.Content($"~/uploads/{filepath}/{a.FilePath}");
+                        var isLast = i == Model.SalesInvoice.Attachments.Count - 1;
+                        @: { id: '@a.Id', fileName: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(a.FileName))', url: '@url' }@(isLast ? "" : ",")
+                    }
+                }
+            ]
+        };
+    </script>
+
+    <script src="~/Dashboard/assets/vendor/libs/dropzone/dropzone.js"></script>
+
+    <script>
+        (function () {
+            if (typeof Dropzone === 'undefined') return;
+            Dropzone.autoDiscover = false;
+
+            const previewTemplate = `<div class="dz-preview dz-file-preview">
+<div class="dz-details">
+  <div class="dz-thumbnail">
+    <img data-dz-thumbnail>
+    <span class="dz-nopreview">No preview</span>
+    <div class="dz-success-mark"></div>
+    <div class="dz-error-mark"></div>
+    <div class="dz-error-message"><span data-dz-errormessage></span></div>
+    <div class="progress">
+      <div class="progress-bar progress-bar-primary" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-dz-uploadprogress></div>
+    </div>
+  </div>
+  <div class="dz-filename" data-dz-name></div>
+  <div class="dz-size" data-dz-size></div>
+</div>
+</div>`;
+
+            function isImageFileName(name) {
+                const n = (name || '').toLowerCase();
+                return n.endsWith('.png') || n.endsWith('.jpg') || n.endsWith('.jpeg') || n.endsWith('.gif') || n.endsWith('.webp');
+            }
+
+            const el = document.querySelector('#dropzone-multi');
+            if (!el || el.dropzone) return;
+
+            const dz = new Dropzone(el, {
+                url: el.getAttribute('action') || el.getAttribute('data-url') || '/upload',
+                previewTemplate: previewTemplate,
+                parallelUploads: 1,
+                maxFilesize: 5,
+                maxFiles: 6,
+                autoProcessQueue: false,
+                addRemoveLinks: true,
+                acceptedFiles: '.pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx',
+                dictMaxFilesExceeded: 'You can upload up to 6 files only',
+                dictFileTooBig: 'File is too big ({{filesize}}MB). Max allowed size: {{maxFilesize}}MB.'
+            });
+
+            const hiddenFilesInput = document.getElementById('siAttachmentsInput');
+            function syncFilesInput() {
+                if (!hiddenFilesInput) return;
+                const dt = new DataTransfer();
+                dz.files
+                    .filter(f => f && f.accepted && (f instanceof Blob) && typeof f.name === 'string')
+                    .forEach(f => dt.items.add(f));
+                hiddenFilesInput.files = dt.files;
+            }
+
+            dz.on('addedfile', function () { syncFilesInput(); });
+            dz.on('removedfile', function () { syncFilesInput(); });
+
+            dz.on('addedfile', function (file) {
+                if (!file || !file.previewElement) return;
+                const bar = file.previewElement.querySelector('[data-dz-uploadprogress]');
+                if (bar) bar.style.width = '100%';
+                file.previewElement.classList.add('dz-success', 'dz-complete');
+            });
+
+            const form = document.getElementById('salesInvoiceForm');
+            if (form) {
+                form.addEventListener('submit', function () {
+                    syncFilesInput();
+                });
+            }
+
+            dz.on('maxfilesexceeded', function (file) {
+                this.removeFile(file);
+                const msg = this.options.dictMaxFilesExceeded || 'You can upload up to 6 files only';
+                if (typeof toastr !== 'undefined') toastr.warning(msg);
+                else alert(msg);
+            });
+
+            dz.on('error', function (file, errorMessage) {
+                const msg = (typeof errorMessage === 'string' && errorMessage) ? errorMessage : 'Upload failed';
+                if (typeof toastr !== 'undefined') toastr.error(msg);
+            });
+
+            const existing = (window.salesInvoiceConfig && window.salesInvoiceConfig.attachments) ? window.salesInvoiceConfig.attachments : [];
+            if (Array.isArray(existing)) {
+                existing.forEach(function (a) {
+                    if (!a || !a.fileName) return;
+                    const mockFile = { name: a.fileName, size: 0, accepted: true, attachmentId: a.id };
+                    dz.emit('addedfile', mockFile);
+                    if (isImageFileName(a.fileName) && a.url) {
+                        dz.emit('thumbnail', mockFile, a.url);
+                    }
+                    dz.emit('complete', mockFile);
+                    dz.files.push(mockFile);
+                });
+            }
+
+            function syncExistingAttachmentsIndexInputs() {
+                const $form = $('#salesInvoiceForm');
+                if ($form.length === 0) return;
+
+                $form.find('input[name="SalesInvoice.Attachments.index"]').remove();
+
+                $('.si-existing-attachment').each(function (i) {
+                    const $wrap = $(this);
+                    $wrap.attr('data-index', i);
+                    $wrap.find('input').each(function () {
+                        const $inp = $(this);
+                        const name = $inp.attr('name');
+                        if (!name) return;
+                        const newName = name.replace(/SalesInvoice\.Attachments\[\d+\]/, 'SalesInvoice.Attachments[' + i + ']');
+                        $inp.attr('name', newName);
+                    });
+
+                    $('<input>', { type: 'hidden', name: 'SalesInvoice.Attachments.index', value: i }).appendTo($form);
+                });
+            }
+
+            syncExistingAttachmentsIndexInputs();
+
+            dz.on('removedfile', function (file) {
+                if (file && file.attachmentId) {
+                    $('.si-existing-attachment[data-attachment-id="' + file.attachmentId + '"]').remove();
+                    syncExistingAttachmentsIndexInputs();
+                }
+                syncFilesInput();
+            });
+        })();
+    </script>
+
+    <script src="~/Pages/SalesInvoices/Create.js" asp-append-version="true"></script>
+}

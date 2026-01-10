@@ -143,10 +143,10 @@ namespace BL.Services.Purchase.PurchaseReturn
                 if (purchaseReturn == null)
                     return OperationResult.FailureResult(ErpResources.PurchaseInvoice_NotFound);
 
-                if (purchaseReturn.Status != PurchaseReturnStatus.Draft)
+                if (purchaseReturn.Status != InvoiceReturnStatus.Draft)
                     return OperationResult.FailureResult(ErpResources.PurchaseInvoice_OnlyDraftCanBeApproved);
 
-                purchaseReturn.Status = PurchaseReturnStatus.Approved;
+                purchaseReturn.Status = InvoiceReturnStatus.Approved;
                 await _unitOfWork.TableRepository<TbPurchaseReturn>().UpdateAsync(purchaseReturn);
 
                 var items = await _unitOfWork.Repository<TbPurchaseReturnItem>().GetAsync(a => a.Id == id);
@@ -197,7 +197,7 @@ namespace BL.Services.Purchase.PurchaseReturn
                     await _unitOfWork.TableRepository<TbPurchaseReturnItem>().AddRangeAsync(itemEntities);
 
                     //if the action is approve increase the invetory quantitis
-                    if (dto.Status == PurchaseReturnStatus.Approved)
+                    if (dto.Status == InvoiceReturnStatus.Approved)
                     {
                         var inventoryResult = await _inventoryService.DeductReturnedItemsToInventoryAsync(dto.WarehouseId, dto.Items);
                         if (!inventoryResult.Success)
@@ -232,7 +232,7 @@ namespace BL.Services.Purchase.PurchaseReturn
                 if (oldPurchaseReturn == null)
                     throw new Exception(ValidationResources.UnexpectedError);
 
-                if (oldPurchaseReturn.Status == PurchaseReturnStatus.Approved)
+                if (oldPurchaseReturn.Status == InvoiceReturnStatus.Approved)
                     return OperationResult.FailureResult(ErpResources.PurchaseReturnInvoice_CannotEditApprovedPRI);
 
                 await _unitOfWork.BeginTransactionAsync();
@@ -248,7 +248,7 @@ namespace BL.Services.Purchase.PurchaseReturn
                 await SyncItems(poResult.Id, dto.Items);
 
                 // Update inventory if approved
-                if (dto.Status == PurchaseReturnStatus.Approved)
+                if (dto.Status == InvoiceReturnStatus.Approved)
                 {
                     var inventoryResult = await _inventoryService.DeductReturnedItemsToInventoryAsync(dto.WarehouseId, dto.Items);
                     if (!inventoryResult.Success)
@@ -439,12 +439,12 @@ namespace BL.Services.Purchase.PurchaseReturn
             }
         }
 
-        private PurchaseReturnStatus DetermineStatus(SaveActionType submitAction)
+        private InvoiceReturnStatus DetermineStatus(SaveActionType submitAction)
         {
             return submitAction switch
             {
-                SaveActionType.Draft => PurchaseReturnStatus.Draft,
-                SaveActionType.Approve => PurchaseReturnStatus.Approved,
+                SaveActionType.Draft => InvoiceReturnStatus.Draft,
+                SaveActionType.Approve => InvoiceReturnStatus.Approved,
                 _ => throw new ArgumentException("Invalid submit action.", nameof(submitAction))
             };
         }

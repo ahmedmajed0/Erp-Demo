@@ -1,0 +1,324 @@
+@section Styles {
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/css/pages/app-invoice.css" />
+
+    <style>
+        @@page {
+            size: A4;
+            margin: 12mm;
+        }
+
+        @@media print {
+            html,
+            body {
+                background: #fff !important;
+            }
+
+            .invoice-actions,
+            .offcanvas,
+            .navbar,
+            .layout-navbar,
+            .footer,
+            .btn,
+            #sendInvoiceOffcanvas,
+            #addPaymentOffcanvas {
+                display: none !important;
+            }
+
+            #salesquote-print-container {
+                width: 100% !important;
+                max-width: 100% !important;
+                flex: 0 0 100% !important;
+            }
+
+            #salesquote-print-container .card {
+                border: 0 !important;
+                box-shadow: none !important;
+            }
+
+            #salesquote-print-container .invoice-preview-header {
+                background: transparent !important;
+            }
+
+            #salesquote-print-container .table {
+                font-size: 12px;
+            }
+
+            #salesquote-print-container .table th,
+            #salesquote-print-container .table td {
+                padding: 0.35rem 0.5rem !important;
+            }
+
+            #salesquote-print-container h5 {
+                font-size: 16px;
+                margin-bottom: 0.5rem !important;
+            }
+
+            #salesquote-print-container h6 {
+                font-size: 13px;
+                margin-bottom: 0.35rem !important;
+            }
+
+            #salesquote-print-container hr {
+                opacity: 0.25 !important;
+            }
+
+            #salesquote-print-container img {
+                max-height: 70px !important;
+            }
+
+            .container-xxl,
+            .container-fluid,
+            .container {
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+            }
+        }
+    </style>
+}
+
+@using Common.Enumerations.Purchase.PurchaseInvoice
+@using Resources
+@using Common.StaticClasses
+@model Shared.DTOs.Sales.SalesQuote.SalesQuotePreviewDto
+
+<div class="container-xxl flex-grow-1 container-p-y">
+    <div class="row invoice-preview">
+        <div class="col-xl-9 col-md-8 col-12 mb-md-0 mb-6" id="salesquote-print-container">
+            <div class="card invoice-preview-card p-sm-12 p-6">
+                <div class="card-body invoice-preview-header rounded p-6 text-heading">
+                    <div class="d-flex justify-content-between flex-xl-row flex-md-column flex-sm-row flex-column">
+                        <div>
+                            <h5 class="mb-6 text-nowrap">@ErpResources.SalesQuote @(Model?.SalesQuote?.ReferenceCode ?? "-")</h5>
+                            <div class="mb-1">
+                                <span>@ErpResources.IssueDate:</span>
+                                <span>@(Model?.SalesQuote?.IssueDate.ToString("yyyy-MM-dd") ?? "-")</span>
+                            </div>
+                            <div>
+                                <span>@ErpResources.DueDate:</span>
+                                <span>@(Model?.SalesQuote?.DueDate.ToString("yyyy-MM-dd") ?? "-")</span>
+                            </div>
+                        </div>
+                        <div class="mb-xl-0 mb-6">
+                            <div class="d-flex svg-illustration align-items-center gap-3 mb-6">
+                                <span class="app-brand-logo demo">
+                                    <span class="text-primary">
+                                        @if (string.IsNullOrEmpty(Model?.SalesQuote?.OrganizationImagePath))
+                                        {
+                                            <img src="~/Dashboard/images.png" class="img-fluid rounded-3 shadow-sm border" style="max-height: 80px; object-fit: contain;" />
+                                        }
+                                        else
+                                        {
+                                            <img src="/Uploads/Logo/@Model.SalesQuote.OrganizationImagePath" class="img-fluid rounded-3 shadow-sm border" style="max-width:130px; object-fit: contain;" />
+                                        }
+                                    </span>
+                                </span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="card-body px-0">
+                    <div class="d-flex justify-content-between flex-wrap row-gap-2">
+                        <div class="my-1">
+                            <h6>@ErpResources.Organization:</h6>
+                            <table>
+                                <tbody>
+                                    <tr>
+                                        <td class="pe-4">@FormResources.Name:</td>
+                                        <td>@(Model?.SalesQuote?.OrganizationName ?? "-")</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="pe-4">@ErpResources.CommercialRegistrationNo:</td>
+                                        <td>@(Model?.SalesQuote?.CommercialRegistrationNo ?? "-")</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="pe-4">@ErpResources.VATNumber:</td>
+                                        <td>@(Model?.SalesQuote?.OrganizationVATNumber ?? "-")</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="pe-4">@ErpResources.District:</td>
+                                        <td>@(Model?.SalesQuote?.OrganizationDistrict ?? "-")</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="my-1">
+                            <h6>@ErpResources.CustomerInformation:</h6>
+                            <table>
+                                <tbody>
+                                    <tr>
+                                        <td class="pe-4">@FormResources.Name:</td>
+                                        <td>@(Model?.SalesQuote?.CustomerName ?? "-")</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="pe-4">@ErpResources.Phone:</td>
+                                        <td>@(Model?.SalesQuote?.CustomerPhone ?? "-")</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="pe-4">@ErpResources.Email:</td>
+                                        <td>@(Model?.SalesQuote?.CustomerEmail ?? "-")</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="pe-4">@ErpResources.VATNumber:</td>
+                                        <td>@(Model?.SalesQuote?.CustomerVATNumber ?? "-")</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive border rounded border-bottom-0">
+                    <table class="table m-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>@ErpResources.Product</th>
+                                <th class="text-center">@ErpResources.Quantity</th>
+                                <th class="text-center">@ErpResources.UnitPrice</th>
+                                <th class="text-center">@ErpResources.Discount</th>
+                                <th class="text-center">@ErpResources.Tax</th>
+                                <th class="text-end">@ErpResources.Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model?.Items != null && Model.Items.Any())
+                            {
+                                for (int i = 0; i < Model.Items.Count; i++)
+                                {
+                                    var item = Model.Items[i];
+                                    <tr class="@(i == Model.Items.Count - 1 ? "border-bottom" : "")">
+                                        <td class="text-nowrap">@(i + 1)</td>
+                                        <td class="text-nowrap text-heading">@item.ProductName</td>
+                                        <td class="text-center">@item.Quantity @item.UnitOfMeasure</td>
+                                        <td class="text-center">@item.UnitPrice</td>
+                                        <td class="text-center">@item.DiscountAmount</td>
+                                        <td class="text-center">@item.TaxAmount</td>
+                                        <td class="text-end">@item.TotalPrice</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr class="border-bottom">
+                                    <td colspan="7" class="text-center">@NotifiAndAlertsResources.NoDataFound</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="row justify-content-between align-items-start g-6 py-6">
+                    <div class="col-7 col-md-7">
+                        <div class="mb-2">
+                            <div class="text-muted">@ErpResources.SalesQuote:</div>
+                            <div class="h6 mb-0">@(Model?.SalesQuote?.ReferenceCode ?? "-")</div>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(Model?.SalesQuote?.Description))
+                        {
+                            <div class="text-muted">@Model!.SalesQuote.Description</div>
+                        }
+                    </div>
+                    <div class="col-5 col-md-5 col-lg-4">
+                        <div class="border rounded p-4">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">@ErpResources.SubTotal</span>
+                                <span class="fw-medium text-heading">@(Model?.SalesQuote?.SubTotal ?? 0)</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">@ErpResources.Discount</span>
+                                <span class="fw-medium text-heading">@(Model?.SalesQuote?.TotalDiscount ?? 0)</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">@ErpResources.Tax</span>
+                                <span class="fw-medium text-heading">@(Model?.SalesQuote?.TotalTax ?? 0)</span>
+                            </div>
+                            <hr class="my-3" />
+                            <div class="d-flex justify-content-between">
+                                <span class="fw-semibold">@ErpResources.Total</span>
+                                <span class="fw-semibold text-heading">@(Model?.SalesQuote?.NetTotal ?? 0)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="mt-0 mb-6">
+                <div class="card-body p-0">
+                    <div class="row">
+                        <div class="col-12">
+                            <span class="fw-medium text-heading">@FormResources.Notes:</span>
+                            <span>
+                                @Model.SalesQuote.Notes
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-4 col-12 invoice-actions">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex mb-4">
+                        <button type="button" id="salesQuotePrintBtn" class="btn btn-outline-secondary d-grid w-100 waves-effect">@ActionsResources.Print</button>
+                        @if (Model.SalesQuote.Status == DocumentStatus.Draft)
+                        {
+                            <a asp-controller="SalesQuotes" asp-action="Edit" asp-route-id="@Model.SalesQuote.Id" class="btn btn-outline-secondary d-grid w-100 waves-effect"> @ActionsResources.Edit </a>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h6 class="mb-3">@FormResources.Attachments</h6>
+
+                    @if (Model?.Attachments != null && Model.Attachments.Any())
+                    {
+                        <ul class="list-unstyled mb-0">
+                            @foreach (var att in Model.Attachments)
+                            {
+                                var fileUrl = Url.Content($"~/uploads/{UploadFolders.SalesQuotes.Attachments}/{att.FilePath}");
+                                <li class="d-flex align-items-start justify-content-between mb-2">
+                                    <div class="me-2">
+                                        <div class="fw-medium text-heading">@att.FileName</div>
+                                        <small class="text-muted">@att.FileType • @(Math.Round(att.FileSize / 1024d, 1)) KB</small>
+                                    </div>
+                                    <div class="text-nowrap">
+                                        <a class="btn btn-sm btn-outline-secondary waves-effect" target="_blank" href="@fileUrl">
+                                            @GeneralUIResources.Details
+                                        </a>
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <div class="text-muted">@NotifiAndAlertsResources.NoDataFound</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/Dashboard/assets/vendor/libs/moment/moment.js"></script>
+    <script src="~/Dashboard/assets/vendor/libs/flatpickr/flatpickr.js"></script>
+    <script src="~/Dashboard/assets/vendor/libs/cleave-zen/cleave-zen.js"></script>
+
+    <script>
+        (function () {
+            var btn = document.getElementById('salesQuotePrintBtn');
+            if (btn) {
+                btn.addEventListener('click', function () {
+                    window.print();
+                });
+            }
+        })();
+    </script>
+}

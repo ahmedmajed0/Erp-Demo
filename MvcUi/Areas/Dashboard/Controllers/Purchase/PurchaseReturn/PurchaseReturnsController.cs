@@ -23,40 +23,16 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseReturn
     {
         private readonly IPurchaseReturnService _purchaseReturnService;
         private readonly IVwPurchaseInvoiceService _vwPurchaseInvoiceService;
-        private readonly IWarehouseService _warehouseService;
-        private readonly ISupplierService _supplierService;
-        private readonly IPaymentTermService _paymentTermService;
-        private readonly ITaxService _taxService;
-        private readonly IChartOfAccountService _chartOfAccountService;
-        private readonly IVwSupplierPaymentDetailService _vwSupplierPaymentDetailService;
-        private readonly IVwProductService _vwProductService;
-        private readonly IOrganizationService _organizationService;
         private readonly IPurchaseReturnQueryService _purchaseReturnQueryService;
         public PurchaseReturnsController(
             IVwPurchaseInvoiceService vwPurchaseInvoiceService,
             IPurchaseReturnService purchaseReturnService,
             Serilog.ILogger logger,
-            IWarehouseService warehouseService,
-            ISupplierService supplierService,
-            ITaxService taxService,
-            IPaymentTermService paymentTermService,
-            IVwProductService vwProductService,
-            IOrganizationService organizationService,
-            IChartOfAccountService chartOfAccountService,
-            IVwSupplierPaymentDetailService vwSupplierPaymentDetailService,
             IPurchaseReturnQueryService purchaseReturnQueryService)
             : base(logger)
         {
             _vwPurchaseInvoiceService = vwPurchaseInvoiceService;
             _purchaseReturnService = purchaseReturnService;
-            _warehouseService = warehouseService;
-            _supplierService = supplierService;
-            _taxService = taxService;
-            _paymentTermService = paymentTermService;
-            _vwProductService = vwProductService;
-            _organizationService = organizationService;
-            _chartOfAccountService = chartOfAccountService;
-            _vwSupplierPaymentDetailService = vwSupplierPaymentDetailService;
             _purchaseReturnQueryService = purchaseReturnQueryService;
         }
         public IActionResult Index()

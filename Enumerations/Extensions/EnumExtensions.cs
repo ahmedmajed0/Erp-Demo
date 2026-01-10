@@ -84,15 +84,15 @@ namespace Common.Extensions
             };
         }
 
-        public static string GetLocalizedName(this PurchaseReturnStatus status)
+        public static string GetLocalizedName(this InvoiceReturnStatus status)
         {
             return status switch
             {
-                PurchaseReturnStatus.Draft => ErpResources.Draft,
-                PurchaseReturnStatus.Approved => ErpResources.Approved_NotUsed,
-                PurchaseReturnStatus.PartiallyUsed => ErpResources.PartiallyUsed,
-                PurchaseReturnStatus.FullyUsed => ErpResources.FullyUsed,
-                PurchaseReturnStatus.Cancelled => ErpResources.Cancelled,
+                InvoiceReturnStatus.Draft => ErpResources.Draft,
+                InvoiceReturnStatus.Approved => ErpResources.Approved_NotUsed,
+                InvoiceReturnStatus.PartiallyUsed => ErpResources.PartiallyUsed,
+                InvoiceReturnStatus.FullyUsed => ErpResources.FullyUsed,
+                InvoiceReturnStatus.Cancelled => ErpResources.Cancelled,
                 _ => status.ToString()
             };
         }
@@ -110,12 +110,13 @@ namespace Common.Extensions
             };
         }
 
-        public static string GetLocalizedName(this PurchaseStatus status)
+        public static string GetLocalizedName(this DocumentStatus status)
         {
             return status switch
             {
-                PurchaseStatus.Draft => ErpResources.Draft,
-                PurchaseStatus.Approved => ErpResources.Approved,
+                DocumentStatus.Draft => ErpResources.Draft,
+                DocumentStatus.Approved => ErpResources.Approved,
+                DocumentStatus.Invoiced => ErpResources.Invoiced,
                 _ => status.ToString()
             };
         }

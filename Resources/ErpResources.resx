@@ -1314,4 +1314,115 @@
   <data name="OverdueAmount" xml:space="preserve">
     <value>المبلغ المتأخر</value>
   </data>
+  <data name="CustomerName" xml:space="preserve">
+    <value>اسم العميل</value>
+  </data>
+  <data name="CustomerInformation" xml:space="preserve">
+    <value>بيانات العميل</value>
+  </data>
+  <data name="Customer" xml:space="preserve">
+    <value>عميل</value>
+  </data>
+  <data name="SalesQuote_NotFound" xml:space="preserve">
+    <value>عرض السعر غير موجود</value>
+  </data>
+  <data name="SalesQuote_OnlyDraftCanBeApproved" xml:space="preserve">
+    <value>يمكن اعتماد عروض الأسعار المسودة فقط</value>
+  </data>
+  <data name="SalesQuote_SavedAsDraft" xml:space="preserve">
+    <value>تم حفظ عرض السعر كمسودة</value>
+  </data>
+  <data name="SalesQuote_Approved" xml:space="preserve">
+    <value>تم اعتماد عرض السعر</value>
+  </data>
+  <data name="SalesQuote_ApprovedSuccess" xml:space="preserve">
+    <value>تم اعتماد عرض السعر بنجاح</value>
+  </data>
+  <data name="SalesQuote_ApprovedFailed" xml:space="preserve">
+    <value>فشل اعتماد عرض السعر</value>
+  </data>
+  <data name="SalesQuote_CannotApproveConverted" xml:space="preserve">
+    <value>لا يمكن اعتماد عرض سعر تم تحويله الي فاتورة</value>
+  </data>
+  <data name="SalesQuote_ConvertToInvoiceSuccess" xml:space="preserve">
+    <value>تم تحويل عرض السعر إلى فاتورة بنجاح</value>
+  </data>
+  <data name="SalesQuote_ConvertToInvoiceFailed" xml:space="preserve">
+    <value>فشل تحويل عرض السعر إلى فاتورة. يرجى المحاولة مرة أخرى</value>
+  </data>
+  <data name="SalesQuote_CannotEditApprovedSQ" xml:space="preserve">
+    <value>لا يمكن تعديل عرض السعر بعد اعتماده</value>
+  </data>
+  <data name="SalesQuotes" xml:space="preserve">
+    <value>عروض الأسعار</value>
+  </data>
+  <data name="SalesQuote" xml:space="preserve">
+    <value>عرض سعر</value>
+  </data>
+  <data name="Invoiced" xml:space="preserve">
+    <value>تمت الفوترة</value>
+  </data>
+  <data name="SalesInvoice" xml:space="preserve">
+    <value>فاتورة مبيعات</value>
+  </data>
+  <data name="SendInvoice" xml:space="preserve">
+    <value>إرسال الفاتورة</value>
+  </data>
+  <data name="SalesInvoices" xml:space="preserve">
+    <value>فواتير المبيعات</value>
+  </data>
+  <data name="SalesInvoice_CannotApproveWithoutItems" xml:space="preserve">
+    <value>لا يمكن اعتماد فاتورة البيع بدون إضافة أصناف</value>
+  </data>
+  <data name="SalesInvoice_SavedAsDraft" xml:space="preserve">
+    <value>تم حفظ فاتورة البيع كمسودة</value>
+  </data>
+  <data name="SalesInvoice_Approved" xml:space="preserve">
+    <value>تم اعتماد فاتورة البيع</value>
+  </data>
+  <data name="SalesInvoice_OnlyDraftCanBeApproved" xml:space="preserve">
+    <value>لا يمكن اعتماد فاتورة البيع إلا إذا كانت في حالة مسودة</value>
+  </data>
+  <data name="SalesInvoice_ApprovedSuccess" xml:space="preserve">
+    <value>تم اعتماد فاتورة البيع بنجاح</value>
+  </data>
+  <data name="SalesInvoice_NotFound" xml:space="preserve">
+    <value>فاتورة البيع غير موجودة</value>
+  </data>
+  <data name="SalesInvoice_CannotEditApprovedSI" xml:space="preserve">
+    <value>لا يمكن تعديل فاتورة بيع معتمدة</value>
+  </data>
+  <data name="SalesInvoice_ApprovedFailed" xml:space="preserve">
+    <value>فشل اعتماد فاتورة البيع. يرجى المحاولة مرة أخرى</value>
+  </data>
+  <data name="CreateCustomerVoucher" xml:space="preserve">
+    <value>إنشاء سند عميل</value>
+  </data>
+  <data name="CustomersVouchers" xml:space="preserve">
+    <value>سندات العملاء</value>
+  </data>
+  <data name="SelectCustomer" xml:space="preserve">
+    <value>اختر عميل</value>
+  </data>
+  <data name="PaidViaReceiptVoucher" xml:space="preserve">
+    <value>تم السداد بواسطة سند قبض</value>
+  </data>
+  <data name="PaidViaReceiptReturn" xml:space="preserve">
+    <value>تم السداد باستخدام مرتجع مبيعات</value>
+  </data>
+  <data name="SalesReturns" xml:space="preserve">
+    <value>مرتجع المبيعات</value>
+  </data>
+  <data name="Purchases" xml:space="preserve">
+    <value>المشتريات</value>
+  </data>
+  <data name="Sales" xml:space="preserve">
+    <value>المبيعات</value>
+  </data>
+  <data name="BasicData" xml:space="preserve">
+    <value>البيانات الاساسية</value>
+  </data>
+  <data name="Customers" xml:space="preserve">
+    <value>العملاء</value>
+  </data>
 </root>

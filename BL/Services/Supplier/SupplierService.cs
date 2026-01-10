@@ -76,10 +76,10 @@ namespace BL.Services.Supplier
                 supplierFormDto.Supplier.ReferenceCode = await GenerateNextReferenceCodeAsync();
                 supplierFormDto.Supplier = _mapper.MapModel<TbSupplier, SupplierDto>(supplier);
 
-                var contacts = await _unitOfWork.TableRepository<TbContactInfo>().GetAsync(a => a.ReferenceId == id && a.ReferenceType == ReferenceType.Supplier);
+                var contacts = await _unitOfWork.TableRepository<TbContactInfo>().GetAsync(a => a.SupplierId == id );
                 supplierFormDto.Contacts = _mapper.MapList<TbContactInfo, ContactInfoDto>(contacts).ToList();
 
-                var addreses = await _unitOfWork.TableRepository<TbAddress>().GetAsync(a => a.ReferenceId == id && a.ReferenceType == ReferenceType.Supplier);
+                var addreses = await _unitOfWork.TableRepository<TbAddress>().GetAsync(a => a.SupplierId == id);
                 supplierFormDto.Addreses = _mapper.MapList<TbAddress, AddressDto>(addreses).ToList();
 
                 var bankAccounts = await _unitOfWork.TableRepository<TbBankAccount>().GetAsync(a => a.ReferenceId == id && a.ReferenceType == ReferenceType.Supplier);
@@ -107,10 +107,7 @@ namespace BL.Services.Supplier
                 if(dto.Contacts != null && dto.Contacts.Any())
                 {
                     foreach (var contact in dto.Contacts)
-                    {
-                        contact.ReferenceId = supplierResult.Id;
-                        contact.ReferenceType = ReferenceType.Supplier;
-                    }
+                        contact.SupplierId = supplierResult.Id;
 
                     var contactEntities = _mapper.MapList<ContactInfoDto, TbContactInfo>(dto.Contacts);
                     await _unitOfWork.TableRepository<TbContactInfo>().AddRangeAsync(contactEntities);
@@ -119,10 +116,7 @@ namespace BL.Services.Supplier
                 if(dto.Addreses != null && dto.Addreses.Any())
                 {
                     foreach (var address in dto.Addreses)
-                    {
-                        address.ReferenceId = supplierResult.Id;
-                        address.ReferenceType = ReferenceType.Supplier;
-                    }
+                        address.SupplierId = supplierResult.Id;
 
                     var addressEntities = _mapper.MapList<AddressDto, TbAddress>(dto.Addreses);
                     await _unitOfWork.TableRepository<TbAddress>().AddRangeAsync(addressEntities);
@@ -206,28 +200,27 @@ namespace BL.Services.Supplier
 
             return $"SUP-{nextNumber:D4}"; //  SUP0001
         }
-        private async Task SyncContacts(Guid supplierId, List<ContactInfoDto> newItems)
+        private async Task SyncContacts(Guid supplierId, List<ContactInfoDto> newContacts)
         {
             var repo = _unitOfWork.TableRepository<TbContactInfo>();
 
             // 1) Get old items
-            var oldItems = (await repo.GetAsync(x => x.ReferenceId == supplierId)).ToList();
+            var oldContacts = (await repo.GetAsync(x => x.SupplierId == supplierId)).ToList();
 
             // 2) New items that have no Id → Insert
-            var newOnes = newItems.Where(x => x.Id == Guid.Empty).ToList();
+            var newOnes = newContacts.Where(x => x.Id == Guid.Empty).ToList();
             foreach (var item in newOnes)
             {
-                item.ReferenceId = supplierId;
-                item.ReferenceType = ReferenceType.Supplier;
+                item.SupplierId = supplierId;
                 var entity = _mapper.MapModel<ContactInfoDto, TbContactInfo>(item);
                 await repo.CreateAsync(entity);
             }
 
             // 3) Edited items → Update
-            var updatedOnes = newItems.Where(x => x.Id != Guid.Empty).ToList(); 
+            var updatedOnes = newContacts.Where(x => x.Id != Guid.Empty).ToList(); 
             foreach (var item in updatedOnes)
             {
-                var oldEntity = oldItems.FirstOrDefault(x => x.Id == item.Id);
+                var oldEntity = oldContacts.FirstOrDefault(x => x.Id == item.Id);
                 if (oldEntity != null)
                 {
                     var entity = _mapper.MapModel<ContactInfoDto, TbContactInfo>(item);
@@ -236,36 +229,35 @@ namespace BL.Services.Supplier
             }
 
             // 4) Deleted items → Remove
-            var deletedOnes = oldItems
-                .Where(x => !newItems.Any(n => n.Id == x.Id))
+            var deletedOnes = oldContacts
+                .Where(x => !newContacts.Any(n => n.Id == x.Id))
                 .ToList();
 
             foreach (var del in deletedOnes)
                 await repo.DeleteAsync(del.Id);
         }
-        private async Task SyncAddresses(Guid supplierId, List<AddressDto> newItems)
+        private async Task SyncAddresses(Guid supplierId, List<AddressDto> newAddresses)
         {
             var repo = _unitOfWork.TableRepository<TbAddress>();
 
             // 1) Get old items
-            var oldItems = (await repo.GetAsync(x => x.ReferenceId == supplierId)).ToList();
+            var oldAddress = (await repo.GetAsync(x => x.SupplierId == supplierId)).ToList();
 
             // 2) New items → Insert
-            var newOnes = newItems.Where(x => x.Id == Guid.Empty).ToList();
+            var newOnes = newAddresses.Where(x => x.Id == Guid.Empty).ToList();
             foreach (var item in newOnes)
             {
-                item.ReferenceId = supplierId;
-                item.ReferenceType = ReferenceType.Supplier;
+                item.SupplierId = supplierId;
 
                 var entity = _mapper.MapModel<AddressDto, TbAddress>(item);
                 await repo.CreateAsync(entity);
             }
 
             // 3) Updated items → Update
-            var updatedOnes = newItems.Where(x => x.Id != Guid.Empty).ToList();
+            var updatedOnes = newAddresses.Where(x => x.Id != Guid.Empty).ToList();
             foreach (var item in updatedOnes)
             {
-                var oldEntity = oldItems.FirstOrDefault(x => x.Id == item.Id);
+                var oldEntity = oldAddress.FirstOrDefault(x => x.Id == item.Id);
                 if (oldEntity != null)
                 {
                     var entity = _mapper.MapModel<AddressDto, TbAddress>(item);
@@ -274,22 +266,22 @@ namespace BL.Services.Supplier
             }
 
             // 4) Deleted items → Remove
-            var deletedOnes = oldItems
-                .Where(x => !newItems.Any(n => n.Id == x.Id))
+            var deletedOnes = oldAddress
+                .Where(x => !newAddresses.Any(n => n.Id == x.Id))
                 .ToList();
 
             foreach (var del in deletedOnes)
                 await repo.DeleteAsync(del.Id);
         }
-        private async Task SyncBankAccounts(Guid supplierId, List<BankAccountDto> newItems)
+        private async Task SyncBankAccounts(Guid supplierId, List<BankAccountDto> newBankAccounts)
         {
             var repo = _unitOfWork.TableRepository<TbBankAccount>();
 
             // 1) Get old items
-            var oldItems = (await repo.GetAsync(x => x.ReferenceId == supplierId)).ToList();
+            var oldBankAccounts = (await repo.GetAsync(x => x.ReferenceId == supplierId)).ToList();
 
             // 2) New items → Insert
-            var newOnes = newItems.Where(x => x.Id == Guid.Empty).ToList();
+            var newOnes = newBankAccounts.Where(x => x.Id == Guid.Empty).ToList();
             foreach (var item in newOnes)
             {
                 item.ReferenceId = supplierId;
@@ -300,10 +292,10 @@ namespace BL.Services.Supplier
             }
 
             // 3) Updated items → Update
-            var updatedOnes = newItems.Where(x => x.Id != Guid.Empty).ToList();
+            var updatedOnes = newBankAccounts.Where(x => x.Id != Guid.Empty).ToList();
             foreach (var item in updatedOnes)
             {
-                var oldEntity = oldItems.FirstOrDefault(x => x.Id == item.Id);
+                var oldEntity = oldBankAccounts.FirstOrDefault(x => x.Id == item.Id);
                 if (oldEntity != null)
                 {
                     var entity = _mapper.MapModel<BankAccountDto, TbBankAccount>(item);
@@ -312,8 +304,8 @@ namespace BL.Services.Supplier
             }
 
             // 4) Deleted items → Remove
-            var deletedOnes = oldItems
-                .Where(x => !newItems.Any(n => n.Id == x.Id))
+            var deletedOnes = oldBankAccounts
+                .Where(x => !newBankAccounts.Any(n => n.Id == x.Id))
                 .ToList();
 
             foreach (var del in deletedOnes)

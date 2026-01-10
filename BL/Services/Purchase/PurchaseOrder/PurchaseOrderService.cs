@@ -157,10 +157,10 @@ namespace BL.Services.Purchase.PurchaseOrder
                 if (purchaseOrder == null)
                     return OperationResult.FailureResult(ErpResources.PurchaseOrder_NotFound);
 
-                if (purchaseOrder.Status != PurchaseStatus.Draft)
+                if (purchaseOrder.Status != DocumentStatus.Draft)
                     return OperationResult.FailureResult(ErpResources.PurchaseOrder_OnlyDraftCanBeApproved);
 
-                purchaseOrder.Status = PurchaseStatus.Approved;
+                purchaseOrder.Status = DocumentStatus.Approved;
                 await _unitOfWork.TableRepository<TbPurchaseOrder>().UpdateAsync(purchaseOrder);
 
                 await _unitOfWork.CommitAsync();
@@ -185,17 +185,17 @@ namespace BL.Services.Purchase.PurchaseOrder
                 if (purchaseOrder == null)
                     return OperationResult.FailureResult(ErpResources.PurchaseOrder_NotFound);
 
-                if (purchaseOrder.Status == PurchaseStatus.Invoiced)
+                if (purchaseOrder.Status == DocumentStatus.Invoiced)
                     return OperationResult.FailureResult(ErpResources.PurchaseOrder_CannotApproveInvoiced);
 
-                purchaseOrder.Status = PurchaseStatus.Invoiced;
+                purchaseOrder.Status = DocumentStatus.Invoiced;
                 await _unitOfWork.TableRepository<TbPurchaseOrder>().UpdateAsync(purchaseOrder);
 
                 // now create copy of PO to Purchase Invoice
                 TbPurchaseInvoice purchaseInvoice = _mapper.MapModel<TbPurchaseOrder,TbPurchaseInvoice>(purchaseOrder);
 
                 purchaseInvoice.Id = Guid.Empty;
-                purchaseInvoice.Status = PurchaseStatus.Draft;
+                purchaseInvoice.Status = DocumentStatus.Draft;
                 purchaseInvoice.SupplyDate = DateTime.Now;
                 purchaseInvoice.ReferenceCode = await _purchaseInvoiceService.GenerateNextReferenceCodeAsync();
                 purchaseInvoice.RemainingAmountToPay = purchaseOrder.NetTotal;
@@ -309,7 +309,7 @@ namespace BL.Services.Purchase.PurchaseOrder
                 // first check if he try to update approved PO
                 var oldPO = await _unitOfWork.TableRepository<TbPurchaseOrder>().FindAsyncNoTracking(a => a.Id == dto.Id);
 
-                if (oldPO.Status == PurchaseStatus.Approved)
+                if (oldPO.Status == DocumentStatus.Approved)
                     return OperationResult.FailureResult(NotifiAndAlertsResources.PurchaseOrder_CannotEditApprovedPO);
 
                 var poEntity = _mapper.MapModel<PurchaseOrderDto, TbPurchaseOrder>(dto);
@@ -525,12 +525,12 @@ namespace BL.Services.Purchase.PurchaseOrder
             
         }
 
-        private PurchaseStatus DetermineStatus(SaveActionType submitAction)
+        private DocumentStatus DetermineStatus(SaveActionType submitAction)
         {
             return submitAction switch
             {
-                SaveActionType.Draft => PurchaseStatus.Draft,
-                SaveActionType.Approve => PurchaseStatus.Approved,
+                SaveActionType.Draft => DocumentStatus.Draft,
+                SaveActionType.Approve => DocumentStatus.Approved,
                 _ => throw new ArgumentException("Invalid submit action.", nameof(submitAction))
             };
         }

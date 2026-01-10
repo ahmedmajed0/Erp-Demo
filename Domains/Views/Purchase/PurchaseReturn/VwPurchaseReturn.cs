@@ -15,7 +15,7 @@ namespace Domains.Views.Purchase.PurchaseReturn
         public Guid OriginalInvoiceId { get; set; }
         public Guid SupplierId { get; set; }
         public Guid WarehouseId { get; set; }
-        public PurchaseReturnStatus Status { get; set; }
+        public InvoiceReturnStatus Status { get; set; }
         public DateTime ReturnDate { get; set; }
         public string ReferenceCode { get; set; } = null!;
         public string OriginalInvoiceRefCode { get; set; } = null!;

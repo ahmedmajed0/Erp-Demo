@@ -7,6 +7,9 @@ using Domains.Entities.Organization;
 using Domains.Entities.Purchase.PurchaseInvoice;
 using Domains.Entities.Purchase.PurchaseOrder;
 using Domains.Entities.Purchase.PurchaseReturn;
+using Domains.Entities.Sales.SalesInvoice;
+using Domains.Entities.Sales.SalesQuote;
+using Domains.Entities.Sales.SalesReturn;
 using Domains.Entities.Warehouse.WarehouseTransfer;
 using System;
 using System.Collections.Generic;
@@ -34,7 +37,10 @@ namespace Domains.Entities.Warehouse
         public virtual ICollection<TbPurchaseReturn> PurchaseReturns { get; set; } = new HashSet<TbPurchaseReturn>();
         public virtual ICollection<TbPurchaseOrder> PurchaseOrders { get; set; } = new HashSet<TbPurchaseOrder>();
         public virtual ICollection<TbPurchaseInvoice> PurchaseInvoices { get; set; } = new HashSet<TbPurchaseInvoice>();
+        public virtual ICollection<TbSalesInvoice> SalesInvoices { get; set; } = new List<TbSalesInvoice>();
+        public virtual ICollection<TbSalesQuote> SalesQuotes { get; set; } = new List<TbSalesQuote>();
         public virtual ICollection<TbWarehouseTransfer> DestinationTransferes { get; set; } = new HashSet<TbWarehouseTransfer>();
         public virtual ICollection<TbInventoryTransaction> InventoryTransaction { get; set; } = new HashSet<TbInventoryTransaction>();
+        public virtual ICollection<TbSalesReturn> SalesReturns { get; set; } = new HashSet<TbSalesReturn>();
     }
 }

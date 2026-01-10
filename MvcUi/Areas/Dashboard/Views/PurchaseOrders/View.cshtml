@@ -270,7 +270,7 @@
                     </button>
                     <div class="d-flex mb-4">
                         <button type="button" id="purchaseOrderPrintBtn" class="btn btn-outline-secondary d-grid w-100  waves-effect">@ActionsResources.Print</button>
-                        @if (Model.PurchaseOrder.Status == PurchaseStatus.Draft)
+                        @if (Model.PurchaseOrder.Status == DocumentStatus.Draft)
                         {
                             <a asp-controller="PurchaseOrders" asp-action="Details" asp-route-id="@Model.PurchaseOrder.Id" class="btn btn-outline-secondary d-grid w-100 waves-effect"> @ActionsResources.Edit </a>
                         }

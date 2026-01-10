@@ -16,7 +16,7 @@ namespace Domains.Views.Purchase.PurchaseInvoice
         public Guid WarehouseId { get; set; }
         public string WarehouseNameAr { get; set; } = null!;
         public string WarehouseNameEn { get; set; } = null!;
-        public PurchaseStatus Status { get; set; }
+        public DocumentStatus Status { get; set; }
         public DateTime IssueDate { get; set; }
         public DateTime DueDate { get; set; }
         public DateTime? SupplyDate { get; set; }

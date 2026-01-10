@@ -1314,4 +1314,115 @@
   <data name="OverdueAmount" xml:space="preserve">
     <value>Overdue Amount</value>
   </data>
+  <data name="CustomerName" xml:space="preserve">
+    <value>Customer Name</value>
+  </data>
+  <data name="CustomerInformation" xml:space="preserve">
+    <value>Customer Information</value>
+  </data>
+  <data name="Customer" xml:space="preserve">
+    <value>Customer</value>
+  </data>
+  <data name="SalesQuote_NotFound" xml:space="preserve">
+    <value>Sales quote not found</value>
+  </data>
+  <data name="SalesQuote_OnlyDraftCanBeApproved" xml:space="preserve">
+    <value>Only draft sales quotes can be approved</value>
+  </data>
+  <data name="SalesQuote_SavedAsDraft" xml:space="preserve">
+    <value>Sales quote saved as draft</value>
+  </data>
+  <data name="SalesQuote_Approved" xml:space="preserve">
+    <value>Sales quote approved</value>
+  </data>
+  <data name="SalesQuote_ApprovedSuccess" xml:space="preserve">
+    <value>Sales quote approved successfully</value>
+  </data>
+  <data name="SalesQuote_ApprovedFailed" xml:space="preserve">
+    <value>Failed to approve sales quote</value>
+  </data>
+  <data name="SalesQuote_CannotApproveConverted" xml:space="preserve">
+    <value>Cannot approve a converted sales quote</value>
+  </data>
+  <data name="SalesQuote_ConvertToInvoiceSuccess" xml:space="preserve">
+    <value>Sales quote has been successfully converted to an invoice</value>
+  </data>
+  <data name="SalesQuote_ConvertToInvoiceFailed" xml:space="preserve">
+    <value>Failed to convert sales quote to an invoice. Please try again</value>
+  </data>
+  <data name="SalesQuote_CannotEditApprovedSQ" xml:space="preserve">
+    <value>Cannot edit an approved sales quote</value>
+  </data>
+  <data name="SalesQuotes" xml:space="preserve">
+    <value>Sales Quotes</value>
+  </data>
+  <data name="SalesQuote" xml:space="preserve">
+    <value>SalesQuote</value>
+  </data>
+  <data name="Invoiced" xml:space="preserve">
+    <value>Invoiced</value>
+  </data>
+  <data name="SalesInvoice" xml:space="preserve">
+    <value>Sales Invoice</value>
+  </data>
+  <data name="SendInvoice" xml:space="preserve">
+    <value>Send Invoice</value>
+  </data>
+  <data name="SalesInvoices" xml:space="preserve">
+    <value>Sales Invoices</value>
+  </data>
+  <data name="SalesInvoice_CannotApproveWithoutItems" xml:space="preserve">
+    <value>Sales invoice cannot be approved without items</value>
+  </data>
+  <data name="SalesInvoice_SavedAsDraft" xml:space="preserve">
+    <value>Sales invoice has been saved as a draft</value>
+  </data>
+  <data name="SalesInvoice_Approved" xml:space="preserve">
+    <value>Sales invoice has been approved</value>
+  </data>
+  <data name="SalesInvoice_OnlyDraftCanBeApproved" xml:space="preserve">
+    <value>Only draft sales invoices can be approved</value>
+  </data>
+  <data name="SalesInvoice_ApprovedSuccess" xml:space="preserve">
+    <value>Sales invoice has been approved successfully</value>
+  </data>
+  <data name="SalesInvoice_NotFound" xml:space="preserve">
+    <value>Sales invoice was not found</value>
+  </data>
+  <data name="SalesInvoice_CannotEditApprovedSI" xml:space="preserve">
+    <value>Approved sales invoice cannot be edited</value>
+  </data>
+  <data name="SalesInvoice_ApprovedFailed" xml:space="preserve">
+    <value>Failed to approve sales invoice. Please try again</value>
+  </data>
+  <data name="CreateCustomerVoucher" xml:space="preserve">
+    <value>Create Customer Voucher</value>
+  </data>
+  <data name="CustomersVouchers" xml:space="preserve">
+    <value>Customers Vouchers</value>
+  </data>
+  <data name="SelectCustomer" xml:space="preserve">
+    <value>Select Customer</value>
+  </data>
+  <data name="PaidViaReceiptVoucher" xml:space="preserve">
+    <value>Paid via Receipt Voucher</value>
+  </data>
+  <data name="PaidViaReceiptReturn" xml:space="preserve">
+    <value>Paid via Sales Return</value>
+  </data>
+  <data name="SalesReturns" xml:space="preserve">
+    <value>Sales Returns</value>
+  </data>
+  <data name="Purchases" xml:space="preserve">
+    <value>Purchases</value>
+  </data>
+  <data name="Sales" xml:space="preserve">
+    <value>Sales</value>
+  </data>
+  <data name="BasicData" xml:space="preserve">
+    <value>Basic data</value>
+  </data>
+  <data name="Customers" xml:space="preserve">
+    <value>Customers</value>
+  </data>
 </root>

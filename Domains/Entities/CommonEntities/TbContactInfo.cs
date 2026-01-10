@@ -2,6 +2,7 @@
 using Domains.Contracts;
 using Domains.Entities.Base;
 using Domains.Entities.Currency;
+using Domains.Entities.Customer;
 using Domains.Entities.Organization;
 using Domains.Entities.Supplier;
 using System;
@@ -14,8 +15,8 @@ namespace Domains.Entities.CommonEntities
 {
     public class TbContactInfo : BaseEntity
     {
-        public Guid ReferenceId { get; set; } //Supplier Id or Customer Id
-        public ReferenceType ReferenceType { get; set; }
+        public Guid? SupplierId { get; set; }
+        public Guid? CustomerId { get; set; }
 
         /// <summary>
         /// Value - The value (phone number, email, or username)
@@ -43,5 +44,7 @@ namespace Domains.Entities.CommonEntities
 
         // Relations
         public virtual TbSupplier? Supplier { get; set; }
+        public virtual TbCustomer? Customer { get; set; }
+
     }
 }

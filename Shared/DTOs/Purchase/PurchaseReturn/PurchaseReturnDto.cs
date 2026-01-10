@@ -18,7 +18,7 @@ namespace Shared.DTOs.Purchase.PurchaseReturn
 
         public Guid SupplierId { get; set; }
         public Guid WarehouseId { get; set; }
-        public PurchaseReturnStatus Status { get; set; }
+        public InvoiceReturnStatus Status { get; set; }
 
         public DateTime ReturnDate { get; set; }
         public string ReferenceCode { get; set; } = null!; // PR-2024-001

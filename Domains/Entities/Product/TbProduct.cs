@@ -7,6 +7,9 @@ using Domains.Entities.Organization;
 using Domains.Entities.Purchase.PurchaseInvoice;
 using Domains.Entities.Purchase.PurchaseOrder;
 using Domains.Entities.Purchase.PurchaseReturn;
+using Domains.Entities.Sales.SalesInvoice;
+using Domains.Entities.Sales.SalesQuote;
+using Domains.Entities.Sales.SalesReturn;
 using Domains.Entities.Tax;
 using Domains.Entities.Unit;
 using Domains.Entities.Warehouse.WarehouseTransfer;
@@ -42,7 +45,10 @@ namespace Domains.Entities.Product
         public virtual ICollection<TbWarehouseTransferItem> TransferItems { get; set; } = new HashSet<TbWarehouseTransferItem>();
         public virtual ICollection<TbPurchaseReturnItem> PurchaseReturnItems { get; set; } = new HashSet<TbPurchaseReturnItem>();
         public virtual ICollection<TbPurchaseInvoiceItem> PurchaseInvoiceItems { get; set; } = new HashSet<TbPurchaseInvoiceItem>();
+        public virtual ICollection<TbSalesInvoiceItem> SalesInvoiceItems { get; set; } = new HashSet<TbSalesInvoiceItem>();
         public virtual ICollection<TbInventoryTransaction> InventoryTransaction { get; set; } = new HashSet<TbInventoryTransaction>();
         public virtual ICollection<TbInventoryCountDetail> InventoryCountDetails { get; set; } = new HashSet<TbInventoryCountDetail>();
+        public virtual ICollection<TbSalesQuoteItem> SalesQuoteItems { get; set; } = new HashSet<TbSalesQuoteItem>();
+        public virtual ICollection<TbSalesReturnItem> SalesReturnItems { get; set; } = new HashSet<TbSalesReturnItem>();
     }
 }

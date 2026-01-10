@@ -12,7 +12,7 @@ namespace Shared.DTOs.Purchase.PurchaseReturn
     {
         public Guid PurchaseReturnId { get; set; }
 
-        public PurchaseReturnUsageType UsageType;
+        public InvoiceReturnUsageType UsageType;
         // RefundCash | ApplyToInvoice
         public Guid ReferenceId { get; set; } //   PaymentVoucherId  |  OriginalInvoiceId 
 

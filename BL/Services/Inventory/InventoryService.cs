@@ -20,6 +20,8 @@ using Shared.DTOs.Inventory;
 using Shared.DTOs.Inventory.SearchDto;
 using Shared.DTOs.Purchase.PurchaseInvoice;
 using Shared.DTOs.Purchase.PurchaseReturn;
+using Shared.DTOs.Sales.SalesInvoice;
+using Shared.DTOs.Sales.SalesReturn;
 using Shared.DTOs.Warehouse;
 using Shared.GeneralModels.ResultModels;
 using Shared.GeneralModels.SearchCriteriaModels;
@@ -317,6 +319,105 @@ namespace BL.Services.Inventory
                         Quantity = item.ReturnedQuantity,
                         RunningBalance = inventory.AvailableQuantity,
                         Type = TransactionType.PurchaseReturn,
+                        CostPerUnit = item.UnitPrice,
+                        ReferenceCode = transactionRefrenceCode
+                    };
+                    await _unitOfWork.TableRepository<TbInventoryTransaction>().CreateAsync(transaction);
+                }
+
+                await _unitOfWork.CommitAsync();
+
+                return OperationResult.SuccessResult(NotifiAndAlertsResources.SavedSuccessfully);
+            }
+            catch (Exception ex)
+            {
+                _unitOfWork.Rollback();
+                _logger.Error(ex, "Error while increasing the inventory for purchase invoice ");
+                throw new Exception("Error while increasing the inventory for purchase invoice ", ex);
+            }
+        }
+
+        public async Task<OperationResult> DeductSalesItemsFromInventoryAsync(Guid warehouseId, List<SalesInvoiceItemDto> items)
+        {
+            try
+            {
+                await _unitOfWork.BeginTransactionAsync();
+
+                foreach (var item in items)
+                {
+                    var inventory = await _unitOfWork.TableRepository<TbInventory>().FindAsync(a => a.ProductId == item.ProductId && a.WarehouseId == warehouseId);
+                    if (inventory != null)
+                    {
+                        if(inventory.AvailableQuantity < item.Quantity)
+                            return OperationResult.FailureResult("The inventory dont have enough items to sale ");
+
+                        inventory.AvailableQuantity -= item.Quantity;
+                        await _unitOfWork.TableRepository<TbInventory>().UpdateAsync(inventory);
+                    }
+                    else
+                    {
+                        throw new Exception("No Inventory exists for this product");
+                    }
+
+                    var transactionRefrenceCode = await _inventoryTransactionService.GenerateNextReferenceCodeAsync(item.ProductId, warehouseId);
+                    var transaction = new TbInventoryTransaction
+                    {
+                        ProductId = item.ProductId,
+                        WarehouseId = warehouseId,
+                        Quantity = item.Quantity,
+                        RunningBalance = inventory.AvailableQuantity,
+                        Type = TransactionType.Sales,
+                        CostPerUnit = item.UnitPrice,
+                        ReferenceCode = transactionRefrenceCode
+                    };
+                    await _unitOfWork.TableRepository<TbInventoryTransaction>().CreateAsync(transaction);
+                }
+
+                await _unitOfWork.CommitAsync();
+
+                return OperationResult.SuccessResult(NotifiAndAlertsResources.SavedSuccessfully);
+            }
+            catch (Exception ex)
+            {
+                _unitOfWork.Rollback();
+                _logger.Error(ex, "Error while decreasing the inventory for sales invoice ");
+                throw new Exception("Error while decreasing the inventory for sales invoice ", ex);
+            }
+        }
+
+        public async Task<OperationResult> AddReturnedSalesItemsToInventoryAsync(Guid warehouseId, List<SalesReturnItemDto> items)
+        {
+            try
+            {
+                await _unitOfWork.BeginTransactionAsync();
+
+                foreach (var item in items)
+                {
+                    var inventory = await _unitOfWork.TableRepository<TbInventory>().FindAsync(a => a.ProductId == item.ProductId && a.WarehouseId == warehouseId);
+                    if (inventory != null)
+                    {
+                        inventory.AvailableQuantity += item.ReturnedQuantity;
+                        await _unitOfWork.TableRepository<TbInventory>().UpdateAsync(inventory);
+                    }
+                    else
+                    {
+                        inventory = new TbInventory
+                        {
+                            ProductId = item.ProductId,
+                            WarehouseId = warehouseId,
+                            AvailableQuantity = item.ReturnedQuantity
+                        };
+                        await _unitOfWork.TableRepository<TbInventory>().CreateAsync(inventory);
+                    }
+
+                    var transactionRefrenceCode = await _inventoryTransactionService.GenerateNextReferenceCodeAsync(item.ProductId, warehouseId);
+                    var transaction = new TbInventoryTransaction
+                    {
+                        ProductId = item.ProductId,
+                        WarehouseId = warehouseId,
+                        Quantity = item.ReturnedQuantity,
+                        RunningBalance = inventory.AvailableQuantity,
+                        Type = TransactionType.PurchaseInvoice,
                         CostPerUnit = item.UnitPrice,
                         ReferenceCode = transactionRefrenceCode
                     };

@@ -10,10 +10,15 @@ namespace Common.StaticClasses
     {
         public const string SupplierPaymentVoucher = "DBN";
         public const string SupplierReceiptVoucher = "SRPV";
+        public const string CustomerPaymentVoucher = "pay";
+        public const string CustomerReceiptVoucher = "cr";
         public const string PurchaseInvoice = "INV";
         public const string PurchaseReturn = "PR";
         public const string PurchaseOrder = "PO";
         public const string SalesInvoice = "SI";
+        public const string SalesReturn = "SR";
+        public const string Customer = "CUS";
+        public const string SalesQuote = "SQ";
 
         public const string Separator = "-";
     }

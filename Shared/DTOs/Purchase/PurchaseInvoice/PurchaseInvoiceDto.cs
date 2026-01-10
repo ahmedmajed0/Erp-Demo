@@ -29,7 +29,7 @@ namespace Shared.DTOs.Purchase.PurchaseInvoice
         [Required(ErrorMessageResourceName = "WarehouseRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         [NotEmptyGuid(ErrorMessageResourceName = "WarehouseRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         public Guid WarehouseId { get; set; }
-        public PurchaseStatus Status { get; set; }
+        public DocumentStatus Status { get; set; }
         public string StatusText => Status.GetLocalizedName();
 
         [Required(ErrorMessageResourceName = "IssueDateRequired", ErrorMessageResourceType = typeof(ValidationResources))]

@@ -12,7 +12,7 @@ namespace Domains.Entities.Purchase.PurchaseReturn
     {
         public Guid PurchaseReturnId { get; set; }
 
-        public PurchaseReturnUsageType UsageType { get; set; }
+        public InvoiceReturnUsageType UsageType { get; set; }
         // RefundCash | ApplyToInvoice
         public Guid ReferenceId { get; set; } //   PaymentVoucherId  | PurchaseInvoiceId 
 

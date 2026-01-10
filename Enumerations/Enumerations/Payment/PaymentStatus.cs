@@ -11,6 +11,6 @@ namespace Common.Enumerations.Payment
         Unpaid = 0,         // لم يتم الدفع
         PartiallyPaid = 1,  // دفع جزئي
         FullyPaid = 2,      // مدفوع بالكامل
-        Overdue = 3         // متأخر عن موعد السداد
+        Overdue = 3,         // متأخر عن موعد السداد
     }
 }

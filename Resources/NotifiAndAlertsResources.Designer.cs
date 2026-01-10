@@ -124,6 +124,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to تمت الموافقة بنجاح.
+        /// </summary>
+        public static string ApprovedSuccessfully {
+            get {
+                return ResourceManager.GetString("ApprovedSuccessfully", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to هل أنت متأكد؟.
         /// </summary>
         public static string AreYouSure {
@@ -246,6 +255,15 @@ namespace Resources {
         public static string CopyLinkManually {
             get {
                 return ResourceManager.GetString("CopyLinkManually", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to اسم العميل مطلوب.
+        /// </summary>
+        public static string CustomerNameRequired {
+            get {
+                return ResourceManager.GetString("CustomerNameRequired", resourceCulture);
             }
         }
         
@@ -1042,6 +1060,24 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to لا يمكن اعتماد عرض السعر بدون أصناف.
+        /// </summary>
+        public static string SalesQuote_CannotApproveWithoutItems {
+            get {
+                return ResourceManager.GetString("SalesQuote_CannotApproveWithoutItems", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to تم الحفظ كمسودة.
+        /// </summary>
+        public static string SavedAsDraft {
+            get {
+                return ResourceManager.GetString("SavedAsDraft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to تم الحفظ بنجاح.
         /// </summary>
         public static string SavedSuccessfully {
@@ -1119,6 +1155,15 @@ namespace Resources {
         public static string Successful {
             get {
                 return ResourceManager.GetString("Successful", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to اسم المورد مطلوب.
+        /// </summary>
+        public static string SupplierNameRequired {
+            get {
+                return ResourceManager.GetString("SupplierNameRequired", resourceCulture);
             }
         }
         

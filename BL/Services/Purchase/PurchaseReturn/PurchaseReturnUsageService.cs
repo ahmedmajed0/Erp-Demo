@@ -51,7 +51,7 @@ namespace BL.Services.Purchase.PurchaseReturn
             _supplierPaymentVoucherService = supplierPaymentVoucherService;
         }
 
-        public async Task<OperationResult> UseReturnToPayInvoiceAsync(UseReturnToPayDto dto)
+        public async Task<OperationResult> ApplyPurchaseReturnAsCreditAsync(ApplyPurchaseReturnAsCreditDto dto)
         {
             try
             {
@@ -60,19 +60,19 @@ namespace BL.Services.Purchase.PurchaseReturn
                 var purchaseReturn = await _unitOfWork.TableRepository<TbPurchaseReturn>().FindByIdAsync(dto.PurchaseReturnId);
 
                 // Validation
-                if (purchaseReturn.AvailableBalance < dto.UsedAmount)
+                if (purchaseReturn.AvailableBalance < dto.CreditAmount)
                     return OperationResult.FailureResult("المبلغ المطلوب أكبر من الرصيد المتاح");
 
 
 
                 //update available balance
-                var totalUsedBalance  = (await GetTotalUsedAmountByPurchaseReturnIdAsync(dto.PurchaseReturnId)) + dto.UsedAmount;
+                var totalUsedBalance  = (await GetTotalUsedAmountByPurchaseReturnIdAsync(dto.PurchaseReturnId)) + dto.CreditAmount;
                 purchaseReturn.AvailableBalance = purchaseReturn.NetTotal - totalUsedBalance;
 
                 if (purchaseReturn.AvailableBalance < purchaseReturn.NetTotal && purchaseReturn.AvailableBalance > 0)
-                    purchaseReturn.Status = PurchaseReturnStatus.PartiallyUsed;
+                    purchaseReturn.Status = InvoiceReturnStatus.PartiallyUsed;
                 else if(purchaseReturn.AvailableBalance == 0)
-                    purchaseReturn.Status = PurchaseReturnStatus.FullyUsed;
+                    purchaseReturn.Status = InvoiceReturnStatus.FullyUsed;
 
                 await _unitOfWork.TableRepository<TbPurchaseReturn>().UpdateAsync(purchaseReturn);
 
@@ -80,7 +80,7 @@ namespace BL.Services.Purchase.PurchaseReturn
                 var invoice = await _unitOfWork.TableRepository<TbPurchaseInvoice>().FindByIdAsync(purchaseReturn.OriginalInvoiceId);
 
                 // Update remaing amount to pay
-                var totalPaid = (await _purchaseInvoiceFinancialService.CalculateTotalPaidAmountAsync(invoice.Id)) + dto.UsedAmount;
+                var totalPaid = (await _purchaseInvoiceFinancialService.CalculateTotalPaidAmountAsync(invoice.Id)) + dto.CreditAmount;
                 invoice.RemainingAmountToPay = invoice.NetTotal - totalPaid;
 
                 //check if no remiaing update status
@@ -95,9 +95,9 @@ namespace BL.Services.Purchase.PurchaseReturn
                 var usage = new TbPurchaseReturnUsage
                 {
                     PurchaseReturnId = dto.PurchaseReturnId,
-                    UsageType = PurchaseReturnUsageType.ApplyToInvoice,
+                    UsageType = InvoiceReturnUsageType.ApplyToInvoice,
                     ReferenceId = purchaseReturn.OriginalInvoiceId,
-                    UsedAmount = dto.UsedAmount,
+                    UsedAmount = dto.CreditAmount,
                     UsedDate = DateTime.Now
                 };
 
@@ -160,7 +160,7 @@ namespace BL.Services.Purchase.PurchaseReturn
                 var usage = new TbPurchaseReturnUsage
                 {
                     PurchaseReturnId = dto.PurchaseReturnId,
-                    UsageType = PurchaseReturnUsageType.RefundCash,
+                    UsageType = InvoiceReturnUsageType.RefundCash,
                     ReferenceId = paymentVoucherResult.Id,  //  ربط بسند القبض
                     UsedAmount = dto.TotalAmount,
                     UsedDate = DateTime.Now
@@ -185,7 +185,7 @@ namespace BL.Services.Purchase.PurchaseReturn
         {
             try
             {
-                var usages = await _unitOfWork.TableRepository<TbPurchaseReturnUsage>().GetAsync(u => u.ReferenceId == invoiceId && u.UsageType == PurchaseReturnUsageType.ApplyToInvoice);
+                var usages = await _unitOfWork.TableRepository<TbPurchaseReturnUsage>().GetAsync(u => u.ReferenceId == invoiceId && u.UsageType == InvoiceReturnUsageType.ApplyToInvoice);
                 var usageDtos = _mapper.MapList<TbPurchaseReturnUsage, PurchaseReturnUsageDto>(usages);
                 return usageDtos;
             }

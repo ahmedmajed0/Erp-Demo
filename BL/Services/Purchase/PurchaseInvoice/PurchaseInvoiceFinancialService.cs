@@ -62,7 +62,7 @@ namespace BL.Services.Purchase.PurchaseInvoice
         {
             var totalPaid = (await _unitOfWork.TableRepository<TbPurchaseReturnUsage>()
                 .GetAsync(x => x.ReferenceId == invoiceId
-                            && x.UsageType == PurchaseReturnUsageType.ApplyToInvoice
+                            && x.UsageType == InvoiceReturnUsageType.ApplyToInvoice
                             && x.IsDeleted == false))
                 .Sum(x => (decimal?)x.UsedAmount) ?? 0;
 

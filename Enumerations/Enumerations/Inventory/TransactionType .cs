@@ -9,7 +9,7 @@ namespace Common.Enumerations.Inventory
     public enum TransactionType
     {
         Purchase = 1,    
-        Sale = 2,        
+        Sales = 2,        
         TransferOut = 3,
         TransferIn = 4,
         PurchaseReturn = 5 ,

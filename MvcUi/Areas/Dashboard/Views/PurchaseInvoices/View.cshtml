@@ -336,14 +336,18 @@
                         </span>
                     </button>
 
-                    <a class="btn btn-primary d-grid w-100 mb-4 waves-effect waves-light" asp-controller="PurchaseReturns" asp-action="Create" asp-route-purchaseInvoiceId="@Model.Invoice.Id">
-                        <span class="d-flex align-items-center justify-content-center text-nowrap">
-                            <i class="icon-base ri ri-send-plane-line icon-16px scaleX-n1-rtl me-1_5"></i>Return
-                        </span>
-                    </a>
+                    @if (Model.Invoice.Status != DocumentStatus.Draft && Model.Invoice.PaymentStatus != PaymentStatus.FullyPaid)
+                    {
+                        <a class="btn btn-primary d-grid w-100 mb-4 waves-effect waves-light" asp-controller="PurchaseReturns" asp-action="Create" asp-route-purchaseInvoiceId="@Model.Invoice.Id">
+                            <span class="d-flex align-items-center justify-content-center text-nowrap">
+                                <i class="icon-base ri ri-send-plane-line icon-16px scaleX-n1-rtl me-1_5"></i>Return
+                            </span>
+                        </a>
+                    }
+
                     <div class="d-flex mb-4">
                         <button type="button" id="purchaseInvoicePrintBtn" class="btn btn-outline-secondary d-grid w-100  waves-effect">@ActionsResources.Print</button>
-                        @if (Model.Invoice.Status == PurchaseStatus.Draft)
+                        @if (Model.Invoice.Status == DocumentStatus.Draft)
                         {
                             <a asp-controller="PurchaseInvoices" asp-action="Details" asp-route-id="@Model.Invoice.Id" class="btn btn-outline-secondary d-grid w-100 waves-effect"> @ActionsResources.Edit </a>
                         }

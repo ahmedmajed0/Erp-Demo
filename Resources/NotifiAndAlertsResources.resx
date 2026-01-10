@@ -504,4 +504,19 @@
   <data name="PurchaseReturn_Approved" xml:space="preserve">
     <value>تم اعتماد مرتجع المشتريات</value>
   </data>
+  <data name="CustomerNameRequired" xml:space="preserve">
+    <value>اسم العميل مطلوب</value>
+  </data>
+  <data name="SupplierNameRequired" xml:space="preserve">
+    <value>اسم المورد مطلوب</value>
+  </data>
+  <data name="SalesQuote_CannotApproveWithoutItems" xml:space="preserve">
+    <value>لا يمكن اعتماد عرض السعر بدون أصناف</value>
+  </data>
+  <data name="SavedAsDraft" xml:space="preserve">
+    <value>تم الحفظ كمسودة</value>
+  </data>
+  <data name="ApprovedSuccessfully" xml:space="preserve">
+    <value>تمت الموافقة بنجاح</value>
+  </data>
 </root>

@@ -10,8 +10,8 @@ namespace Shared.DTOs.CommonEntities
 {
     public class AddressDto : BaseDto
     {
-        public Guid ReferenceId { get; set; }
-        public ReferenceType ReferenceType { get; set; } //Supplier Id or Customer Id
+        public Guid? SupplierId { get; set; }
+        public Guid? CustomerId { get; set; }
         public string StreetName { get; set; } = null!;
         public string City { get; set; } = null!;
         public string? District { get; set; }

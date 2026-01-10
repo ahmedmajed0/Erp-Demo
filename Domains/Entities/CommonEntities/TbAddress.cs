@@ -1,6 +1,7 @@
 ﻿using Common.Enumerations.CommonEntities;
 using Domains.Contracts;
 using Domains.Entities.Base;
+using Domains.Entities.Customer;
 using Domains.Entities.Organization;
 using Domains.Entities.Supplier;
 using System;
@@ -13,8 +14,8 @@ namespace Domains.Entities.CommonEntities
 {
     public class TbAddress : BaseEntity 
     {
-        public Guid ReferenceId { get; set; }
-        public ReferenceType ReferenceType { get; set; } //Supplier Id or Customer Id
+        public Guid? SupplierId { get; set; }
+        public Guid? CustomerId { get; set; }
         public string StreetName { get; set; } = null!;  
         public string City { get; set; } = null!;
         public string? District { get; set; }
@@ -27,5 +28,7 @@ namespace Domains.Entities.CommonEntities
 
         // Relations
         public virtual TbSupplier? Supplier { get; set; }
+        public virtual TbCustomer? Customer { get; set; }
+
     }
 }

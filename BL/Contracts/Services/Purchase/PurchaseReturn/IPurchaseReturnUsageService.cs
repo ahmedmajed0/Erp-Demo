@@ -12,7 +12,7 @@ namespace BL.Contracts.Services.Purchase.PurchaseReturn
 {
     public interface IPurchaseReturnUsageService : IBaseService<TbPurchaseReturnUsage, PurchaseReturnUsageDto>
     {
-        Task<OperationResult> UseReturnToPayInvoiceAsync(UseReturnToPayDto dto);
+        Task<OperationResult> ApplyPurchaseReturnAsCreditAsync(ApplyPurchaseReturnAsCreditDto dto);
         Task<OperationResult> RefundFromSupplierAsync(RefundFromSupplierDto dto);
         Task<IEnumerable<PurchaseReturnUsageDto>> GetUsagesByInvoiceAsync(Guid invoiceId);
         Task<IEnumerable<PurchaseReturnUsageDto>> GetUsagesByPurchaseReturnIdAsync(Guid purchaseReturnId);

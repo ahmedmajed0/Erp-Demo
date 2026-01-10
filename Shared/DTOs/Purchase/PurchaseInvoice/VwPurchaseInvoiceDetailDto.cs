@@ -20,7 +20,7 @@ namespace Shared.DTOs.Purchase.PurchaseInvoice
         public string WarehouseNameEn { get; set; } = null!;
         public string WarehouseName
         => ResourceManager.CurrentLanguage == Language.Arabic ? WarehouseNameAr : WarehouseNameEn;
-        public PurchaseStatus Status { get; set; }
+        public DocumentStatus Status { get; set; }
         public string StatusText => Status.GetLocalizedName();
         public DateTime IssueDate { get; set; }
         public DateTime DueDate { get; set; }

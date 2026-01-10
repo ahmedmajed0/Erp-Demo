@@ -722,6 +722,10 @@ class PurchaseReturnsPagination {
             case 2:
                 return 'bg-success';
             case 3:
+                return 'bg-info';
+            case 4:
+                return 'bg-success';
+            case 5:
                 return 'bg-danger';
             default:
                 return 'bg-secondary';

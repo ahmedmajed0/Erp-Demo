@@ -14,7 +14,7 @@ namespace Shared.DTOs.Purchase.SearchDto
     {
         public Guid? SupplierId { get; set; }
         public Guid? WarehouseId { get; set; }
-        public PurchaseStatus? Status { get; set; }
+        public DocumentStatus? Status { get; set; }
         public PaymentStatus? PaymentStatus { get; set; }
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }

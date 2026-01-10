@@ -1,0 +1,346 @@
+@using Common.Enumerations.Payment
+@using Shared.DTOs.CustomerPaymentVoucher
+@model CustomerPaymentVoucherForm
+
+@section Styles {
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/select2/select2.css" />
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/bootstrap-select/bootstrap-select.css" />
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/dropzone/dropzone.css" />
+
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #3b82f6;
+            --muted: #6b7280;
+        }
+
+        .erp-invoice-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .erp-items-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+        }
+
+            .erp-items-header th {
+                font-weight: 600;
+                font-size: 12px;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                padding: 14px 12px;
+                border: none;
+            }
+
+        .erp-section-title {
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .erp-border-soft {
+            border: 1px solid #e5e7eb;
+            border-radius: .5rem;
+        }
+
+        .required-asterisk {
+            color: #ef4444;
+            margin-inline-start: 2px;
+        }
+
+        .table-responsive {
+            border-radius: .5rem;
+            overflow-x: auto;
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+            .table td {
+                vertical-align: middle;
+                padding: 10px;
+                border-color: #e5e7eb;
+            }
+
+        .customer-card {
+            border: 1px solid #dee2e6;
+            border-radius: 0.375rem;
+            overflow: hidden;
+            background: white;
+        }
+
+        .card-header-custom {
+            background-color: #f8f9fa;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #dee2e6;
+            font-weight: 600;
+        }
+
+        .card-body-custom {
+            padding: 1rem;
+        }
+
+        .customer-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .info-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .info-label {
+            font-weight: 500;
+            min-width: 120px;
+            color: #6c757d;
+        }
+
+        .info-value {
+            flex: 1;
+            word-break: break-word;
+        }
+
+        @@media (max-width: 576px) {
+            .info-row {
+                flex-direction: column;
+                gap: 0.25rem;
+            }
+
+            .info-label {
+                min-width: auto;
+            }
+        }
+
+        .erp-muted {
+            color: var(--muted);
+        }
+
+        .invoice-table td,
+        .invoice-table th {
+            white-space: nowrap;
+        }
+
+        .invoice-table .invoice-title {
+            white-space: normal;
+            min-width: 220px;
+        }
+
+        .loading-overlay {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(2px);
+            z-index: 10;
+        }
+    </style>
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header card-header-custom erp-invoice-header d-flex justify-content-between align-items-center mb-9">
+                    <div class="d-flex align-items-center gap-3">
+                        <h5 class="mb-0 text-white">@ErpResources.CreateCustomerVoucher</h5>
+                    </div>
+                </div>
+
+                <div class="card-body card-body-custom">
+                    <form id="customerPaymentVoucherForm" method="post" asp-controller="CustomerPaymentVouchers" asp-action="Save" class="row g-4" enctype="multipart/form-data">
+                        <input type="hidden" asp-for="CustomerPaymentVoucher.Id" />
+
+                        <div class="col-12">
+                            <div class="row g-3">
+                                <div class="col-md-7">
+                                    <div class="row g-3">
+
+                                        <div class="col-md-6 mb-1">
+                                            <div class="form-floating form-floating-outline">
+                                                <input class="form-control" asp-for="CustomerPaymentVoucher.ReferenceCode" type="text" readonly disabled />
+                                                <label>@ErpResources.ReferenceCode <span class="required-asterisk">*</span></label>
+                                            </div>
+                                            <span asp-validation-for="CustomerPaymentVoucher.ReferenceCode" class="text-danger small"></span>
+                                        </div>
+
+                                        <div class="col-6 mb-1">
+                                            <div class="form-floating form-floating-outline">
+                                                <select asp-for="CustomerPaymentVoucher.CustomerId"
+                                                        asp-items="@(new SelectList(Model.Customers, "Id", "Name"))"
+                                                        class="select2 form-select" id="customerSelect">
+                                                    <option value="">@ErpResources.Customer</option>
+                                                </select>
+
+                                                <label class="form-label">@ErpResources.Customer <span class="required-asterisk">*</span></label>
+                                            </div>
+                                            <span asp-validation-for="CustomerPaymentVoucher.CustomerId" class="text-danger small"></span>
+                                        </div>
+                                        <div class="col-6 mb-1">
+                                            <div class="form-floating form-floating-outline">
+                                                <select asp-for="CustomerPaymentVoucher.AccountId"
+                                                        asp-items="@(new SelectList(Model.Accounts, "Id", "Name"))"
+                                                        class="select2 form-select">
+                                                    <option value="">@ErpResources.SelectAccount</option>
+                                                </select>
+
+                                                <label class="form-label">@ErpResources.PaymentAccount <span class="required-asterisk">*</span></label>
+                                            </div>
+                                            <span asp-validation-for="CustomerPaymentVoucher.AccountId" class="text-danger small"></span>
+                                        </div>
+                                        <div class="col-md-6 mb-1">
+                                            <div class="form-floating form-floating-outline">
+                                                <input class="form-control" asp-for="CustomerPaymentVoucher.PaymentDate" type="date" />
+                                                <label>@ErpResources.PaymentDate <span class="required-asterisk">*</span></label>
+                                            </div>
+                                            <span asp-validation-for="CustomerPaymentVoucher.PaymentDate" class="text-danger small"></span>
+                                        </div>
+                                        <div class="col-md-6 mb-1">
+                                            <div class="form-floating form-floating-outline">
+                                                <select class="form-select" asp-for="CustomerPaymentVoucher.Type">
+                                                    <option value="">@ErpResources.SelectType</option>
+                                                    <option value="@((int)PaymentType.Payment)">@ErpResources.Payment</option>
+                                                    <option value="@((int)PaymentType.Receipt)">@ErpResources.Receipt</option>
+                                                </select>
+                                                <label>@ErpResources.Type <span class="required-asterisk">*</span></label>
+                                            </div>
+                                            <span asp-validation-for="CustomerPaymentVoucher.Type" class="text-danger small"></span>
+                                        </div>
+                                        <div class="col-md-6 mb-1">
+                                            <div class="form-floating form-floating-outline">
+                                                <input class="form-control" asp-for="CustomerPaymentVoucher.TotalAmount" type="number" />
+                                                <label>@ErpResources.PaymentAmount <span class="required-asterisk">*</span></label>
+                                            </div>
+                                            <span asp-validation-for="CustomerPaymentVoucher.TotalAmount" class="text-danger small"></span>
+                                        </div>
+
+                                        <div class="col-md-6 mb-1">
+                                            <div class="form-check form-switch mt-3">
+                                                <input class="form-check-input" type="checkbox" asp-for="CustomerPaymentVoucher.PayOldFirst" id="payOldFirstSwitch" />
+                                                <label class="form-check-label" for="payOldFirstSwitch">@ErpResources.PayOldInvoicesFirst</label>
+                                            </div>
+                                            <div class="erp-muted small">@ErpResources.SortInvoicesByOldestFirst</div>
+                                        </div>
+
+                                        <div class="col-12 mb-1">
+                                            <div class="form-floating form-floating-outline">
+                                                <input class="form-control" asp-for="CustomerPaymentVoucher.Description" />
+                                                <label>@FormResources.Description</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-6 col-lg-5">
+                                    <div class="my-1 customer-card">
+                                        <h6 class="card-header card-header-custom mb-3">@ErpResources.CustomerInformation:</h6>
+                                        <div class="customer-info card-body position-relative" id="customerInfoCard">
+                                            <div class="loading-overlay" id="customerLoading">
+                                                <div class="spinner-border text-primary" role="status"></div>
+                                            </div>
+                                            <div class="info-row mb-2">
+                                                <span class="info-label">@ErpResources.Customer:</span>
+                                                <span class="info-value" id="cusNameText"></span>
+                                            </div>
+                                            <div class="info-row mb-2">
+                                                <span class="info-label">@ErpResources.Phone:</span>
+                                                <span class="info-value" id="cusPhoneText"></span>
+                                            </div>
+                                            <div class="info-row mb-2">
+                                                <span class="info-label">@ErpResources.Email:</span>
+                                                <span class="info-value" id="cusEmailText"></span>
+                                            </div>
+                                            <div class="info-row mb-2">
+                                                <span class="info-label">@ErpResources.VATNumber:</span>
+                                                <span class="info-value" id="cusVATText"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="card erp-border-soft">
+                                <div class="card-header card-header-custom d-flex align-items-center justify-content-between">
+                                    <div>
+                                        <div class="erp-section-title">@ErpResources.UnpaidInvoices</div>
+                                        <div class="small erp-muted">@ErpResources.SelectInvoicesToPay</div>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <button type="button" class="btn btn-outline-primary btn-sm" id="selectAllInvoicesBtn" disabled>
+                                            <i class="fas fa-check-double"></i> @FormResources.SelectAll
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm" id="clearInvoicesBtn" disabled>
+                                            <i class="fas fa-eraser"></i> @ActionsResources.Clear
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="card-body position-relative">
+                                    <div class="loading-overlay" id="invoicesLoading">
+                                        <div class="spinner-border text-primary" role="status"></div>
+                                    </div>
+
+                                    <div class="table-responsive">
+                                        <table class="table invoice-table" id="unpaidInvoicesTable">
+                                            <thead class="erp-items-header">
+                                                <tr>
+                                                    <th style="width:44px;" class="text-center">#</th>
+                                                    <th>@ErpResources.ReferenceCode</th>
+                                                    <th>@ErpResources.DueDate</th>
+                                                    <th class="invoice-title">@FormResources.Description</th>
+                                                    <th class="text-end">@ErpResources.RemainingAmountToPay</th>
+                                                    <th class="text-end">@FormResources.Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="unpaidInvoicesBody">
+                                                <tr>
+                                                    <td colspan="6" class="text-center erp-muted py-4" id="invoicesEmptyState">
+                                                        @ErpResources.NoDataFound
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div id="selectedInvoicesInputs"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="d-flex gap-2">
+                                <button type="submit" name="submitAction" class="btn btn-primary px-4">
+                                    <i class="fas fa-check-circle"></i> @FormResources.SaveChanges
+                                </button>
+                                <a href="@Url.Action("Index", "CustomerPaymentVouchers")" class="btn btn-outline-secondary px-4">
+                                    <i class="fas fa-times"></i> @ActionsResources.Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/Dashboard/assets/vendor/libs/select2/select2.js"></script>
+
+    <script>
+        window.customerPaymentVoucherCreateConfig = {
+            noDataText: '@ErpResources.NoDataFound'
+        };
+    </script>
+
+    <script src="~/Pages/CustomerPaymentVouchers/Create.js" asp-append-version="true"></script>
+}

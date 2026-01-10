@@ -14,7 +14,7 @@ namespace Domains.Views.Purchase.PurchaseInvoice
         public Guid Id { get; set; }
         public Guid OrganizationId { get; set; }
         public Guid WarehouseId { get; set; }
-        public PurchaseStatus Status { get; set; }
+        public DocumentStatus Status { get; set; }
         public DateTime IssueDate { get; set; }
         public DateTime DueDate { get; set; }
         public DateTime SupplyDate { get; set; }

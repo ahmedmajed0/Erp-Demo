@@ -233,8 +233,7 @@
                                             {
                                                 <div class="row field-row mb-2" data-index="@i">
                                                     <input asp-for="Contacts[@i].Id" type="hidden" />
-                                                    <input asp-for="Contacts[@i].ReferenceId" type="hidden" />
-                                                    <input asp-for="Contacts[@i].ReferenceType" type="hidden" />
+                                                    <input asp-for="Contacts[@i].SupplierId" type="hidden" />
                                                     <div class="col-md-2">
                                                         <input asp-for="Contacts[@i].ContactPersonName" class="form-control" placeholder="@ErpResources.ContactPersonName" />
                                                     </div>
@@ -266,8 +265,7 @@
                                     <!-- Template for new contact (hidden) -->
                                     <div id="contactTemplate" class="row field-row mb-2" style="display: none;">
                                         <input data-name="Contacts[INDEX].Id" type="hidden" value="00000000-0000-0000-0000-000000000000" />
-                                        <input data-name="Contacts[INDEX].ReferenceId" type="hidden" value="00000000-0000-0000-0000-000000000000" />
-                                        <input data-name="Contacts[INDEX].ReferenceType" type="hidden" value="1" />
+                                                <input data-name="Contacts[INDEX].SupplierId" type="hidden" value="00000000-0000-0000-0000-000000000000" />
                                         <div class="col-md-2">
                                             <input data-name="Contacts[INDEX].ContactPersonName" class="form-control" placeholder="@ErpResources.ContactPersonName" />
                                         </div>
@@ -331,8 +329,7 @@
                                             {
                                                 <div class="row field-row mb-2" data-index="@i">
                                                     <input asp-for="Addreses[@i].Id" type="hidden" />
-                                                    <input asp-for="Addreses[@i].ReferenceId" type="hidden" />
-                                                    <input asp-for="Addreses[@i].ReferenceType" type="hidden" />
+                                                    <input asp-for="Addreses[@i].SupplierId" type="hidden" />
                                                     <div class="col-md-2">
                                                         <input asp-for="Addreses[@i].StreetName" class="form-control" placeholder="@ErpResources.StreetName" />
                                                         <span asp-validation-for="Addreses[@i].StreetName" class="text-danger small"></span>
@@ -368,8 +365,7 @@
                                     <!-- Template for new address (hidden) -->
                                     <div id="addressTemplate" class="row field-row mb-2" style="display: none;">
                                         <input data-name="Addreses[INDEX].Id" type="hidden" value="00000000-0000-0000-0000-000000000000" />
-                                        <input data-name="Addreses[INDEX].ReferenceId" type="hidden" value="00000000-0000-0000-0000-000000000000" />
-                                        <input data-name="Addreses[INDEX].ReferenceType" type="hidden" value="1" />
+                                                <input data-name="Addreses[INDEX].SupplierId" type="hidden" value="00000000-0000-0000-0000-000000000000" />
                                         <div class="col-md-2">
                                             <input data-name="Addreses[INDEX].StreetName" class="form-control" placeholder="@ErpResources.StreetName" />
                                         </div>

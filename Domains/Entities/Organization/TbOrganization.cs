@@ -2,11 +2,16 @@
 using Domains.Entities.Accounting.ChartOfAccount;
 using Domains.Entities.Base;
 using Domains.Entities.Category;
+using Domains.Entities.Customer;
+using Domains.Entities.CustomerPaymentVoucher;
 using Domains.Entities.Inventory;
 using Domains.Entities.Product;
 using Domains.Entities.Purchase.PurchaseInvoice;
 using Domains.Entities.Purchase.PurchaseOrder;
 using Domains.Entities.Purchase.PurchaseReturn;
+using Domains.Entities.Sales.SalesInvoice;
+using Domains.Entities.Sales.SalesQuote;
+using Domains.Entities.Sales.SalesReturn;
 using Domains.Entities.Supplier;
 using Domains.Entities.SupplierPaymentVoucher;
 using Domains.Entities.Tax;
@@ -47,15 +52,20 @@ namespace Domains.Entities.Organization
         public virtual ICollection<TbWarehouseTransfer> WarehouseTransfers { get; set; } = new HashSet<TbWarehouseTransfer>();
         public virtual ICollection<TbCategory> Categories { get; set; } = new HashSet<TbCategory>();
         public virtual ICollection<TbWarehouse> Warehouses { get; set; } = new HashSet<TbWarehouse>();
+        public virtual ICollection<TbCustomer> Customers { get; set; } = new HashSet<TbCustomer>();
         public virtual ICollection<TbSupplier> Suppliers { get; set; } = new HashSet<TbSupplier>();
         public virtual ICollection<TbInventory> Inventories { get; set; } = new HashSet<TbInventory>();
         public virtual ICollection<TbSubscription> Subscriptions { get; set; } = new HashSet<TbSubscription>();
         public virtual ICollection<TbChartOfAccount> ChartOfAccounts { get; set; } = new HashSet<TbChartOfAccount>();
         public virtual ICollection<TbPurchaseReturn> PurchaseReturns { get; set; } = new HashSet<TbPurchaseReturn>();
         public virtual ICollection<TbPurchaseInvoice> PurchaseInvoices { get; set; } = new HashSet<TbPurchaseInvoice>();
+        public virtual ICollection<TbSalesInvoice> SalesInvoices { get; set; } = new List<TbSalesInvoice>();
+        public virtual ICollection<TbSalesQuote> SalesQuotes { get; set; } = new List<TbSalesQuote>();
         public virtual ICollection<TbPurchaseOrder> PurchaseOrders { get; set; } = new HashSet<TbPurchaseOrder>();
         public virtual ICollection<TbOrganizationCurrency> OrganizationCurrencies { get; set; } = new HashSet<TbOrganizationCurrency>();
         public virtual ICollection<TbSupplierPaymentVoucher> SupplierPaymentVouchers { get; set; } = new HashSet<TbSupplierPaymentVoucher>();
+        public virtual ICollection<TbCustomerPaymentVoucher> CustomerPaymentVouchers { get; set; } = new List<TbCustomerPaymentVoucher>();
+        public virtual ICollection<TbSalesReturn> SalesReturns { get; set; } = new HashSet<TbSalesReturn>();
 
     }
 }

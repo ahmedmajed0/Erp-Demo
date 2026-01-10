@@ -125,7 +125,7 @@ namespace BL.Services.Purchase.PurchaseInvoice
             try
             {
                 var entities = await _unitOfWork.TableRepository<TbPurchaseInvoice>().GetAsync(a => a.SupplierId == supplierId &&  a.PaymentStatus != PaymentStatus.FullyPaid
-                && (a.Status != PurchaseStatus.Draft || a.Status != PurchaseStatus.Cancelled));
+                && (a.Status != DocumentStatus.Draft || a.Status != DocumentStatus.Cancelled));
 
                 return _mapper.MapList<TbPurchaseInvoice, PurchaseInvoiceDto>(entities);
             }
@@ -146,10 +146,10 @@ namespace BL.Services.Purchase.PurchaseInvoice
                 if (purchaseInvoice == null)
                     return OperationResult.FailureResult(ErpResources.PurchaseInvoice_NotFound);
 
-                if (purchaseInvoice.Status != PurchaseStatus.Draft)
+                if (purchaseInvoice.Status != DocumentStatus.Draft)
                     return OperationResult.FailureResult(ErpResources.PurchaseInvoice_OnlyDraftCanBeApproved);
 
-                purchaseInvoice.Status = PurchaseStatus.Approved;
+                purchaseInvoice.Status = DocumentStatus.Approved;
                 await _unitOfWork.TableRepository<TbPurchaseInvoice>().UpdateAsync(purchaseInvoice);
 
                 var items = await _unitOfWork.Repository<TbPurchaseInvoiceItem>().GetAsync(a => a.InvoiceId == id);
@@ -199,7 +199,7 @@ namespace BL.Services.Purchase.PurchaseInvoice
                     await _unitOfWork.TableRepository<TbPurchaseInvoiceItem>().AddRangeAsync(itemEntities);
 
                     //if the action is approve increase the invetory quantitis
-                    if (dto.Status == PurchaseStatus.Approved)
+                    if (dto.Status == DocumentStatus.Approved)
                     {
                         var inventoryResult = await _inventoryService.AddPurchasedItemsToInventoryAsync(dto.WarehouseId, dto.Items);
                         if (!inventoryResult.Success)
@@ -252,7 +252,7 @@ namespace BL.Services.Purchase.PurchaseInvoice
                 if (oldPurchaseInvoice == null)
                     return OperationResult.FailureResult(ErpResources.PurchaseInvoice_NotFound);
 
-                if (oldPurchaseInvoice.Status == PurchaseStatus.Approved)
+                if (oldPurchaseInvoice.Status == DocumentStatus.Approved)
                     return OperationResult.FailureResult(ErpResources.PurchaseInvoice_CannotEditApprovedPI);
 
                 await _unitOfWork.BeginTransactionAsync();
@@ -268,7 +268,7 @@ namespace BL.Services.Purchase.PurchaseInvoice
                 await SyncItems(poResult.Id, dto.Items);
 
                 // Update inventory if approved
-                if (dto.Status == PurchaseStatus.Approved)
+                if (dto.Status == DocumentStatus.Approved)
                 {
                     var inventoryResult = await _inventoryService.AddPurchasedItemsToInventoryAsync(dto.WarehouseId, dto.Items);
                     if (!inventoryResult.Success)
@@ -506,12 +506,12 @@ namespace BL.Services.Purchase.PurchaseInvoice
             }
         }
 
-        private PurchaseStatus DetermineStatus(SaveActionType submitAction)
+        private DocumentStatus DetermineStatus(SaveActionType submitAction)
         {
             return submitAction switch
             {
-                SaveActionType.Draft => PurchaseStatus.Draft,
-                SaveActionType.Approve => PurchaseStatus.Approved,
+                SaveActionType.Draft => DocumentStatus.Draft,
+                SaveActionType.Approve => DocumentStatus.Approved,
                 _ => throw new ArgumentException("Invalid submit action.", nameof(submitAction))
             };
         }

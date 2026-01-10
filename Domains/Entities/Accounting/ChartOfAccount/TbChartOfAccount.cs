@@ -1,6 +1,7 @@
 ﻿using Common.Enumerations.Accounting;
 using Domains.Contracts;
 using Domains.Entities.Base;
+using Domains.Entities.CustomerPaymentVoucher;
 using Domains.Entities.Inventory.InventoryCount;
 using Domains.Entities.Organization;
 using Domains.Entities.SupplierPaymentVoucher;
@@ -32,6 +33,7 @@ namespace Domains.Entities.Accounting.ChartOfAccount
         public virtual ICollection<TbInventoryCount> InventoryGainCounts { get; set; } = new HashSet<TbInventoryCount>();
         public virtual ICollection<TbInventoryCount> InventoryLossCounts { get; set; } = new HashSet<TbInventoryCount>();
         public virtual ICollection<TbSupplierPaymentVoucher> SupplierPaymentVouchers { get; set; } = new HashSet<TbSupplierPaymentVoucher>();
+        public virtual ICollection<TbCustomerPaymentVoucher> CustomerPaymentVouchers { get; set; } = new List<TbCustomerPaymentVoucher>();
 
     }
 }

@@ -584,7 +584,7 @@ class PurchaseInvoicesPagination {
                     statusClass = 'badge bg-label-success d-none rounded-pill';
                     break;
                 case 4:
-                    statusClass = 'badge bg-label-danger rounded-pill';
+                    statusClass = 'badge bg-label-success rounded-pill';
                     break;
                 default:
                     statusClass = 'badge bg-label-secondary rounded-pill';

@@ -565,6 +565,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to البيانات الاساسية.
+        /// </summary>
+        public static string BasicData {
+            get {
+                return ResourceManager.GetString("BasicData", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to رقم المبنى.
         /// </summary>
         public static string BuildingNumber {
@@ -736,6 +745,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to إنشاء سند عميل.
+        /// </summary>
+        public static string CreateCustomerVoucher {
+            get {
+                return ResourceManager.GetString("CreateCustomerVoucher", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to أنشئ بواسطة.
         /// </summary>
         public static string CreatedBy {
@@ -867,6 +885,51 @@ namespace Resources {
         public static string CurrentStockInWarehouse {
             get {
                 return ResourceManager.GetString("CurrentStockInWarehouse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to عميل.
+        /// </summary>
+        public static string Customer {
+            get {
+                return ResourceManager.GetString("Customer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to بيانات العميل.
+        /// </summary>
+        public static string CustomerInformation {
+            get {
+                return ResourceManager.GetString("CustomerInformation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to اسم العميل.
+        /// </summary>
+        public static string CustomerName {
+            get {
+                return ResourceManager.GetString("CustomerName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to العملاء.
+        /// </summary>
+        public static string Customers {
+            get {
+                return ResourceManager.GetString("Customers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to سندات العملاء.
+        /// </summary>
+        public static string CustomersVouchers {
+            get {
+                return ResourceManager.GetString("CustomersVouchers", resourceCulture);
             }
         }
         
@@ -1483,6 +1546,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to تمت الفوترة.
+        /// </summary>
+        public static string Invoiced {
+            get {
+                return ResourceManager.GetString("Invoiced", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to افتراضي.
         /// </summary>
         public static string IsDefault {
@@ -1969,6 +2041,24 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to تم السداد باستخدام مرتجع مبيعات.
+        /// </summary>
+        public static string PaidViaReceiptReturn {
+            get {
+                return ResourceManager.GetString("PaidViaReceiptReturn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to تم السداد بواسطة سند قبض.
+        /// </summary>
+        public static string PaidViaReceiptVoucher {
+            get {
+                return ResourceManager.GetString("PaidViaReceiptVoucher", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to مدفوعة جزئيًا.
         /// </summary>
         public static string PartiallyPaid {
@@ -2437,6 +2527,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to المشتريات.
+        /// </summary>
+        public static string Purchases {
+            get {
+                return ResourceManager.GetString("Purchases", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to الكمية.
         /// </summary>
         public static string Quantity {
@@ -2653,11 +2752,227 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to المبيعات.
+        /// </summary>
+        public static string Sales {
+            get {
+                return ResourceManager.GetString("Sales", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to فاتورة مبيعات.
+        /// </summary>
+        public static string SalesInvoice {
+            get {
+                return ResourceManager.GetString("SalesInvoice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to تم اعتماد فاتورة البيع.
+        /// </summary>
+        public static string SalesInvoice_Approved {
+            get {
+                return ResourceManager.GetString("SalesInvoice_Approved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to فشل اعتماد فاتورة البيع. يرجى المحاولة مرة أخرى.
+        /// </summary>
+        public static string SalesInvoice_ApprovedFailed {
+            get {
+                return ResourceManager.GetString("SalesInvoice_ApprovedFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to تم اعتماد فاتورة البيع بنجاح.
+        /// </summary>
+        public static string SalesInvoice_ApprovedSuccess {
+            get {
+                return ResourceManager.GetString("SalesInvoice_ApprovedSuccess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to لا يمكن اعتماد فاتورة البيع بدون إضافة أصناف.
+        /// </summary>
+        public static string SalesInvoice_CannotApproveWithoutItems {
+            get {
+                return ResourceManager.GetString("SalesInvoice_CannotApproveWithoutItems", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to لا يمكن تعديل فاتورة بيع معتمدة.
+        /// </summary>
+        public static string SalesInvoice_CannotEditApprovedSI {
+            get {
+                return ResourceManager.GetString("SalesInvoice_CannotEditApprovedSI", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to فاتورة البيع غير موجودة.
+        /// </summary>
+        public static string SalesInvoice_NotFound {
+            get {
+                return ResourceManager.GetString("SalesInvoice_NotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to لا يمكن اعتماد فاتورة البيع إلا إذا كانت في حالة مسودة.
+        /// </summary>
+        public static string SalesInvoice_OnlyDraftCanBeApproved {
+            get {
+                return ResourceManager.GetString("SalesInvoice_OnlyDraftCanBeApproved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to تم حفظ فاتورة البيع كمسودة.
+        /// </summary>
+        public static string SalesInvoice_SavedAsDraft {
+            get {
+                return ResourceManager.GetString("SalesInvoice_SavedAsDraft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to فواتير المبيعات.
+        /// </summary>
+        public static string SalesInvoices {
+            get {
+                return ResourceManager.GetString("SalesInvoices", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to سعر البيع.
         /// </summary>
         public static string SalesPrice {
             get {
                 return ResourceManager.GetString("SalesPrice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to عرض سعر.
+        /// </summary>
+        public static string SalesQuote {
+            get {
+                return ResourceManager.GetString("SalesQuote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to تم اعتماد عرض السعر.
+        /// </summary>
+        public static string SalesQuote_Approved {
+            get {
+                return ResourceManager.GetString("SalesQuote_Approved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to فشل اعتماد عرض السعر.
+        /// </summary>
+        public static string SalesQuote_ApprovedFailed {
+            get {
+                return ResourceManager.GetString("SalesQuote_ApprovedFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to تم اعتماد عرض السعر بنجاح.
+        /// </summary>
+        public static string SalesQuote_ApprovedSuccess {
+            get {
+                return ResourceManager.GetString("SalesQuote_ApprovedSuccess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to لا يمكن اعتماد عرض سعر تم تحويله الي فاتورة.
+        /// </summary>
+        public static string SalesQuote_CannotApproveConverted {
+            get {
+                return ResourceManager.GetString("SalesQuote_CannotApproveConverted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to لا يمكن تعديل عرض السعر بعد اعتماده.
+        /// </summary>
+        public static string SalesQuote_CannotEditApprovedSQ {
+            get {
+                return ResourceManager.GetString("SalesQuote_CannotEditApprovedSQ", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to فشل تحويل عرض السعر إلى فاتورة. يرجى المحاولة مرة أخرى.
+        /// </summary>
+        public static string SalesQuote_ConvertToInvoiceFailed {
+            get {
+                return ResourceManager.GetString("SalesQuote_ConvertToInvoiceFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to تم تحويل عرض السعر إلى فاتورة بنجاح.
+        /// </summary>
+        public static string SalesQuote_ConvertToInvoiceSuccess {
+            get {
+                return ResourceManager.GetString("SalesQuote_ConvertToInvoiceSuccess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to عرض السعر غير موجود.
+        /// </summary>
+        public static string SalesQuote_NotFound {
+            get {
+                return ResourceManager.GetString("SalesQuote_NotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to يمكن اعتماد عروض الأسعار المسودة فقط.
+        /// </summary>
+        public static string SalesQuote_OnlyDraftCanBeApproved {
+            get {
+                return ResourceManager.GetString("SalesQuote_OnlyDraftCanBeApproved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to تم حفظ عرض السعر كمسودة.
+        /// </summary>
+        public static string SalesQuote_SavedAsDraft {
+            get {
+                return ResourceManager.GetString("SalesQuote_SavedAsDraft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to عروض الأسعار.
+        /// </summary>
+        public static string SalesQuotes {
+            get {
+                return ResourceManager.GetString("SalesQuotes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to مرتجع المبيعات.
+        /// </summary>
+        public static string SalesReturns {
+            get {
+                return ResourceManager.GetString("SalesReturns", resourceCulture);
             }
         }
         
@@ -2703,6 +3018,15 @@ namespace Resources {
         public static string SelectCategory {
             get {
                 return ResourceManager.GetString("SelectCategory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to اختر عميل.
+        /// </summary>
+        public static string SelectCustomer {
+            get {
+                return ResourceManager.GetString("SelectCustomer", resourceCulture);
             }
         }
         
@@ -2784,6 +3108,15 @@ namespace Resources {
         public static string SendAndReceive {
             get {
                 return ResourceManager.GetString("SendAndReceive", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to إرسال الفاتورة.
+        /// </summary>
+        public static string SendInvoice {
+            get {
+                return ResourceManager.GetString("SendInvoice", resourceCulture);
             }
         }
         

@@ -30,7 +30,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseReturn
         /// </summary>
         [HttpPost("use-return-to-pay")]
         [Authorize]
-        public async Task<IActionResult> UseReturnToPayAsync([FromBody] UseReturnToPayDto dto)
+        public async Task<IActionResult> UseReturnToPayAsync([FromBody] ApplyPurchaseReturnAsCreditDto dto)
         {
             try
             {
@@ -41,7 +41,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseReturn
                         Message = NotifiAndAlertsResources.InvalidInputAlert
                     });
 
-                var result = await _purchaseReturnUsageService.UseReturnToPayInvoiceAsync(dto);
+                var result = await _purchaseReturnUsageService.ApplyPurchaseReturnAsCreditAsync(dto);
                 if (!result.Success)
                     return BadRequest(new ResponseModel<string>
                     {

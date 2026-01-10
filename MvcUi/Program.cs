@@ -8,6 +8,8 @@ using BL.Contracts.Services.Accounting.ChartOfAccount;
 using BL.Contracts.Services.Attachment;
 using BL.Contracts.Services.Category;
 using BL.Contracts.Services.Client;
+using BL.Contracts.Services.Customer;
+using BL.Contracts.Services.CustomerPaymentVoucher;
 using BL.Contracts.Services.Inventory;
 using BL.Contracts.Services.Inventory.InventoryCount;
 using BL.Contracts.Services.Organization;
@@ -17,6 +19,9 @@ using BL.Contracts.Services.Product;
 using BL.Contracts.Services.Purchase.PurchaseInvoice;
 using BL.Contracts.Services.Purchase.PurchaseOrder;
 using BL.Contracts.Services.Purchase.PurchaseReturn;
+using BL.Contracts.Services.Sales.SalesInvoice;
+using BL.Contracts.Services.Sales.SalesQuote;
+using BL.Contracts.Services.Sales.SalesReturn;
 using BL.Contracts.Services.Settings;
 using BL.Contracts.Services.Subscription;
 using BL.Contracts.Services.Supplier;
@@ -34,6 +39,8 @@ using BL.Services.Accounting.ChartOfAccount;
 using BL.Services.Attachment;
 using BL.Services.Category;
 using BL.Services.Client;
+using BL.Services.Customer;
+using BL.Services.CustomerPaymentVoucher;
 using BL.Services.GeneralService;
 using BL.Services.GeneralService.CMS;
 using BL.Services.GeneralService.Notification;
@@ -46,6 +53,9 @@ using BL.Services.Product;
 using BL.Services.Purchase.PurchaseInvoice;
 using BL.Services.Purchase.PurchaseOrder;
 using BL.Services.Purchase.PurchaseReturn;
+using BL.Services.Sales.SalesInvoice;
+using BL.Services.Sales.SalesQuote;
+using BL.Services.Sales.SalesReturn;
 using BL.Services.Settings;
 using BL.Services.Subscription;
 using BL.Services.Supplier;
@@ -175,15 +185,13 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<ISupplierService, SupplierService>();
 builder.Services.AddScoped<ISpGetSupplierWithBalanceService, SpGetSupplierWithBalanceService>();
 
-//PurchaseInvoice
-builder.Services.AddScoped<IPurchaseInvoiceService, PurchaseInvoiceService>();
-builder.Services.AddScoped<IVwPurchaseInvoiceService, VwPurchaseInvoiceService>();
-builder.Services.AddScoped<IPurchaseInvoiceItemService, PurchaseInvoiceItemService>();
-builder.Services.AddScoped<IVwPurchaseInvoiceDetailService, VwPurchaseInvoiceDetailService>();
 
-//Custom for Purchase Invoice
-builder.Services.AddScoped<IPurchaseInvoiceFinancialService, PurchaseInvoiceFinancialService>();
-builder.Services.AddScoped<IPurchaseInvoiceQueryService, PurchaseInvoiceQueryService>();
+//Customer
+builder.Services.AddScoped<ICustomerService, CustomerService>();
+builder.Services.AddScoped<ISpGetCustomersWithBalanceService, SpGetCustomersWithBalanceService>();
+
+
+
 
 
 
@@ -193,7 +201,13 @@ builder.Services.AddScoped<ISupplierPaymentVoucherService, SupplierPaymentVouche
 builder.Services.AddScoped<IVwSupplierPaymentDetailService, VwSupplierPaymentDetailService>();
 builder.Services.AddScoped<IVwSupplierPaymentService, VwSupplierPaymentService>();
 
-
+//PurchaseInvoice
+builder.Services.AddScoped<IPurchaseInvoiceService, PurchaseInvoiceService>();
+builder.Services.AddScoped<IVwPurchaseInvoiceService, VwPurchaseInvoiceService>();
+builder.Services.AddScoped<IPurchaseInvoiceItemService, PurchaseInvoiceItemService>();
+builder.Services.AddScoped<IVwPurchaseInvoiceDetailService, VwPurchaseInvoiceDetailService>();
+builder.Services.AddScoped<IPurchaseInvoiceFinancialService, PurchaseInvoiceFinancialService>();
+builder.Services.AddScoped<IPurchaseInvoiceQueryService, PurchaseInvoiceQueryService>();
 
 //Purchase Order
 builder.Services.AddScoped<IPurchaseOrderService, PurchaseOrderService>();
@@ -209,6 +223,35 @@ builder.Services.AddScoped<IPurchaseReturnUsageService, PurchaseReturnUsageServi
 builder.Services.AddScoped<IVwPurchaseReturnDetailService, VwPurchaseReturnDetailService>();
 builder.Services.AddScoped<IPurchaseReturnItemService, PurchaseReturnItemService>();
 builder.Services.AddScoped<IPurchaseReturnQueryService, PurchaseReturnQueryService>();
+
+//Sqles Quotes
+builder.Services.AddScoped<ISalesQuoteService, SalesQuoteService>();
+builder.Services.AddScoped<IVwSalesQuoteDetailService, VwSalesQuoteDetailService>();
+builder.Services.AddScoped<ISalesQuoteQueryService, SalesQuoteQueryService>();
+builder.Services.AddScoped<ISalesQuoteItemService, SalesQuoteItemService>();
+
+
+//Sales Invoice
+builder.Services.AddScoped<ISalesInvoiceService, SalesInvoiceService>();
+builder.Services.AddScoped<ISalesInvoiceItemService, SalesInvoiceItemService>();
+builder.Services.AddScoped<IVwSalesInvoiceDetailService, VwSalesInvoiceDetailService>();
+builder.Services.AddScoped<ISalesInvoiceQueryService, SalesInvoiceQueryService>();
+builder.Services.AddScoped<ISalesInvoiceFinancialService, SalesInvoiceFinancialService>();
+
+// Sales Return
+builder.Services.AddScoped<ISalesReturnService, SalesReturnService>();
+builder.Services.AddScoped<ISalesReturnItemService, SalesReturnItemService>();
+builder.Services.AddScoped<ISalesReturnUsageService, SalesReturnUsageService>();
+builder.Services.AddScoped<IVwSalesReturnDetailService, VwSalesReturnDetailService>();
+builder.Services.AddScoped<ISalesReturnQueryService, SalesReturnQueryService>();
+builder.Services.AddScoped<IVwSalesReturnService, VwSalesReturnService>();
+
+
+
+//Customer Payment Voucher
+builder.Services.AddScoped<IVwCustomerPaymentDetailService, VwCustomerPaymentDetailService>();
+builder.Services.AddScoped<ICustomerPaymentVoucherService, CustomerPaymentVoucherService>();
+builder.Services.AddScoped<IVwCustomerPaymentService, VwCustomerPaymentService>();
 
 
 //Payment Term

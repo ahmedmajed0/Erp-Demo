@@ -282,8 +282,8 @@
                                         <tr>
                                             <td>@usage.UsedDate.ToString("yyyy-MM-dd")</td>
                                             <td>
-                                                <span class="badge bg-@(usage.UsageType == PurchaseReturnUsageType.ApplyToInvoice ? "success" : "info")">
-                                                    @(usage.UsageType == PurchaseReturnUsageType.ApplyToInvoice ? ErpResources.AppliedAsCredit : ErpResources.RefundFromSupplier)
+                                                <span class="badge bg-@(usage.UsageType == InvoiceReturnUsageType.ApplyToInvoice ? "success" : "info")">
+                                                    @(usage.UsageType == InvoiceReturnUsageType.ApplyToInvoice ? ErpResources.AppliedAsCredit : ErpResources.RefundFromSupplier)
                                                 </span>
                                             </td>
                                             <td>@usage.UsedAmount</td>
@@ -308,7 +308,7 @@
                     </button>
                     <div class="d-flex mb-4">
                         <button type="button" id="purchaseReturnPrintBtn" class="btn btn-outline-secondary d-grid w-100  waves-effect">@ActionsResources.Print</button>
-                        @if (Model.PurchaseReturn.Status == PurchaseReturnStatus.Draft)
+                        @if (Model.PurchaseReturn.Status == InvoiceReturnStatus.Draft)
                         {
                             <a asp-controller="PurchaseReturns" asp-action="Edit" asp-route-id="@Model.PurchaseReturn.Id" class="btn btn-outline-secondary d-grid w-100 waves-effect"> @ActionsResources.Edit </a>
                         }
