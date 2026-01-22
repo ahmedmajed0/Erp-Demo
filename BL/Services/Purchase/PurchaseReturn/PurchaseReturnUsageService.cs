@@ -142,7 +142,7 @@ namespace BL.Services.Purchase.PurchaseReturn
                     TotalAmount = dto.TotalAmount,
                     PaymentDate = dto.PaymentDate,
                     Description = dto.Description ?? $"{ErpResources.CashRefundFromPurchaseReturn} {purchaseReturn.ReferenceCode}",
-                    Type = PaymentType.Receipt,
+                    Type = PaymentType.Refund,
                     PayOldFirst = false,
                     PurchaseInvoiceIds = new List<Guid>
                 {

@@ -18,7 +18,7 @@ namespace DAL.UnitOfWork
         private IDbContextTransaction _transaction;
         private readonly IRequestContextService _requestContext;
         private readonly ILogger _logger;
-        public int transactionsCount = 0;
+        private int _transactionsCount = 0;
 
         public UnitOfWork(ApplicationDbContext context, IRequestContextService requestContext, ILogger logger)
         {
@@ -54,29 +54,35 @@ namespace DAL.UnitOfWork
         {
             //_transaction = await _context.Database.BeginTransactionAsync();
             //return _transaction;
-            if (transactionsCount == 0)
+            if (_transactionsCount == 0)
             {
                 _transaction = await _context.Database.BeginTransactionAsync();
             }
 
-            ++transactionsCount;
+            ++_transactionsCount;
             return _transaction;
         }
 
         public async Task<int> CommitAsync()
         {
-            //var result = await _context.SaveChangesAsync();
-            // _transaction?.Commit();
-            int result = 0;
-
-            if (transactionsCount <= 1)
+            if (_transactionsCount == 0)
             {
-                result = await _context.SaveChangesAsync();
-                _transaction?.Commit();
+                throw new InvalidOperationException("CommitAsync called without an active transaction");
             }
 
-            --transactionsCount;
-            return result;
+            _transactionsCount--;
+
+            // Only commit when we've unwound all nested transactions
+            if (_transactionsCount == 0)
+            {
+                var result = await _context.SaveChangesAsync();
+                await _transaction.CommitAsync();
+                _transaction?.Dispose();
+                _transaction = null;
+                return result;
+            }
+
+            return 0;
         }
 
         public void Rollback()
@@ -84,6 +90,9 @@ namespace DAL.UnitOfWork
             _transaction?.Rollback();
             _transaction?.Dispose();
             _transaction = null!;
+
+            // CRITICAL FIX: Reset counter on rollback
+            _transactionsCount = 0;
         }
 
         public async Task DisposeAsync()
@@ -93,6 +102,7 @@ namespace DAL.UnitOfWork
                 _transaction?.Dispose();
                 await _context.DisposeAsync();
                 _repositories.Clear();
+                _transactionsCount = 0;
                 _disposed = true;
             }
         }
@@ -101,9 +111,18 @@ namespace DAL.UnitOfWork
         {
             if (!_disposed)
             {
+                // Ensure transaction is cleaned up
+                if (_transaction != null)
+                {
+                    _logger.Warning("Transaction was not properly committed or rolled back before disposal");
+                    _transaction.Rollback();
+                    _transaction = null;
+                }
+
                 _transaction?.Dispose();
                 _context.Dispose();
                 _repositories.Clear();
+                _transactionsCount = 0;
                 _disposed = true;
             }
             GC.SuppressFinalize(this);

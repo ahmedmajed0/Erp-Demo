@@ -20,7 +20,7 @@ namespace Domains.Views.Inventory
         public string WarehouseNameAr { get; set; } = null!;
         public string WarehouseNameEn { get; set; } = null!;
         public Guid InventoryTransactionId { get; set; }
-        public TransactionType Type { get; set; } 
+        public InventoryTransactionType Type { get; set; } 
         public decimal Quantity { get; set; }
         public decimal? PurchasePrice { get; set; }
         public decimal CostPerUnit { get; set; }

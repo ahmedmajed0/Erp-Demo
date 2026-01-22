@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Common.Enumerations.Inventory
 {
-    public enum TransactionType
+    public enum InventoryTransactionType
     {
         Purchase = 1,    
         Sales = 2,        

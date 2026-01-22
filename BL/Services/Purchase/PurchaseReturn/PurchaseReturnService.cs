@@ -1,10 +1,12 @@
 ﻿using BL.Contracts.GeneralService.CMS;
 using BL.Contracts.GeneralService.DateTimeSettings;
 using BL.Contracts.IMapper;
+using BL.Contracts.Services.Accounting.JournalEntry;
 using BL.Contracts.Services.Attachment;
 using BL.Contracts.Services.Inventory;
 using BL.Contracts.Services.Purchase.PurchaseInvoice;
 using BL.Contracts.Services.Purchase.PurchaseReturn;
+using BL.Contracts.Services.Supplier;
 using BL.Services.Base;
 using Common.Enumerations.Attachment;
 using Common.Enumerations.CommonEntities;
@@ -46,7 +48,9 @@ namespace BL.Services.Purchase.PurchaseReturn
         private readonly IInventoryService _inventoryService;
         private readonly IAttachmentService _attachmentService;
         private readonly IFileUploadService _fileUploadService;
+        private readonly IPurchaseJournalService _purchaseJournalService;
         private readonly IVwPurchaseInvoiceService _vwPurchaseInvoiceService;
+        private readonly ISupplierTransactionService _supplierTransactionService;
 
         public PurchaseReturnService(
             ILogger logger,
@@ -56,7 +60,9 @@ namespace BL.Services.Purchase.PurchaseReturn
             IInventoryService inventoryService,
             IAttachmentService attachmentService,
             IFileUploadService fileUploadService,
-            IVwPurchaseInvoiceService vwPurchaseInvoiceService)
+            IVwPurchaseInvoiceService vwPurchaseInvoiceService,
+            IPurchaseJournalService purchaseJournalService,
+            ISupplierTransactionService supplierTransactionService)
             : base(unitOfWork.TableRepository<TbPurchaseReturn>(), mapper)
         {
             _logger = logger;
@@ -67,6 +73,8 @@ namespace BL.Services.Purchase.PurchaseReturn
             _attachmentService = attachmentService;
             _fileUploadService = fileUploadService;
             _vwPurchaseInvoiceService = vwPurchaseInvoiceService;
+            _purchaseJournalService = purchaseJournalService;
+            _supplierTransactionService = supplierTransactionService;
         }
 
         public async Task<OperationResult> PurchaseReturnHandlerAsync(PurchaseReturnDto dto, List<IFormFile> attachments, SaveActionType submitAction)
@@ -103,11 +111,9 @@ namespace BL.Services.Purchase.PurchaseReturn
                     return OperationResult.FailureResult(ErpResources.PurchaseReturnInvoice_CannotApproveWithoutItems);
                 }
 
-                // Determine and set status
-                dto.Status = DetermineStatus(submitAction);
-
-
                 OperationResult result = new OperationResult();
+
+                await _unitOfWork.BeginTransactionAsync();
 
                 if (dto.Id == Guid.Empty)
                     result = await CreateAsync(dto);
@@ -115,8 +121,26 @@ namespace BL.Services.Purchase.PurchaseReturn
                 else
                     result = await UpdateAsync(dto);
 
+
                 if (!result.Success)
+                {
+                    _unitOfWork.Rollback();
                     return result;
+                }
+
+                if (submitAction == SaveActionType.Approve)
+                {
+                    var approveResult =  await ApproveAsync(result.Id);
+
+                    if (!approveResult.Success)
+                    {
+                        _unitOfWork.Rollback();
+                        return approveResult;
+                    }
+                }
+
+                await _unitOfWork.CommitAsync();
+
 
                 // Return proper message
                 string successMessage = submitAction == SaveActionType.Draft
@@ -127,7 +151,8 @@ namespace BL.Services.Purchase.PurchaseReturn
             }
             catch (Exception ex)
             {
-                // i am loohing in inner functions to handle transaction rollback
+                _unitOfWork.Rollback();  // ✅ ADD THIS
+                _logger.Error(ex, "Error in PurchaseReturnHandlerAsync");
                 return OperationResult.FailureResult(NotifiAndAlertsResources.General_UnexpectedError);
             }
         }
@@ -136,9 +161,7 @@ namespace BL.Services.Purchase.PurchaseReturn
         {
             try
             {
-                await _unitOfWork.BeginTransactionAsync();
-
-                var purchaseReturn = await _unitOfWork.Repository<TbPurchaseReturn>().FindAsyncNoTracking(x => x.Id == id);
+                var purchaseReturn = await _unitOfWork.TableRepository<TbPurchaseReturn>().FindAsync(x => x.Id == id);
 
                 if (purchaseReturn == null)
                     return OperationResult.FailureResult(ErpResources.PurchaseInvoice_NotFound);
@@ -149,23 +172,26 @@ namespace BL.Services.Purchase.PurchaseReturn
                 purchaseReturn.Status = InvoiceReturnStatus.Approved;
                 await _unitOfWork.TableRepository<TbPurchaseReturn>().UpdateAsync(purchaseReturn);
 
-                var items = await _unitOfWork.Repository<TbPurchaseReturnItem>().GetAsync(a => a.Id == id);
+                var items = await _unitOfWork.TableRepository<TbPurchaseReturnItem>().GetAsync(a => a.Id == id);
                 var itemsDtos = _mapper.MapList<TbPurchaseReturnItem, PurchaseReturnItemDto>(items).ToList();
 
                 var inventoryResult = await _inventoryService.DeductReturnedItemsToInventoryAsync(purchaseReturn.WarehouseId, itemsDtos);
                 if (!inventoryResult.Success)
-                {
-                    _unitOfWork.Rollback();
-                    return inventoryResult;
-                }
+                    return OperationResult.FailureResult(inventoryResult.Message);
 
-                await _unitOfWork.CommitAsync();
+                var journalResult = await _purchaseJournalService.CreatePurchaseReturnEntryAsync(id);
+
+                if (!journalResult.Success)
+                    return OperationResult.FailureResult(journalResult.Message);
+
+                var transactionResult = await _supplierTransactionService.RecordPurchaseReturnTransactionAsync(id);
+                if (!transactionResult.Success)
+                    return OperationResult.FailureResult(transactionResult.Message);
 
                 return OperationResult.SuccessResult(ErpResources.PurchaseInvoice_ApprovedSuccess);
             }
             catch (Exception ex)
             {
-                _unitOfWork.Rollback();
                 _logger.Error(ex, "Error in ApproveAsync for Purchase Invoice");
                 return OperationResult.FailureResult(ErpResources.PurchaseInvoice_ApprovedFailed);
             }
@@ -175,47 +201,28 @@ namespace BL.Services.Purchase.PurchaseReturn
         {
             try
             {
-                await _unitOfWork.BeginTransactionAsync();
+                //  Calculate totals using reusable method
+                await CalculateItemTotals(dto);
 
                 var purchaseReturnEntity = _mapper.MapModel<PurchaseReturnDto, TbPurchaseReturn>(dto);
                 purchaseReturnEntity.ReferenceCode = await GenerateNextReferenceCodeAsync();
-
-
-                //  Calculate totals using reusable method
-                await CalculateItemTotals(dto);
+                purchaseReturnEntity.Status = InvoiceReturnStatus.Draft;
 
                 var result = await _unitOfWork.TableRepository<TbPurchaseReturn>().CreateAsync(purchaseReturnEntity);
 
                 if (dto.Items != null && dto.Items.Any())
                 {
                     foreach (var item in dto.Items)
-                    {
                         item.PurchaseReturnId = result.Id;
-                    }
 
                     var itemEntities = _mapper.MapList<PurchaseReturnItemDto, TbPurchaseReturnItem>(dto.Items);
                     await _unitOfWork.TableRepository<TbPurchaseReturnItem>().AddRangeAsync(itemEntities);
-
-                    //if the action is approve increase the invetory quantitis
-                    if (dto.Status == InvoiceReturnStatus.Approved)
-                    {
-                        var inventoryResult = await _inventoryService.DeductReturnedItemsToInventoryAsync(dto.WarehouseId, dto.Items);
-                        if (!inventoryResult.Success)
-                        {
-                            _unitOfWork.Rollback();
-                            return inventoryResult;
-                        }
-                    }
-
                 }
 
-                await _unitOfWork.CommitAsync();
-
-                return OperationResult.SuccessResult();
+                return OperationResult.SuccessResult(result.Id);
             }
             catch (Exception ex)
             {
-                _unitOfWork.Rollback();
                 _logger.Error("Error while creating Purchase Invoice", ex);
                 throw;
             }
@@ -235,40 +242,23 @@ namespace BL.Services.Purchase.PurchaseReturn
                 if (oldPurchaseReturn.Status == InvoiceReturnStatus.Approved)
                     return OperationResult.FailureResult(ErpResources.PurchaseReturnInvoice_CannotEditApprovedPRI);
 
-                await _unitOfWork.BeginTransactionAsync();
-
-
-                var purchaseReturnEntity = _mapper.MapModel<PurchaseReturnDto, TbPurchaseReturn>(dto);
-
                 //  Calculate totals using reusable method
                 await CalculateItemTotals(dto);
 
-                var poResult = await _unitOfWork.TableRepository<TbPurchaseReturn>().UpdateAsync(purchaseReturnEntity);
+                var purchaseReturnEntity = _mapper.MapModel<PurchaseReturnDto, TbPurchaseReturn>(dto);
 
-                await SyncItems(poResult.Id, dto.Items);
 
-                // Update inventory if approved
-                if (dto.Status == InvoiceReturnStatus.Approved)
-                {
-                    var inventoryResult = await _inventoryService.DeductReturnedItemsToInventoryAsync(dto.WarehouseId, dto.Items);
-                    if (!inventoryResult.Success)
-                    {
-                        _unitOfWork.Rollback();
-                        return inventoryResult;
-                    }
-                }
+                var result = await _unitOfWork.TableRepository<TbPurchaseReturn>().UpdateAsync(purchaseReturnEntity);
 
-                await _unitOfWork.CommitAsync();
+                await SyncItems(result.Id, dto.Items);
 
-                return OperationResult.SuccessResult();
+                return OperationResult.SuccessResult(result.Id);
             }
             catch (Exception ex)
             {
-                _unitOfWork.Rollback();
                 _logger.Error("Error while updating Purchase Order", ex);
                 throw;
             }
-
         }
 
         public async Task<PurchaseReturnDto> FindWithDetailsAsync(Guid id)
@@ -354,6 +344,7 @@ namespace BL.Services.Purchase.PurchaseReturn
 
                 item.ProductName = originalItem.ProductName;
                 item.ProductCode = originalItem.ProductCode ?? "-";
+                item.ProductType = originalItem.ProductType;
                 item.UnitOfMeasure = originalItem.UnitOfMeasure;  
                 item.TaxRate = originalItem.TaxRate;      
                 item.TaxType = originalItem.TaxType;      
@@ -437,16 +428,6 @@ namespace BL.Services.Purchase.PurchaseReturn
                 _logger.Error("Error while syncing Purchase Invoice items", ex);
                 throw;
             }
-        }
-
-        private InvoiceReturnStatus DetermineStatus(SaveActionType submitAction)
-        {
-            return submitAction switch
-            {
-                SaveActionType.Draft => InvoiceReturnStatus.Draft,
-                SaveActionType.Approve => InvoiceReturnStatus.Approved,
-                _ => throw new ArgumentException("Invalid submit action.", nameof(submitAction))
-            };
         }
 
         public async Task<string> GenerateNextReferenceCodeAsync()

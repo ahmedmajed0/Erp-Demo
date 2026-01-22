@@ -23,7 +23,7 @@ namespace Shared.DTOs.Inventory
         public string WarehousesName =>
         ResourceManager.CurrentLanguage == Language.Arabic ? WarehouseNameAr : WarehouseNameEn;
         public Guid InventoryTransactionId { get; set; }
-        public TransactionType Type { get; set; }
+        public InventoryTransactionType Type { get; set; }
         public decimal Quantity { get; set; }
         public decimal CostPerUnit { get; set; }
         public decimal RunningBalance { get; set; }

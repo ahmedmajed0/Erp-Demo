@@ -9,6 +9,6 @@ namespace Common.Enumerations.Payment
     public enum PaymentType
     {
         Payment = 1,
-        Receipt = 2
+        Refund = 2
     }
 }

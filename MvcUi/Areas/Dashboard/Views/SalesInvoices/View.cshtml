@@ -447,7 +447,7 @@ Thank you for your business!</textarea>
             <form role="form" method="post" asp-controller="CustomerPaymentVouchers" asp-action="PaySingleInvoice">
                 <input type="hidden" asp-for="CustomerPaymentVoucher.CustomerId" />
                 <input type="hidden" asp-for="CustomerPaymentVoucher.OrganizationId" />
-                <input type="hidden" asp-for="CustomerPaymentVoucher.Type" value="@PaymentType.Receipt" />
+                <input type="hidden" asp-for="CustomerPaymentVoucher.Type" value="@PaymentType.Refund" />
 
                 @if (Model?.CustomerPaymentVoucher?.SalesInvoiceIds != null && Model.CustomerPaymentVoucher.SalesInvoiceIds.Any())
                 {

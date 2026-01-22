@@ -355,6 +355,12 @@ namespace DAL.Repositories
                     entity.CreatedDateUtc = utcNow;
                     entity.CreatedBy = _requestContext.UserId;
                     entity.IsDeleted = false;
+
+                    // Copy OrgId if entity is scoped
+                    if (entity is IOrganizationScoped scoped)
+                    {
+                        scoped.OrganizationId = _requestContext.OrganizationId;
+                    }
                 }
 
                 DbSet.AddRange(entities);

@@ -1,4 +1,5 @@
 ﻿using Common.Enumerations.CommonEntities;
+using Common.Enumerations.Product;
 using Common.Enumerations.Tax;
 using Domains.Entities.Base;
 using Domains.Entities.Product;
@@ -24,6 +25,7 @@ namespace Domains.Entities.Sales.SalesQuote
         //Product Snapshot
         public string ProductName { get; set; } = null!;
         public string ProductCode { get; set; } = null!;
+        public ProductType ProductType { get; set; }
 
         // Pricing 
         public int Quantity { get; set; }

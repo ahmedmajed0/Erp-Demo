@@ -1,4 +1,5 @@
 ﻿using Common.Enumerations.CommonEntities;
+using Common.Enumerations.Product;
 using Common.Enumerations.Tax;
 using Domains.Entities.Base;
 using Domains.Entities.Product;
@@ -33,12 +34,14 @@ namespace Domains.Entities.Sales.SalesReturn
         // ═══════════════════════════════════════
         public string ProductName { get; set; } = null!;
         public string ProductCode { get; set; } = null!;
+        public ProductType ProductType { get; set; }
         public string UnitOfMeasure { get; set; } = null!;
 
         // ═══════════════════════════════════════
         // Pricing (من الفاتورة الأصلية)
         // ═══════════════════════════════════════
         public decimal UnitPrice { get; set; }
+        public decimal CostPerUnit { get; set; }
 
         // ═══════════════════════════════════════
         // Tax (rates فقط للـ calculation)

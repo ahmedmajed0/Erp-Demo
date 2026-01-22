@@ -435,6 +435,42 @@
   <data name="OpeningBalance" xml:space="preserve">
     <value>Opening Balance</value>
   </data>
+  <data name="CustomerOpeningBalances" xml:space="preserve">
+    <value>Customer Opening Balances</value>
+  </data>
+  <data name="SupplierOpeningBalances" xml:space="preserve">
+    <value>Supplier Opening Balances</value>
+  </data>
+  <data name="OpeningBalanceAccount" xml:space="preserve">
+    <value>Opening Balance Account</value>
+  </data>
+  <data name="SelectOpeningBalanceAccount" xml:space="preserve">
+    <value>Select Opening Balance Account</value>
+  </data>
+  <data name="OpeningBalances" xml:space="preserve">
+    <value>Opening Balances</value>
+  </data>
+  <data name="OpeningBalancesChooseModule" xml:space="preserve">
+    <value>Choose a module to enter opening balances</value>
+  </data>
+  <data name="OpeningBalancesSetupTitle" xml:space="preserve">
+    <value>Opening balances setup</value>
+  </data>
+  <data name="OpeningBalancesSetupDescription" xml:space="preserve">
+    <value>Start by selecting one of the sections below. Each section will take you to its master data list where you can manage balances.</value>
+  </data>
+  <data name="OpeningBalancesChartOfAccountsSubtitle" xml:space="preserve">
+    <value>Set opening balances for chart of accounts</value>
+  </data>
+  <data name="OpeningBalancesSuppliersSubtitle" xml:space="preserve">
+    <value>Set suppliers opening balances</value>
+  </data>
+  <data name="OpeningBalancesCustomersSubtitle" xml:space="preserve">
+    <value>Set customers opening balances</value>
+  </data>
+  <data name="OpeningBalancesProductsSubtitle" xml:space="preserve">
+    <value>Set products opening balances</value>
+  </data>
   <data name="Quantity" xml:space="preserve">
     <value>Quantity</value>
   </data>
@@ -1424,5 +1460,35 @@
   </data>
   <data name="Customers" xml:space="preserve">
     <value>Customers</value>
+  </data>
+  <data name="JournalEntry" xml:space="preserve">
+    <value>Journal Entry</value>
+  </data>
+  <data name="TotalDebit" xml:space="preserve">
+    <value>Total Debit</value>
+  </data>
+  <data name="TotalCredit" xml:space="preserve">
+    <value>Total Credit</value>
+  </data>
+  <data name="Balanced" xml:space="preserve">
+    <value>Balanced</value>
+  </data>
+  <data name="AddLine" xml:space="preserve">
+    <value>Add Line</value>
+  </data>
+  <data name="SaveAndPost" xml:space="preserve">
+    <value>Save and Post</value>
+  </data>
+  <data name="JournalEntries" xml:space="preserve">
+    <value>Journal Entries</value>
+  </data>
+  <data name="EntryNumber" xml:space="preserve">
+    <value>Entry Number</value>
+  </data>
+  <data name="EntryLinesCount" xml:space="preserve">
+    <value>Number of Entry Lines</value>
+  </data>
+  <data name="IsPosted" xml:space="preserve">
+    <value>Posted</value>
   </data>
 </root>

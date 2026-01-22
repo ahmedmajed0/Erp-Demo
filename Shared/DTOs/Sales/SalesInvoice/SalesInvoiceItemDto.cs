@@ -1,4 +1,5 @@
 ﻿using Common.Enumerations.CommonEntities;
+using Common.Enumerations.Product;
 using Common.Enumerations.Tax;
 using Common.Validation;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
@@ -30,13 +31,15 @@ namespace Shared.DTOs.Sales.SalesInvoice
         public string ProductName { get; set; } = null!;
         [ValidateNever]
         public string ProductCode { get; set; } = null!;
-
+        [ValidateNever]
+        public ProductType ProductType { get; set; }
         // Pricing 
         [Required(ErrorMessageResourceName = "FieldRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         [Range(1, 99999999999, ErrorMessageResourceName = "PositiveRange", ErrorMessageResourceType = typeof(ValidationResources))]
         public int Quantity { get; set; }
         public Guid UnitId { get; set; }
         public string UnitOfMeasure { get; set; } = null!;
+        public decimal CostPerUnit { get; set; }
         [Required(ErrorMessageResourceName = "FieldRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         [Range(0.01, 99999999999, ErrorMessageResourceName = "PositiveRange", ErrorMessageResourceType = typeof(ValidationResources))]
         public decimal UnitPrice { get; set; }

@@ -1,7 +1,9 @@
 ﻿using BL.Contracts.IMapper;
+using BL.Contracts.Services.Accounting.JournalEntry;
 using BL.Contracts.Services.Client;
 using BL.Contracts.Services.Organization;
 using BL.Contracts.Services.Purchase.PurchaseInvoice;
+using BL.Contracts.Services.Supplier;
 using BL.Contracts.Services.SupplierPaymentVoucher;
 using BL.Contracts.Services.Tax;
 using BL.Services.Base;
@@ -11,6 +13,7 @@ using Common.StaticClasses;
 using DAL.Contracts.Repositories;
 using DAL.Contracts.UnitOfWork;
 using DAL.Exceptions;
+using DocumentFormat.OpenXml.Office2010.Excel;
 using Domains.Entities.Purchase.PurchaseInvoice;
 using Domains.Entities.Purchase.PurchaseReturn;
 using Domains.Entities.SupplierPaymentVoucher;
@@ -36,7 +39,9 @@ namespace BL.Services.SupplierPaymentVoucher
         private readonly IUnitOfWork _unitOfWork;
         private readonly IClientService _clientService;
         private readonly IOrganizationService _organizationService;
+        private readonly IPurchaseJournalService _purchaseJournalService;
         private readonly IPurchaseInvoiceFinancialService _purchaseInvoiceFinancialService;
+        private readonly ISupplierTransactionService _supplierTransactionService;
 
 
         public SupplierPaymentVoucherService(
@@ -45,7 +50,9 @@ namespace BL.Services.SupplierPaymentVoucher
             IUnitOfWork unitOfWork,
             IClientService clientService,
             IOrganizationService organizationService,
-            IPurchaseInvoiceFinancialService purchaseInvoiceFinancialService)
+            IPurchaseInvoiceFinancialService purchaseInvoiceFinancialService,
+            IPurchaseJournalService purchaseJournalService,
+            ISupplierTransactionService supplierTransactionService)
             : base(unitOfWork.TableRepository<TbSupplierPaymentVoucher>(), mapper)
         {
             _logger = logger;
@@ -54,6 +61,8 @@ namespace BL.Services.SupplierPaymentVoucher
             _clientService = clientService;
             _organizationService = organizationService;
             _purchaseInvoiceFinancialService = purchaseInvoiceFinancialService;
+            _purchaseJournalService = purchaseJournalService;
+            _supplierTransactionService = supplierTransactionService;
         }
 
         public async new Task<OperationResult> CreateAsync(SupplierPaymentVoucherDto dto)
@@ -71,7 +80,7 @@ namespace BL.Services.SupplierPaymentVoucher
                 return dto.Type switch
                 {
                     PaymentType.Payment => await CreatePaymentAsync(dto),
-                    PaymentType.Receipt => await CreateReceiptAsync(dto),
+                    PaymentType.Refund => await CreateRefundAsync(dto),
                     _ => OperationResult.FailureResult("نوع السند غير صحيح")
                 };
             }
@@ -155,6 +164,21 @@ namespace BL.Services.SupplierPaymentVoucher
 
                 await _unitOfWork.TableRepository<TbSupplierPaymentVoucherItem>().AddRangeAsync(voucherItems);
 
+                var journalResult = await _purchaseJournalService.CreateSupplierPaymentEntryAsync(result.Id);
+
+                if (!journalResult.Success)
+                {
+                    _unitOfWork.Rollback();
+                    return journalResult;
+                }
+
+                var transactionResult = await _supplierTransactionService.RecordPaymentTransactionAsync(result.Id);
+                if (!transactionResult.Success)
+                {
+                    _unitOfWork.Rollback();
+                    return transactionResult;
+                }
+
                 await _unitOfWork.CommitAsync();
 
                 return OperationResult.SuccessResult();
@@ -175,7 +199,7 @@ namespace BL.Services.SupplierPaymentVoucher
             }
         }
 
-        private async Task<OperationResult> CreateReceiptAsync(SupplierPaymentVoucherDto dto)
+        private async Task<OperationResult> CreateRefundAsync(SupplierPaymentVoucherDto dto)
         {
             try
             {
@@ -217,6 +241,21 @@ namespace BL.Services.SupplierPaymentVoucher
                 }
 
                 await _unitOfWork.TableRepository<TbSupplierPaymentVoucherItem>().AddRangeAsync(voucherItems);
+
+                var journalResult = await _purchaseJournalService.CreateRefundFromSupplierEntryAsync(result.Id);
+
+                if (!journalResult.Success)
+                {
+                    _unitOfWork.Rollback();
+                    return journalResult;
+                }
+
+                var transactionResult = await _supplierTransactionService.RecordRefundTransactionAsync(result.Id);
+                if (!transactionResult.Success)
+                {
+                    _unitOfWork.Rollback();
+                    return transactionResult;
+                }
 
                 await _unitOfWork.CommitAsync();
 

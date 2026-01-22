@@ -723,4 +723,16 @@
   <data name="SupplyDateRequired" xml:space="preserve">
     <value>Supply date is required</value>
   </data>
+  <data name="AccountRequired" xml:space="preserve">
+    <value>Account is required</value>
+  </data>
+  <data name="DebitOrCreditRequired" xml:space="preserve">
+    <value>Debit or credit amount is required</value>
+  </data>
+  <data name="BothDebitCreditNotAllowed" xml:space="preserve">
+    <value>Both debit and credit cannot be entered in the same line</value>
+  </data>
+  <data name="EntryNotBalanced" xml:space="preserve">
+    <value>Journal entry is not balanced</value>
+  </data>
 </root>

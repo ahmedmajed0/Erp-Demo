@@ -507,4 +507,7 @@
   <data name="No" xml:space="preserve">
     <value>No</value>
   </data>
+  <data name="Total" xml:space="preserve">
+    <value>Total</value>
+  </data>
 </root>

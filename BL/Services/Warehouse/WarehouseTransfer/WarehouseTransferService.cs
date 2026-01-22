@@ -126,7 +126,7 @@ namespace BL.Services.Warehouse.WarehouseTransfer
                         WarehouseId = sourceWarehouse.Id,
                         Quantity = item.Quantity,
                         RunningBalance = lastSourceTransaction.LastRunningBalance - item.Quantity,
-                        Type = TransactionType.TransferOut,
+                        Type = InventoryTransactionType.TransferOut,
                         ReferenceCode = lastSourceTransaction.NextTransactionReferenceCode, // TRN-0001, TRN-0002 ...
                         CreatedDateUtc = DateTime.UtcNow
                     };
@@ -224,7 +224,7 @@ namespace BL.Services.Warehouse.WarehouseTransfer
                         WarehouseId = destinationWarehouse.Id,
                         Quantity = item.Quantity,
                         RunningBalance = lastDestinationTransaction.LastRunningBalance + item.Quantity,
-                        Type = TransactionType.TransferIn,
+                        Type = InventoryTransactionType.TransferIn,
                         ReferenceCode = lastDestinationTransaction.NextTransactionReferenceCode, // TRN-0001, TRN-0002 ...
                         CreatedDateUtc = DateTime.UtcNow
                     };
@@ -345,7 +345,7 @@ namespace BL.Services.Warehouse.WarehouseTransfer
                         WarehouseId = sourceWarehouse.Id,
                         Quantity = item.Quantity,
                         RunningBalance = lastSourceTransaction.LastRunningBalance - item.Quantity,
-                        Type = TransactionType.TransferOut,
+                        Type = InventoryTransactionType.TransferOut,
                         ReferenceCode = lastSourceTransaction.NextTransactionReferenceCode, // TRN-0001, TRN-0002 ...
                         CreatedDateUtc = DateTime.UtcNow
                     };
@@ -362,7 +362,7 @@ namespace BL.Services.Warehouse.WarehouseTransfer
                         WarehouseId = destinationWarehouse.Id,
                         Quantity = item.Quantity,
                         RunningBalance = lastDestinationTransaction.LastRunningBalance + item.Quantity,
-                        Type = TransactionType.TransferIn,
+                        Type = InventoryTransactionType.TransferIn,
                         ReferenceCode = lastDestinationTransaction.NextTransactionReferenceCode, // TRN-0001, TRN-0002 ...
                         CreatedDateUtc = DateTime.UtcNow
                     };

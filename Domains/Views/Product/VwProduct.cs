@@ -1,4 +1,5 @@
-﻿using Domains.Contracts;
+﻿using Common.Enumerations.Product;
+using Domains.Contracts;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,7 +17,7 @@ namespace Domains.Views.Product
         public decimal SalesPrice { get; set; } 
         public decimal? PurchasePrice { get; set; }
         public decimal? ReorderPoint { get; set; }
-        public bool IsService { get; set; }
+        public ProductType ProductType { get; set; }
         public bool IsDeleted { get; set; }
         public DateTime CreatedDateUtc { get; set; }
 

@@ -1,11 +1,16 @@
 ﻿using BL.Contracts.IMapper;
+using BL.Contracts.Services.Accounting.JournalEntry;
 using BL.Contracts.Services.Client;
+using BL.Contracts.Services.Customer;
 using BL.Contracts.Services.CustomerPaymentVoucher;
 using BL.Contracts.Services.Organization;
 using BL.Contracts.Services.Purchase.PurchaseInvoice;
 using BL.Contracts.Services.Sales.SalesInvoice;
 using BL.Contracts.Services.SupplierPaymentVoucher;
+using BL.Services.Accounting.JournalEntry;
 using BL.Services.Base;
+using BL.Services.Customer;
+using Common.Enumerations.CustomerPaymentVoucher;
 using Common.Enumerations.Payment;
 using Common.StaticClasses;
 using DAL.Contracts.UnitOfWork;
@@ -35,7 +40,9 @@ namespace BL.Services.CustomerPaymentVoucher
         private readonly IUnitOfWork _unitOfWork;
         private readonly IClientService _clientService;
         private readonly IOrganizationService _organizationService;
+        private readonly ISalesJournalService _salesJournalService;
         private readonly ISalesInvoiceFinancialService _salesInvoiceFinancialService;
+        private readonly ICustomerTransactionService _customerTransactionService;
 
 
         public CustomerPaymentVoucherService(
@@ -44,7 +51,9 @@ namespace BL.Services.CustomerPaymentVoucher
             IUnitOfWork unitOfWork,
             IClientService clientService,
             IOrganizationService organizationService,
-            ISalesInvoiceFinancialService salesInvoiceFinancialService)
+            ISalesInvoiceFinancialService salesInvoiceFinancialService,
+            ISalesJournalService salesJournalService,
+            ICustomerTransactionService customerTransactionService)
             : base(unitOfWork.TableRepository<TbCustomerPaymentVoucher>(), mapper)
         {
             _logger = logger;
@@ -53,6 +62,8 @@ namespace BL.Services.CustomerPaymentVoucher
             _clientService = clientService;
             _organizationService = organizationService;
             _salesInvoiceFinancialService = salesInvoiceFinancialService;
+            _salesJournalService = salesJournalService;
+            _customerTransactionService = customerTransactionService;
         }
 
         public async new Task<OperationResult> CreateAsync(CustomerPaymentVoucherDto dto)
@@ -69,8 +80,8 @@ namespace BL.Services.CustomerPaymentVoucher
                 //  Route based on payment type
                 return dto.Type switch
                 {
-                    PaymentType.Payment => await CreateCustomerPaymentAsync(dto),
-                    PaymentType.Receipt => await CreateCustomerReceiptAsync(dto),
+                    CustomerVoucherType.Receipt => await CreateCustomerReceiptAsync(dto),
+                    CustomerVoucherType.Refund => await CreateRefundToCustomerAsync(dto),
                     _ => OperationResult.FailureResult("نوع السند غير صحيح")
                 };
             }
@@ -86,7 +97,7 @@ namespace BL.Services.CustomerPaymentVoucher
         {
             try
             {
-                dto.Type = PaymentType.Receipt;  // because here the customer will pay to us
+                dto.Type = CustomerVoucherType.Receipt;  // because here the customer will pay to us
 
                 await _unitOfWork.BeginTransactionAsync();
 
@@ -157,6 +168,24 @@ namespace BL.Services.CustomerPaymentVoucher
 
                 await _unitOfWork.TableRepository<TbCustomerPaymentVoucherItem>().AddRangeAsync(voucherItems);
 
+                var journalResult = await _salesJournalService.CreateCustomerReceiptEntryAsync(result.Id);
+
+                if (!journalResult.Success)
+                {
+                    _unitOfWork.Rollback();
+                    return journalResult;
+                }
+
+                var transactionResult = await _customerTransactionService.RecordPaymentTransactionAsync(result.Id);
+
+                if (!transactionResult.Success)
+                {
+                    _unitOfWork.Rollback();
+                    return transactionResult;
+                }
+
+                
+
                 await _unitOfWork.CommitAsync();
 
                 return OperationResult.SuccessResult();
@@ -178,11 +207,11 @@ namespace BL.Services.CustomerPaymentVoucher
         }
 
         // You refund/pay the customer (credit notes, refunds)
-        private async Task<OperationResult> CreateCustomerPaymentAsync(CustomerPaymentVoucherDto dto)
+        private async Task<OperationResult> CreateRefundToCustomerAsync(CustomerPaymentVoucherDto dto)
         {
             try
             {
-                dto.Type = PaymentType.Payment; //We will pay for the customer here
+                dto.Type = CustomerVoucherType.Refund; //We will pay for the customer here
 
                 await _unitOfWork.BeginTransactionAsync();
 
@@ -222,6 +251,22 @@ namespace BL.Services.CustomerPaymentVoucher
                 }
 
                 await _unitOfWork.TableRepository<TbCustomerPaymentVoucherItem>().AddRangeAsync(voucherItems);
+
+                var journalResult = await _salesJournalService.CreateRefundToCustomerEntryAsync(result.Id);
+
+                if (!journalResult.Success)
+                {
+                    _unitOfWork.Rollback();
+                    return journalResult;
+                }
+
+                var transactionResult = await _customerTransactionService.RecordRefundTransactionAsync(result.Id);
+
+                if (!transactionResult.Success)
+                {
+                    _unitOfWork.Rollback();
+                    return transactionResult;
+                }
 
                 await _unitOfWork.CommitAsync();
 

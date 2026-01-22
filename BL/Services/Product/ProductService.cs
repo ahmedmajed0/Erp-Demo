@@ -76,7 +76,7 @@ namespace BL.Services.Product
                         WarehouseId = inventory.WarehouseId,
                         Quantity = inventory.OpeningBalance,
                         RunningBalance = inventory.OpeningBalance,
-                        Type = TransactionType.OpeneingBalance,  
+                        Type = InventoryTransactionType.OpeneingBalance,  
                         ReferenceCode = "TRN-1"
                     };
 

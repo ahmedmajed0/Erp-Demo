@@ -6,6 +6,7 @@ using BL.Contracts.Services.Sales.SalesInvoice;
 using BL.Contracts.Services.Sales.SalesReturn;
 using BL.Contracts.Services.SupplierPaymentVoucher;
 using BL.Services.Base;
+using Common.Enumerations.CustomerPaymentVoucher;
 using Common.Enumerations.Payment;
 using Common.Enumerations.Purchase.PurchaseReturn;
 using DAL.Contracts.UnitOfWork;
@@ -144,7 +145,7 @@ namespace BL.Services.Sales.SalesReturn
                     TotalAmount = dto.TotalAmount,
                     PaymentDate = dto.PaymentDate,
                     Description = dto.Description ?? $"{ErpResources.CashRefundFromPurchaseReturn} {salesReturn.ReferenceCode}",
-                    Type = PaymentType.Payment, 
+                    Type = CustomerVoucherType.Refund, 
                     PayOldFirst = false,
                     SalesInvoiceIds = new List<Guid>
                 {

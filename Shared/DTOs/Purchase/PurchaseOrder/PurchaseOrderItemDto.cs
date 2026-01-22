@@ -1,4 +1,5 @@
 ﻿using Common.Enumerations.CommonEntities;
+using Common.Enumerations.Product;
 using Common.Enumerations.Tax;
 using Common.Validation;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
@@ -26,6 +27,8 @@ namespace Shared.DTOs.Purchase.PurchaseOrder
         public string ProductName { get; set; } = null!;
         [ValidateNever]
         public string ProductCode { get; set; } = null!;
+        [ValidateNever]
+        public ProductType ProductType { get; set; }
         public Guid? TaxId { get; set; }
 
         // Pricing 

@@ -35,6 +35,7 @@ namespace BL.Mapper
         private void ConfigureSalesMappings()
         {
             CreateMap<TbCustomer, CustomerDto>().ReverseMap();
+            CreateMap<TbCustomerTransaction, CustomerTransactionDto>().ReverseMap();
             CreateMap<SpGetCustomersWithBalance, SpGetCustomersWithBalanceDto>().ReverseMap();
 
             //Sales Quote

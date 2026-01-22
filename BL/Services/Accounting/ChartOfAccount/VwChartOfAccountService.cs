@@ -4,7 +4,7 @@ using BL.Services.Base;
 using Common.Enumerations.Accounting;
 using DAL.Contracts.Repositories;
 using Domains.Entities.Accounting;
-using Domains.Views.Accounting;
+using Domains.Views.Accounting.ChartOfAccount;
 using Resources;
 using Serilog;
 using Shared.DTOs.Accounting.ChartOfAccount;

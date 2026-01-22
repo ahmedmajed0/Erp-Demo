@@ -8,7 +8,9 @@ using ClosedXML.Excel;
 using Common.Enumerations.Accounting;
 using Common.Extensions;
 using DAL.Contracts.Repositories;
+using DAL.Contracts.UnitOfWork;
 using Domains.Entities.Accounting.ChartOfAccount;
+using Domains.Entities.Accounting.OrganizationAccSetting;
 using Domains.Entities.Product;
 using Resources;
 using Serilog;
@@ -27,20 +29,20 @@ namespace BL.Services.Accounting.ChartOfAccount
     {
         private readonly ILogger _logger;
         private readonly IBaseMapper _mapper;
-        private readonly ITableRepository<TbChartOfAccount> _baseRepository;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IVwChartOfAccountService _vwChartOfAccountService;
 
 
         public ChartOfAccountService(
             ILogger logger,
             IBaseMapper mapper,
-            ITableRepository<TbChartOfAccount> baseRepository,
+            IUnitOfWork unitOfWork,
             IVwChartOfAccountService vwChartOfAccountService)
-            : base(baseRepository, mapper)
+            : base(unitOfWork.TableRepository<TbChartOfAccount>(), mapper)
         {
             _logger = logger;
             _mapper = mapper;
-            _baseRepository = baseRepository;
+            _unitOfWork = unitOfWork;
             _vwChartOfAccountService = vwChartOfAccountService;
         }
 
@@ -50,9 +52,9 @@ namespace BL.Services.Accounting.ChartOfAccount
             if (accountId == Guid.Empty) throw new ArgumentNullException(nameof(accountId));
             try
             {
-                var account = await _baseRepository.FindByIdAsync(accountId);
+                var account = await _unitOfWork.TableRepository<TbChartOfAccount>().FindByIdAsync(accountId);
                 account.AccountStatus = AccountStatus.Archived;
-                var result = await _baseRepository.SaveAsync(account);
+                var result = await _unitOfWork.TableRepository<TbChartOfAccount>().SaveAsync(account);
                 return result.Success;
             }
             catch (Exception ex)
@@ -66,7 +68,7 @@ namespace BL.Services.Accounting.ChartOfAccount
         {
             try
             {
-                var entities = (await _baseRepository.GetAsync(x =>  x.AccountStatus == AccountStatus.Active)).OrderBy(a => a.CreatedDateUtc);
+                var entities = (await _unitOfWork.TableRepository<TbChartOfAccount>().GetAsync(x =>  x.AccountStatus == AccountStatus.Active)).OrderBy(a => a.CreatedDateUtc);
                 return _mapper.MapList<TbChartOfAccount, ChartOfAccountDto>(entities);
             }
             catch (Exception ex)
@@ -80,7 +82,7 @@ namespace BL.Services.Accounting.ChartOfAccount
         {
             try
             {
-                var entities = (await _baseRepository.GetAsync(x => x.AccountStatus == AccountStatus.Archived)).OrderBy(a => a.CreatedDateUtc);
+                var entities = (await _unitOfWork.TableRepository<TbChartOfAccount>().GetAsync(x => x.AccountStatus == AccountStatus.Archived)).OrderBy(a => a.CreatedDateUtc);
                 return _mapper.MapList<TbChartOfAccount, ChartOfAccountDto>(entities);
             }
             catch (Exception ex)
@@ -94,7 +96,7 @@ namespace BL.Services.Accounting.ChartOfAccount
         {
             try
             {
-                var entities = (await _baseRepository.GetAsync(x =>  x.AccountStatus == AccountStatus.Active && 
+                var entities = (await _unitOfWork.TableRepository<TbChartOfAccount>().GetAsync(x =>  x.AccountStatus == AccountStatus.Active && 
                 (x.NameAr != null && x.NameAr.ToLower().Contains(searchDto.AccountName) || x.NameEn != null && x.NameEn.ToLower().Contains(searchDto.AccountName) ||
                 x.Code != null && x.Code.ToLower().Contains(searchDto.Code) ||
                 x.AccountCategory != null && x.AccountCategory == searchDto.AccountCategory ||
@@ -117,7 +119,7 @@ namespace BL.Services.Accounting.ChartOfAccount
                 if (parentId == null || parentId == Guid.Empty)
                 {
                     // For root accounts, find the highest code and add 1
-                    var rootAccounts = await _baseRepository.GetAsync(x => x.ParentId == null);
+                    var rootAccounts = await _unitOfWork.TableRepository<TbChartOfAccount>().GetAsync(x => x.ParentId == null);
 
                     if (!rootAccounts.Any())
                         return "1"; // First root account
@@ -133,12 +135,12 @@ namespace BL.Services.Accounting.ChartOfAccount
                 else
                 {
                     // Get parent account to determine the code pattern
-                    var parentAccount = await _baseRepository.FindByIdAsync(parentId.Value);
+                    var parentAccount = await _unitOfWork.TableRepository<TbChartOfAccount>().FindByIdAsync(parentId.Value);
                     if (parentAccount == null)
                         throw new ArgumentException("Parent account not found");
 
                     // Get all children of this parent
-                    var childAccounts = await _baseRepository.GetAsync(x => x.ParentId == parentId);
+                    var childAccounts = await _unitOfWork.TableRepository<TbChartOfAccount>().GetAsync(x => x.ParentId == parentId);
 
                     string parentCode = parentAccount.Code;
 
@@ -172,7 +174,7 @@ namespace BL.Services.Accounting.ChartOfAccount
         {
             try
             {
-                var entity = await _baseRepository.FindByIdAsync(accountId);
+                var entity = await _unitOfWork.TableRepository<TbChartOfAccount>().FindByIdAsync(accountId);
                 return entity != null ? _mapper.MapModel<TbChartOfAccount, ChartOfAccountDto>(entity) : null;
             }
             catch (Exception ex)
@@ -238,7 +240,7 @@ namespace BL.Services.Accounting.ChartOfAccount
                 _logger.Information($"Creating default IFRS accounts for organization {organizationId}");
 
                 // Check if accounts already exist for this organization
-                var existingAccounts = await _baseRepository.GetAsync(x => x.OrganizationId == organizationId);
+                var existingAccounts = await _unitOfWork.TableRepository<TbChartOfAccount>().GetAsync(x => x.OrganizationId == organizationId);
                 if (existingAccounts.Any())
                 {
                     _logger.Warning($"Accounts already exist for organization {organizationId}. Skipping default account creation.");
@@ -271,7 +273,7 @@ namespace BL.Services.Accounting.ChartOfAccount
 
                         // Save the account
                         account.CreatedDateUtc = DateTime.UtcNow;
-                        var result = await _baseRepository.SaveAsync(account);
+                        var result = await _unitOfWork.TableRepository<TbChartOfAccount>().SaveAsync(account);
                         if (!result.Success)
                         {
                             _logger.Error($"Failed to create account {account.Code} - {account.NameEn}");
@@ -292,6 +294,80 @@ namespace BL.Services.Accounting.ChartOfAccount
             {
                 _logger.Error(ex, $"Error creating default IFRS accounts for organization {organizationId}");
                 throw new Exception("Error creating default IFRS accounts", ex);
+            }
+        }
+
+        /// <summary>
+        /// Creates default accounting settings after chart of accounts is created
+        /// </summary>
+        public async Task<bool> CreateDefaultAccountingSettingsAsync(Guid organizationId)
+        {
+            try
+            {
+                _logger.Information($"Creating default accounting settings for organization {organizationId}");
+
+                // Check if settings already exist
+                var existingSettings = await _unitOfWork.TableRepository<TbOrganizationAccountingSetting>().GetAsync(
+                    x => x.OrganizationId == organizationId
+                );
+
+                if (existingSettings.Any())
+                {
+                    _logger.Warning($"Accounting settings already exist for organization {organizationId}");
+                    return true;
+                }
+
+                // Get the accounts we need by their codes
+                var accounts = await _unitOfWork.TableRepository<TbChartOfAccount>().GetAsync(x => x.OrganizationId == organizationId);
+
+                var cashAccount = accounts.FirstOrDefault(a => a.Code == "111"); // النقدية
+                var inventoryAccount = accounts.FirstOrDefault(a => a.Code == "113"); // المخزون
+                var receivablesAccount = accounts.FirstOrDefault(a => a.Code == "112"); // العملاء
+                var payablesAccount = accounts.FirstOrDefault(a => a.Code == "211"); // الموردين
+                var salesRevenueAccount = accounts.FirstOrDefault(a => a.Code == "41"); // المبيعات
+                var cogsAccount = accounts.FirstOrDefault(a => a.Code == "51"); // تكلفة البضاعة
+                var expensesAccount = accounts.FirstOrDefault(a => a.Code == "52"); // المصروفات التشغيلية
+
+                // Validate required accounts exist
+                if (cashAccount == null || inventoryAccount == null || receivablesAccount == null ||
+                    payablesAccount == null || salesRevenueAccount == null || cogsAccount == null)
+                {
+                    _logger.Error("Required default accounts not found");
+                    throw new Exception("Cannot create accounting settings: Required accounts missing");
+                }
+
+                // Create the settings record
+                var settings = new TbOrganizationAccountingSetting
+                {
+                    Id = Guid.NewGuid(),
+                    OrganizationId = organizationId,
+                    CashAccountId = cashAccount.Id,
+                    BankAccountId = null, // Optional - يمكن تعيينه لاحقاً
+                    InventoryAccountId = inventoryAccount.Id,
+                    AccountsReceivableId = receivablesAccount.Id,
+                    AccountsPayableId = payablesAccount.Id,
+                    SalesRevenueAccountId = salesRevenueAccount.Id,
+                    COGSAccountId = cogsAccount.Id,
+                    ExpensesAccountId = expensesAccount.Id,
+                    AutoPostJournalEntries = true, // Default: auto-post enabled
+                    AllowNegativeInventory = false, // Default: don't allow negative inventory
+                };
+
+                var result = await _unitOfWork.TableRepository<TbOrganizationAccountingSetting>().SaveAsync(settings);
+
+                if (!result.Success)
+                {
+                    _logger.Error("Failed to create accounting settings");
+                    throw new Exception("Failed to create accounting settings");
+                }
+
+                _logger.Information($"Successfully created accounting settings for organization {organizationId}");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, $"Error creating accounting settings for organization {organizationId}");
+                throw;
             }
         }
 

@@ -1,4 +1,5 @@
-﻿using Common.Enumerations.Payment;
+﻿using Common.Enumerations.CustomerPaymentVoucher;
+using Common.Enumerations.Payment;
 using Domains.Contracts;
 using Domains.Entities.Accounting.ChartOfAccount;
 using Domains.Entities.Base;
@@ -22,7 +23,7 @@ namespace Domains.Entities.CustomerPaymentVoucher
         public string ReferenceCode { get; set; } = null!; // SPV-0001
         public decimal TotalAmount { get; set; }
         public DateTime PaymentDate { get; set; }
-        public PaymentType Type { get; set; }
+        public CustomerVoucherType Type { get; set; }
         public bool PayOldFirst { get; set; } = false;
         public string? Description { get; set; }
 

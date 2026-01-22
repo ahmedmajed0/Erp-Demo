@@ -61,6 +61,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to الحساب مطلوب.
+        /// </summary>
+        public static string AccountRequired {
+            get {
+                return ResourceManager.GetString("AccountRequired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to تم التحقق من رمز التفعيل بنجاح..
         /// </summary>
         public static string ActivationCodeVerified {
@@ -156,6 +165,15 @@ namespace Resources {
         public static string BedroomsRequired {
             get {
                 return ResourceManager.GetString("BedroomsRequired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to لا يمكن إدخال مدين ودائن معًا في نفس السطر.
+        /// </summary>
+        public static string BothDebitCreditNotAllowed {
+            get {
+                return ResourceManager.GetString("BothDebitCreditNotAllowed", resourceCulture);
             }
         }
         
@@ -336,6 +354,15 @@ namespace Resources {
         public static string DateTimeFormat {
             get {
                 return ResourceManager.GetString("DateTimeFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to يجب إدخال قيمة مدين أو دائن.
+        /// </summary>
+        public static string DebitOrCreditRequired {
+            get {
+                return ResourceManager.GetString("DebitOrCreditRequired", resourceCulture);
             }
         }
         
@@ -561,6 +588,15 @@ namespace Resources {
         public static string EntityNotFound {
             get {
                 return ResourceManager.GetString("EntityNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to قيد اليومية غير متزن.
+        /// </summary>
+        public static string EntryNotBalanced {
+            get {
+                return ResourceManager.GetString("EntryNotBalanced", resourceCulture);
             }
         }
         

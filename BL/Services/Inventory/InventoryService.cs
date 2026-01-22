@@ -98,7 +98,7 @@ namespace BL.Services.Inventory
                     WarehouseId = dto.WarehouseId,
                     Quantity = dto.Quantity,
                     RunningBalance = runningBalance +  dto.Quantity,
-                    Type = TransactionType.ManualAdding,
+                    Type = InventoryTransactionType.ManualAdding,
                     CostPerUnit = product.PurchasePrice ?? 0,
                     ReferenceCode = $"TRN-{nextNumber:D4}" // TRN-0001, TRN-0002 ...
                 };
@@ -154,7 +154,7 @@ namespace BL.Services.Inventory
                     WarehouseId = dto.WarehouseId,
                     Quantity = dto.Quantity,
                     RunningBalance = runningBalance - dto.Quantity,
-                    Type = TransactionType.ManualRemoving,
+                    Type = InventoryTransactionType.ManualRemoving,
                     CostPerUnit = product.PurchasePrice ?? 0,
                     ReferenceCode = $"TRN-{nextNumber:D4}" // TRN-0001, TRN-0002 ...
                 };
@@ -273,7 +273,7 @@ namespace BL.Services.Inventory
                         WarehouseId = warehouseId,
                         Quantity = item.Quantity,
                         RunningBalance = inventory.AvailableQuantity,
-                        Type = TransactionType.PurchaseInvoice,
+                        Type = InventoryTransactionType.PurchaseInvoice,
                         CostPerUnit = item.UnitPrice,
                         ReferenceCode = transactionRefrenceCode
                     };
@@ -296,8 +296,6 @@ namespace BL.Services.Inventory
         {
             try
             {
-                await _unitOfWork.BeginTransactionAsync();
-
                 foreach (var item in items)
                 {
                     var inventory = await _unitOfWork.TableRepository<TbInventory>().FindAsync(a => a.ProductId == item.ProductId && a.WarehouseId == warehouseId);
@@ -318,20 +316,17 @@ namespace BL.Services.Inventory
                         WarehouseId = warehouseId,
                         Quantity = item.ReturnedQuantity,
                         RunningBalance = inventory.AvailableQuantity,
-                        Type = TransactionType.PurchaseReturn,
+                        Type = InventoryTransactionType.PurchaseReturn,
                         CostPerUnit = item.UnitPrice,
                         ReferenceCode = transactionRefrenceCode
                     };
                     await _unitOfWork.TableRepository<TbInventoryTransaction>().CreateAsync(transaction);
                 }
 
-                await _unitOfWork.CommitAsync();
-
                 return OperationResult.SuccessResult(NotifiAndAlertsResources.SavedSuccessfully);
             }
             catch (Exception ex)
             {
-                _unitOfWork.Rollback();
                 _logger.Error(ex, "Error while increasing the inventory for purchase invoice ");
                 throw new Exception("Error while increasing the inventory for purchase invoice ", ex);
             }
@@ -366,7 +361,7 @@ namespace BL.Services.Inventory
                         WarehouseId = warehouseId,
                         Quantity = item.Quantity,
                         RunningBalance = inventory.AvailableQuantity,
-                        Type = TransactionType.Sales,
+                        Type = InventoryTransactionType.Sales,
                         CostPerUnit = item.UnitPrice,
                         ReferenceCode = transactionRefrenceCode
                     };
@@ -417,7 +412,7 @@ namespace BL.Services.Inventory
                         WarehouseId = warehouseId,
                         Quantity = item.ReturnedQuantity,
                         RunningBalance = inventory.AvailableQuantity,
-                        Type = TransactionType.PurchaseInvoice,
+                        Type = InventoryTransactionType.PurchaseInvoice,
                         CostPerUnit = item.UnitPrice,
                         ReferenceCode = transactionRefrenceCode
                     };

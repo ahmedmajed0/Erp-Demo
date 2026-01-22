@@ -1,0 +1,162 @@
+﻿@using Common.StaticClasses
+@{
+    ViewData["Title"] = ErpResources.OpeningBalances;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <style>
+        .ob-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 0.5rem 0.5rem 0 0;
+        }
+
+        .ob-card {
+            border: none;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+
+        .ob-intro {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 0.5rem;
+            padding: 1rem;
+        }
+
+        .ob-box {
+            display: block;
+            text-decoration: none;
+            border: 1px solid #e9ecef;
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            background: #fff;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+            height: 100%;
+            position: relative;
+        }
+
+            .ob-box:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 0.5rem 1rem rgba(0,0,0,.08);
+                border-color: rgba(102, 126, 234, 0.45);
+                text-decoration: none;
+            }
+
+        .ob-icon {
+            width: 46px;
+            height: 46px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.75rem;
+            background: rgba(102, 126, 234, 0.15);
+            color: #667eea;
+            font-size: 20px;
+        }
+
+        .ob-chevron {
+            color: #adb5bd;
+            transition: transform 0.15s ease, color 0.15s ease;
+        }
+
+        .ob-box:hover .ob-chevron {
+            transform: translateX(2px);
+            color: #667eea;
+        }
+
+        .ob-title {
+            font-weight: 700;
+            color: #111827;
+            margin: 0;
+        }
+
+        .ob-subtitle {
+            color: #6b7280;
+            margin: 0;
+            font-size: 0.9rem;
+        }
+    </style>
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+    <div class="card ob-card">
+        <div class="card-header ob-header d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="card-title mb-0 text-white">
+                    <i class="fas fa-scale-balanced me-2"></i>@ErpResources.OpeningBalances
+                </h5>
+                <small class="text-white" style="opacity: .85;">@ErpResources.OpeningBalancesChooseModule</small>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="ob-intro mb-4">
+                <div class="d-flex align-items-start gap-2">
+                    <i class="fas fa-circle-info mt-1" style="color:#667eea;"></i>
+                    <div>
+                        <div class="fw-semibold" style="color:#111827;">@ErpResources.OpeningBalancesSetupTitle</div>
+                        <div class="text-muted">@ErpResources.OpeningBalancesSetupDescription</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-12 col-md-6 col-xl-3">
+                    <a class="ob-box" href="/Dashboard/ChartOfAccounts/Index">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="ob-icon"><i class="fas fa-sitemap"></i></div>
+                            <div class="flex-grow-1">
+                                <p class="ob-title">@ErpResources.ChartOfAccounts</p>
+                                <p class="ob-subtitle">@ErpResources.OpeningBalancesChartOfAccountsSubtitle</p>
+                            </div>
+                            <i class="fas fa-chevron-right ob-chevron"></i>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-12 col-md-6 col-xl-3">
+                    <a class="ob-box" href="/Dashboard/OpeningBalances/Suppliers">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="ob-icon"><i class="fas fa-truck-field"></i></div>
+                            <div class="flex-grow-1">
+                                <p class="ob-title">@ErpResources.Suppliers</p>
+                                <p class="ob-subtitle">@ErpResources.OpeningBalancesSuppliersSubtitle</p>
+                            </div>
+                            <i class="fas fa-chevron-right ob-chevron"></i>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-12 col-md-6 col-xl-3">
+                    <a class="ob-box" href="/Dashboard/OpeningBalances/Customers">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="ob-icon"><i class="fas fa-users"></i></div>
+                            <div class="flex-grow-1">
+                                <p class="ob-title">@ErpResources.Customers</p>
+                                <p class="ob-subtitle">@ErpResources.OpeningBalancesCustomersSubtitle</p>
+                            </div>
+                            <i class="fas fa-chevron-right ob-chevron"></i>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-12 col-md-6 col-xl-3">
+                    <a class="ob-box" href="/Dashboard/Products/Index">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="ob-icon"><i class="fas fa-box"></i></div>
+                            <div class="flex-grow-1">
+                                <p class="ob-title">@ErpResources.Products</p>
+                                <p class="ob-subtitle">@ErpResources.OpeningBalancesProductsSubtitle</p>
+                            </div>
+                            <i class="fas fa-chevron-right ob-chevron"></i>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -723,4 +723,16 @@
   <data name="SupplyDateRequired" xml:space="preserve">
     <value>يجب تحديد تاريخ التوريد</value>
   </data>
+  <data name="AccountRequired" xml:space="preserve">
+    <value>الحساب مطلوب</value>
+  </data>
+  <data name="DebitOrCreditRequired" xml:space="preserve">
+    <value>يجب إدخال قيمة مدين أو دائن</value>
+  </data>
+  <data name="BothDebitCreditNotAllowed" xml:space="preserve">
+    <value>لا يمكن إدخال مدين ودائن معًا في نفس السطر</value>
+  </data>
+  <data name="EntryNotBalanced" xml:space="preserve">
+    <value>قيد اليومية غير متزن</value>
+  </data>
 </root>

@@ -77,7 +77,7 @@ namespace BL.Services.Purchase.PurchaseInvoice
             // ✅ Option 1: Using View
             var totalReceived = (await _unitOfWork.Repository<VwSupplierPaymentDetail>()
                 .GetAsync(x => x.PurchaseInvoiceId == invoiceId
-                            && x.Type == PaymentType.Receipt
+                            && x.Type == PaymentType.Refund
                             && x.IsDeleted == false))
                 .Sum(x => (decimal?)x.PaidAmount) ?? 0;
 

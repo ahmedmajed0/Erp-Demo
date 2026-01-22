@@ -1,5 +1,7 @@
 ﻿using Domains.Entities;
 using Domains.Entities.Accounting.ChartOfAccount;
+using Domains.Entities.Accounting.JournalEntry;
+using Domains.Entities.Accounting.OrganizationAccSetting;
 using Domains.Entities.Attachment;
 using Domains.Entities.Base;
 using Domains.Entities.Category;
@@ -30,7 +32,8 @@ using Domains.Identity;
 using Domains.Procedures.Customer;
 using Domains.Procedures.Inventory;
 using Domains.Procedures.Supplier;
-using Domains.Views.Accounting;
+using Domains.Views.Accounting.ChartOfAccount;
+using Domains.Views.Accounting.JournalEntry;
 using Domains.Views.CustomerPaymentVoucher;
 using Domains.Views.Inventory;
 using Domains.Views.Inventory.InventoryCount;
@@ -88,6 +91,9 @@ namespace DAL.ApplicationContext
         public virtual DbSet<TbOrganization> TbOrganizations { get; set; }
         public virtual DbSet<TbWarehouseTransferItem> TbWarehouseTransferItems { get; set; }
         public virtual DbSet<TbChartOfAccount> TbChartOfAccounts { get; set; }
+        public virtual DbSet<TbJournalEntry> TbJournalEntries { get; set; }
+        public virtual DbSet<TbJournalEntryLine> TbJournalEntryLines { get; set; }
+        public virtual DbSet<TbOrganizationAccountingSetting> TbOrganizationAccountingSettings { get; set; }
         public virtual DbSet<TbOrganizationSize> TbOrganizationSizes { get; set; }
         public virtual DbSet<TbOrganizationSector> TbOrganizationSectors { get; set; }
         public virtual DbSet<TbInventoryTransaction> TbInventoryTransactions { get; set; }
@@ -103,6 +109,10 @@ namespace DAL.ApplicationContext
         public virtual DbSet<TbAttachment> TbAttachments { get; set; }
         public virtual DbSet<TbSupplierPaymentVoucher> TbSupplierPaymentVouchers { get; set; }
         public virtual DbSet<TbSupplierPaymentVoucherItem> TbSupplierPaymentVoucherItems { get; set; }
+        public virtual DbSet<TbCustomerTransaction> TbCustomerTransactions { get; set; }
+        public virtual DbSet<TbCustomerBalance> TbCustomerBalances { get; set; }
+        public virtual DbSet<TbSupplierBalance> TbSupplierBalances { get; set; }
+        public virtual DbSet<TbSupplierTransaction> TbSupplierTransactions { get; set; }
 
         //Sales
         public virtual DbSet<TbCustomer> TbCustomers { get; set; }
@@ -142,6 +152,7 @@ namespace DAL.ApplicationContext
         public virtual DbSet<VwCustomerPayment> VwCustomerPayments { get; set; }
         public virtual DbSet<VwSalesReturnDetail> VwSalesReturnDetails { get; set; }
         public virtual DbSet<VwSalesReturn> VwSalesReturns { get; set; }
+        public virtual DbSet<VwJournalEntry> VwJournalEntries { get; set; }
 
         //Stored Procedure
 
@@ -194,6 +205,74 @@ namespace DAL.ApplicationContext
 
             });
 
+            modelBuilder.Entity<TbOrganizationAccountingSetting>(entity =>
+            {
+
+                entity.HasKey(e => e.Id);
+
+
+                entity.HasOne(s => s.Organization)
+                       .WithOne(o => o.OrganizationAccountingSetting)
+                       .HasForeignKey<TbOrganizationAccountingSetting>(s => s.OrganizationId)
+                       .OnDelete(DeleteBehavior.Cascade);
+
+
+                entity.HasIndex(e => e.OrganizationId)
+                       .IsUnique(); 
+
+                entity.HasOne(s => s.CashAccount)
+                       .WithMany()
+                       .HasForeignKey(s => s.CashAccountId)
+                       .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(s => s.BankAccount)
+                       .WithMany()
+                       .HasForeignKey(s => s.BankAccountId)
+                       .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(s => s.InventoryAccount)
+                       .WithMany()
+                       .HasForeignKey(s => s.InventoryAccountId)
+                       .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(s => s.AccountsReceivable)
+                       .WithMany()
+                       .HasForeignKey(s => s.AccountsReceivableId)
+                       .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(s => s.AccountsPayable)
+                       .WithMany()
+                       .HasForeignKey(s => s.AccountsPayableId)
+                       .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(s => s.COGSAccount)
+                       .WithMany()
+                       .HasForeignKey(s => s.COGSAccountId)
+                       .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(s => s.ExpensesAccount)
+                       .WithMany()
+                       .HasForeignKey(s => s.ExpensesAccountId)
+                       .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(s => s.InputVATAccount)
+                       .WithMany()
+                       .HasForeignKey(s => s.InputVATAccountId)
+                       .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(s => s.OutputVATAccount)
+                       .WithMany()
+                       .HasForeignKey(s => s.OutputVATAccountId)
+                       .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(s => s.SalesRevenueAccount)
+                       .WithMany()
+                       .HasForeignKey(s => s.SalesRevenueAccountId)
+                       .OnDelete(DeleteBehavior.Restrict);
+
+            });
+            
+
             modelBuilder.Entity<TbOrganizationCurrency>(entity =>
             {
 
@@ -206,6 +285,96 @@ namespace DAL.ApplicationContext
                   .HasForeignKey(uc => uc.CurrencyId);
 
             });
+
+            modelBuilder.Entity<TbJournalEntry>(entity =>
+            {
+
+                entity.HasOne(a => a.Organization)
+                      .WithMany(a => a.JournalEntries)
+                      .HasForeignKey(uc => uc.OrganizationId);
+
+            });
+
+            modelBuilder.Entity<TbCustomerTransaction>(entity =>
+            {
+
+                entity.HasOne(a => a.Organization)
+                      .WithMany(a => a.CustomerTransactions)
+                      .HasForeignKey(uc => uc.OrganizationId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(a => a.Customer)
+                      .WithMany(a => a.CustomerTransactions)
+                      .HasForeignKey(uc => uc.CustomerId)
+                      .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<TbSupplierBalance>(entity =>
+            {
+
+                entity.HasOne(a => a.Organization)
+                      .WithMany(a => a.SupplierBalances)
+                      .HasForeignKey(uc => uc.OrganizationId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(a => a.Supplier)
+                      .WithMany(a => a.SupplierBalances)
+                      .HasForeignKey(uc => uc.SupplierId)
+                      .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<TbSupplierTransaction>(entity =>
+            {
+
+                entity.HasOne(a => a.Organization)
+                      .WithMany(a => a.SupplierTransactions)
+                      .HasForeignKey(uc => uc.OrganizationId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(a => a.Supplier)
+                      .WithMany(a => a.SupplierTransactions)
+                      .HasForeignKey(uc => uc.SupplierId)
+                      .OnDelete(DeleteBehavior.Restrict);
+            });
+
+
+
+            modelBuilder.Entity<TbCustomerBalance>(entity =>
+            {
+
+                entity.HasOne(a => a.Organization)
+                      .WithMany(a => a.CustomerBalances)
+                      .HasForeignKey(uc => uc.OrganizationId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(a => a.Customer)
+                      .WithMany(a => a.CustomerBalances)
+                      .HasForeignKey(uc => uc.CustomerId)
+                      .OnDelete(DeleteBehavior.Restrict);
+            });
+
+
+
+            modelBuilder.Entity<TbJournalEntryLine>(entity =>
+            {
+
+                entity.HasOne(a => a.Organization)
+                      .WithMany(a => a.JournalEntryLines)
+                      .HasForeignKey(uc => uc.OrganizationId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(a => a.JournalEntry)
+                  .WithMany(a => a.JournalEntryLines)
+                  .HasForeignKey(uc => uc.JournalEntryId)
+                  .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(a => a.Account)
+                      .WithMany(a => a.JournalEntryLines)
+                      .HasForeignKey(uc => uc.AccountId);
+
+            });
+
+
 
 
             modelBuilder.Entity<TbSupplierPaymentVoucher>(entity =>
@@ -880,6 +1049,7 @@ namespace DAL.ApplicationContext
             modelBuilder.Entity<VwCustomerPayment>().HasNoKey().ToView("VwCustomerPayments");
             modelBuilder.Entity<VwSalesReturnDetail>().HasNoKey().ToView("VwSalesReturnDetails");
             modelBuilder.Entity<VwSalesReturn>().HasNoKey().ToView("VwSalesReturns");
+            modelBuilder.Entity<VwJournalEntry>().HasNoKey().ToView("VwJournalEntries");
 
 
             //Stored Procedures

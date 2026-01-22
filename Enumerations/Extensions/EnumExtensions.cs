@@ -55,7 +55,7 @@ namespace Common.Extensions
             return type switch
             {
                 PaymentType.Payment => ErpResources.Payment,
-                PaymentType.Receipt => ErpResources.Receipt,
+                PaymentType.Refund => ErpResources.Receipt,
                 _ => type.ToString()
             };
         }
@@ -98,14 +98,14 @@ namespace Common.Extensions
         }
 
         
-        public static string GetLocalizedName(this TransactionType type)
+        public static string GetLocalizedName(this InventoryTransactionType type)
         {
             return type switch
             {
-                TransactionType.OpeneingBalance => ErpResources.OpeningBalance,
-                TransactionType.Purchase => ErpResources.Purchase,
-                TransactionType.ManualAdding => ErpResources.ManualAdd,
-                TransactionType.ManualRemoving => ErpResources.ManualRemove,
+                InventoryTransactionType.OpeneingBalance => ErpResources.OpeningBalance,
+                InventoryTransactionType.Purchase => ErpResources.Purchase,
+                InventoryTransactionType.ManualAdding => ErpResources.ManualAdd,
+                InventoryTransactionType.ManualRemoving => ErpResources.ManualRemove,
                 _ => type.ToString()
             };
         }

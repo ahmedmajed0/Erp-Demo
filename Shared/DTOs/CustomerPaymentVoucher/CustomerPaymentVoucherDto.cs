@@ -1,4 +1,5 @@
-﻿using Common.Enumerations.Payment;
+﻿using Common.Enumerations.CustomerPaymentVoucher;
+using Common.Enumerations.Payment;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using Resources;
 using Shared.DTOs.Base;
@@ -26,7 +27,7 @@ namespace Shared.DTOs.CustomerPaymentVoucher
         [Required(ErrorMessageResourceName = "FieldRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         public DateTime PaymentDate { get; set; }
         [Required(ErrorMessageResourceName = "FieldRequired", ErrorMessageResourceType = typeof(ValidationResources))]
-        public PaymentType Type { get; set; }
+        public CustomerVoucherType Type { get; set; }
         public bool PayOldFirst { get; set; } = false;
         public string? Description { get; set; }
 

@@ -129,7 +129,7 @@ namespace BL.Services.Inventory.InventoryCount
                                 WarehouseId = inventoryCount.WarehouseId,
                                 ProductId = item.ProductId,
                                 Quantity = quantityDifference,
-                                Type = TransactionType.InventoryCountAdjustment,
+                                Type = InventoryTransactionType.InventoryCountAdjustment,
                                 ReferenceCode = lastTransaction.NextTransactionReferenceCode,
                                 CostPerUnit = item.UnitCost,
                             };

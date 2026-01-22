@@ -1,4 +1,6 @@
-﻿using Domains.Contracts;
+﻿using Common.Enumerations.Product;
+using Domains.Contracts;
+using Domains.Entities.Accounting.ChartOfAccount;
 using Domains.Entities.Base;
 using Domains.Entities.Category;
 using Domains.Entities.Inventory;
@@ -31,10 +33,14 @@ namespace Domains.Entities.Product
         public decimal? SalesPrice { get; set; } 
         public decimal? PurchasePrice { get; set; }
         public decimal? ReorderPoint { get; set; }
-        public bool IsService { get; set; }
+
+        // ===== Product Definition =====
+        public ProductType ProductType { get; set; }
+
         public Guid UnitId { get; set; }
         public Guid CategoryId { get; set; } 
         public Guid OrganizationId { get; set; }
+
 
         // RelationshIps
         public virtual TbUnit? Unit { get; set; }

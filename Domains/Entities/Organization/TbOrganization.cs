@@ -1,5 +1,7 @@
 ﻿using Common.Enumerations.Organization;
 using Domains.Entities.Accounting.ChartOfAccount;
+using Domains.Entities.Accounting.JournalEntry;
+using Domains.Entities.Accounting.OrganizationAccSetting;
 using Domains.Entities.Base;
 using Domains.Entities.Category;
 using Domains.Entities.Customer;
@@ -45,6 +47,7 @@ namespace Domains.Entities.Organization
         public virtual TbClient? Client { get; set; }
         public virtual TbOrganizationSize? OrganizationSize { get; set; }
         public virtual TbOrganizationSector? OrganizationSector { get; set; }
+        public virtual TbOrganizationAccountingSetting? OrganizationAccountingSetting { get; set; }
         public virtual ICollection<TbTax> Taxes { get; set; } = new HashSet<TbTax>();
         public virtual ICollection<TbUnit> Units { get; set; } = new HashSet<TbUnit>();
         public virtual ICollection<TbBranch> Branches { get; set; } = new HashSet<TbBranch>();
@@ -66,6 +69,11 @@ namespace Domains.Entities.Organization
         public virtual ICollection<TbSupplierPaymentVoucher> SupplierPaymentVouchers { get; set; } = new HashSet<TbSupplierPaymentVoucher>();
         public virtual ICollection<TbCustomerPaymentVoucher> CustomerPaymentVouchers { get; set; } = new List<TbCustomerPaymentVoucher>();
         public virtual ICollection<TbSalesReturn> SalesReturns { get; set; } = new HashSet<TbSalesReturn>();
-
+        public virtual ICollection<TbJournalEntry> JournalEntries { get; set; } = new HashSet<TbJournalEntry>();
+        public virtual ICollection<TbJournalEntryLine> JournalEntryLines { get; set; } = new HashSet<TbJournalEntryLine>();
+        public virtual ICollection<TbCustomerTransaction> CustomerTransactions { get; set; } = new HashSet<TbCustomerTransaction>();
+        public virtual ICollection<TbCustomerBalance> CustomerBalances { get; set; } = new HashSet<TbCustomerBalance>();
+        public virtual ICollection<TbSupplierBalance> SupplierBalances { get; set; } = new HashSet<TbSupplierBalance>();
+        public virtual ICollection<TbSupplierTransaction> SupplierTransactions { get; set; } = new HashSet<TbSupplierTransaction>();
     }
 }

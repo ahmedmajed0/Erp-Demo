@@ -5,6 +5,7 @@ using BL.Contracts.GeneralService.Notification;
 using BL.Contracts.GeneralService.UserManagement;
 using BL.Contracts.IMapper;
 using BL.Contracts.Services.Accounting.ChartOfAccount;
+using BL.Contracts.Services.Accounting.JournalEntry;
 using BL.Contracts.Services.Attachment;
 using BL.Contracts.Services.Category;
 using BL.Contracts.Services.Client;
@@ -36,6 +37,7 @@ using BL.GeneralService.UserManagement;
 using BL.Mapper;
 using BL.Mapper.Base;
 using BL.Services.Accounting.ChartOfAccount;
+using BL.Services.Accounting.JournalEntry;
 using BL.Services.Attachment;
 using BL.Services.Category;
 using BL.Services.Client;
@@ -183,11 +185,13 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 //Supplier
 builder.Services.AddScoped<ISupplierService, SupplierService>();
+builder.Services.AddScoped<ISupplierTransactionService, SupplierTransactionService>();
 builder.Services.AddScoped<ISpGetSupplierWithBalanceService, SpGetSupplierWithBalanceService>();
 
 
 //Customer
 builder.Services.AddScoped<ICustomerService, CustomerService>();
+builder.Services.AddScoped<ICustomerTransactionService, CustomerTransactionService>();
 builder.Services.AddScoped<ISpGetCustomersWithBalanceService, SpGetCustomersWithBalanceService>();
 
 
@@ -200,6 +204,13 @@ builder.Services.AddScoped<ISpGetCustomersWithBalanceService, SpGetCustomersWith
 builder.Services.AddScoped<ISupplierPaymentVoucherService, SupplierPaymentVoucherService>();
 builder.Services.AddScoped<IVwSupplierPaymentDetailService, VwSupplierPaymentDetailService>();
 builder.Services.AddScoped<IVwSupplierPaymentService, VwSupplierPaymentService>();
+
+// Journal 
+builder.Services.AddScoped<IJournalEntryService, JournalEntryService>();
+builder.Services.AddScoped<IVwJournalEntryService, VwJournalEntryService>();
+builder.Services.AddScoped<ISalesJournalService, SalesJournalService>();
+builder.Services.AddScoped<IPurchaseJournalService, PurchaseJournalService>();
+
 
 //PurchaseInvoice
 builder.Services.AddScoped<IPurchaseInvoiceService, PurchaseInvoiceService>();

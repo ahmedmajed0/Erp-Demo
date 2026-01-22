@@ -1,0 +1,476 @@
+﻿@using Common.StaticClasses
+@using Shared.DTOs.Accounting.ChartOfAccount
+@model Shared.DTOs.Accounting.JournalEntry.JournalEntryFromDto
+
+@section Styles {
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/select2/select2.css" />
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/bootstrap-select/bootstrap-select.css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #3b82f6;
+            --muted: #6b7280;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        .erp-journal-header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+        }
+
+        .erp-lines-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+        }
+
+        .erp-lines-header th {
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 14px 12px;
+            border: none;
+        }
+
+        .erp-section-title {
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .erp-border-soft {
+            border: 1px solid #e5e7eb;
+            border-radius: .5rem;
+        }
+
+        .erp-line-row {
+            background: #fff;
+            transition: background-color 0.2s ease;
+        }
+
+        .erp-line-row:hover {
+            background-color: #fafafa;
+        }
+
+        .required-asterisk {
+            color: #ef4444;
+            margin-inline-start: 2px;
+        }
+
+        .table-responsive {
+            border-radius: .5rem;
+            overflow-x: auto;
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table td {
+            vertical-align: middle;
+            padding: 10px;
+            border-color: #e5e7eb;
+        }
+
+        .table tbody tr {
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        .table .form-select,
+        .table .form-control {
+            font-size: 14px;
+        }
+
+        .table .input-group {
+            min-width: 120px;
+        }
+
+        .input-validation-error {
+            border-color: #ef4444 !important;
+            box-shadow: 0 0 0 0.2rem rgba(239, 68, 68, 0.25) !important;
+        }
+
+        .field-validation-error {
+            color: #ef4444;
+            font-size: 12px;
+            margin-top: 4px;
+            display: block !important;
+        }
+
+        .field-validation-valid {
+            display: none !important;
+        }
+
+        .select2-container--default .select2-selection--single.input-validation-error {
+            border-color: #ef4444 !important;
+        }
+
+        .actions-column {
+            text-align: center !important;
+            vertical-align: middle !important;
+        }
+
+        .remove-line-btn {
+            opacity: 0.8;
+            transition: opacity 0.2s ease;
+        }
+
+        .remove-line-btn:hover {
+            opacity: 1;
+        }
+
+        .hide-delete .remove-line-btn {
+            display: none;
+        }
+
+        .reference-code {
+            color: #3b82f6;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .balance-summary {
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            background: #f9fafb;
+        }
+
+        .balance-item {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .balance-item:last-child {
+            border-bottom: none;
+        }
+
+        .balance-label {
+            font-weight: 600;
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+
+        .balance-value {
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+
+        .balance-value.debit {
+            color: var(--success);
+        }
+
+        .balance-value.credit {
+            color: var(--primary-color);
+        }
+
+        .balance-value.difference {
+            color: var(--danger);
+        }
+
+        .balance-value.balanced {
+            color: var(--success);
+        }
+
+        .balance-status {
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            font-weight: 600;
+            text-align: center;
+            margin-top: 0.5rem;
+        }
+
+        .balance-status.balanced {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .balance-status.unbalanced {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .account-nature-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+
+        .account-nature-badge.debit {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .account-nature-badge.credit {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        @@media (max-width: 576px) {
+            .balance-summary {
+                margin-top: 1rem;
+            }
+        }
+    </style>
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header erp-journal-header d-flex justify-content-between align-items-center mb-4">
+                    <div class="d-flex align-items-center gap-3">
+                        <h5 class="mb-0 text-white">@ErpResources.JournalEntry</h5>
+                        <div class="reference-code-badge">
+                            <span class="badge bg-white reference-code px-3 py-2">
+                                @Model.JournalEntry.ReferenceCode
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <form id="journalEntryForm" method="post" asp-controller="JournalEntries" asp-action="Save" class="row g-4">
+                        <input type="hidden" asp-for="JournalEntry.Id" />
+                        <input type="hidden" asp-for="JournalEntry.ReferenceCode" />
+
+                        <div class="col-12">
+                            <div class="row g-3">
+                                <div class="col-md-8">
+                                    <div class="row g-3">
+                                        <div class="col-md-6 mb-1">
+                                            <div class="form-floating form-floating-outline">
+                                                <input class="form-control" asp-for="JournalEntry.EntryDate" type="date" />
+                                                <label>@FormResources.Date <span class="required-asterisk">*</span></label>
+                                            </div>
+                                            <span asp-validation-for="JournalEntry.EntryDate" class="text-danger small"></span>
+                                        </div>
+
+                                        <div class="col-12 mb-1">
+                                            <div class="form-floating form-floating-outline">
+                                                <input class="form-control" asp-for="JournalEntry.Description" />
+                                                <label>@FormResources.Description <span class="required-asterisk">*</span></label>
+                                            </div>
+                                            <span asp-validation-for="JournalEntry.Description" class="text-danger small"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="balance-summary">
+                                        <div class="balance-item">
+                                            <div class="balance-label">@ErpResources.TotalDebit</div>
+                                            <div class="balance-value debit" id="totalDebitText">0.00</div>
+                                        </div>
+                                        <div class="balance-item">
+                                            <div class="balance-label">@ErpResources.TotalCredit</div>
+                                            <div class="balance-value credit" id="totalCreditText">0.00</div>
+                                        </div>
+                                        <div class="balance-item">
+                                            <div class="balance-label">@ErpResources.Difference</div>
+                                            <div class="balance-value difference" id="differenceText">0.00</div>
+                                        </div>
+                                        <div class="balance-status balanced" id="balanceStatus">
+                                            <i class="fas fa-check-circle"></i> @ErpResources.Balanced
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="erp-border-soft p-3">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered align-middle mb-0">
+                                        <thead class="erp-lines-header">
+                                            <tr>
+                                                <th style="min-width: 300px;">@ErpResources.Account</th>
+                                                <th class="text-center" style="min-width: 150px;">@ErpResources.Debit</th>
+                                                <th class="text-center" style="min-width: 150px;">@ErpResources.Credit</th>
+                                                <th style="min-width: 200px;">@FormResources.Notes</th>
+                                                <th class="text-center" style="min-width: 80px;">@FormResources.Actions</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody id="jeItemsContainer">
+                                            @if (Model.JournalEntry?.EntryLines != null && Model.JournalEntry.EntryLines.Any())
+                                            {
+                                                for (int i = 0; i < Model.JournalEntry.EntryLines.Count; i++)
+                                                {
+                                                    <tr class="erp-line-row" data-index="@i">
+                                                        <td>
+                                                            <input type="hidden" asp-for="JournalEntry.EntryLines[@i].Id" />
+                                                            <input type="hidden" asp-for="JournalEntry.EntryLines[@i].JournalEntryId" />
+                                                            <select asp-for="JournalEntry.EntryLines[@i].AccountId"
+                                                                    class="form-select form-select-sm account-select select2"
+                                                                    data-index="@i"
+                                                                    data-selected-account-id="@Model.JournalEntry.EntryLines[i].AccountId">
+                                                                <option value="">@ErpResources.SelectAccount</option>
+                                                            </select>
+                                                            <span asp-validation-for="JournalEntry.EntryLines[@i].AccountId" class="text-danger small"></span>
+                                                        </td>
+
+                                                        <td>
+                                                            <input asp-for="JournalEntry.EntryLines[@i].Debit"
+                                                                   class="form-control form-control-sm text-end debit-input"
+                                                                   type="number"
+                                                                   step="0.01"
+                                                                   min="0"
+                                                                   placeholder="0.00" />
+                                                            <span asp-validation-for="JournalEntry.EntryLines[@i].Debit" class="text-danger small d-block"></span>
+                                                        </td>
+
+                                                        <td>
+                                                            <input asp-for="JournalEntry.EntryLines[@i].Credit"
+                                                                   class="form-control form-control-sm text-end credit-input"
+                                                                   type="number"
+                                                                   step="0.01"
+                                                                   min="0"
+                                                                   placeholder="0.00" />
+                                                            <span asp-validation-for="JournalEntry.EntryLines[@i].Credit" class="text-danger small d-block"></span>
+                                                        </td>
+
+                                                        <td>
+                                                            <input asp-for="JournalEntry.EntryLines[@i].Notes"
+                                                                   class="form-control form-control-sm notes-input"
+                                                                   type="text"
+                                                                   placeholder="@FormResources.Notes" />
+                                                        </td>
+
+                                                        <td class="text-center">
+                                                            <button type="button" class="btn btn-danger btn-sm remove-line-btn">
+                                                                <i class="fas fa-trash"></i>
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <table style="display:none;">
+                                    <tbody>
+                                        <tr id="jeLineTemplate" class="erp-line-row">
+                                            <td>
+                                                <select name="JournalEntry.EntryLines[INDEX].AccountId"
+                                                        class="form-select form-select-sm account-select select2"
+                                                        data-index="INDEX"
+                                                        data-selected-account-id="">
+                                                    <option value="">@ErpResources.SelectAccount</option>
+                                                </select>
+                                                <span data-valmsg-for="JournalEntry.EntryLines[INDEX].AccountId"
+                                                      data-valmsg-replace="true"
+                                                      class="text-danger small d-block field-validation-valid"></span>
+                                            </td>
+
+                                            <td>
+                                                <input name="JournalEntry.EntryLines[INDEX].Debit"
+                                                       class="form-control form-control-sm text-end debit-input"
+                                                       type="number"
+                                                       step="0.01"
+                                                       min="0"
+                                                       placeholder="0.00"
+                                                       value="0" />
+                                                <span data-valmsg-for="JournalEntry.EntryLines[INDEX].Debit"
+                                                      data-valmsg-replace="true"
+                                                      class="text-danger small d-block field-validation-valid"></span>
+                                            </td>
+
+                                            <td>
+                                                <input name="JournalEntry.EntryLines[INDEX].Credit"
+                                                       class="form-control form-control-sm text-end credit-input"
+                                                       type="number"
+                                                       step="0.01"
+                                                       min="0"
+                                                       placeholder="0.00"
+                                                       value="0" />
+                                                <span data-valmsg-for="JournalEntry.EntryLines[INDEX].Credit"
+                                                      data-valmsg-replace="true"
+                                                      class="text-danger small d-block field-validation-valid"></span>
+                                            </td>
+
+                                            <td>
+                                                <input name="JournalEntry.EntryLines[INDEX].Notes"
+                                                       class="form-control form-control-sm notes-input"
+                                                       type="text"
+                                                       placeholder="@FormResources.Notes" />
+                                            </td>
+
+                                            <td class="text-center">
+                                                <button type="button" class="btn btn-danger btn-sm remove-line-btn">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <div class="mt-3">
+                                    <button type="button" class="btn btn-outline-primary" id="addJeLineBtn">
+                                        <i class="fas fa-plus"></i> @ErpResources.AddLine
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="d-flex gap-2">
+                                <button type="submit" name="submitAction" value="@SaveActionType.Draft" class="btn btn-outline-primary px-4">
+                                    <i class="fas fa-save"></i> @ErpResources.SaveDraft
+                                </button>
+                                <button type="submit" name="submitAction" value="@SaveActionType.Approve" class="btn btn-primary px-4" id="postBtn">
+                                    <i class="fas fa-check-circle"></i> @ErpResources.SaveAndPost
+                                </button>
+                                <a href="@Url.Action("Index", "JournalEntries")" class="btn btn-outline-secondary px-4">
+                                    <i class="fas fa-times"></i> @ActionsResources.Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/Dashboard/assets/vendor/libs/select2/select2.js"></script>
+    <script src="~/Dashboard/assets/vendor/libs/bootstrap-select/bootstrap-select.js"></script>
+    <script src="~/Dashboard/assets/js/forms-selects.js"></script>
+
+    <script>
+        window.journalEntryConfig = {
+            initialLineCount: @(Model.JournalEntry?.EntryLines?.Count ?? 0),
+            accounts: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                (Model.Accounts ?? Enumerable.Empty<ChartOfAccountDto>())
+                    .Select(a => new {
+                        accountId = a.Id,
+                        code = a.Code,
+                        nameAr = a.NameAr,
+                        nameEn = a.NameEn,
+                        name = a.Name,
+                        accountNature = (int)a.AccountNature,
+                        accountCategory = (int)a.AccountCategory
+                    })
+            )),
+            resources: {
+                accountRequired: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ValidationResources.AccountRequired))',
+                fieldRequired: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ValidationResources.FieldRequired))',
+                debitOrCreditRequired: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ValidationResources.DebitOrCreditRequired))',
+                bothDebitCreditNotAllowed: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ValidationResources.BothDebitCreditNotAllowed))',
+                entryNotBalanced: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ValidationResources.EntryNotBalanced))'
+            }
+        };
+    </script>
+
+    <script src="~/Pages/JournalEntries/Create.js" asp-append-version="true"></script>
+}

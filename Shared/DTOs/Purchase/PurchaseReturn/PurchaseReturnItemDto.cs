@@ -1,4 +1,5 @@
 ﻿using Common.Enumerations.CommonEntities;
+using Common.Enumerations.Product;
 using Common.Enumerations.Tax;
 using Shared.DTOs.Base;
 using System;
@@ -19,6 +20,7 @@ namespace Shared.DTOs.Purchase.PurchaseReturn
 
         public string ProductName { get; set; } = null!;
         public string ProductCode { get; set; } = null!;
+        public ProductType ProductType { get; set; }
         public Guid UnitId { get; set; }
         public string UnitOfMeasure { get; set; } = null!;
 

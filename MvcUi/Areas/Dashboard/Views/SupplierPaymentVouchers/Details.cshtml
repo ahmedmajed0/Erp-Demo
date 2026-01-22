@@ -397,7 +397,7 @@
                                                 <select class="form-select" asp-for="SupplierPaymentVoucher.Type">
                                                     <option value="">@ErpResources.SelectType</option>
                                                     <option value="@((int)PaymentType.Payment)">@ErpResources.Payment</option>
-                                                    <option value="@((int)PaymentType.Receipt)">@ErpResources.Receipt</option>
+                                                    <option value="@((int)PaymentType.Refund)">@ErpResources.Receipt</option>
                                                 </select>
                                                 <label>@ErpResources.Type <span class="required-asterisk">*</span></label>
                                             </div>

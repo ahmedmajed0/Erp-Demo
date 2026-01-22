@@ -2,6 +2,7 @@
 using BL.Contracts.Services.Client;
 using BL.Contracts.Services.Product;
 using BL.Extensions;
+using Common.Enumerations.Product;
 using DAL.Contracts.Repositories;
 using DAL.Models;
 using Domains.Entities.Product;
@@ -74,15 +75,15 @@ namespace BL.Services.Product
                 filter = filter.And(x => x.UnitId == searchModel.UnitId.Value);
             }
 
-            if (searchModel.IsService.HasValue)
-            {
-                filter = filter.And(x => x.IsService == searchModel.IsService.Value);
-            }
+            //if (searchModel.IsService.HasValue)
+            //{
+            //    filter = filter.And(x => x.IsService == searchModel.IsService.Value);
+            //}
 
-            if (searchModel.ShowLowStock.HasValue)
-            {
-                filter = filter.And(x => x.TotalAvailableQuantity <= x.ReorderPoint && x.IsService == false);
-            }
+            //if (searchModel.ShowLowStock.HasValue)
+            //{
+            //    filter = filter.And(x => x.TotalAvailableQuantity <= x.ReorderPoint && x.IsService == false);
+            //}
 
             var products = await _baseRepository.GetPageAsync(
                 searchModel.PageNumber,
@@ -141,15 +142,11 @@ namespace BL.Services.Product
 
             if (searchModel.ShowLowStock.HasValue)
             {
-                baseFilter = baseFilter.And(x => x.TotalAvailableQuantity <= x.ReorderPoint && x.IsService == false);
+                baseFilter = baseFilter.And(x => x.TotalAvailableQuantity <= x.ReorderPoint && x.ProductType == ProductType.InventoryProduct);
             }
 
             // Filter used for the current page (optionally constrained by IsService)
             Expression<Func<VwProduct, bool>> pageFilter = baseFilter;
-            if (searchModel.IsService.HasValue)
-            {
-                pageFilter = pageFilter.And(x => x.IsService == searchModel.IsService.Value);
-            }
 
             var products = await _baseRepository.GetPageAsync(
                 searchModel.PageNumber,
@@ -161,8 +158,8 @@ namespace BL.Services.Product
 
             // Compute counts for all/products/services using the shared base filter
             //var allCount = await _baseRepository.CountAsync(baseFilter);
-            var productsCount = await _baseRepository.CountAsync(baseFilter.And(x => x.IsService == false));
-            var servicesCount = await _baseRepository.CountAsync(baseFilter.And(x => x.IsService == true));
+            var productsCount = await _baseRepository.CountAsync(baseFilter.And(x => x.ProductType != ProductType.Service));
+            var servicesCount = await _baseRepository.CountAsync(baseFilter.And(x => x.ProductType == ProductType.Service));
 
             var extras = new ProductTabCounts
             {
