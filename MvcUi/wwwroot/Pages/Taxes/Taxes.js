@@ -6,8 +6,263 @@
             searchTerm: ''
         };
 
+
         this.dataTable = null;
         this.init();
+    }
+
+
+    handleSearch() {
+        this.currentState.searchTerm = $('#searchInput').val().trim();
+        this.currentState.pageNumber = 1;
+        this.loadData(this.currentState);
+    }
+
+    loadData(state) {
+        const criteria = {
+            pageNumber: state.pageNumber,
+            pageSize: state.pageSize,
+            searchTerm: state.searchTerm
+        };
+
+
+        $('#loadingOverlay').show();
+
+        $.ajax({
+            url: '/api/Taxes/search',
+            type: 'GET',
+            data: criteria,
+            success: (response) => {
+                let actualData = response;
+                let items = [];
+
+                if (response && response.success && response.data) {
+                    actualData = response.data;
+                    items = response.data.items || response.data.Items || [];
+                } else if (response && (response.items || response.Items)) {
+                    items = response.items || response.Items || [];
+                } else if (Array.isArray(response)) {
+                    items = response;
+                    actualData = {
+                        items: response,
+                        Items: response,
+                        totalRecords: response.length,
+                        TotalRecords: response.length,
+                        pageNumber: state.pageNumber,
+                        PageNumber: state.pageNumber,
+                        pageSize: state.pageSize,
+                        PageSize: state.pageSize,
+                        totalPages: Math.ceil(response.length / state.pageSize),
+                        TotalPages: Math.ceil(response.length / state.pageSize)
+                    };
+                }
+
+                if (response && response.success) {
+                    if (!actualData || (!actualData.items && !actualData.Items)) {
+                        actualData = {
+                            items: items,
+                            Items: items,
+                            totalRecords: 0,
+                            TotalRecords: 0,
+                            pageNumber: state.pageNumber,
+                            PageNumber: state.pageNumber,
+                            pageSize: state.pageSize,
+                            PageSize: state.pageSize,
+                            totalPages: 0,
+                            TotalPages: 0
+                        };
+                    }
+
+                    this.renderTable(items);
+                    this.renderPagination(actualData);
+                    this.updateCounters(actualData);
+                    this.updateResultsSummary(actualData);
+
+                    if (this.dataTable) {
+                        this.dataTable.clear();
+                        this.dataTable.rows.add($('#dataTableBody tr')).draw(false);
+                    }
+                } else {
+                    this.renderTable([]);
+                    this.renderPagination({ totalPages: 0, pageNumber: 1, TotalPages: 0, PageNumber: 1 });
+                    this.updateCounters({ pageNumber: 1, pageSize: state.pageSize, totalRecords: 0, PageNumber: 1, PageSize: state.pageSize, TotalRecords: 0 });
+                    this.updateResultsSummary({ totalRecords: 0, TotalRecords: 0 });
+                    if (typeof alert !== 'undefined' && alert.Error2) {
+                        alert.Error2(response.message);
+                    }
+                }
+            },
+            error: (xhr, status, error) => {
+                console.error('Error loading data:', error);
+                this.renderTable([]);
+                this.renderPagination({ totalPages: 0, pageNumber: 1, TotalPages: 0, PageNumber: 1 });
+                this.updateCounters({ pageNumber: 1, pageSize: state.pageSize, totalRecords: 0, PageNumber: 1, PageSize: state.pageSize, TotalRecords: 0 });
+                this.updateResultsSummary({ totalRecords: 0, TotalRecords: 0 });
+                if (typeof toastr !== 'undefined') {
+                    toastr.error('Failed to load taxes. Please try again.');
+                } else {
+                    alert('Failed to load taxes. Please try again.');
+                }
+            },
+            complete: () => {
+                $('#loadingOverlay').hide();
+            }
+        });
+    }
+
+
+    updateResultsSummary(data) {
+        const totalRecords = data.totalRecords || data.TotalRecords || 0;
+        $('#resultsSummary').text(` ${totalRecords} `);
+    }
+
+
+    renderTable(items) {
+        const $tableBody = $('#dataTableBody');
+        $tableBody.empty();
+
+        if (!items || items.length === 0) {
+            $tableBody.append(`
+                <tr>
+                    <td colspan="3" class="text-center py-3">
+                        <div class="d-flex flex-column align-items-center">
+                            <i class="bx bx-search-alt fs-1 text-muted mb-2"></i>
+
+                            <h5 class="text-muted">No taxes found</h5>
+                            <p class="text-muted mb-0">Try adjusting your search or filter</p>
+                        </div>
+                    </td>
+                </tr>
+            `);
+            return;
+        }
+
+        items.forEach((tax) => {
+            const actionColumn = `
+                <div class="d-flex gap-1 justify-content-center">
+                    <button class="btn btn-sm btn-primary edit-tax" data-tax-id="${tax.id}"
+                            data-bs-toggle="tooltip" title="Edit">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger delete-tax" data-tax-id="${tax.id}"
+                            data-bs-toggle="tooltip" title="Delete">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `;
+
+
+            $tableBody.append(`
+                <tr>
+                    <td><strong>${tax.title}</strong></td>
+                    <td class="text-center"><span class="badge bg-info">${tax.rate}%</span></td>
+                    <td>${actionColumn}</td>
+                </tr>
+            `);
+        });
+
+        $('[data-bs-toggle="tooltip"]').tooltip();
+    }
+
+
+    updateCounters(data) {
+        const pageNumber = data.pageNumber || data.PageNumber || 1;
+        const pageSize = data.pageSize || data.PageSize || 10;
+        const totalRecords = data.totalRecords || data.TotalRecords || 0;
+
+        const startItem = totalRecords === 0 ? 0 : ((pageNumber - 1) * pageSize) + 1;
+        const endItem = Math.min(pageNumber * pageSize, totalRecords);
+
+        $('#startItem').text(startItem);
+        $('#endItem').text(endItem);
+        $('#totalRecords').text(totalRecords);
+        $('#pageSizeSelect').val(pageSize);
+    }
+
+
+    renderPagination(data) {
+        const $paginationList = $('#paginationList');
+        $paginationList.empty();
+
+        const pageNumber = data.pageNumber || data.PageNumber || 1;
+        const totalPages = data.totalPages || data.TotalPages || 0;
+
+        if (totalPages <= 1) return;
+
+        // Previous button
+        const prevDisabled = pageNumber <= 1 ? 'disabled' : '';
+        $paginationList.append(`
+            <li class="page-item prev ${prevDisabled}">
+                <a class="page-link" href="javascript:void(0);" 
+                   data-page="${pageNumber - 1}"
+                   ${prevDisabled ? 'tabindex="-1" aria-disabled="true"' : ''}>
+                    <i class="icon-base ri ri-skip-back-mini-line scaleX-n1-rtl icon-22px"></i>
+                </a>
+            </li>
+        `);
+
+        // Page numbers logic
+        const maxVisiblePages = 5;
+        let startPage = Math.max(1, pageNumber - Math.floor(maxVisiblePages / 2));
+        let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+
+        if (endPage - startPage + 1 < maxVisiblePages) {
+            startPage = Math.max(1, endPage - maxVisiblePages + 1);
+        }
+
+        // First page and ellipsis
+        if (startPage > 1) {
+            $paginationList.append(`
+                <li class="page-item">
+                    <a class="page-link" href="javascript:void(0);" data-page="1">1</a>
+                </li>
+            `);
+            if (startPage > 2) {
+                $paginationList.append(`
+                    <li class="page-item disabled">
+                        <a class="page-link" href="javascript:void(0);">...</a>
+                    </li>
+                `);
+            }
+        }
+
+        // Page numbers
+        for (let i = startPage; i <= endPage; i++) {
+            const active = i === pageNumber ? 'active' : '';
+            $paginationList.append(`
+                <li class="page-item ${active}">
+                    <a class="page-link" href="javascript:void(0);" data-page="${i}">${i}</a>
+                </li>
+            `);
+        }
+
+        // Last page and ellipsis
+        if (endPage < totalPages) {
+            if (endPage < totalPages - 1) {
+                $paginationList.append(`
+                    <li class="page-item disabled">
+                        <a class="page-link" href="javascript:void(0);">...</a>
+                    </li>
+                `);
+            }
+            $paginationList.append(`
+                <li class="page-item">
+                    <a class="page-link" href="javascript:void(0);" data-page="${totalPages}">${totalPages}</a>
+                </li>
+            `);
+        }
+
+        // Next button
+        const nextDisabled = pageNumber >= totalPages ? 'disabled' : '';
+        $paginationList.append(`
+            <li class="page-item next ${nextDisabled}">
+                <a class="page-link" href="javascript:void(0);" 
+                   data-page="${pageNumber + 1}"
+                   ${nextDisabled ? 'tabindex="-1" aria-disabled="true"' : ''}>
+                    <i class="icon-base ri ri-skip-forward-mini-line scaleX-n1-rtl icon-22px"></i>
+                </a>
+            </li>
+        `);
     }
 
     openEditModal(taxId) {
@@ -318,184 +573,6 @@
                 $('.dt-buttons').hide();
             }
         });
-    }
-
-    handleSearch() {
-        this.currentState.searchTerm = $('#searchInput').val().trim();
-        this.currentState.pageNumber = 1;
-        this.loadData(this.currentState);
-    }
-
-    loadData(state) {
-        const criteria = {
-            pageNumber: state.pageNumber,
-            pageSize: state.pageSize,
-            searchTerm: state.searchTerm
-        };
-
-        $.ajax({
-            url: '/api/Taxes/search',
-            type: 'GET',
-            data: criteria,
-            success: (response) => {
-                if (response.success) {
-                    this.renderTable(response.data.items);
-                    this.renderPagination(response.data);
-                    this.updateCounters(response.data);
-
-                    if (this.dataTable) {
-                        this.dataTable.clear();
-                        this.dataTable.rows.add($('#dataTableBody tr')).draw(false);
-                    }
-                } else {
-                    this.renderTable([]);
-                    if (typeof alert !== 'undefined' && alert.Error2) {
-                        alert.Error2(response.message);
-                    }
-                }
-            },
-            error: (xhr, status, error) => {
-                console.error('Error loading data:', error);
-                if (typeof toastr !== 'undefined') {
-                    toastr.error('Failed to load taxes. Please try again.');
-                } else {
-                    alert('Failed to load taxes. Please try again.');
-                }
-            }
-        });
-    }
-
-    renderTable(items) {
-        const $tableBody = $('#dataTableBody');
-        $tableBody.empty();
-
-        if (items.length === 0) {
-            $tableBody.append(`
-                <tr>
-                    <td colspan="3" class="text-center py-3">
-                        <div class="d-flex flex-column align-items-center">
-                            <i class="bx bx-search-alt fs-1 text-muted mb-2"></i>
-                            <h5 class="text-muted">No taxes found</h5>
-                            <p class="text-muted mb-0">Try adjusting your search or filter</p>
-                        </div>
-                    </td>
-                </tr>
-            `);
-            return;
-        }
-
-        items.forEach((tax) => {
-            let actionColumn = `
-                <div class="d-flex gap-2 justify-content-center">
-                    <button class="btn-action btn-edit edit-tax"  data-tax-id="${tax.id}">
-                <i class="fas fa-edit"></i>
-                    </button>
-                    <button class="btn-action btn-delete delete-tax" data-tax-id="${tax.id}">
-                <i class="fas fa-trash"></i>
-                    </button>
-                </div>
-            `;
-
-            $tableBody.append(`
-                <tr>
-                    <td><strong>${tax.title}</strong></td>
-                    <td class="text-center"><span class="badge bg-info">${tax.rate}%</span></td>
-                    <td>${actionColumn}</td>
-                </tr>
-            `);
-        });
-    }
-
-    updateCounters(data) {
-        const startItem = ((data.pageNumber - 1) * data.pageSize) + 1;
-        const endItem = Math.min(data.pageNumber * data.pageSize, data.totalRecords);
-
-        $('#startItem').text(startItem);
-        $('#endItem').text(endItem);
-        $('#totalRecords').text(data.totalRecords);
-        $('#pageSizeSelect').val(data.pageSize);
-    }
-
-    renderPagination(data) {
-        const $paginationList = $('#paginationList');
-        $paginationList.empty();
-
-        if (data.totalPages <= 1) return;
-
-        // Previous button
-        const prevDisabled = data.pageNumber <= 1 ? 'disabled' : '';
-        $paginationList.append(`
-            <li class="page-item prev ${prevDisabled}">
-                <a class="page-link" href="javascript:void(0);" 
-                   data-page="${data.pageNumber - 1}"
-                   ${prevDisabled ? 'tabindex="-1" aria-disabled="true"' : ''}>
-                    <i class="icon-base ri ri-skip-back-mini-line scaleX-n1-rtl icon-22px"></i>
-                </a>
-            </li>
-        `);
-
-        // Page numbers logic
-        const maxVisiblePages = 5;
-        let startPage = Math.max(1, data.pageNumber - Math.floor(maxVisiblePages / 2));
-        let endPage = Math.min(data.totalPages, startPage + maxVisiblePages - 1);
-
-        if (endPage - startPage + 1 < maxVisiblePages) {
-            startPage = Math.max(1, endPage - maxVisiblePages + 1);
-        }
-
-        // First page and ellipsis
-        if (startPage > 1) {
-            $paginationList.append(`
-                <li class="page-item">
-                    <a class="page-link" href="javascript:void(0);" data-page="1">1</a>
-                </li>
-            `);
-            if (startPage > 2) {
-                $paginationList.append(`
-                    <li class="page-item disabled">
-                        <a class="page-link" href="javascript:void(0);">...</a>
-                    </li>
-                `);
-            }
-        }
-
-        // Page numbers
-        for (let i = startPage; i <= endPage; i++) {
-            const active = i === data.pageNumber ? 'active' : '';
-            $paginationList.append(`
-                <li class="page-item ${active}">
-                    <a class="page-link" href="javascript:void(0);" data-page="${i}">${i}</a>
-                </li>
-            `);
-        }
-
-        // Last page and ellipsis
-        if (endPage < data.totalPages) {
-            if (endPage < data.totalPages - 1) {
-                $paginationList.append(`
-                    <li class="page-item disabled">
-                        <a class="page-link" href="javascript:void(0);">...</a>
-                    </li>
-                `);
-            }
-            $paginationList.append(`
-                <li class="page-item">
-                    <a class="page-link" href="javascript:void(0);" data-page="${data.totalPages}">${data.totalPages}</a>
-                </li>
-            `);
-        }
-
-        // Next button
-        const nextDisabled = data.pageNumber >= data.totalPages ? 'disabled' : '';
-        $paginationList.append(`
-            <li class="page-item next ${nextDisabled}">
-                <a class="page-link" href="javascript:void(0);" 
-                   data-page="${data.pageNumber + 1}"
-                   ${nextDisabled ? 'tabindex="-1" aria-disabled="true"' : ''}>
-                    <i class="icon-base ri ri-skip-forward-mini-line scaleX-n1-rtl icon-22px"></i>
-                </a>
-            </li>
-        `);
     }
 }
 

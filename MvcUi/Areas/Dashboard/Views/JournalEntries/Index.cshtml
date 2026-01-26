@@ -126,6 +126,26 @@
             z-index: 1000;
             border-radius: 0.5rem;
         }
+
+
+
+        .table-purple thead {
+            background-color: #f3f0ff;
+
+        }
+
+
+
+            .table-purple thead th {
+                font-weight: bolder;
+                font-size: 14px;
+                color: #5a4a78;
+                border-top: none;
+                border-bottom: 3px solid #e0d8f7;
+                vertical-align: middle;
+                padding: 1rem 0.75rem;
+            }
+
     </style>
 }
 
@@ -203,11 +223,14 @@
             <div class="row mb-3">
                 <div class="col-12">
                     <div class="alert alert-info py-2 mb-0 d-flex justify-content-between align-items-center">
-                        <div>
+                        <div style="color:#055160">
                             <i class="fas fa-info-circle me-2"></i>
                             <span>@GeneralResources.Show <span id="resultsSummary">@ErpResources.Loading...</span> @ErpResources.JournalEntries</span>
+@*                             <span>يتم عرض <strong>5</strong> منتجات من أصل <strong>128</strong></span> *@
                         </div>
                     </div>
+
+
                 </div>
             </div>
 
@@ -217,8 +240,8 @@
                         <span class="visually-hidden">@ErpResources.Loading...</span>
                     </div>
                 </div>
-                <table id="journalEntriesTable" class="table table-hover">
-                    <thead class="table-light">
+                <table id="journalEntriesTable" class="table  table-purple ">
+                    <thead class="header-purple">
                         <tr>
                             <th class="text-center sorting">@ErpResources.EntryNumber</th>
                             <th class="text-center sorting" width="30%">@FormResources.Description</th>

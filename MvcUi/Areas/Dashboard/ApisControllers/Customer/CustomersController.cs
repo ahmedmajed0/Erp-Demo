@@ -15,16 +15,16 @@ namespace Ui.Areas.Dashboard.ApisControllers.Customer
     public class CustomersController : DashboardController
     {
         private readonly ICustomerService _customerService;
-        private readonly ISpGetCustomersWithBalanceService _spGetCustomersWithBalanceService;
+        private readonly IVwCustomersWithBalanceService _vwCustomersWithBalanceService;
 
         public CustomersController(
             ICustomerService customerService,
             Serilog.ILogger logger,
-            ISpGetCustomersWithBalanceService spGetCustomersWithBalanceService)
+            IVwCustomersWithBalanceService vwCustomersWithBalanceService)
             : base(logger)
         {
             _customerService = customerService;
-            _spGetCustomersWithBalanceService = spGetCustomersWithBalanceService;
+            _vwCustomersWithBalanceService = vwCustomersWithBalanceService;
         }
 
         /// <summary>
@@ -41,11 +41,11 @@ namespace Ui.Areas.Dashboard.ApisControllers.Customer
                 criteria.PageSize = criteria.PageSize < 1 || criteria.PageSize > 100 ? 10 : criteria.PageSize;
 
 
-                var result = await _spGetCustomersWithBalanceService.GetPageAsync(criteria, CurrentOrganizationId);
+                var result = await _vwCustomersWithBalanceService.GetPageAsync(criteria);
 
                 if (result == null || !result.Items.Any())
                 {
-                    return Ok(new ResponseModel<PaginatedDataModel<SpGetCustomersWithBalanceDto>>
+                    return Ok(new ResponseModel<PaginatedDataModel<VwCustomersWithBalanceDto>>
                     {
                         Success = true,
                         Message = NotifiAndAlertsResources.NoDataFound,
@@ -53,7 +53,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Customer
                     });
                 }
 
-                return Ok(new ResponseModel<PaginatedDataModel<SpGetCustomersWithBalanceDto>>
+                return Ok(new ResponseModel<PaginatedDataModel<VwCustomersWithBalanceDto>>
                 {
                     Success = true,
                     Message = NotifiAndAlertsResources.DataRetrieved,

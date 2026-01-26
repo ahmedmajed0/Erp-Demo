@@ -1,4 +1,5 @@
 ﻿using Domains.Contracts;
+using Domains.Entities.Accounting.JournalEntry;
 using Domains.Entities.Base;
 using Domains.Entities.CommonEntities;
 using Domains.Entities.Organization;
@@ -35,6 +36,6 @@ namespace Domains.Entities.Supplier
         public virtual ICollection<TbPurchaseReturn> PurchaseReturns { get; set; } = new HashSet<TbPurchaseReturn>();
         public virtual ICollection<TbSupplierPaymentVoucher> SupplierPaymentVouchers { get; set; } = new HashSet<TbSupplierPaymentVoucher>();
         public virtual ICollection<TbSupplierBalance> SupplierBalances { get; set; } = new HashSet<TbSupplierBalance>();
-        public virtual ICollection<TbSupplierTransaction> SupplierTransactions { get; set; } = new HashSet<TbSupplierTransaction>();
+        public virtual ICollection<TbJournalEntryLine> SupplierJournalEntryLines { get; set; } = new HashSet<TbJournalEntryLine>();
     }
 }

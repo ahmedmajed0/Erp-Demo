@@ -2,6 +2,7 @@
 using BL.Contracts.IMapper;
 using BL.Contracts.Services.Accounting.JournalEntry;
 using BL.Contracts.Services.Attachment;
+using BL.Contracts.Services.Customer;
 using Common.Enumerations.Accounting;
 using Common.Enumerations.CustomerPaymentVoucher;
 using Common.Enumerations.Payment;
@@ -31,17 +32,20 @@ namespace BL.Services.Accounting.JournalEntry
         private readonly IBaseMapper _mapper;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IJournalEntryService _journalEntryService;
+        private readonly ICustomerBalanceService _customerBalanceService;
 
         public SalesJournalService(
             ILogger logger,
             IBaseMapper mapper,
             IUnitOfWork unitOfWork,
-            IJournalEntryService journalEntryService)
+            IJournalEntryService journalEntryService,
+            ICustomerBalanceService customerBalanceService)
         {
             _logger = logger;
             _mapper = mapper;
             _unitOfWork = unitOfWork;
             _journalEntryService = journalEntryService;
+            _customerBalanceService = customerBalanceService;
         }
 
         /// <summary>
@@ -52,11 +56,10 @@ namespace BL.Services.Accounting.JournalEntry
         {
             try
             {
-                await _unitOfWork.BeginTransactionAsync();
-
                 var invoice = await _unitOfWork.TableRepository<TbSalesInvoice>()
                     .FindAsyncNoTracking(a => a.Id == salesInvoiceId);
 
+                #region Validation
                 if (invoice == null)
                     return OperationResult.FailureResult("Sales invoice not found");
 
@@ -65,6 +68,8 @@ namespace BL.Services.Accounting.JournalEntry
 
                 if (settings == null)
                     return OperationResult.FailureResult("Accounting settings not configured");
+
+                #endregion
 
                 if (!settings.AutoPostJournalEntries)
                     return OperationResult.SuccessResult("Auto posting is enabled, no manual entry created");
@@ -78,6 +83,8 @@ namespace BL.Services.Accounting.JournalEntry
                     ReferenceCode = await _journalEntryService.GenerateNextReferenceCodeAsync(),
                     Description = $"Sales Invoice {invoice.ReferenceCode}"
                 };
+
+                await _unitOfWork.BeginTransactionAsync();
 
                 var result = await _unitOfWork.TableRepository<TbJournalEntry>().CreateAsync(entry);
 
@@ -105,14 +112,21 @@ namespace BL.Services.Accounting.JournalEntry
                     .Sum(i => i.CostPerUnit * i.Quantity);  // ✅ التكلفة الفعلية
 
                 // 1️⃣ Debit: Accounts Receivable (إجمالي الفاتورة)
-                lines.Add(new TbJournalEntryLine
+
+                var receivableLine = new TbJournalEntryLine
                 {
                     JournalEntryId = result.Id,
                     AccountId = settings.AccountsReceivableId,
+                    CustomerId = invoice.CustomerId,  // ✅ مهم جداً!
                     Debit = invoice.NetTotal,
                     Credit = 0,
                     Notes = "Customer Receivable"
-                });
+                };
+
+                lines.Add(receivableLine);
+
+                // ✅ تحديث رصيد العميل
+                await _customerBalanceService.UpdateCustomerBalance(receivableLine);
 
                 // 2️⃣ Credit: Sales Revenue (إيراد السلع المخزنية)
                 if (inventoryRevenueTotal > 0)
@@ -216,12 +230,11 @@ namespace BL.Services.Accounting.JournalEntry
         {
             try
             {
-                await _unitOfWork.BeginTransactionAsync();
-
                 var salesReturn = await _unitOfWork
                     .TableRepository<TbSalesReturn>()
                     .FindAsyncNoTracking(a => a.Id == salesReturnId);
 
+                #region Validation
                 if (salesReturn == null)
                     return OperationResult.FailureResult("Sales return not found");
 
@@ -231,6 +244,8 @@ namespace BL.Services.Accounting.JournalEntry
 
                 if (settings == null)
                     return OperationResult.FailureResult("Accounting settings not configured");
+
+                #endregion
 
                 if (!settings.AutoPostJournalEntries)
                     return OperationResult.SuccessResult();
@@ -244,6 +259,8 @@ namespace BL.Services.Accounting.JournalEntry
                     ReferenceCode = await _journalEntryService.GenerateNextReferenceCodeAsync(),
                     Description = $"Sales Return {salesReturn.ReferenceCode}"
                 };
+
+                await _unitOfWork.BeginTransactionAsync();
 
                 var result = await _unitOfWork.TableRepository<TbJournalEntry>().CreateAsync(entry);
 
@@ -325,14 +342,20 @@ namespace BL.Services.Accounting.JournalEntry
                 }
 
                 // 5️⃣ Credit: Accounts Receivable (تقليل رصيد العميل)
-                lines.Add(new TbJournalEntryLine
+                var receivableReductionLine = new TbJournalEntryLine
                 {
                     JournalEntryId = result.Id,
                     AccountId = settings.AccountsReceivableId,
+                    CustomerId = salesReturn.CustomerId,  // ✅ مهم جداً!
                     Debit = 0,
-                    Credit = salesReturn.NetTotal,
+                    Credit = salesReturn.NetTotal,  // ✅ المبلغ الإجمالي (شامل الضريبة)
                     Notes = "Accounts Receivable Reduction"
-                });
+                };
+                lines.Add(receivableReductionLine);
+
+                // ✅ تحديث رصيد العميل (تقليل)
+                await _customerBalanceService.UpdateCustomerBalance(receivableReductionLine);
+
 
                 // 6️⃣ قيد COGS & Inventory (للمنتجات المخزنية فقط)
                 if (inventoryCostTotal > 0)
@@ -380,10 +403,10 @@ namespace BL.Services.Accounting.JournalEntry
         {
             try
             {
-                await _unitOfWork.BeginTransactionAsync();
-
                 var voucher = await _unitOfWork.TableRepository<TbCustomerPaymentVoucher>()
                     .FindAsyncNoTracking(v => v.Id == paymentVoucherId);
+
+                #region Validation
 
                 if (voucher == null)
                     return OperationResult.FailureResult("Customer payment voucher not found");
@@ -400,6 +423,32 @@ namespace BL.Services.Accounting.JournalEntry
                 if (settings == null)
                     return OperationResult.FailureResult("Accounting settings not configured");
 
+
+                //  أولاً تحقق من رصيد العميل لو AllowNegativeCustomerBalance = false
+                if (!settings.AllowNegativeCustomerBalance)
+                {
+                    var customerBalance = await _customerBalanceService.GetCustomerBalanceAsync(voucher.CustomerId);
+                    if (customerBalance == null)
+                        return OperationResult.FailureResult("Customer balance not found");
+
+                    if (customerBalance.Balance >= 0)
+                    {
+                        return OperationResult.FailureResult(
+                            $"Cannot record payment. Customer balance is {customerBalance.Balance} (no outstanding debt)"
+                        );
+                    }
+
+                    decimal creditBalance = Math.Abs(customerBalance.Balance);
+                    if (voucher.TotalAmount > creditBalance)
+                    {
+                        return OperationResult.FailureResult(
+                            $"Payment amount ({voucher.TotalAmount}) exceeds customer outstanding balance ({creditBalance})"
+                        );
+                    }
+                }
+
+                #endregion
+
                 if (!settings.AutoPostJournalEntries)
                     return OperationResult.SuccessResult("Auto posting is enabled, no manual entry created");
 
@@ -412,6 +461,8 @@ namespace BL.Services.Accounting.JournalEntry
                     ReferenceCode = await _journalEntryService.GenerateNextReferenceCodeAsync(),
                     Description = $"Customer Payment {voucher.ReferenceCode}"
                 };
+
+                await _unitOfWork.BeginTransactionAsync();
 
                 var createdEntry = await _unitOfWork.TableRepository<TbJournalEntry>().CreateAsync(journalEntry);
 
@@ -427,13 +478,20 @@ namespace BL.Services.Accounting.JournalEntry
                 });
 
                 // Credit: Accounts Receivable (الدين على العميل قل)
-                lines.Add(new TbJournalEntryLine
+                var receivableReductionLine = new TbJournalEntryLine
                 {
                     JournalEntryId = createdEntry.Id,
                     AccountId = settings.AccountsReceivableId,
+                    CustomerId = voucher.CustomerId,  // ✅ مهم جداً!
                     Debit = 0,
-                    Credit = voucher.TotalAmount
-                });
+                    Credit = voucher.TotalAmount,
+                    Notes = "Customer Payment - Receivable Reduction"
+                };
+                lines.Add(receivableReductionLine);
+
+                // ✅ تحديث رصيد العميل (ينقص)
+                await _customerBalanceService.UpdateCustomerBalance(receivableReductionLine);
+
 
                 await _unitOfWork.TableRepository<TbJournalEntryLine>().AddRangeAsync(lines);
 
@@ -457,21 +515,42 @@ namespace BL.Services.Accounting.JournalEntry
         {
             try
             {
-                await _unitOfWork.BeginTransactionAsync();
-
                 var voucher = await _unitOfWork
                     .TableRepository<TbCustomerPaymentVoucher>()
                     .FindAsyncNoTracking(v => v.Id == paymentVoucherId);
 
+                #region Validation
+
                 if (voucher == null)
                     return OperationResult.FailureResult("Customer refund voucher not found");
 
-                var settings = await _unitOfWork
-                    .TableRepository<TbOrganizationAccountingSetting>()
-                    .FindAsyncNoTracking(s => s.OrganizationId == voucher.OrganizationId);
+                var settings = await _unitOfWork.TableRepository<TbOrganizationAccountingSetting>().FindAsyncNoTracking(s => s.OrganizationId == voucher.OrganizationId);
 
                 if (settings == null)
                     return OperationResult.FailureResult("Accounting settings not configured");
+
+                // ✅ تحقق من الرصيد فقط إذا AllowNegativeCustomerBalance = false
+                if (!settings.AllowNegativeCustomerBalance)
+                {
+                    var customerBalance = await _customerBalanceService.GetCustomerBalanceAsync(voucher.CustomerId);
+
+                    if (customerBalance == null)
+                        return OperationResult.FailureResult("Customer balance not found");
+
+                    // العميل له فلوس عندك؟ (رصيد سلبي)
+                    if (customerBalance.Balance >= 0)
+                        return OperationResult.FailureResult(
+                            $"Cannot refund to customer. Customer balance is {customerBalance.Balance} " +
+                            "(customer owes you money or has zero balance)"
+                        );
+
+                    decimal creditBalance = Math.Abs(customerBalance.Balance);  // -3000 → 3000
+                    if (voucher.TotalAmount > creditBalance)
+                        return OperationResult.FailureResult(
+                            $"Refund amount ({voucher.TotalAmount}) exceeds customer credit balance ({creditBalance})"
+                        );
+                }
+                #endregion
 
                 if (!settings.AutoPostJournalEntries)
                     return OperationResult.SuccessResult();
@@ -486,20 +565,29 @@ namespace BL.Services.Accounting.JournalEntry
                     Description = $"Customer Refund {voucher.ReferenceCode}"
                 };
 
-                var createdEntry = await _unitOfWork
-                    .TableRepository<TbJournalEntry>()
-                    .CreateAsync(journalEntry);
+
+                await _unitOfWork.BeginTransactionAsync();
+
+                
+                var createdEntry = await _unitOfWork.TableRepository<TbJournalEntry>() .CreateAsync(journalEntry);
 
                 List<TbJournalEntryLine> lines = new();
 
                 // Debit: Accounts Receivable (تقليل رصيد العميل الدائن)
-                lines.Add(new TbJournalEntryLine
+                var receivableIncreaseLine = new TbJournalEntryLine
                 {
                     JournalEntryId = createdEntry.Id,
                     AccountId = settings.AccountsReceivableId,
+                    CustomerId = voucher.CustomerId,  // ✅ مهم جداً!
                     Debit = voucher.TotalAmount,
-                    Credit = 0
-                });
+                    Credit = 0,
+                    Notes = "Customer Refund - Receivable Increase"
+                };
+                lines.Add(receivableIncreaseLine);
+
+                // ✅ تحديث رصيد العميل (يزيد)
+                await _customerBalanceService.UpdateCustomerBalance(receivableIncreaseLine);
+
 
                 // Credit: Cash / Bank
                 lines.Add(new TbJournalEntryLine

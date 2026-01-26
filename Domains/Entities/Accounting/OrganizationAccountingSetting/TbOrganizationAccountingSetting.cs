@@ -29,7 +29,11 @@ namespace Domains.Entities.Accounting.OrganizationAccSetting
 
         // ===== إعدادات تحكم =====
         public bool AutoPostJournalEntries { get; set; } = true;   // ترحيل القيود تلقائي
-        public bool AllowNegativeInventory { get; set; } = false;  // السماح بمخزون سالب
+
+
+        // 🧠 إعدادات مالية
+        public bool AllowNegativeCustomerBalance { get; set; } = false;
+        public bool AllowNegativeSupplierBalance { get; set; } = false;
 
 
 

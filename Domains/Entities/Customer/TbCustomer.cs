@@ -1,4 +1,5 @@
 ﻿using Domains.Contracts;
+using Domains.Entities.Accounting.JournalEntry;
 using Domains.Entities.Base;
 using Domains.Entities.CommonEntities;
 using Domains.Entities.CustomerPaymentVoucher;
@@ -46,7 +47,7 @@ namespace Domains.Entities.Customer
         public virtual ICollection<TbSalesQuote> SalesQuotes { get; set; } = new List<TbSalesQuote>();
         public virtual ICollection<TbCustomerPaymentVoucher> CustomerPaymentVouchers { get; set; } = new List<TbCustomerPaymentVoucher>();
         public virtual ICollection<TbSalesReturn> SalesReturns { get; set; } = new HashSet<TbSalesReturn>();
-        public virtual ICollection<TbCustomerTransaction> CustomerTransactions { get; set; } = new HashSet<TbCustomerTransaction>();
         public virtual ICollection<TbCustomerBalance> CustomerBalances { get; set; } = new HashSet<TbCustomerBalance>();
+        public virtual ICollection<TbJournalEntryLine> CustomerJournalEntryLines { get; set; } = new HashSet<TbJournalEntryLine>();
     }
 }

@@ -3,6 +3,7 @@
     <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css" />
     <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css" />
     <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css" />
+
     <!-- BoxIcons (for bx bx-search) -->
     <!-- OR Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -10,28 +11,98 @@
 
     <link href="~/pages/datatable/css/customdatatable.css" rel="stylesheet" />
 
+    <style>
+        .card {
+            border: none;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            border-radius: 0.5rem;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 0.5rem 0.5rem 0 0 !important;
+        }
+
+            .card-header .btn-header-action {
+                border-color: rgba(255, 255, 255, 0.65);
+                color: #fff;
+                background-color: transparent;
+            }
+
+                .card-header .btn-header-action:hover,
+                .card-header .btn-header-action:focus {
+                    color: #fff;
+                    background-color: rgba(255, 255, 255, 0.16);
+                    border-color: rgba(255, 255, 255, 0.85);
+                }
+
+            .card-header .btn-header-action:focus {
+                box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.25);
+            }
+
+        .filter-section {
+            background: #f8f9fa;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            border-radius: 0.5rem;
+        }
+    </style>
+
 }
 
 <div class="container-xxl flex-grow-1 container-p-y">
-    <div class="card">
+    <div class="card position-relative">
         <div class="card-header d-flex justify-content-between align-items-center">
-            <h5 class="card-title mb-0">@GeneralResources.Taxes</h5>
+            <h5 class="card-title mb-0 text-white">
+                <i class="fas fa-percentage me-2"></i>@GeneralResources.Taxes
+            </h5>
+
+            <div class="d-flex gap-2">
+                <div class="dropdown">
+                    <button class="btn btn-outline-light btn-header-action dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-download me-1"></i>@GeneralResources.Export
+                    </button>
+                    <ul class="dropdown-menu" aria-labelledby="exportDropdown" id="exportButtons"></ul>
+                </div>
+
+                <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addNewTaxModal">
+                    <i class="fas fa-plus me-1"></i>@ActionsResources.Add
+                </button>
+            </div>
         </div>
-        <hr />
 
         <div class="card-body">
-            <div class="row">
-                <div class="col-6">
-                    <form id="searchForm" class="d-flex justify-content-start align-items-center mb-4">
-                        <div class="input-group input-group-merge" style="width:35%; margin-left:30px">
-                            <input type="text" id="searchInput" class="form-control" placeholder="@ActionsResources.Search" />
-                            <button type="submit" class="btn btn-danger d-flex align-items-center justify-content-center border-0 rounded-end">
-                                <i class="fas fa-search text-white m-0"></i>
-                            </button>
-                        </div>
+            <div class="filter-section">
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <form id="searchForm" class="d-flex justify-content-start align-items-center">
+                            <div class="input-group input-group-merge" style="max-width: 380px;">
+                                <input type="text" id="searchInput" class="form-control" placeholder="@ActionsResources.Search" />
+                                <button type="submit" class="btn btn-danger d-flex align-items-center justify-content-center border-0 rounded-end">
+                                    <i class="fas fa-search text-white m-0"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
 
-                        <div class="d-flex align-items-center gap-2">
-                            <label class="col-form-label">@GeneralResources.Show:</label>
+                    <div class="col-md-4 text-end">
+                        <div class="d-flex align-items-center justify-content-end">
+                            <label class="me-2 mb-0">@GeneralResources.Show:</label>
                             <select id="pageSizeSelect" class="form-select form-select-sm" style="width: 80px;">
                                 <option value="10">10</option>
                                 <option value="25">25</option>
@@ -39,23 +110,6 @@
                                 <option value="100">100</option>
                             </select>
                         </div>
-                    </form>
-                </div>
-
-                <div class="col-6 text-end">
-                    <div class="d-flex justify-content-end">
-                        <div class="dropdown">
-                            <button class="btn btn-info dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fas fa-download me-1"></i>@GeneralResources.Export
-                            </button>
-                            <ul class="dropdown-menu" aria-labelledby="exportDropdown" id="exportButtons">
-                                <!-- DataTables buttons will be inserted here -->
-                            </ul>
-                        </div>
-                        <button type="button" style="color: #fff; margin:0px 10px 0px; background-color: #13bd8a;"
-                                class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addNewTaxModal">
-                            <i class="fas fa-plus me-1"></i>@ActionsResources.Add
-                        </button>
                     </div>
                 </div>
             </div>
@@ -134,7 +188,23 @@
             </div>
 
             <!-- Table -->
-            <div class="table-responsive card-datatable">
+            <div class="row mb-3">
+                <div class="col-12">
+                    <div class="alert alert-info py-2 mb-0 d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="fas fa-info-circle me-2"></i>
+                            <span>@GeneralResources.Show <span id="resultsSummary">@ErpResources.Loading...</span> @GeneralResources.Taxes</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive card-datatable position-relative">
+                <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">@ErpResources.Loading...</span>
+                    </div>
+                </div>
                 <table id="taxesTable" class="table table-bordered">
                     <thead class="table-light">
                         <tr>
@@ -176,5 +246,5 @@
 
     <script src="~/Dashboard/assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js"></script>
     <script src="~/Dashboard/assets/js/modal-add-new-cc.js"></script>
-    <script src="~/Pages/Taxes/Taxes.js"></script>
+    <script src="~/Pages/Taxes/Taxes.js" asp-append-version="true"></script>
 }

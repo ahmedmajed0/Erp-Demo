@@ -3,8 +3,7 @@ class CustomersPagination {
         this.currentState = {
             pageNumber: 1,
             pageSize: 10,
-            searchTerm: '',
-            overdueOnly: false
+            searchTerm: ''
         };
 
         this.dataTable = null;
@@ -26,9 +25,6 @@ class CustomersPagination {
             this.currentState.searchTerm = e.target.value;
         });
 
-        $('#overdueOnlyFilter').on('change', (e) => {
-            this.currentState.overdueOnly = e.target.checked;
-        });
 
         $('#pageSizeSelect').on('change', (e) => {
             this.currentState.pageSize = parseInt(e.target.value);
@@ -45,12 +41,10 @@ class CustomersPagination {
             this.currentState = {
                 pageNumber: 1,
                 pageSize: parseInt($('#pageSizeSelect').val()) || 10,
-                searchTerm: '',
-                overdueOnly: false
+                searchTerm: ''
             };
 
             $('#searchTermFilter').val('');
-            $('#overdueOnlyFilter').prop('checked', false);
 
             this.loadData(this.currentState);
         };
@@ -60,18 +54,32 @@ class CustomersPagination {
         this.showLoading(true);
         try {
             const response = await $.get('/api/Customers/search', criteria);
-            if (response.success) {
-                const items = response.data.items || [];
-                const paginationData = response.data;
 
+            const success = response?.success ?? response?.Success;
+            const data = response?.data ?? response?.Data;
+
+            let items = [];
+            let paginationData = data;
+
+            if (data) {
+                items = data.items || data.Items || [];
+            }
+
+            if (success) {
                 this.renderTable(items);
                 this.renderPagination(paginationData);
                 this.updateSummary(paginationData);
             } else {
-                console.error('Error loading customers:', response.message);
+                console.error('Error loading customers:', response?.message ?? response?.Message);
+                this.renderTable([]);
+                this.renderPagination({ totalPages: 0, TotalPages: 0, pageNumber: 1, PageNumber: 1 });
+                this.updateSummary({ totalRecords: 0, TotalRecords: 0, pageNumber: 1, PageNumber: 1, pageSize: criteria.pageSize, PageSize: criteria.pageSize });
             }
         } catch (error) {
             console.error('Error loading customers:', error);
+            this.renderTable([]);
+            this.renderPagination({ totalPages: 0, TotalPages: 0, pageNumber: 1, PageNumber: 1 });
+            this.updateSummary({ totalRecords: 0, TotalRecords: 0, pageNumber: 1, PageNumber: 1, pageSize: criteria.pageSize, PageSize: criteria.pageSize });
         } finally {
             this.showLoading(false);
         }
@@ -82,30 +90,28 @@ class CustomersPagination {
         $tbody.empty();
 
         if (!items || items.length === 0) {
-            $tbody.append('<tr><td colspan="8" class="text-center">No data found</td></tr>');
+            $tbody.append('<tr><td colspan="6" class="text-center">No data found</td></tr>');
             return;
         }
 
         items.forEach(item => {
-            const isOverdue = (item.overdueBalance || 0) > 0;
-            const status = item.isDeleted ? 'Deleted' : (isOverdue ? 'Overdue' : 'Active');
-            const statusClass = item.isDeleted ? 'bg-danger' : (isOverdue ? 'bg-warning' : 'bg-success');
-            const id = item.id;
+            const id = item.id || item.Id;
+            const referenceCode = item.referenceCode || item.ReferenceCode || '';
+            const name = item.name || item.Name || '';
+            const phone = item.phone || item.Phone || '';
+            const email = item.email || item.Email || '';
+            const balance = item.balance ?? item.Balance ?? 0;
 
             const viewButton = `<a class="btn btn-sm btn-info" href="/Dashboard/Customers/Details?id=${id}" data-bs-toggle="tooltip" title="View"><i class="fas fa-eye"></i></a>`;
             const editButton = `<a class="btn btn-sm btn-primary" href="/Dashboard/Customers/Details?id=${id}" data-bs-toggle="tooltip" title="Edit"><i class="fas fa-edit"></i></a>`;
 
             const row = `
                 <tr>
-                    <td class="text-center">${item.referenceCode || ''}</td>
-                    <td class="text-center">${item.name || ''}</td>
-                    <td class="text-center">${item.phone || ''}</td>
-                    <td class="text-center">${item.email || ''}</td>
-                    <td class="text-center">${this.formatMoney(item.balance)}</td>
-                    <td class="text-center">${this.formatMoney(item.overdueBalance)}</td>
-                    <td class="text-center">
-                        <span class="badge ${statusClass}">${status}</span>
-                    </td>
+                    <td class="text-center">${referenceCode}</td>
+                    <td class="text-center">${name}</td>
+                    <td class="text-center">${phone}</td>
+                    <td class="text-center">${email}</td>
+                    <td class="text-center">${this.formatMoney(balance)}</td>
                     <td class="text-center">
                         <div class="d-flex gap-1 justify-content-center">
                             ${viewButton}
@@ -127,10 +133,12 @@ class CustomersPagination {
         const $pagination = $('#paginationList');
         $pagination.empty();
 
-        if (!data || data.totalPages <= 1) return;
+        if (!data) return;
 
-        const currentPage = data.pageNumber || 1;
-        const totalPages = data.totalPages || 1;
+        const currentPage = data.pageNumber || data.PageNumber || 1;
+        const totalPages = data.totalPages || data.TotalPages || 0;
+
+        if (totalPages <= 1) return;
 
         const prevDisabled = currentPage <= 1 ? 'disabled' : '';
         $pagination.append(`
@@ -179,9 +187,9 @@ class CustomersPagination {
     updateSummary(data) {
         if (!data) return;
 
-        const totalCount = data.totalRecords || 0;
-        const currentPage = data.pageNumber || 1;
-        const pageSize = data.pageSize || 10;
+        const totalCount = data.totalRecords || data.TotalRecords || 0;
+        const currentPage = data.pageNumber || data.PageNumber || 1;
+        const pageSize = data.pageSize || data.PageSize || 10;
 
         const startItem = totalCount === 0 ? 0 : (currentPage - 1) * pageSize + 1;
         const endItem = Math.min(currentPage * pageSize, totalCount);
@@ -189,7 +197,7 @@ class CustomersPagination {
         $('#startItem').text(startItem);
         $('#endItem').text(endItem);
         $('#totalRecords').text(totalCount);
-        $('#resultsSummary').text(` ${totalCount}`);
+        $('#resultsSummary').text(` ${totalCount} `);
     }
 
     initializeDataTable() {

@@ -1,26 +1,15 @@
-﻿using Domains.Entities.Inventory;
-using Domains.Entities.Inventory.InventoryCount;
-using Domains.Entities.Purchase.PurchaseInvoice;
+﻿using Domains.Entities.Purchase.PurchaseInvoice;
 using Domains.Entities.Purchase.PurchaseOrder;
 using Domains.Entities.Purchase.PurchaseReturn;
-using Domains.Procedures.Inventory;
-using Domains.Views.Inventory;
-using Domains.Views.Inventory.InventoryCount;
+using Domains.Entities.Supplier;
 using Domains.Views.Purchase.PurchaseInvoice;
 using Domains.Views.Purchase.PurchaseOrder;
 using Domains.Views.Purchase.PurchaseReturn;
-using Domains.Views.Warehouse;
-using Shared.DTOs.Inventory;
-using Shared.DTOs.Inventory.InventoryCount;
+using Domains.Views.Supplier;
 using Shared.DTOs.Purchase.PurchaseInvoice;
 using Shared.DTOs.Purchase.PurchaseOrder;
 using Shared.DTOs.Purchase.PurchaseReturn;
-using Shared.DTOs.Warehouse;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Shared.DTOs.Supplier;
 
 namespace BL.Mapper
 {
@@ -29,6 +18,12 @@ namespace BL.Mapper
     {
         private void ConfigurePurchaseMappings()
         {
+
+            // Supplier
+            CreateMap<TbSupplier, SupplierDto>().ReverseMap();
+            CreateMap<TbSupplierBalance, SupplierBalanceDto>().ReverseMap();
+            CreateMap<VwSupplierWithBalance, VwSupplierWithBalanceDto>().ReverseMap();
+
             //Purchase Invoice
             CreateMap<TbPurchaseInvoice, PurchaseInvoiceDto>().ReverseMap();
             CreateMap<VwPurchaseInvoice, VwPurchaseInvoiceDto>().ReverseMap();

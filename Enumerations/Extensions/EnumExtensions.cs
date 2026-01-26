@@ -102,7 +102,7 @@ namespace Common.Extensions
         {
             return type switch
             {
-                InventoryTransactionType.OpeneingBalance => ErpResources.OpeningBalance,
+                InventoryTransactionType.OpeningBalance => ErpResources.OpeningBalance,
                 InventoryTransactionType.Purchase => ErpResources.Purchase,
                 InventoryTransactionType.ManualAdding => ErpResources.ManualAdd,
                 InventoryTransactionType.ManualRemoving => ErpResources.ManualRemove,

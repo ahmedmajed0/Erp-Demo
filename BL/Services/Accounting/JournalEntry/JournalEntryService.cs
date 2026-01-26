@@ -1,16 +1,12 @@
 ﻿using BL.Contracts.GeneralService.CMS;
 using BL.Contracts.IMapper;
-using BL.Contracts.Services.Accounting.ChartOfAccount;
 using BL.Contracts.Services.Accounting.JournalEntry;
 using BL.Contracts.Services.Attachment;
 using BL.Contracts.Services.Customer;
+using BL.Contracts.Services.Inventory;
 using BL.Contracts.Services.Supplier;
 using BL.Services.Base;
-using ClosedXML.Excel;
 using Common.Enumerations.Accounting;
-using Common.Enumerations.Attachment;
-using Common.Enumerations.Payment;
-using Common.Enumerations.Purchase.PurchaseInvoice;
 using Common.Enumerations.Purchase.PurchaseOrder;
 using Common.StaticClasses;
 using DAL.Contracts.UnitOfWork;
@@ -18,25 +14,19 @@ using DAL.Exceptions;
 using Domains.Entities.Accounting.ChartOfAccount;
 using Domains.Entities.Accounting.JournalEntry;
 using Domains.Entities.Accounting.OrganizationAccSetting;
-using Domains.Entities.Attachment;
 using Domains.Entities.Customer;
-using Domains.Entities.Sales.SalesInvoice;
+using Domains.Entities.Product;
 using Domains.Entities.Supplier;
+using Domains.Entities.Warehouse;
 using Microsoft.AspNetCore.Http;
 using Resources;
 using Serilog;
-using Shared.DTOs.Accounting.ChartOfAccount;
 using Shared.DTOs.Accounting.JournalEntry;
-using Shared.DTOs.Attachment;
-using Shared.DTOs.Customer;
-using Shared.DTOs.Sales.SalesInvoice;
-using Shared.DTOs.Supplier;
+using Shared.DTOs.Accounting.OpeningBalance.Account;
+using Shared.DTOs.Accounting.OpeningBalance.Customer;
+using Shared.DTOs.Accounting.OpeningBalance.Product;
+using Shared.DTOs.Accounting.OpeningBalance.Supplier;
 using Shared.GeneralModels.ResultModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Accounting.JournalEntry
 {
@@ -47,8 +37,9 @@ namespace BL.Services.Accounting.JournalEntry
         private readonly IUnitOfWork _unitOfWork;
         private readonly IAttachmentService _attachmentService;
         private readonly IFileUploadService _fileUploadService;
-        private readonly ICustomerTransactionService _customerTransactionService;
-        private readonly ISupplierTransactionService _supplierTransactionService;
+        private readonly IInventoryTransactionService _inventoryTransactionService;
+        private readonly ICustomerBalanceService _customerBalanceService;
+        private readonly ISupplierBalanceService _supplierBalanceService;
 
 
         public JournalEntryService(
@@ -57,8 +48,9 @@ namespace BL.Services.Accounting.JournalEntry
             IUnitOfWork unitOfWork,
             IAttachmentService attachmentService,
             IFileUploadService fileUploadService,
-            ICustomerTransactionService customerTransactionService,
-            ISupplierTransactionService supplierTransactionService)
+            IInventoryTransactionService inventoryTransactionService,
+            ICustomerBalanceService customerBalanceService,
+            ISupplierBalanceService supplierBalanceService)
             : base(unitOfWork.TableRepository<TbJournalEntry>(), mapper)
         {
             _logger = logger;
@@ -66,166 +58,11 @@ namespace BL.Services.Accounting.JournalEntry
             _unitOfWork = unitOfWork;
             _attachmentService = attachmentService;
             _fileUploadService = fileUploadService;
-            _customerTransactionService = customerTransactionService;
-            _supplierTransactionService = supplierTransactionService;
+            _inventoryTransactionService = inventoryTransactionService;
+            _customerBalanceService = customerBalanceService;
+            _supplierBalanceService = supplierBalanceService;
         }
 
-        public async Task<OperationResult> AddCustomerOpeningBalanceEntryAsync(CustomerOpeningBalancesRequestDto dto)
-        {
-            if (dto.Items == null || !dto.Items.Any())
-                return OperationResult.FailureResult("No هفثةس provided");
-
-            try
-            {
-                var settings =( await _unitOfWork.TableRepository<TbOrganizationAccountingSetting>().GetAllAsync()).FirstOrDefault();
-
-                if (settings == null)
-                    return OperationResult.FailureResult("Accounting settings not configured");
-
-                await _unitOfWork.BeginTransactionAsync();
-
-                // ===== إنشاء الـ Journal Entry =====
-                var journalEntry = new TbJournalEntry
-                {
-                    ReferenceCode = await GenerateNextReferenceCodeAsync(),
-                    EntryDate = dto.TransactionDate,
-                    Description = dto.Description,
-                    CreatedDateUtc = DateTime.UtcNow
-                };
-
-                var result = await _unitOfWork.TableRepository<TbJournalEntry>().CreateAsync(journalEntry);
-
-                List<TbJournalEntryLine> lines = new List<TbJournalEntryLine>();
-                decimal totalDebit = 0;
-
-                var customerIds = dto.Items.Select(b => b.CustomerId).ToList();
-                var customers = (await _unitOfWork.TableRepository<TbCustomer>().GetAsync(c => customerIds.Contains(c.Id)))
-                                .ToDictionary(c => c.Id);
-
-                // ===== إضافة كل عميل كـ Debit =====
-                foreach (var bal in dto.Items)
-                {
-                    if (bal.Amount <= 0)
-                        continue;
-
-
-                    await _customerTransactionService.AddOpeningBalanceAsync(bal.CustomerId, bal.Amount);
-
-                    var customer = customers[bal.CustomerId];
-
-                    // Entry Line للـ Journal
-                    lines.Add(new TbJournalEntryLine
-                    {
-                        JournalEntryId = journalEntry.Id,
-                        AccountId = settings.AccountsReceivableId, // حساب العميل (AR)
-                        Debit = bal.Amount,
-                        Credit = 0,
-                        Notes = $"Opening balance for customer {customer.Name} " +
-                        $"رصيد افتتاحي للعميل {customer.Name}"
-                    });
-
-                    totalDebit += bal.Amount;
-                }
-
-                // ===== إضافة Credit إجمالي للحساب الافتتاحي =====
-                lines.Add(new TbJournalEntryLine
-                {
-                    JournalEntryId = journalEntry.Id,
-                    AccountId = dto.OpeningBalanceAccountId,
-                    Debit = 0,
-                    Credit = totalDebit,
-                    Notes = "Total opening balances "
-                });
-
-                await _unitOfWork.TableRepository<TbJournalEntryLine>().AddRangeAsync(lines);
-
-                await _unitOfWork.CommitAsync();
-
-                return OperationResult.SuccessResult();
-            }
-            catch (Exception ex)
-            {
-                _unitOfWork.Rollback();
-                _logger.Error("Error adding opening balances", ex);
-                throw;
-            }
-        }
-
-        public async Task<OperationResult> AddSupplierOpeningBalanceEntryAsync(SupplierOpeningBalancesRequestDto dto)
-        {
-            if (dto.Items == null || !dto.Items.Any())
-                return OperationResult.FailureResult("No items provided");
-
-            try
-            {
-                var settings = (await _unitOfWork.TableRepository<TbOrganizationAccountingSetting>().GetAllAsync()).FirstOrDefault();
-                if (settings == null)
-                    return OperationResult.FailureResult("Accounting settings not configured");
-
-                await _unitOfWork.BeginTransactionAsync();
-
-                // ===== إنشاء الـ Journal Entry =====
-                var journalEntry = new TbJournalEntry
-                {
-                    ReferenceCode = await GenerateNextReferenceCodeAsync(),
-                    EntryDate = dto.TransactionDate,
-                    Description = dto.Description,
-                    CreatedDateUtc = DateTime.UtcNow
-                };
-
-                var result = await _unitOfWork.TableRepository<TbJournalEntry>().CreateAsync(journalEntry);
-
-                List<TbJournalEntryLine> lines = new List<TbJournalEntryLine>();
-                decimal totalCredit = 0; 
-
-                var supplierIds = dto.Items.Select(b => b.SupplierId).ToList();
-                var suppliers = (await _unitOfWork.TableRepository<TbSupplier>().GetAsync(s => supplierIds.Contains(s.Id)))
-                                .ToDictionary(s => s.Id);
-
-                foreach (var bal in dto.Items)
-                {
-                    if (bal.Amount <= 0)
-                        continue;
-
-                    await _supplierTransactionService.AddOpeningBalanceAsync(bal.SupplierId, bal.Amount);
-
-                    var supplier = suppliers[bal.SupplierId];
-
-                    // Entry Line للـ Journal - المورد Credit في AP
-                    lines.Add(new TbJournalEntryLine
-                    {
-                        JournalEntryId = journalEntry.Id,
-                        AccountId = settings.AccountsPayableId, 
-                        Debit = 0,  
-                        Credit = bal.Amount, 
-                        Notes = $"Opening balance for supplier {supplier.Name} - " +
-                                $"رصيد افتتاحي للمورد {supplier.Name}"
-                    });
-
-                    totalCredit += bal.Amount;
-                }
-
-                lines.Add(new TbJournalEntryLine
-                {
-                    JournalEntryId = journalEntry.Id,
-                    AccountId = dto.OpeningBalanceAccountId,
-                    Debit = totalCredit, 
-                    Credit = 0,
-                    Notes = "Total suppliers opening balances - إجمالي الأرصدة الافتتاحية للموردين"
-                });
-
-                await _unitOfWork.TableRepository<TbJournalEntryLine>().AddRangeAsync(lines);
-                await _unitOfWork.CommitAsync();
-
-                return OperationResult.SuccessResult();
-            }
-            catch (Exception ex)
-            {
-                _unitOfWork.Rollback();
-                _logger.Error("Error adding suppliers opening balances", ex);
-                throw;
-            }
-        }
 
         public async Task<OperationResult> JournalEntryHandlerAsync(JournalEntryDto dto, List<IFormFile> attachments, SaveActionType submitAction)
         {

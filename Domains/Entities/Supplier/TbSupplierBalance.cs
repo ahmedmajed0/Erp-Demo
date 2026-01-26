@@ -14,8 +14,9 @@ namespace Domains.Entities.Supplier
     {
         public Guid OrganizationId { get; set; }
         public Guid SupplierId { get; set; }
-        public decimal CurrentBalance { get; set; }
-        public DateTime LastTransactionDate { get; set; }
+        public decimal DebitTotal { get; set; }
+        public decimal CreditTotal { get; set; }
+        public decimal Balance { get; set; }
 
         public virtual TbOrganization? Organization { get; set; }
         public virtual TbSupplier? Supplier { get; set; }

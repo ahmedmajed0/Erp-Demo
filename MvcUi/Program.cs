@@ -6,6 +6,7 @@ using BL.Contracts.GeneralService.UserManagement;
 using BL.Contracts.IMapper;
 using BL.Contracts.Services.Accounting.ChartOfAccount;
 using BL.Contracts.Services.Accounting.JournalEntry;
+using BL.Contracts.Services.Accounting.OpeningBalance;
 using BL.Contracts.Services.Attachment;
 using BL.Contracts.Services.Category;
 using BL.Contracts.Services.Client;
@@ -38,6 +39,7 @@ using BL.Mapper;
 using BL.Mapper.Base;
 using BL.Services.Accounting.ChartOfAccount;
 using BL.Services.Accounting.JournalEntry;
+using BL.Services.Accounting.OpeningBalance;
 using BL.Services.Attachment;
 using BL.Services.Category;
 using BL.Services.Client;
@@ -77,7 +79,6 @@ using DAL.Sass.Context;
 using DAL.Sass.CurrentOrganization;
 using DAL.Sass.CurrentUser;
 using DAL.UnitOfWork;
-using Domains.Entities.SupplierPaymentVoucher;
 using Domains.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
@@ -185,18 +186,13 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 //Supplier
 builder.Services.AddScoped<ISupplierService, SupplierService>();
-builder.Services.AddScoped<ISupplierTransactionService, SupplierTransactionService>();
-builder.Services.AddScoped<ISpGetSupplierWithBalanceService, SpGetSupplierWithBalanceService>();
-
+builder.Services.AddScoped<ISupplierBalanceService, SupplierBalanceService>();
+builder.Services.AddScoped<IVwSupplierWithBalanceService, VwSupplierWithBalanceService>();
 
 //Customer
 builder.Services.AddScoped<ICustomerService, CustomerService>();
-builder.Services.AddScoped<ICustomerTransactionService, CustomerTransactionService>();
-builder.Services.AddScoped<ISpGetCustomersWithBalanceService, SpGetCustomersWithBalanceService>();
-
-
-
-
+builder.Services.AddScoped<ICustomerBalanceService, CustomerBalanceService>();
+builder.Services.AddScoped<IVwCustomersWithBalanceService, VwCustomersWithBalanceService>();
 
 
 
@@ -279,6 +275,7 @@ builder.Services.AddScoped<ITaxService, TaxService>();
 
 //Accounting
 builder.Services.AddScoped<IChartOfAccountService, ChartOfAccountService>();
+builder.Services.AddScoped<IOpeningBalanceService, OpeningBalanceService>();
 builder.Services.AddScoped<IVwChartOfAccountService, VwChartOfAccountService>();
 
 

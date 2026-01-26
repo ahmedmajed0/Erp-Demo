@@ -34,5 +34,10 @@ namespace DAL.Contracts.Repositories
         params SqlParameter[] parameters);
         Task<TResult> ExecuteScalarSqlFunctionAsync<TResult>(string sqlFunctionQuery, params object[] parameters);
         Task<TResult> ExecuteScalarRawSqlAsync<TResult>(string sqlQuery, params object[] parameters);
+
+        /// <summary>
+        /// Executes raw SQL command and returns affected rows count
+        /// </summary>
+        Task<int> ExecuteSqlRawAsync(string sqlCommand, params object[] parameters);
     }
 }

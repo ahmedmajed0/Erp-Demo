@@ -16,6 +16,7 @@ namespace Common.Enumerations.Accounting
         SalesReturn = 7,
         CustomerPayment = 8,
         CustomerRefund = 9,
+        OpeningBalance = 10,
 
     }
 }

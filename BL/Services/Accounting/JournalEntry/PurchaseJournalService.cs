@@ -2,6 +2,7 @@
 using BL.Contracts.IMapper;
 using BL.Contracts.Services.Accounting.JournalEntry;
 using BL.Contracts.Services.Attachment;
+using BL.Contracts.Services.Supplier;
 using Common.Enumerations.Accounting;
 using Common.Enumerations.Payment;
 using Common.Enumerations.Product;
@@ -29,6 +30,7 @@ namespace BL.Services.Accounting.JournalEntry
         private readonly IBaseMapper _mapper;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IJournalEntryService _journalEntryService;
+        private readonly ISupplierBalanceService _supplierBalanceService;
 
 
 
@@ -36,12 +38,14 @@ namespace BL.Services.Accounting.JournalEntry
             ILogger logger,
             IBaseMapper mapper,
             IUnitOfWork unitOfWork,
-            IJournalEntryService journalEntryService)
+            IJournalEntryService journalEntryService,
+            ISupplierBalanceService supplierBalanceService)
         {
             _logger = logger;
             _mapper = mapper;
             _unitOfWork = unitOfWork;
             _journalEntryService = journalEntryService;
+            _supplierBalanceService = supplierBalanceService;
         }
 
         public async Task<OperationResult> CreatePurchaseInvoiceEntryAsync(Guid invoiceId)
@@ -145,13 +149,19 @@ namespace BL.Services.Accounting.JournalEntry
                 }
 
                 // Credit Accounts Payable
-                lines.Add(new TbJournalEntryLine
+                var payableLine = new TbJournalEntryLine
                 {
                     JournalEntryId = result.Id,
                     AccountId = settings.AccountsPayableId,
+                    SupplierId = invoice.SupplierId, 
                     Debit = 0,
-                    Credit = invoice.NetTotal
-                });
+                    Credit = invoice.NetTotal,
+                    Notes = "Accounts Payable"
+                };
+                lines.Add(payableLine);
+
+                //  تحديث رصيد المورد (يزيد)
+                await _supplierBalanceService.UpdateSupplierBalanceAsync(payableLine);
 
                 await _unitOfWork.TableRepository<TbJournalEntryLine>().AddRangeAsync(lines);
 
@@ -217,13 +227,19 @@ namespace BL.Services.Accounting.JournalEntry
                     .Sum(i => i.SubTotal);
 
                 // Debit Accounts Payable
-                lines.Add(new TbJournalEntryLine
+                var payableReductionLine = new TbJournalEntryLine
                 {
                     JournalEntryId = result.Id,
                     AccountId = settings.AccountsPayableId,
+                    SupplierId = purchaseReturn.SupplierId,  
                     Debit = purchaseReturn.NetTotal,
-                    Credit = 0
-                });
+                    Credit = 0,
+                    Notes = "Purchase Return - Payable Reduction"
+                };
+                lines.Add(payableReductionLine);
+
+                //  تحديث رصيد المورد (ينقص)
+                await _supplierBalanceService.UpdateSupplierBalanceAsync(payableReductionLine);
                 //wht here in debit
 
                 // Credit Inventory
@@ -318,8 +334,24 @@ namespace BL.Services.Accounting.JournalEntry
                 if (settings == null)
                     return OperationResult.FailureResult("Accounting settings not configured");
 
-                if (settings.AutoPostJournalEntries)
+                if (!settings.AutoPostJournalEntries)
                     return OperationResult.SuccessResult("Auto posting is enabled, no manual entry created");
+
+                if (!settings.AllowNegativeSupplierBalance)
+                {
+                    var supplierBalance = await _supplierBalanceService.GetSupplierBalanceAsync(voucher.SupplierId);
+                    // لازم المورد يكون دائن (ليه فلوس عندك)
+                    if (supplierBalance.Balance <= 0)
+                    {
+                        return OperationResult.FailureResult(
+                            $"Cannot pay supplier. Supplier balance is {supplierBalance.Balance} " +
+                            "(supplier has no payable balance)"
+                        );
+                    }
+
+                    if (voucher.TotalAmount > supplierBalance.Balance)
+                        return OperationResult.FailureResult($"Payment amount ({voucher.TotalAmount}) exceeds supplier payable balance ({supplierBalance.Balance})");
+                }
 
                 // 3. Create journal entry header
                 var journalEntry = new TbJournalEntry
@@ -339,13 +371,19 @@ namespace BL.Services.Accounting.JournalEntry
                 List<TbJournalEntryLine> lines = new List<TbJournalEntryLine>();
 
                 // Debit: Supplier account (Accounts Payable)
-                lines.Add(new TbJournalEntryLine
+                var payableReductionLine = new TbJournalEntryLine
                 {
                     JournalEntryId = createdEntry.Id,
                     AccountId = settings.AccountsPayableId,
+                    SupplierId = voucher.SupplierId,  // ✅ مهم جداً!
                     Debit = voucher.TotalAmount,
-                    Credit = 0
-                });
+                    Credit = 0,
+                    Notes = "Supplier Payment - Payable Reduction"
+                };
+                lines.Add(payableReductionLine);
+
+                //  تحديث رصيد المورد (ينقص)
+                await _supplierBalanceService.UpdateSupplierBalanceAsync(payableReductionLine);
 
                 // Credit: Cash/Bank account used for payment
                 lines.Add(new TbJournalEntryLine
@@ -389,12 +427,27 @@ namespace BL.Services.Accounting.JournalEntry
                 if (voucher.TotalAmount <= 0)
                     return OperationResult.FailureResult("Payment amount must be greater than zero");
 
+
                 var settings = await _unitOfWork
                     .TableRepository<TbOrganizationAccountingSetting>()
                     .FindAsyncNoTracking(s => s.OrganizationId == voucher.OrganizationId);
 
                 if (settings == null)
                     return OperationResult.FailureResult("Accounting settings not configured");
+
+                if (!settings.AllowNegativeSupplierBalance)
+                {
+                    var supplierBalance = await _supplierBalanceService.GetSupplierBalanceAsync(voucher.SupplierId);
+
+                    if (supplierBalance == null)
+                        return OperationResult.FailureResult("Supplier balance not found");
+
+                    if (supplierBalance.Balance <= 0)
+                        return OperationResult.FailureResult($"Supplier has no credit balance. Current balance: {supplierBalance.Balance}");
+
+                    if (voucher.TotalAmount > supplierBalance.Balance)
+                        return OperationResult.FailureResult($"Refund amount exceeds supplier balance ({supplierBalance.Balance})");
+                }
 
                 if (!settings.AutoPostJournalEntries)
                     return OperationResult.SuccessResult();
@@ -413,33 +466,36 @@ namespace BL.Services.Accounting.JournalEntry
                     Description = $"Supplier Refund {voucher.ReferenceCode}"
                 };
 
-                var createdEntry = await _unitOfWork
-                    .TableRepository<TbJournalEntry>()
-                    .CreateAsync(journalEntry);
+                var result = await _unitOfWork.TableRepository<TbJournalEntry>().CreateAsync(journalEntry);
 
                 var lines = new List<TbJournalEntryLine>
-        {
-            // Debit Cash / Bank
-            new TbJournalEntryLine
-            {
-                JournalEntryId = createdEntry.Id,
-                AccountId = voucher.AccountId,
-                Debit = voucher.TotalAmount,
-                Credit = 0
-            },
+                {
+                    // Debit Cash / Bank
+                    new TbJournalEntryLine
+                    {
+                        JournalEntryId = result.Id,
+                        AccountId = voucher.AccountId,
+                        Debit = voucher.TotalAmount,
+                        Credit = 0
+                    },
+                };
 
-            // Credit Accounts Payable
-            new TbJournalEntryLine
-            {
-                JournalEntryId = createdEntry.Id,
-                AccountId = settings.AccountsPayableId,
-                Debit = 0,
-                Credit = voucher.TotalAmount
-            }
-        };
+                // Credit Accounts Payable
+                var payableLine = new TbJournalEntryLine
+                {
+                    JournalEntryId = result.Id,
+                    AccountId = settings.AccountsPayableId,
+                    SupplierId = voucher.SupplierId,
+                    Debit = 0,
+                    Credit = voucher.TotalAmount,
+                    Notes = "Accounts Payable"
+                };
+                lines.Add(payableLine);
 
-                await _unitOfWork.TableRepository<TbJournalEntryLine>()
-                                 .AddRangeAsync(lines);
+                //  تحديث رصيد المورد (يزيد)
+                await _supplierBalanceService.UpdateSupplierBalanceAsync(payableLine);
+
+                await _unitOfWork.TableRepository<TbJournalEntryLine>().AddRangeAsync(lines);
 
                 await _unitOfWork.CommitAsync();
 
@@ -452,7 +508,5 @@ namespace BL.Services.Accounting.JournalEntry
                 return OperationResult.FailureResult("Unexpected error occurred");
             }
         }
-
-
     }
 }

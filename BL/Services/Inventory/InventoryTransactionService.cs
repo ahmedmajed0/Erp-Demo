@@ -3,7 +3,9 @@ using BL.Contracts.Services.Client;
 using BL.Contracts.Services.Inventory;
 using BL.Contracts.Services.Organization;
 using BL.Services.Base;
+using Common.Enumerations.Inventory;
 using DAL.Contracts.Repositories;
+using DAL.Contracts.UnitOfWork;
 using DAL.Models;
 using Domains.Entities.Inventory;
 using Domains.Entities.Inventory.InventoryCount;
@@ -11,6 +13,7 @@ using Domains.Entities.Purchase.PurchaseInvoice;
 using Resources;
 using Serilog;
 using Shared.DTOs.Inventory;
+using Shared.GeneralModels.ResultModels;
 using Shared.GeneralModels.SearchCriteriaModels;
 using System;
 using System.Collections.Generic;
@@ -26,7 +29,7 @@ namespace BL.Services.Inventory
     {
         private readonly ILogger _logger;
         private readonly IBaseMapper _mapper;
-        private readonly ITableRepository<TbInventoryTransaction> _baseRepository;
+        private readonly IUnitOfWork _unitOfWork;
 
 
         public InventoryTransactionService(
@@ -34,12 +37,12 @@ namespace BL.Services.Inventory
             IBaseMapper mapper,
             IClientService clientService,
             IOrganizationService organizationService,
-            ITableRepository<TbInventoryTransaction> baseRepository)
-            : base(baseRepository, mapper)
+            IUnitOfWork unitOfWork)
+            : base(unitOfWork.TableRepository<TbInventoryTransaction>(), mapper)
         {
             _logger = logger;
             _mapper = mapper;
-            _baseRepository = baseRepository;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<PaginatedDataModel<InventoryTransactionDto>> GetPageAsync(BaseSearchCriteriaModel criteriaModel)
@@ -63,7 +66,7 @@ namespace BL.Services.Inventory
                 filter = x =>  x.IsDeleted == false;
             }
 
-            var inventories = await _baseRepository.GetPageAsync(
+            var inventories = await _unitOfWork.TableRepository<TbInventoryTransaction>().GetPageAsync(
                 criteriaModel.PageNumber,
                 criteriaModel.PageSize,
                 filter,
@@ -81,7 +84,7 @@ namespace BL.Services.Inventory
         {
             try
             {
-                var entities = await _baseRepository.GetAsync(a =>  a.ProductId == prroductId);
+                var entities = await _unitOfWork.TableRepository<TbInventoryTransaction>().GetAsync(a =>  a.ProductId == prroductId);
                 var dtos = _mapper.MapList<TbInventoryTransaction, InventoryTransactionDto>(entities);
                 return dtos;
             }
@@ -96,7 +99,7 @@ namespace BL.Services.Inventory
         {
             try
             {
-                var lastTransaction = (await _baseRepository.GetAsync(a => a.ProductId == productId && a.WarehouseId == warehouseId))
+                var lastTransaction = (await _unitOfWork.TableRepository<TbInventoryTransaction>().GetAsync(a => a.ProductId == productId && a.WarehouseId == warehouseId))
                     .OrderByDescending(t => t.CreatedDateUtc)
                     .FirstOrDefault();
 
@@ -127,11 +130,91 @@ namespace BL.Services.Inventory
             }
         }
 
+        public async Task<OperationResult> AddOpeningBalanceTransactionAsync(
+            Guid productId,
+            Guid warehouseId,
+            decimal quantity,
+            decimal unitCost)
+        {
+            if (quantity <= 0)
+                return OperationResult.FailureResult("Quantity must be greater than zero");
+
+            if (unitCost < 0)
+                return OperationResult.FailureResult("Unit cost cannot be negative");
+
+            try
+            {
+
+                await _unitOfWork.BeginTransactionAsync();
+
+                var inventoryRepo =  _unitOfWork.TableRepository<TbInventory>();
+
+                // ===== 1. البحث عن المخزون الحالي =====
+                var existingInventory = await inventoryRepo.FindAsync(
+                    i => i.ProductId == productId &&
+                         i.WarehouseId == warehouseId &&
+                         i.IsDeleted == false
+                );
+
+                decimal currentBalance = 0;
+
+                if (existingInventory == null)
+                {
+                    // ===== 2. إنشاء مخزون جديد =====
+                    existingInventory = new TbInventory
+                    {
+                        ProductId = productId,
+                        WarehouseId = warehouseId,
+                        OpeningBalance = quantity,
+                        AvailableQuantity = quantity
+                    };
+
+                    await inventoryRepo.CreateAsync(existingInventory);
+                }
+                else
+                {
+                    // ===== 3. تحديث المخزون الموجود =====
+                    currentBalance = existingInventory.AvailableQuantity;
+                    existingInventory.OpeningBalance += quantity;
+                    existingInventory.AvailableQuantity += quantity;
+
+                    await inventoryRepo.UpdateAsync(existingInventory);
+                }
+
+                // ===== 4. إنشاء الـ Transaction Record =====
+                var referenceCode = await GenerateNextReferenceCodeAsync(productId, warehouseId);
+                decimal newRunningBalance = currentBalance + quantity;
+
+                var transaction = new TbInventoryTransaction
+                {
+                    ProductId = productId,
+                    WarehouseId = warehouseId,
+                    Type = InventoryTransactionType.OpeningBalance, 
+                    Quantity = quantity,
+                    CostPerUnit = unitCost,
+                    ReferenceCode = referenceCode,
+                    RunningBalance = newRunningBalance,
+                    CreatedDateUtc = DateTime.UtcNow
+                };
+
+                await _unitOfWork.TableRepository<TbInventoryTransaction>().CreateAsync(transaction);
+
+                await _unitOfWork.CommitAsync();
+
+                return OperationResult.SuccessResult();
+            }
+            catch (Exception ex)
+            {
+                _unitOfWork.Rollback();
+                _logger.Error(ex, "Error adding opening balance transaction");
+                return OperationResult.FailureResult("Failed to add opening balance");
+            }
+        }
         public async Task<string> GenerateNextReferenceCodeAsync(Guid productId, Guid warehouseId)
         {
             var prefix = "TRN-";
 
-            var existing = (await _baseRepository.GetAsync(a => a.ProductId == productId && a.WarehouseId == warehouseId))
+            var existing = (await _unitOfWork.TableRepository<TbInventoryTransaction>().GetAsync(a => a.ProductId == productId && a.WarehouseId == warehouseId))
                     .OrderByDescending(t => t.CreatedDateUtc)
                     .FirstOrDefault();
 

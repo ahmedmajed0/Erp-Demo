@@ -1,32 +1,18 @@
 ﻿using Domains.Entities.Customer;
 using Domains.Entities.CustomerPaymentVoucher;
-using Domains.Entities.Purchase.PurchaseInvoice;
-using Domains.Entities.Purchase.PurchaseOrder;
-using Domains.Entities.Purchase.PurchaseReturn;
 using Domains.Entities.Sales.SalesInvoice;
 using Domains.Entities.Sales.SalesQuote;
 using Domains.Entities.Sales.SalesReturn;
-using Domains.Procedures.Customer;
+using Domains.Views.Customer;
 using Domains.Views.CustomerPaymentVoucher;
-using Domains.Views.Purchase.PurchaseInvoice;
-using Domains.Views.Purchase.PurchaseOrder;
-using Domains.Views.Purchase.PurchaseReturn;
 using Domains.Views.Sales.SalesInvoice;
 using Domains.Views.Sales.SalesQuote;
 using Domains.Views.Sales.SalesReturn;
 using Shared.DTOs.Customer;
 using Shared.DTOs.CustomerPaymentVoucher;
-using Shared.DTOs.Purchase.PurchaseInvoice;
-using Shared.DTOs.Purchase.PurchaseOrder;
-using Shared.DTOs.Purchase.PurchaseReturn;
 using Shared.DTOs.Sales.SalesInvoice;
 using Shared.DTOs.Sales.SalesQuote;
 using Shared.DTOs.Sales.SalesReturn;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Mapper
 {
@@ -35,8 +21,7 @@ namespace BL.Mapper
         private void ConfigureSalesMappings()
         {
             CreateMap<TbCustomer, CustomerDto>().ReverseMap();
-            CreateMap<TbCustomerTransaction, CustomerTransactionDto>().ReverseMap();
-            CreateMap<SpGetCustomersWithBalance, SpGetCustomersWithBalanceDto>().ReverseMap();
+            CreateMap<VwCustomersWithBalance, VwCustomersWithBalanceDto>().ReverseMap();
 
             //Sales Quote
             CreateMap<TbSalesQuote, SalesQuoteDto>().ReverseMap();

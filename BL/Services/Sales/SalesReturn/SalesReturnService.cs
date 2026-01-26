@@ -1,13 +1,8 @@
 ﻿using BL.Contracts.GeneralService.CMS;
-using BL.Contracts.GeneralService.DateTimeSettings;
 using BL.Contracts.IMapper;
 using BL.Contracts.Services.Accounting.JournalEntry;
-using BL.Contracts.Services.Attachment;
 using BL.Contracts.Services.Customer;
 using BL.Contracts.Services.Inventory;
-using BL.Contracts.Services.Purchase.PurchaseInvoice;
-using BL.Contracts.Services.Purchase.PurchaseReturn;
-using BL.Contracts.Services.Sales.SalesInvoice;
 using BL.Contracts.Services.Sales.SalesReturn;
 using BL.Extensions;
 using BL.Services.Base;
@@ -19,26 +14,17 @@ using DAL.Contracts.UnitOfWork;
 using DAL.Exceptions;
 using DAL.Models;
 using Domains.Entities.Customer;
-using Domains.Entities.Purchase.PurchaseInvoice;
-using Domains.Entities.Purchase.PurchaseReturn;
 using Domains.Entities.Sales.SalesInvoice;
 using Domains.Entities.Sales.SalesReturn;
 using Domains.Views.Sales.SalesInvoice;
 using Microsoft.AspNetCore.Http;
 using Resources;
 using Serilog;
-using Shared.DTOs.Purchase.PurchaseInvoice;
-using Shared.DTOs.Purchase.PurchaseReturn;
 using Shared.DTOs.Sales.SalesInvoice;
 using Shared.DTOs.Sales.SalesReturn;
 using Shared.DTOs.Sales.SearchDto;
 using Shared.GeneralModels.ResultModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Sales.SalesReturn
 {
@@ -50,7 +36,7 @@ namespace BL.Services.Sales.SalesReturn
         private readonly IInventoryService _inventoryService;
         private readonly IFileUploadService _fileUploadService;
         private readonly ISalesJournalService _salesJournalService;
-        private readonly ICustomerTransactionService _customerTransactionService;
+        private readonly ICustomerBalanceService _customerBalanceService;
 
         public SalesReturnService(
             ILogger logger,
@@ -59,7 +45,7 @@ namespace BL.Services.Sales.SalesReturn
             IInventoryService inventoryService,
             IFileUploadService fileUploadService,
             ISalesJournalService salesJournalService,
-            ICustomerTransactionService customerTransactionService)
+            ICustomerBalanceService customerBalanceService)
             : base(unitOfWork.TableRepository<TbSalesReturn>(), mapper)
         {
             _logger = logger;
@@ -68,7 +54,7 @@ namespace BL.Services.Sales.SalesReturn
             _inventoryService = inventoryService;
             _fileUploadService = fileUploadService;
             _salesJournalService = salesJournalService;
-            _customerTransactionService = customerTransactionService;
+            _customerBalanceService = customerBalanceService;
         }
 
         public async Task<PaginatedDataModel<SalesReturnDto>> GetPageAsync(SalesSearchDto criteriaModel)
@@ -249,11 +235,6 @@ namespace BL.Services.Sales.SalesReturn
                 var journalResult = await _salesJournalService.CreateSalesReturnEntryAsync(id);
                 if (!journalResult.Success)
                     return OperationResult.FailureResult(journalResult.Message);
-
-                var transactionResult = await _customerTransactionService.RecordReturnTransactionAsync(id);
-                if (!transactionResult.Success)
-                    return OperationResult.FailureResult(transactionResult.Message);
-
 
                 return OperationResult.SuccessResult(ErpResources.PurchaseInvoice_ApprovedSuccess);
             }

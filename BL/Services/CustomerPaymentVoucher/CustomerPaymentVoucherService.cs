@@ -1,35 +1,21 @@
 ﻿using BL.Contracts.IMapper;
 using BL.Contracts.Services.Accounting.JournalEntry;
 using BL.Contracts.Services.Client;
-using BL.Contracts.Services.Customer;
 using BL.Contracts.Services.CustomerPaymentVoucher;
 using BL.Contracts.Services.Organization;
-using BL.Contracts.Services.Purchase.PurchaseInvoice;
 using BL.Contracts.Services.Sales.SalesInvoice;
-using BL.Contracts.Services.SupplierPaymentVoucher;
-using BL.Services.Accounting.JournalEntry;
 using BL.Services.Base;
-using BL.Services.Customer;
 using Common.Enumerations.CustomerPaymentVoucher;
 using Common.Enumerations.Payment;
 using Common.StaticClasses;
 using DAL.Contracts.UnitOfWork;
 using DAL.Exceptions;
-using Domains.Entities.Customer;
 using Domains.Entities.CustomerPaymentVoucher;
-using Domains.Entities.Purchase.PurchaseInvoice;
 using Domains.Entities.Sales.SalesInvoice;
-using Domains.Entities.SupplierPaymentVoucher;
 using Resources;
 using Serilog;
 using Shared.DTOs.CustomerPaymentVoucher;
-using Shared.DTOs.SupplierPaymentVoucher;
 using Shared.GeneralModels.ResultModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.CustomerPaymentVoucher
 {
@@ -42,7 +28,6 @@ namespace BL.Services.CustomerPaymentVoucher
         private readonly IOrganizationService _organizationService;
         private readonly ISalesJournalService _salesJournalService;
         private readonly ISalesInvoiceFinancialService _salesInvoiceFinancialService;
-        private readonly ICustomerTransactionService _customerTransactionService;
 
 
         public CustomerPaymentVoucherService(
@@ -52,8 +37,7 @@ namespace BL.Services.CustomerPaymentVoucher
             IClientService clientService,
             IOrganizationService organizationService,
             ISalesInvoiceFinancialService salesInvoiceFinancialService,
-            ISalesJournalService salesJournalService,
-            ICustomerTransactionService customerTransactionService)
+            ISalesJournalService salesJournalService)
             : base(unitOfWork.TableRepository<TbCustomerPaymentVoucher>(), mapper)
         {
             _logger = logger;
@@ -63,7 +47,6 @@ namespace BL.Services.CustomerPaymentVoucher
             _organizationService = organizationService;
             _salesInvoiceFinancialService = salesInvoiceFinancialService;
             _salesJournalService = salesJournalService;
-            _customerTransactionService = customerTransactionService;
         }
 
         public async new Task<OperationResult> CreateAsync(CustomerPaymentVoucherDto dto)
@@ -176,16 +159,6 @@ namespace BL.Services.CustomerPaymentVoucher
                     return journalResult;
                 }
 
-                var transactionResult = await _customerTransactionService.RecordPaymentTransactionAsync(result.Id);
-
-                if (!transactionResult.Success)
-                {
-                    _unitOfWork.Rollback();
-                    return transactionResult;
-                }
-
-                
-
                 await _unitOfWork.CommitAsync();
 
                 return OperationResult.SuccessResult();
@@ -258,14 +231,6 @@ namespace BL.Services.CustomerPaymentVoucher
                 {
                     _unitOfWork.Rollback();
                     return journalResult;
-                }
-
-                var transactionResult = await _customerTransactionService.RecordRefundTransactionAsync(result.Id);
-
-                if (!transactionResult.Success)
-                {
-                    _unitOfWork.Rollback();
-                    return transactionResult;
                 }
 
                 await _unitOfWork.CommitAsync();

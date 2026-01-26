@@ -6,35 +6,21 @@ using BL.Contracts.Services.Attachment;
 using BL.Contracts.Services.Inventory;
 using BL.Contracts.Services.Purchase.PurchaseInvoice;
 using BL.Contracts.Services.Purchase.PurchaseReturn;
-using BL.Contracts.Services.Supplier;
 using BL.Services.Base;
-using Common.Enumerations.Attachment;
 using Common.Enumerations.CommonEntities;
-using Common.Enumerations.Purchase.PurchaseInvoice;
 using Common.Enumerations.Purchase.PurchaseOrder;
 using Common.Enumerations.Purchase.PurchaseReturn;
 using Common.StaticClasses;
 using DAL.Contracts.UnitOfWork;
 using DAL.Exceptions;
-using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
-using Domains.Entities.Attachment;
-using Domains.Entities.Product;
 using Domains.Entities.Purchase.PurchaseInvoice;
 using Domains.Entities.Purchase.PurchaseReturn;
-using Domains.Entities.Tax;
-using Domains.Entities.Unit;
 using Microsoft.AspNetCore.Http;
 using Resources;
 using Serilog;
-using Shared.DTOs.Attachment;
 using Shared.DTOs.Purchase.PurchaseInvoice;
 using Shared.DTOs.Purchase.PurchaseReturn;
 using Shared.GeneralModels.ResultModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Purchase.PurchaseReturn
 {
@@ -50,7 +36,6 @@ namespace BL.Services.Purchase.PurchaseReturn
         private readonly IFileUploadService _fileUploadService;
         private readonly IPurchaseJournalService _purchaseJournalService;
         private readonly IVwPurchaseInvoiceService _vwPurchaseInvoiceService;
-        private readonly ISupplierTransactionService _supplierTransactionService;
 
         public PurchaseReturnService(
             ILogger logger,
@@ -61,8 +46,7 @@ namespace BL.Services.Purchase.PurchaseReturn
             IAttachmentService attachmentService,
             IFileUploadService fileUploadService,
             IVwPurchaseInvoiceService vwPurchaseInvoiceService,
-            IPurchaseJournalService purchaseJournalService,
-            ISupplierTransactionService supplierTransactionService)
+            IPurchaseJournalService purchaseJournalService)
             : base(unitOfWork.TableRepository<TbPurchaseReturn>(), mapper)
         {
             _logger = logger;
@@ -74,7 +58,6 @@ namespace BL.Services.Purchase.PurchaseReturn
             _fileUploadService = fileUploadService;
             _vwPurchaseInvoiceService = vwPurchaseInvoiceService;
             _purchaseJournalService = purchaseJournalService;
-            _supplierTransactionService = supplierTransactionService;
         }
 
         public async Task<OperationResult> PurchaseReturnHandlerAsync(PurchaseReturnDto dto, List<IFormFile> attachments, SaveActionType submitAction)
@@ -183,10 +166,6 @@ namespace BL.Services.Purchase.PurchaseReturn
 
                 if (!journalResult.Success)
                     return OperationResult.FailureResult(journalResult.Message);
-
-                var transactionResult = await _supplierTransactionService.RecordPurchaseReturnTransactionAsync(id);
-                if (!transactionResult.Success)
-                    return OperationResult.FailureResult(transactionResult.Message);
 
                 return OperationResult.SuccessResult(ErpResources.PurchaseInvoice_ApprovedSuccess);
             }

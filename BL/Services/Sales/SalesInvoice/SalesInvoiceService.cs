@@ -3,12 +3,9 @@ using BL.Contracts.GeneralService.DateTimeSettings;
 using BL.Contracts.IMapper;
 using BL.Contracts.Services.Accounting.JournalEntry;
 using BL.Contracts.Services.Attachment;
-using BL.Contracts.Services.Customer;
 using BL.Contracts.Services.Inventory;
-using BL.Contracts.Services.Purchase.PurchaseInvoice;
 using BL.Contracts.Services.Sales.SalesInvoice;
 using BL.Extensions;
-using BL.Services.Accounting.JournalEntry;
 using BL.Services.Base;
 using Common.Enumerations.Attachment;
 using Common.Enumerations.CommonEntities;
@@ -19,30 +16,20 @@ using Common.StaticClasses;
 using DAL.Contracts.UnitOfWork;
 using DAL.Exceptions;
 using DAL.Models;
-using DocumentFormat.OpenXml.Vml.Office;
 using Domains.Entities.Attachment;
 using Domains.Entities.Customer;
 using Domains.Entities.Product;
-using Domains.Entities.Purchase.PurchaseInvoice;
 using Domains.Entities.Sales.SalesInvoice;
-using Domains.Entities.Sales.SalesQuote;
 using Domains.Entities.Tax;
 using Domains.Entities.Unit;
 using Microsoft.AspNetCore.Http;
 using Resources;
 using Serilog;
 using Shared.DTOs.Attachment;
-using Shared.DTOs.Purchase.PurchaseInvoice;
 using Shared.DTOs.Sales.SalesInvoice;
-using Shared.DTOs.Sales.SalesQuote;
 using Shared.DTOs.Sales.SearchDto;
 using Shared.GeneralModels.ResultModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Sales.SalesInvoice
 {
@@ -56,7 +43,6 @@ namespace BL.Services.Sales.SalesInvoice
         private readonly IAttachmentService _attachmentService;
         private readonly IFileUploadService _fileUploadService;
         private readonly ISalesJournalService _salesJournalService;
-        private readonly ICustomerTransactionService _customerTransactionService;
 
 
         public SalesInvoiceService(
@@ -67,8 +53,7 @@ namespace BL.Services.Sales.SalesInvoice
             IInventoryService inventoryService,
             IAttachmentService attachmentService,
             IFileUploadService fileUploadService,
-            ISalesJournalService salesJournalService,
-            ICustomerTransactionService customerTransactionService)
+            ISalesJournalService salesJournalService)
             : base(unitOfWork.TableRepository<TbSalesInvoice>(), mapper)
         {
             _logger = logger;
@@ -79,7 +64,6 @@ namespace BL.Services.Sales.SalesInvoice
             _attachmentService = attachmentService;
             _fileUploadService = fileUploadService;
             _salesJournalService = salesJournalService;
-            _customerTransactionService = customerTransactionService;
         }
 
 
@@ -266,11 +250,6 @@ namespace BL.Services.Sales.SalesInvoice
                 var journalResult = await _salesJournalService.CreateSalesInvoiceEntryAsync(id);
                 if (!journalResult.Success)
                     return OperationResult.FailureResult(journalResult.Message);
-
-                var transactionResult = await _customerTransactionService.RecordReturnTransactionAsync(id);
-                if (!transactionResult.Success)
-                    return OperationResult.FailureResult(transactionResult.Message);
-
 
                 return OperationResult.SuccessResult(ErpResources.SalesInvoice_ApprovedSuccess);
             }

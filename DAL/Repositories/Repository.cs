@@ -450,6 +450,22 @@ namespace DAL.Repositories
             }
         }
 
+        public async Task<int> ExecuteSqlRawAsync(string sqlCommand, params object[] parameters)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(sqlCommand))
+                    throw new ArgumentException("SQL command cannot be null or empty.", nameof(sqlCommand));
+
+                return await _dbContext.Database.ExecuteSqlRawAsync(sqlCommand, parameters);
+            }
+            catch (Exception ex)
+            {
+                _logger.Error("Error executing SQL command", ex);
+                throw;
+            }
+        }
+
         /// <summary>
         /// Internal method to execute a scalar query using ADO.NET.
         /// </summary>

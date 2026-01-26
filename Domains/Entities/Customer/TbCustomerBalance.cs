@@ -13,8 +13,9 @@ namespace Domains.Entities.Customer
     {
         public Guid OrganizationId { get; set; }
         public Guid CustomerId { get; set; }
-        public decimal CurrentBalance { get; set; }
-        public DateTime LastTransactionDate { get; set; }
+        public decimal DebitTotal { get; set; }
+        public decimal CreditTotal { get; set; }
+        public decimal Balance { get; set; }  // debit - credit
 
         public virtual TbOrganization? Organization { get; set; }
         public virtual TbCustomer? Customer { get; set; }

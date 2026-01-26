@@ -14,7 +14,7 @@ namespace Common.Enumerations.Inventory
         TransferIn = 4,
         PurchaseReturn = 5 ,
         SaleReturn = 6 ,
-        OpeneingBalance = 7,
+        OpeningBalance = 7,
         ManualAdding = 8,
         ManualRemoving = 9,
         InventoryCountAdjustment = 10,

@@ -71,9 +71,7 @@ namespace Domains.Entities.Organization
         public virtual ICollection<TbSalesReturn> SalesReturns { get; set; } = new HashSet<TbSalesReturn>();
         public virtual ICollection<TbJournalEntry> JournalEntries { get; set; } = new HashSet<TbJournalEntry>();
         public virtual ICollection<TbJournalEntryLine> JournalEntryLines { get; set; } = new HashSet<TbJournalEntryLine>();
-        public virtual ICollection<TbCustomerTransaction> CustomerTransactions { get; set; } = new HashSet<TbCustomerTransaction>();
         public virtual ICollection<TbCustomerBalance> CustomerBalances { get; set; } = new HashSet<TbCustomerBalance>();
         public virtual ICollection<TbSupplierBalance> SupplierBalances { get; set; } = new HashSet<TbSupplierBalance>();
-        public virtual ICollection<TbSupplierTransaction> SupplierTransactions { get; set; } = new HashSet<TbSupplierTransaction>();
     }
 }

@@ -21,15 +21,15 @@ namespace Ui.Areas.Dashboard.ApisControllers.Supplier
     public class SuppliersController : DashboardController
     {
         private readonly ISupplierService _supplierService;
-        private readonly ISpGetSupplierWithBalanceService _spGetSupplierWithBalanceService;
+        private readonly IVwSupplierWithBalanceService _vwSupplierWithBalanceService;
         public SuppliersController(
             ISupplierService supplierService,
-            ISpGetSupplierWithBalanceService spGetSupplierWithBalanceService,
-            Serilog.ILogger logger)
+            Serilog.ILogger logger,
+            IVwSupplierWithBalanceService vwSupplierWithBalanceService)
             : base(logger)
         {
             _supplierService = supplierService;
-            _spGetSupplierWithBalanceService = spGetSupplierWithBalanceService;
+            _vwSupplierWithBalanceService = vwSupplierWithBalanceService;
         }
 
         /// <summary>
@@ -46,11 +46,11 @@ namespace Ui.Areas.Dashboard.ApisControllers.Supplier
                 criteria.PageSize = criteria.PageSize < 1 || criteria.PageSize > 100 ? 10 : criteria.PageSize;
 
 
-                var result = await _spGetSupplierWithBalanceService.GetPageAsync(criteria, CurrentOrganizationId);
+                var result = await _vwSupplierWithBalanceService.GetPageAsync(criteria);
 
                 if (result == null || !result.Items.Any())
                 {
-                    return Ok(new ResponseModel<PaginatedDataModel<SpGetSupplierWithBalanceDto>>
+                    return Ok(new ResponseModel<PaginatedDataModel<VwSupplierWithBalanceDto>>
                     {
                         Success = true,
                         Message = NotifiAndAlertsResources.NoDataFound,
@@ -58,7 +58,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Supplier
                     });
                 }
 
-                return Ok(new ResponseModel<PaginatedDataModel<SpGetSupplierWithBalanceDto>>
+                return Ok(new ResponseModel<PaginatedDataModel<VwSupplierWithBalanceDto>>
                 {
                     Success = true,
                     Message = NotifiAndAlertsResources.DataRetrieved,

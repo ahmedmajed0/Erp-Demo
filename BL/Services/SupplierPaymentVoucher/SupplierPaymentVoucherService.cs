@@ -3,32 +3,18 @@ using BL.Contracts.Services.Accounting.JournalEntry;
 using BL.Contracts.Services.Client;
 using BL.Contracts.Services.Organization;
 using BL.Contracts.Services.Purchase.PurchaseInvoice;
-using BL.Contracts.Services.Supplier;
 using BL.Contracts.Services.SupplierPaymentVoucher;
-using BL.Contracts.Services.Tax;
 using BL.Services.Base;
 using Common.Enumerations.Payment;
-using Common.Enumerations.Purchase.PurchaseReturn;
 using Common.StaticClasses;
-using DAL.Contracts.Repositories;
 using DAL.Contracts.UnitOfWork;
 using DAL.Exceptions;
-using DocumentFormat.OpenXml.Office2010.Excel;
 using Domains.Entities.Purchase.PurchaseInvoice;
-using Domains.Entities.Purchase.PurchaseReturn;
 using Domains.Entities.SupplierPaymentVoucher;
-using Domains.Entities.Tax;
-using Domains.Views.SupplierPaymentVoucher;
 using Resources;
 using Serilog;
 using Shared.DTOs.SupplierPaymentVoucher;
-using Shared.DTOs.Tax;
 using Shared.GeneralModels.ResultModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.SupplierPaymentVoucher
 {
@@ -41,7 +27,6 @@ namespace BL.Services.SupplierPaymentVoucher
         private readonly IOrganizationService _organizationService;
         private readonly IPurchaseJournalService _purchaseJournalService;
         private readonly IPurchaseInvoiceFinancialService _purchaseInvoiceFinancialService;
-        private readonly ISupplierTransactionService _supplierTransactionService;
 
 
         public SupplierPaymentVoucherService(
@@ -51,8 +36,7 @@ namespace BL.Services.SupplierPaymentVoucher
             IClientService clientService,
             IOrganizationService organizationService,
             IPurchaseInvoiceFinancialService purchaseInvoiceFinancialService,
-            IPurchaseJournalService purchaseJournalService,
-            ISupplierTransactionService supplierTransactionService)
+            IPurchaseJournalService purchaseJournalService)
             : base(unitOfWork.TableRepository<TbSupplierPaymentVoucher>(), mapper)
         {
             _logger = logger;
@@ -62,7 +46,6 @@ namespace BL.Services.SupplierPaymentVoucher
             _organizationService = organizationService;
             _purchaseInvoiceFinancialService = purchaseInvoiceFinancialService;
             _purchaseJournalService = purchaseJournalService;
-            _supplierTransactionService = supplierTransactionService;
         }
 
         public async new Task<OperationResult> CreateAsync(SupplierPaymentVoucherDto dto)
@@ -172,13 +155,6 @@ namespace BL.Services.SupplierPaymentVoucher
                     return journalResult;
                 }
 
-                var transactionResult = await _supplierTransactionService.RecordPaymentTransactionAsync(result.Id);
-                if (!transactionResult.Success)
-                {
-                    _unitOfWork.Rollback();
-                    return transactionResult;
-                }
-
                 await _unitOfWork.CommitAsync();
 
                 return OperationResult.SuccessResult();
@@ -248,13 +224,6 @@ namespace BL.Services.SupplierPaymentVoucher
                 {
                     _unitOfWork.Rollback();
                     return journalResult;
-                }
-
-                var transactionResult = await _supplierTransactionService.RecordRefundTransactionAsync(result.Id);
-                if (!transactionResult.Success)
-                {
-                    _unitOfWork.Rollback();
-                    return transactionResult;
                 }
 
                 await _unitOfWork.CommitAsync();

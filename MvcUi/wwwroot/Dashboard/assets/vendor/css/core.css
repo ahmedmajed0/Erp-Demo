@@ -110,7 +110,8 @@
     --bs-highlight-bg: #fff0cc;
     --bs-border-width: 1px;
     --bs-border-style: solid;
-    --bs-border-color: color-mix(in sRGB, #2e263d 12%, #fff);
+    /*    --bs-border-color: color-mix(in sRGB, #2e263d 12%, #fff);*/
+    --bs-border-color: color-mix(in sRGB, #9b94a7 12%, #fff);
     --bs-border-color-translucent: rgba(46, 38, 61, 0.075);
     --bs-border-radius: 0.375rem;
     --bs-border-radius-sm: 0.25rem;

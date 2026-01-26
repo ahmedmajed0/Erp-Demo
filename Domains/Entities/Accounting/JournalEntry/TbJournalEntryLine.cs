@@ -1,7 +1,9 @@
 ﻿using Domains.Contracts;
 using Domains.Entities.Accounting.ChartOfAccount;
 using Domains.Entities.Base;
+using Domains.Entities.Customer;
 using Domains.Entities.Organization;
+using Domains.Entities.Supplier;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,6 +17,8 @@ namespace Domains.Entities.Accounting.JournalEntry
         public Guid OrganizationId { get; set; }
         public Guid JournalEntryId { get; set; }
         public Guid AccountId { get; set; }
+        public Guid? CustomerId { get; set; }
+        public Guid? SupplierId { get; set; }
         public decimal Debit { get; set; }
         public decimal Credit { get; set; }
         public string? Notes { get; set; }
@@ -22,5 +26,7 @@ namespace Domains.Entities.Accounting.JournalEntry
         public virtual TbOrganization? Organization { get; set; }
         public virtual TbJournalEntry? JournalEntry { get; set; } 
         public virtual TbChartOfAccount? Account { get; set; } 
+        public virtual TbCustomer? Customer { get; set; } 
+        public virtual TbSupplier? Supplier { get; set; } 
     }
 }

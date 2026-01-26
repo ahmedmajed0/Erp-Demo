@@ -9,7 +9,5 @@ namespace Shared.DTOs.Supplier.SearchDto
 {
     public class SupplierSearchDto : BaseSearchCriteriaModel
     {
-        public Guid OrganizationId { get; set; }
-        public bool? OverdueOnly { get; set; }
     }
 }

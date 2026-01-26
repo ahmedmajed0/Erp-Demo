@@ -350,7 +350,8 @@ namespace BL.Services.Accounting.ChartOfAccount
                     COGSAccountId = cogsAccount.Id,
                     ExpensesAccountId = expensesAccount.Id,
                     AutoPostJournalEntries = true, // Default: auto-post enabled
-                    AllowNegativeInventory = false, // Default: don't allow negative inventory
+                    AllowNegativeCustomerBalance = true, // Default: allow negative CustomerBalance
+                    AllowNegativeSupplierBalance = true // Default:  allow negative SupplierBalance
                 };
 
                 var result = await _unitOfWork.TableRepository<TbOrganizationAccountingSetting>().SaveAsync(settings);
