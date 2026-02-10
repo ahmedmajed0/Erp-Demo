@@ -355,6 +355,7 @@ builder.Services.AddScoped<IVwWarehouseTransferService, VwWarehouseTransferServi
 builder.Services.AddScoped<IOrganizationService, OrganizationService>();
 builder.Services.AddScoped<IOrganizationSizeService, OrganizationSizeService>();
 builder.Services.AddScoped<IOrganizationSectorService, OrganizationSectorService>();
+builder.Services.AddScoped<IVwOrganizationRoleService, VwOrganizationRoleService>();
 
 
 //User

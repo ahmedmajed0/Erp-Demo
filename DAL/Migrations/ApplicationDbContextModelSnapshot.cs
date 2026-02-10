@@ -4615,6 +4615,30 @@ namespace DAL.Migrations
                     b.ToView("VwInventoryTransactions", (string)null);
                 });
 
+            modelBuilder.Entity("Domains.Views.Organization.VwOrganizationRole", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("UsersCount")
+                        .HasColumnType("int");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("VwOrganizationRoles", (string)null);
+                });
+
             modelBuilder.Entity("Domains.Views.Product.VwProduct", b =>
                 {
                     b.Property<string>("BarCode")

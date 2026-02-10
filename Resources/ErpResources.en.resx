@@ -1637,4 +1637,10 @@ Negative number (-): The supplier owes you.</value>
   <data name="InventoryTransactions" xml:space="preserve">
     <value>Inventory Transactions</value>
   </data>
+  <data name="Roles" xml:space="preserve">
+    <value>Roles</value>
+  </data>
+  <data name="UsersCount" xml:space="preserve">
+    <value>Users Count</value>
+  </data>
 </root>

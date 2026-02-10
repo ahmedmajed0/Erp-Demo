@@ -3248,6 +3248,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to المناصب.
+        /// </summary>
+        public static string Roles {
+            get {
+                return ResourceManager.GetString("Roles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to بيع.
         /// </summary>
         public static string Sale {
@@ -4433,6 +4442,15 @@ namespace Resources {
         public static string UsageHistory {
             get {
                 return ResourceManager.GetString("UsageHistory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to عدد المستخدمين.
+        /// </summary>
+        public static string UsersCount {
+            get {
+                return ResourceManager.GetString("UsersCount", resourceCulture);
             }
         }
         

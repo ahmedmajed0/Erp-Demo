@@ -59,6 +59,28 @@ namespace BL.GeneralService.Permission
             return await UpdateRoleWithPermissionsAsync(dto);
         }
 
+        public async Task<bool> DeleteRoleAsync(Guid roleId)
+        {
+            if (roleId == Guid.Empty)
+                return false;
+
+            var orgRole = (await _unitOfWork.TableRepository<TbOrganizationRole>()
+                .GetAsync(x => x.RoleId == roleId))
+                .FirstOrDefault();
+
+            if (orgRole == null)
+                return false;
+
+            var hasUsers = (await _unitOfWork.TableRepository<TbOrganizationUserRole>()
+                .GetAsync(x => x.OrganizationRoleId == orgRole.Id))
+                .Any();
+
+            if (hasUsers)
+                return false;
+
+            return await _unitOfWork.TableRepository<TbOrganizationRole>().DeleteAsync(orgRole.Id);
+        }
+
         private async Task<OperationResult> CreateRoleWithPermissionsAsync(PermissionFormDto dto)
         {
             var role = new ApplicationRole

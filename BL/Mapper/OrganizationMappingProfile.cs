@@ -1,4 +1,5 @@
 ﻿using Domains.Entities.Organization;
+using Domains.Views.Organization;
 using Shared.DTOs.Organization;
 
 namespace BL.Mapper
@@ -11,6 +12,9 @@ namespace BL.Mapper
             CreateMap<TbOrganization, OrganizationDto>().ReverseMap();
             CreateMap<TbOrganizationSize, OrganizationSizeDto>().ReverseMap();
             CreateMap<TbOrganizationSector, OrganizationSectorDto>().ReverseMap();
+
+            // Organization Role mappings
+            CreateMap<VwOrganizationRole, VwOrganizationRoleDto>().ReverseMap();
 
         }
     }

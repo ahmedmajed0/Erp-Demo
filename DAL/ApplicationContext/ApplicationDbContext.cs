@@ -38,6 +38,7 @@ using Domains.Views.Customer;
 using Domains.Views.CustomerPaymentVoucher;
 using Domains.Views.Inventory;
 using Domains.Views.Inventory.InventoryCount;
+using Domains.Views.Organization;
 using Domains.Views.Product;
 using Domains.Views.Purchase.PurchaseInvoice;
 using Domains.Views.Purchase.PurchaseOrder;
@@ -153,6 +154,9 @@ namespace DAL.ApplicationContext
         public virtual DbSet<VwJournalEntry> VwJournalEntries { get; set; }
         public virtual DbSet<VwCustomersWithBalance> VwCustomersWithBalances { get; set; }
         public virtual DbSet<VwSupplierWithBalance> VwSupplierWithBalances { get; set; }
+        public virtual DbSet<VwOrganizationRole> VwOrganizationRoles { get; set; }
+
+
 
         //Stored Procedure
 
@@ -1077,6 +1081,7 @@ namespace DAL.ApplicationContext
             modelBuilder.Entity<VwJournalEntry>().HasNoKey().ToView("VwJournalEntries");
             modelBuilder.Entity<VwCustomersWithBalance>().HasNoKey().ToView("VwCustomersWithBalances");
             modelBuilder.Entity<VwSupplierWithBalance>().HasNoKey().ToView("VwSupplierWithBalances");
+            modelBuilder.Entity<VwOrganizationRole>().HasNoKey().ToView("VwOrganizationRoles");
 
 
             //Stored Procedures

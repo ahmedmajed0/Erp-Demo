@@ -12,11 +12,11 @@ using Ui.Areas.Client.Controllers.Base;
 namespace Ui.Areas.Dashboard.Controllers.Permission
 {
     [Area("Dashboard")]
-    public class RolePermissionsController : DashboardController
+    public class OrganizationRolesController : DashboardController
     {
         private readonly IOrganizationPermissionService _rolePermissionService;
         private readonly IPermissionCacheService _cachePermissionService;
-        public RolePermissionsController(
+        public OrganizationRolesController(
             IOrganizationPermissionService rolePermissionService,
             IPermissionCacheService cachePermissionService,
             Serilog.ILogger logger)

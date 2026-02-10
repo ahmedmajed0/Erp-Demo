@@ -7,5 +7,6 @@ namespace BL.Contracts.GeneralService.Permission
     {
         Task<PermissionFormDto> GetRoleWithPermissions(Guid roleId);
         Task<OperationResult> SaveRoleWithPermissions(PermissionFormDto dto);
+        Task<bool> DeleteRoleAsync(Guid roleId);
     }
 }
