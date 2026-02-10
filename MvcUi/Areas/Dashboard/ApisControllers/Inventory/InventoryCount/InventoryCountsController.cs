@@ -1,15 +1,10 @@
-﻿using BL.Contracts.Services.Inventory;
-using BL.Contracts.Services.Inventory.InventoryCount;
-using BL.Services.Inventory;
-using DAL.Models;
-using Microsoft.AspNetCore.Http;
+﻿using BL.Contracts.Services.Inventory.InventoryCount;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
-using Shared.DTOs.Inventory;
 using Shared.DTOs.Inventory.InventoryCount;
 using Shared.DTOs.Inventory.SearchDto;
 using Shared.GeneralModels;
-using Shared.GeneralModels.SearchCriteriaModels;
+using Shared.GeneralModels.PaginationModels;
 using Ui.Areas.Client.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.ApisControllers.Inventory.InventoryCount

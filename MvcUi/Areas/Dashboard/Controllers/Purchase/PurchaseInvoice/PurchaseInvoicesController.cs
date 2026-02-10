@@ -3,20 +3,15 @@ using BL.Contracts.Services.Organization;
 using BL.Contracts.Services.PaymentTerm;
 using BL.Contracts.Services.Product;
 using BL.Contracts.Services.Purchase.PurchaseInvoice;
-using BL.Contracts.Services.Purchase.PurchaseOrder;
 using BL.Contracts.Services.Purchase.PurchaseReturn;
 using BL.Contracts.Services.Supplier;
 using BL.Contracts.Services.SupplierPaymentVoucher;
 using BL.Contracts.Services.Tax;
 using BL.Contracts.Services.Warehouse;
-using BL.Services.Purchase.PurchaseInvoice;
-using BL.Services.Purchase.PurchaseReturn;
 using Common.Enumerations.Purchase.PurchaseOrder;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Purchase.PurchaseInvoice;
-using Shared.DTOs.Purchase.PurchaseOrder;
-using Shared.DTOs.SupplierPaymentVoucher;
 using Ui.Areas.Client.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseInvoice

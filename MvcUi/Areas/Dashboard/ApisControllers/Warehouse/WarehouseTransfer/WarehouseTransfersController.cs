@@ -1,16 +1,11 @@
-﻿using BL.Contracts.Services.Warehouse;
-using BL.Contracts.Services.Warehouse.WarehouseTransfer;
-using BL.Services.Warehouse;
-using DAL.Models;
+﻿using BL.Contracts.Services.Warehouse.WarehouseTransfer;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
-using Shared.DTOs.Warehouse;
 using Shared.DTOs.Warehouse.WarehouseTransfer;
 using Shared.DTOs.Warehouse.WarehouseTransfer.SearchDto;
 using Shared.GeneralModels;
-using Shared.GeneralModels.SearchCriteriaModels;
+using Shared.GeneralModels.PaginationModels;
 using Ui.Areas.Client.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.ApisControllers.Warehouse.WarehouseTransfer

@@ -1,4 +1,5 @@
 ﻿using Common.Enumerations.Subscription;
+using Domains.Contracts;
 using Domains.Entities.Base;
 using Domains.Entities.Organization;
 using Domains.Entities.Package;

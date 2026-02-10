@@ -2,26 +2,15 @@
 using BL.Contracts.IMapper;
 using BL.Contracts.Services.Warehouse.WarehouseTransfer;
 using BL.Extensions;
-using BL.GeneralService.DateTimeSettings;
 using DAL.Contracts.Repositories;
-using DAL.Models;
-using DocumentFormat.OpenXml.Spreadsheet;
-using Domains.Views.Product;
 using Domains.Views.Warehouse.WarehouseTransfer;
-using Microsoft.Data.SqlClient;
 using Resources;
 using Serilog;
-using Shared.DTOs.Product;
-using Shared.DTOs.Product.SearchDto;
 using Shared.DTOs.Warehouse.WarehouseTransfer;
 using Shared.DTOs.Warehouse.WarehouseTransfer.SearchDto;
-using System;
-using System.Collections.Generic;
+using Shared.GeneralModels.PaginationModels;
 using System.Data;
-using System.Linq;
 using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Warehouse.WarehouseTransfer
 {
@@ -116,7 +105,7 @@ namespace BL.Services.Warehouse.WarehouseTransfer
 
 
             // Get TimeZone For The system 
-            var userTimezone = await _dateTimeService.GetTimeZoneInfoAsync(); 
+            var userTimezone = await _dateTimeService.GetTimeZoneInfoAsync();
             foreach (var dto in transfersDtos)
                 dto.UserTimeZone = userTimezone; // Set once per DTO
 

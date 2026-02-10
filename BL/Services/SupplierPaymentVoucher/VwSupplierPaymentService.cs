@@ -2,22 +2,13 @@
 using BL.Contracts.Services.SupplierPaymentVoucher;
 using BL.Extensions;
 using DAL.Contracts.Repositories;
-using DAL.Models;
-using Domains.Views.Inventory.InventoryCount;
-using Domains.Views.Product;
 using Domains.Views.SupplierPaymentVoucher;
 using Resources;
 using Serilog;
-using Shared.DTOs.Inventory.InventoryCount;
-using Shared.DTOs.Inventory.SearchDto;
 using Shared.DTOs.SupplierPaymentVoucher;
 using Shared.DTOs.SupplierPaymentVoucher.SearchDto;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+using Shared.GeneralModels.PaginationModels;
 using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.SupplierPaymentVoucher
 {

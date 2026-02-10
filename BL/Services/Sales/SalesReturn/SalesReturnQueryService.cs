@@ -1,21 +1,13 @@
 ﻿using BL.Contracts.IMapper;
 using BL.Contracts.Services.Attachment;
 using BL.Contracts.Services.CustomerPaymentVoucher;
-using BL.Contracts.Services.Purchase.PurchaseReturn;
 using BL.Contracts.Services.Sales.SalesReturn;
-using BL.Contracts.Services.SupplierPaymentVoucher;
 using DAL.Contracts.UnitOfWork;
 using Domains.Entities.Sales.SalesInvoice;
 using Domains.Views.Sales.SalesInvoice;
 using Serilog;
-using Shared.DTOs.Purchase.PurchaseReturn;
 using Shared.DTOs.Sales.SalesInvoice;
 using Shared.DTOs.Sales.SalesReturn;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Sales.SalesReturn
 {

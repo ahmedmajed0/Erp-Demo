@@ -15,7 +15,6 @@ using Common.Enumerations.Purchase.PurchaseOrder;
 using Common.StaticClasses;
 using DAL.Contracts.UnitOfWork;
 using DAL.Exceptions;
-using DAL.Models;
 using Domains.Entities.Attachment;
 using Domains.Entities.Customer;
 using Domains.Entities.Product;
@@ -28,6 +27,7 @@ using Serilog;
 using Shared.DTOs.Attachment;
 using Shared.DTOs.Sales.SalesInvoice;
 using Shared.DTOs.Sales.SearchDto;
+using Shared.GeneralModels.PaginationModels;
 using Shared.GeneralModels.ResultModels;
 using System.Linq.Expressions;
 
@@ -84,6 +84,11 @@ namespace BL.Services.Sales.SalesInvoice
 
             if (searchModel != null)
             {
+                if (searchModel.CustomerId.HasValue)
+                {
+                    filter = filter.And(x => x.CustomerId == searchModel.CustomerId.Value);
+                }
+
 
                 if (searchModel.WarehouseId.HasValue)
                 {
@@ -231,7 +236,7 @@ namespace BL.Services.Sales.SalesInvoice
             try
             {
                 var salesInvoice = await _unitOfWork.Repository<TbSalesInvoice>().FindAsync(x => x.Id == id);
-                if(salesInvoice == null)
+                if (salesInvoice == null)
                     return OperationResult.FailureResult(ErpResources.SalesInvoice_NotFound);
 
                 if (salesInvoice.Status != DocumentStatus.Draft)
@@ -465,7 +470,7 @@ namespace BL.Services.Sales.SalesInvoice
                     item.ProductName = product.Title;
                     item.ProductCode = product.BarCode ?? "-";
                     item.ProductType = product.ProductType;
-                    item.CostPerUnit = ( product.PurchasePrice.HasValue) ? product.PurchasePrice.Value : 0 ;  // Snapshot of cost price
+                    item.CostPerUnit = (product.PurchasePrice.HasValue) ? product.PurchasePrice.Value : 0;  // Snapshot of cost price
                 }
 
 

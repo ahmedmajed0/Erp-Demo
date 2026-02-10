@@ -20,6 +20,7 @@ namespace Shared.DTOs.Customer
         public string? BusinessName { get; set; }
         public string? VATNumber { get; set; }
         public string? WebsiteUrl { get; set; }
+        public decimal OpeningBalance { get; set; } = 0;
         [ValidateNever]
         public string ReferenceCode { get; set; } = null!; // CUS-0001
     }

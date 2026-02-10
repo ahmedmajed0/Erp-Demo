@@ -1,12 +1,8 @@
-﻿using BL.Contracts.Services.Organization;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Resources.Enumerations;
 using System.Globalization;
-using System.Security;
 using System.Security.Claims;
-using System.Security.Cryptography;
-using System.Text.Json;
 
 namespace Ui.Controllers.Base
 {

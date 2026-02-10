@@ -14,7 +14,7 @@ namespace Domains.Identity
     {
 
         //Relationships
-        public string ApplicationUserId { get; set; } = null!;
+        public Guid ApplicationUserId { get; set; }
 
 
         public virtual ApplicationUser? ApplicationUser { get; set; }

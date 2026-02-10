@@ -3,14 +3,10 @@ using BL.Contracts.Services.Inventory;
 using BL.Contracts.Services.Product;
 using BL.Contracts.Services.Unit;
 using BL.Contracts.Services.Warehouse;
-using BL.Services.Inventory;
-using BL.Services.Warehouse;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
-using Shared.DTOs.Organization;
 using Shared.DTOs.Product;
-using Shared.GeneralModels.ResultModels;
 using Ui.Areas.Client.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.Controllers.Product
@@ -43,7 +39,7 @@ namespace Ui.Areas.Dashboard.Controllers.Product
         {
             _unitService = unitService;
             _productService = productService;
-            _inventoryService = inventoryService;   
+            _inventoryService = inventoryService;
             _vwProductService = vwProductService;
             _warehouseService = warehouseService;
             _categoriesService = categoriesService;
@@ -71,7 +67,7 @@ namespace Ui.Areas.Dashboard.Controllers.Product
                     {
                         dto.Product = new ProductDto();
                     }
-                    
+
                     // If creating new and isService parameter is provided, set it
                     if (isService.HasValue)
                     {
@@ -81,7 +77,6 @@ namespace Ui.Areas.Dashboard.Controllers.Product
                 }
 
                 dto.Product = await _productService.FindByIdAsync(id ?? Guid.Empty);
-                dto.Inventories = (await _inventoryService.GetAllAsync(id ?? Guid.Empty)).ToList();
                 return View(dto);
             }
             catch (Exception ex)
@@ -143,9 +138,9 @@ namespace Ui.Areas.Dashboard.Controllers.Product
 
             try
             {
-                var result = (dto.Product.Id == Guid.Empty) 
-                            ? await _productService.CreateAsync(dto) 
-                            : await _productService.UpdateAsync(dto);        
+                var result = (dto.Product.Id == Guid.Empty)
+                            ? await _productService.CreateAsync(dto)
+                            : await _productService.UpdateAsync(dto);
 
                 if (result.Success)
                 {

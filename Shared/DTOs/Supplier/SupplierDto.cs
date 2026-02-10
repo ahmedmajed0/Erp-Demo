@@ -13,12 +13,12 @@ namespace Shared.DTOs.Supplier
     public class SupplierDto : BaseDto
     {
         public string Name { get; set; } = null!;
-        [Required(ErrorMessageResourceName = "SupplierNameRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         public string? Phone { get; set; }
         public string? Email { get; set; }
         public string? BusinessName { get; set; }
         public string? WebsiteURL { get; set; }
         public string? VATNumber { get; set; }
+        public decimal OpeningBalance { get; set; } = 0;
         [ValidateNever]
         public string ReferenceCode { get; set; } = null!; // SUP-0001
     }

@@ -4,11 +4,6 @@ using BL.Services.Base;
 using DAL.Contracts.Repositories;
 using Domains.Entities.Organization;
 using Shared.DTOs.Organization;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Organization
 {

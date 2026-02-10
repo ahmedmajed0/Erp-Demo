@@ -2,34 +2,22 @@
 using BL.Contracts.GeneralService.UserManagement;
 using BL.Contracts.IMapper;
 using BL.Contracts.Services.Accounting.ChartOfAccount;
-using BL.Contracts.Services.Client;
 using BL.Contracts.Services.Package;
 using BL.Contracts.Services.Subscription;
 using BL.Services.Base;
-using BL.Services.Client;
-using BL.Services.Package;
 using Common.Enumerations.Organization;
 using Common.Enumerations.Subscription;
 using DAL.Contracts.UnitOfWork;
-using DAL.UnitOfWork;
-using DocumentFormat.OpenXml.Spreadsheet;
 using Domains.Entities;
 using Domains.Entities.Organization;
 using Domains.Entities.Package;
 using Domains.Entities.Warehouse;
 using Domains.Identity;
-using Microsoft.EntityFrameworkCore;
 using Resources;
 using Serilog;
 using Shared.DTOs.Organization;
-using Shared.DTOs.Package;
 using Shared.DTOs.Subscription;
 using Shared.GeneralModels.ResultModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Subscription
 {
@@ -40,14 +28,14 @@ namespace BL.Services.Subscription
         private readonly IUnitOfWork _unitOfWork;
         private readonly IPlanService _planService;
         private readonly IChartOfAccountService _chartOfAccountService;
-        private readonly IUserRegistrationService _userRegistrationService;
+        private readonly ITenantRegistrationService _userRegistrationService;
         public SubscriptionService(
             ILogger logger,
             IBaseMapper mapper,
             IUnitOfWork unitOfWork,
             IPlanService planService,
             IChartOfAccountService chartOfAccountService,
-            IUserRegistrationService userRegistrationService)
+            ITenantRegistrationService userRegistrationService)
             : base(unitOfWork.TableRepository<TbSubscription>(), mapper)
         {
             _logger = logger;
@@ -74,7 +62,7 @@ namespace BL.Services.Subscription
 
                 await _unitOfWork.BeginTransactionAsync();
 
-                var registerResult = await _userRegistrationService.RegisterClientAsync(dto.Client);
+                var registerResult = await _userRegistrationService.RegisterTenantAsync(dto.Client);
 
                 if (!registerResult.Success)
                 {
@@ -91,7 +79,7 @@ namespace BL.Services.Subscription
                     ApplicationUserId = registerResult.UserId,
                 };
 
-                var userId = Guid.Parse(registerResult.UserId);
+
 
                 var clientResult = await _unitOfWork.TableRepository<TbClient>().SaveAsync(client);
 
@@ -99,7 +87,9 @@ namespace BL.Services.Subscription
                 var organization = _mapper.MapModel<OrganizationDto, TbOrganization>(dto.Organization);
                 var organizatioResult = await _unitOfWork.TableRepository<TbOrganization>().SaveAsync(organization);
 
-                if(organizatioResult.Success)
+                //TODO: Create the super admin role and add the permissions for this tenant
+
+                if (organizatioResult.Success)
                     await _chartOfAccountService.CreateDefaultIFRSAccountsAsync(organizatioResult.Id);
 
                 var subscription = new TbSubscription
@@ -130,7 +120,7 @@ namespace BL.Services.Subscription
         }
         public async Task CheckForExpiredSubscriptionsAsync(Guid userId)
         {
-            var client = (await _unitOfWork.TableRepository<TbClient>().GetAsync(a => a.ApplicationUserId == userId.ToString())).FirstOrDefault();
+            var client = (await _unitOfWork.TableRepository<TbClient>().GetAsync(a => a.ApplicationUserId == userId)).FirstOrDefault();
             if (client == null) throw new ArgumentException(UserResources.UserNotFound, nameof(client));
 
             var now = DateTime.UtcNow;
@@ -176,13 +166,13 @@ namespace BL.Services.Subscription
 
         public async Task<OperationResult> ClientCanAddNewWarehouseAsync(Guid organizationId, Guid userId)
         {
-            var client = (await _unitOfWork.TableRepository<TbClient>().GetAsync(a => a.ApplicationUserId == userId.ToString())).FirstOrDefault();
+            var client = (await _unitOfWork.TableRepository<TbClient>().GetAsync(a => a.ApplicationUserId == userId)).FirstOrDefault();
             if (client == null) throw new ArgumentException(UserResources.UserNotFound, nameof(client));
             if (organizationId == Guid.Empty) throw new ArgumentException(ErpResources.OrganizationNotFound, nameof(organizationId));
 
             try
             {
-                var currentSubscription = (await _unitOfWork.TableRepository<TbSubscription>().GetAsync(a => a.OrganizationId == organizationId && a.SubscriptionStatus ==  SubscriptionStatus.Active)).FirstOrDefault();
+                var currentSubscription = (await _unitOfWork.TableRepository<TbSubscription>().GetAsync(a => a.OrganizationId == organizationId && a.SubscriptionStatus == SubscriptionStatus.Active)).FirstOrDefault();
 
                 if (currentSubscription.EndDate < DateTime.Now)
                     return new OperationResult
@@ -194,7 +184,7 @@ namespace BL.Services.Subscription
                 var plan = (await _unitOfWork.TableRepository<TbPlan>().GetAsync(a => a.Id == currentSubscription.PlanId)).FirstOrDefault();
                 var organizationWarehouses = await _unitOfWork.TableRepository<TbWarehouse>().GetAsync(a => a.OrganizationId == organizationId);
 
-                if(organizationWarehouses.Count() >= plan.MaxWarehousesCount)
+                if (organizationWarehouses.Count() >= plan.MaxWarehousesCount)
                 {
                     return new OperationResult
                     {

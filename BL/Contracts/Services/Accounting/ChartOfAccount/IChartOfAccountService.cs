@@ -1,12 +1,6 @@
 ﻿using BL.Contracts.Services.Base;
 using Domains.Entities.Accounting.ChartOfAccount;
 using Shared.DTOs.Accounting.ChartOfAccount;
-using Shared.GeneralModels.SearchCriteriaModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Contracts.Services.Accounting.ChartOfAccount
 {

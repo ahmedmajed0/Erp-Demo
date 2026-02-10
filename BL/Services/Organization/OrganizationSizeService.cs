@@ -3,13 +3,7 @@ using BL.Contracts.Services.Organization;
 using BL.Services.Base;
 using DAL.Contracts.Repositories;
 using Domains.Entities.Organization;
-using Domains.Entities.Package;
 using Shared.DTOs.Organization;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Organization
 {

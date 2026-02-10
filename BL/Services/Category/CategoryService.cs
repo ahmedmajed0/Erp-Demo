@@ -2,26 +2,15 @@
 using BL.Contracts.Services.Category;
 using BL.Contracts.Services.Client;
 using BL.Contracts.Services.Organization;
-using BL.Contracts.Services.Package;
 using BL.Services.Base;
-using BL.Services.Client;
 using DAL.Contracts.Repositories;
-using DAL.Contracts.UnitOfWork;
-using DAL.Models;
 using Domains.Entities.Category;
-using Domains.Entities.Package;
-using Domains.Identity;
 using Resources;
 using Serilog;
 using Shared.DTOs.Category;
-using Shared.DTOs.Package;
+using Shared.GeneralModels.PaginationModels;
 using Shared.GeneralModels.SearchCriteriaModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Category
 {
@@ -68,7 +57,7 @@ namespace BL.Services.Category
             if (!string.IsNullOrWhiteSpace(criteriaModel.SearchTerm))
             {
                 string searchTerm = criteriaModel.SearchTerm.Trim().ToLower();
-                filter = x =>  x.IsDeleted == false &&  (x.TitleAr != null && x.TitleAr.ToLower().Contains(searchTerm) ||
+                filter = x => x.IsDeleted == false && (x.TitleAr != null && x.TitleAr.ToLower().Contains(searchTerm) ||
                               x.TitleEn != null && x.TitleEn.ToLower().Contains(searchTerm));
             }
 

@@ -5,18 +5,11 @@ using DAL.Contracts.Sass.Context;
 using DAL.Contracts.UnitOfWork;
 using DAL.Exceptions;
 using Domains.Entities.Accounting.JournalEntry;
-using Domains.Entities.Customer;
 using Domains.Entities.Supplier;
 using Microsoft.Data.SqlClient;
 using Serilog;
-using Shared.DTOs.Customer;
 using Shared.DTOs.Supplier;
 using Shared.GeneralModels.ResultModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Supplier
 {
@@ -40,6 +33,28 @@ namespace BL.Services.Supplier
             _requestContext = requestContext;
         }
 
+        public async Task<OperationResult> CreateInitialBalanceRecordAsync(Guid supplierId)
+        {
+            try
+            {
+                var supplierBalance = new TbSupplierBalance
+                {
+                    SupplierId = supplierId,
+                    OrganizationId = _requestContext.OrganizationId,
+                    DebitTotal = 0,
+                    CreditTotal =  0,
+                    Balance = 0
+                };
+                await _unitOfWork.TableRepository<TbSupplierBalance>().CreateAsync(supplierBalance);
+                return OperationResult.SuccessResult();
+            }
+            catch (Exception ex)
+            {
+                _logger.Error("Error while creating initial Supplier balance", ex);
+                throw;
+            }
+        }
+
         //This method uses raw sql to avoid concurrency problem
         public async Task<OperationResult> UpdateSupplierBalanceAsync(TbJournalEntryLine line)
         {
@@ -49,7 +64,7 @@ namespace BL.Services.Supplier
             try
             {
                 var updateSql = @"
-            UPDATE TbSupplierBalance WITH (UPDLOCK, ROWLOCK)
+            UPDATE TbSupplierBalances WITH (UPDLOCK, ROWLOCK)
             SET 
                 DebitTotal = DebitTotal + @Debit,
                 CreditTotal = CreditTotal + @Credit,

@@ -5,14 +5,8 @@ using BL.Contracts.Services.Purchase.PurchaseInvoice;
 using BL.Services.Base;
 using DAL.Contracts.Repositories;
 using Domains.Entities.Purchase.PurchaseInvoice;
-using Domains.Entities.Tax;
 using Serilog;
 using Shared.DTOs.Purchase.PurchaseInvoice;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Purchase.PurchaseInvoice
 {
@@ -54,6 +48,6 @@ namespace BL.Services.Purchase.PurchaseInvoice
                 throw;
             }
 
-        }   
+        }
     }
 }

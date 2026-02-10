@@ -1,4 +1,5 @@
-﻿using Domains.Enums;
+﻿using Domains.Entities.Organization;
+using Domains.Enums;
 using Microsoft.AspNetCore.Identity;
 using System;
 using System.Collections.Generic;
@@ -8,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace Domains.Identity
 {
-    public class ApplicationUser : IdentityUser
+    public class ApplicationUser : IdentityUser<Guid>
     {
         public string FirstName { get; set; } = null!;
         public string LastName { get; set; } = null!;
@@ -22,5 +23,6 @@ namespace Domains.Identity
         public UserStateType UserState { get; set; }
 
         public virtual ICollection<TbClient> Clients { get; set; } = new HashSet<TbClient>();
+        public virtual ICollection<TbOrganizationUser> OrganizationUsers { get; set; } = new HashSet<TbOrganizationUser>();
     }
 }

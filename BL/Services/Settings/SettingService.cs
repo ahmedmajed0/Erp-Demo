@@ -1,19 +1,10 @@
 ﻿using BL.Contracts.IMapper;
-using BL.Contracts.Services.Client;
-using BL.Contracts.Services.Organization;
 using BL.Contracts.Services.Settings;
 using BL.Services.Base;
 using DAL.Contracts.Repositories;
-using Domains.Entities.Category;
 using Domains.Entities.Settings;
 using Serilog;
-using Shared.DTOs.Category;
 using Shared.DTOs.Settings;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Settings
 {
@@ -37,7 +28,7 @@ namespace BL.Services.Settings
 
         public async Task<SettingDto> GetSystemSettings()
         {
-           var settingEntity = (await _baseRepository.GetAllAsync()).FirstOrDefault();
+            var settingEntity = (await _baseRepository.GetAllAsync()).FirstOrDefault();
             if (settingEntity == null)
             {
                 _logger.Warning("System settings not found.");

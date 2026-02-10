@@ -2,22 +2,14 @@
 using BL.Contracts.Services.Inventory;
 using BL.Extensions;
 using DAL.Contracts.Repositories;
-using DAL.Models;
 using Domains.Views.Inventory;
-using Domains.Views.Product;
 using Resources;
 using Serilog;
 using Shared.DTOs.Inventory;
 using Shared.DTOs.Inventory.SearchDto;
-using Shared.DTOs.Product;
-using Shared.DTOs.Product.SearchDto;
+using Shared.GeneralModels.PaginationModels;
 using Shared.GeneralModels.SearchCriteriaModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Inventory
 {

@@ -1,11 +1,10 @@
 ﻿using BL.Contracts.Services.Unit;
-using DAL.Models;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Unit;
 using Shared.GeneralModels;
+using Shared.GeneralModels.PaginationModels;
 using Shared.GeneralModels.SearchCriteriaModels;
 using Ui.Areas.Client.Controllers.Base;
 

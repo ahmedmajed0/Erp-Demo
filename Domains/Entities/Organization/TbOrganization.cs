@@ -73,5 +73,7 @@ namespace Domains.Entities.Organization
         public virtual ICollection<TbJournalEntryLine> JournalEntryLines { get; set; } = new HashSet<TbJournalEntryLine>();
         public virtual ICollection<TbCustomerBalance> CustomerBalances { get; set; } = new HashSet<TbCustomerBalance>();
         public virtual ICollection<TbSupplierBalance> SupplierBalances { get; set; } = new HashSet<TbSupplierBalance>();
+        public virtual ICollection<TbOrganizationRole> OrganizationRoles { get; set; } = new HashSet<TbOrganizationRole>();
+        public virtual ICollection<TbOrganizationUser> OrganizationUsers { get; set; } = new HashSet<TbOrganizationUser>();
     }
 }

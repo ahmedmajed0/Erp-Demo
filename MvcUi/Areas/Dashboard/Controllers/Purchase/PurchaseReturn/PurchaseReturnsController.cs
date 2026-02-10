@@ -1,18 +1,8 @@
-﻿using BL.Contracts.Services.Accounting.ChartOfAccount;
-using BL.Contracts.Services.Organization;
-using BL.Contracts.Services.PaymentTerm;
-using BL.Contracts.Services.Product;
-using BL.Contracts.Services.Purchase.PurchaseInvoice;
+﻿using BL.Contracts.Services.Purchase.PurchaseInvoice;
 using BL.Contracts.Services.Purchase.PurchaseReturn;
-using BL.Contracts.Services.Supplier;
-using BL.Contracts.Services.SupplierPaymentVoucher;
-using BL.Contracts.Services.Tax;
-using BL.Contracts.Services.Warehouse;
-using BL.Services.Purchase.PurchaseInvoice;
 using Common.Enumerations.Purchase.PurchaseOrder;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
-using Shared.DTOs.Purchase.PurchaseInvoice;
 using Shared.DTOs.Purchase.PurchaseReturn;
 using Ui.Areas.Client.Controllers.Base;
 
@@ -85,7 +75,7 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseReturn
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Save([Bind(Prefix = "PurchaseReturn")]  PurchaseReturnDto dto, List<IFormFile> attachments, SaveActionType submitAction)
+        public async Task<IActionResult> Save([Bind(Prefix = "PurchaseReturn")] PurchaseReturnDto dto, List<IFormFile> attachments, SaveActionType submitAction)
         {
             if (!ModelState.IsValid)
             {

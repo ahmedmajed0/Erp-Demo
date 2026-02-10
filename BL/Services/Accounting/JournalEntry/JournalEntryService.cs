@@ -6,26 +6,15 @@ using BL.Contracts.Services.Customer;
 using BL.Contracts.Services.Inventory;
 using BL.Contracts.Services.Supplier;
 using BL.Services.Base;
-using Common.Enumerations.Accounting;
 using Common.Enumerations.Purchase.PurchaseOrder;
 using Common.StaticClasses;
 using DAL.Contracts.UnitOfWork;
 using DAL.Exceptions;
-using Domains.Entities.Accounting.ChartOfAccount;
 using Domains.Entities.Accounting.JournalEntry;
-using Domains.Entities.Accounting.OrganizationAccSetting;
-using Domains.Entities.Customer;
-using Domains.Entities.Product;
-using Domains.Entities.Supplier;
-using Domains.Entities.Warehouse;
 using Microsoft.AspNetCore.Http;
 using Resources;
 using Serilog;
 using Shared.DTOs.Accounting.JournalEntry;
-using Shared.DTOs.Accounting.OpeningBalance.Account;
-using Shared.DTOs.Accounting.OpeningBalance.Customer;
-using Shared.DTOs.Accounting.OpeningBalance.Product;
-using Shared.DTOs.Accounting.OpeningBalance.Supplier;
 using Shared.GeneralModels.ResultModels;
 
 namespace BL.Services.Accounting.JournalEntry

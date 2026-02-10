@@ -1,28 +1,14 @@
 ﻿using BL.Contracts.GeneralService.CMS;
 using BL.Contracts.IMapper;
 using BL.Contracts.Services.Attachment;
-using BL.Contracts.Services.Category;
-using BL.Contracts.Services.Client;
-using BL.Contracts.Services.Organization;
 using BL.Services.Base;
-using Common.Enumerations.Attachment;
 using Common.StaticClasses;
-using DAL.Contracts.Repositories;
 using DAL.Contracts.UnitOfWork;
 using Domains.Entities.Attachment;
-using Domains.Entities.Category;
-using Microsoft.AspNetCore.Http;
 using Resources;
 using Serilog;
 using Shared.DTOs.Attachment;
-using Shared.DTOs.Category;
 using Shared.GeneralModels.ResultModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net.Mail;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Attachment
 {

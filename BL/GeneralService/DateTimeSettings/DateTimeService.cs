@@ -1,12 +1,5 @@
 ﻿using BL.Contracts.GeneralService.DateTimeSettings;
 using BL.Contracts.Services.Settings;
-using BL.Services.Settings;
-using Microsoft.Extensions.Configuration;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.GeneralService.DateTimeSettings
 {

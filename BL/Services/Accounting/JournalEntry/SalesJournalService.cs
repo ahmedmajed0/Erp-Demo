@@ -1,28 +1,18 @@
-﻿using BL.Contracts.GeneralService.CMS;
-using BL.Contracts.IMapper;
+﻿using BL.Contracts.IMapper;
 using BL.Contracts.Services.Accounting.JournalEntry;
-using BL.Contracts.Services.Attachment;
 using BL.Contracts.Services.Customer;
 using Common.Enumerations.Accounting;
 using Common.Enumerations.CustomerPaymentVoucher;
-using Common.Enumerations.Payment;
 using Common.Enumerations.Product;
 using DAL.Contracts.UnitOfWork;
 using Domains.Entities.Accounting.JournalEntry;
 using Domains.Entities.Accounting.OrganizationAccSetting;
 using Domains.Entities.CustomerPaymentVoucher;
-using Domains.Entities.Purchase.PurchaseInvoice;
 using Domains.Entities.Sales.SalesInvoice;
 using Domains.Entities.Sales.SalesReturn;
-using Domains.Entities.Warehouse;
 using Resources;
 using Serilog;
 using Shared.GeneralModels.ResultModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Accounting.JournalEntry
 {
@@ -568,8 +558,8 @@ namespace BL.Services.Accounting.JournalEntry
 
                 await _unitOfWork.BeginTransactionAsync();
 
-                
-                var createdEntry = await _unitOfWork.TableRepository<TbJournalEntry>() .CreateAsync(journalEntry);
+
+                var createdEntry = await _unitOfWork.TableRepository<TbJournalEntry>().CreateAsync(journalEntry);
 
                 List<TbJournalEntryLine> lines = new();
 

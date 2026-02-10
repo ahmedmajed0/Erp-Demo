@@ -1,18 +1,10 @@
-﻿using BL.Contracts.Services.Purchase.PurchaseInvoice;
-using BL.Contracts.Services.Sales.SalesInvoice;
+﻿using BL.Contracts.Services.Sales.SalesInvoice;
 using Common.Enumerations.Payment;
 using Common.Enumerations.Purchase.PurchaseReturn;
 using DAL.Contracts.UnitOfWork;
-using Domains.Entities.Purchase.PurchaseReturn;
 using Domains.Entities.Sales.SalesReturn;
 using Domains.Views.CustomerPaymentVoucher;
-using Domains.Views.SupplierPaymentVoucher;
 using Serilog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Sales.SalesInvoice
 {

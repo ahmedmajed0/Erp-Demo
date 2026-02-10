@@ -13,7 +13,7 @@ using Shared.GeneralModels.ResultModels;
 
 namespace BL.Services.Customer
 {
-    public class CustomerBalanceService : BaseService<TbCustomerBalance, CustomerBalanceDto> ,  ICustomerBalanceService
+    public class CustomerBalanceService : BaseService<TbCustomerBalance, CustomerBalanceDto>, ICustomerBalanceService
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IBaseMapper _mapper;
@@ -33,6 +33,59 @@ namespace BL.Services.Customer
             _requestContext = requestContext;
         }
 
+        /// <summary>
+        /// Creates a customer balance record with proper accounting logic
+        /// </summary>
+        /// <param name="customerId">The customer ID</param>
+        /// <param name="openingBalance">The opening balance (positive = customer owes us, negative = we owe customer)</param>
+        /// <returns>Operation result</returns>
+        public async Task<OperationResult> CreateInitialBalanceRecordAsync(Guid customerId)
+        {
+            try
+            {
+                /*
+                 * ACCOUNTING LOGIC FOR CUSTOMER BALANCE:
+                 * ======================================
+                 * 
+                 * Customer accounts are typically treated as ASSET accounts from the company's perspective.
+                 * 
+                 * DEBIT (المدين):
+                 * - Positive balance = Customer OWES us money (Accounts Receivable)
+                 * - This is an asset for the company
+                 * - Example: Customer bought goods worth $1000, they owe us $1000 (Debit)
+                 * 
+                 * CREDIT (الدائن):
+                 * - Negative balance = We OWE the customer money (Accounts Payable / Advance Payment)
+                 * - This is a liability for the company
+                 * - Example: Customer paid $500 in advance, we owe them goods (Credit)
+                 * 
+                 * ZERO:
+                 * - No outstanding balance
+                 */
+
+                var customerBalance = new TbCustomerBalance
+                {
+                    CustomerId = customerId,
+                    OrganizationId = _requestContext.OrganizationId,
+                    Balance = 0,
+                    DebitTotal = 0,
+                    CreditTotal =  0
+                };
+
+                await _unitOfWork.TableRepository<TbCustomerBalance>().CreateAsync(customerBalance);
+                await _unitOfWork.CommitAsync();
+
+                _logger.Information($"Customer balance created successfully. CustomerId: {customerId}");
+
+                return OperationResult.SuccessResult();
+            }
+            catch (Exception ex)
+            {
+                _logger.Error($"Error while creating customer balance for CustomerId: {customerId}", ex);
+                throw;
+            }
+
+        }
 
         //This method uses raw sql to acoid con currency problem
         public async Task<OperationResult> UpdateCustomerBalance(TbJournalEntryLine line)
@@ -82,9 +135,9 @@ namespace BL.Services.Customer
             try
             {
                 var balance = await _unitOfWork.TableRepository<TbCustomerBalance>().FindAsync(a => a.CustomerId == customerId);
-                return _mapper.MapModel<TbCustomerBalance,CustomerBalanceDto>(balance);
+                return _mapper.MapModel<TbCustomerBalance, CustomerBalanceDto>(balance);
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 _logger.Error(ex.Message, ex);
                 throw;

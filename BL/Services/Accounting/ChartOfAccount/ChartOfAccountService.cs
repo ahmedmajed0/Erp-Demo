@@ -1,27 +1,15 @@
 ﻿using BL.Contracts.IMapper;
 using BL.Contracts.Services.Accounting.ChartOfAccount;
-using BL.Contracts.Services.Client;
-using BL.Contracts.Services.Organization;
-using BL.Contracts.Services.Product;
 using BL.Services.Base;
 using ClosedXML.Excel;
 using Common.Enumerations.Accounting;
 using Common.Extensions;
-using DAL.Contracts.Repositories;
 using DAL.Contracts.UnitOfWork;
 using Domains.Entities.Accounting.ChartOfAccount;
 using Domains.Entities.Accounting.OrganizationAccSetting;
-using Domains.Entities.Product;
 using Resources;
 using Serilog;
 using Shared.DTOs.Accounting.ChartOfAccount;
-using Shared.DTOs.Product;
-using Shared.GeneralModels.SearchCriteriaModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Accounting.ChartOfAccount
 {
@@ -68,7 +56,7 @@ namespace BL.Services.Accounting.ChartOfAccount
         {
             try
             {
-                var entities = (await _unitOfWork.TableRepository<TbChartOfAccount>().GetAsync(x =>  x.AccountStatus == AccountStatus.Active)).OrderBy(a => a.CreatedDateUtc);
+                var entities = (await _unitOfWork.TableRepository<TbChartOfAccount>().GetAsync(x => x.AccountStatus == AccountStatus.Active)).OrderBy(a => a.CreatedDateUtc);
                 return _mapper.MapList<TbChartOfAccount, ChartOfAccountDto>(entities);
             }
             catch (Exception ex)
@@ -96,11 +84,11 @@ namespace BL.Services.Accounting.ChartOfAccount
         {
             try
             {
-                var entities = (await _unitOfWork.TableRepository<TbChartOfAccount>().GetAsync(x =>  x.AccountStatus == AccountStatus.Active && 
+                var entities = (await _unitOfWork.TableRepository<TbChartOfAccount>().GetAsync(x => x.AccountStatus == AccountStatus.Active &&
                 (x.NameAr != null && x.NameAr.ToLower().Contains(searchDto.AccountName) || x.NameEn != null && x.NameEn.ToLower().Contains(searchDto.AccountName) ||
                 x.Code != null && x.Code.ToLower().Contains(searchDto.Code) ||
                 x.AccountCategory != null && x.AccountCategory == searchDto.AccountCategory ||
-                x.AccountNature != null && x.AccountNature == searchDto.AccountNature )))
+                x.AccountNature != null && x.AccountNature == searchDto.AccountNature)))
                     .OrderBy(a => a.CreatedDateUtc);
                 return _mapper.MapList<TbChartOfAccount, ChartOfAccountDto>(entities);
             }

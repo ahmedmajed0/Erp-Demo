@@ -1,13 +1,9 @@
 ﻿using BL.Contracts.Services.Accounting.ChartOfAccount;
 using BL.Contracts.Services.Subscription;
-using BL.Contracts.Services.Tax;
 using BL.Contracts.Services.Warehouse;
-using BL.Services.Subscription;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
-using Shared.DTOs.Accounting.ChartOfAccount;
 using Shared.DTOs.Warehouse;
-using System.Threading.Tasks;
 using Ui.Areas.Client.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.Controllers.Warehouse
@@ -75,7 +71,7 @@ namespace Ui.Areas.Dashboard.Controllers.Warehouse
             try
             {
                 var canAddNewWarehouse = await _subscriptionService.ClientCanAddNewWarehouseAsync(CurrentOrganizationId, GuidUserId);
-                if(!canAddNewWarehouse.Success)
+                if (!canAddNewWarehouse.Success)
                 {
                     TempData["ErrorMessage"] = canAddNewWarehouse.Message;
                     return Redirect("~/Dashboard/Warehouses/Index");

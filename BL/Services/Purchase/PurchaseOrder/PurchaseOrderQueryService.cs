@@ -1,18 +1,10 @@
 ﻿using BL.Contracts.IMapper;
 using BL.Contracts.Services.Attachment;
-using BL.Contracts.Services.Purchase.PurchaseInvoice;
 using BL.Contracts.Services.Purchase.PurchaseOrder;
 using BL.Contracts.Services.Purchase.PurchaseReturn;
 using BL.Contracts.Services.SupplierPaymentVoucher;
 using Serilog;
-using Shared.DTOs.Purchase.PurchaseInvoice;
 using Shared.DTOs.Purchase.PurchaseOrder;
-using Shared.DTOs.SupplierPaymentVoucher;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Purchase.PurchaseOrder
 {

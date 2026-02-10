@@ -5,16 +5,10 @@ using BL.Contracts.Services.Purchase.PurchaseOrder;
 using BL.Contracts.Services.Supplier;
 using BL.Contracts.Services.Tax;
 using BL.Contracts.Services.Warehouse;
-using BL.Services.Purchase.PurchaseOrder;
 using Common.Enumerations.Purchase.PurchaseOrder;
-using Common.StaticClasses;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
-using Shared.DTOs.Attachment;
-using Shared.DTOs.Inventory.InventoryCount;
 using Shared.DTOs.Purchase.PurchaseOrder;
-using System.IO;
 using Ui.Areas.Client.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseOrder
@@ -63,8 +57,8 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseOrder
         {
             try
             {
-                var dto = new PurchaseOrderFormDto 
-                { 
+                var dto = new PurchaseOrderFormDto
+                {
                     Warehouses = await _warehouseService.GetAllAsync(),
                     Suppliers = await _supplierService.GetAllAsync(),
                     Taxes = await _taxService.GetAllAsync(),

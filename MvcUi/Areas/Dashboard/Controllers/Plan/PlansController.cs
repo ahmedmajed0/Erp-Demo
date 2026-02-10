@@ -1,10 +1,7 @@
 ﻿using BL.Contracts.Services.Package;
-using BL.Services.Package;
-using Humanizer;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Package;
-using System.Threading.Tasks;
 using Ui.Areas.Client.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.Controllers.Plan
@@ -17,7 +14,7 @@ namespace Ui.Areas.Dashboard.Controllers.Plan
         public PlansController(IPlanService packageService,
             IPlanFieldsService packageFieldService,
             Serilog.ILogger logger)
-            :base(logger) 
+            : base(logger)
         {
             _packageService = packageService;
             _packageFieldService = packageFieldService;
@@ -76,7 +73,7 @@ namespace Ui.Areas.Dashboard.Controllers.Plan
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Save(PlansWithFieldsDto dto)
         {
-            if(!ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
                 TempData["ErrorMessage"] = ValidationResources.ValidationError;
                 return View(nameof(Details), dto);
@@ -84,7 +81,7 @@ namespace Ui.Areas.Dashboard.Controllers.Plan
 
             try
             {
-                var result = await  _packageService.SaveAsync(dto);
+                var result = await _packageService.SaveAsync(dto);
                 if (result)
                 {
                     TempData["SuccessMessage"] = NotifiAndAlertsResources.SavedSuccessfully;

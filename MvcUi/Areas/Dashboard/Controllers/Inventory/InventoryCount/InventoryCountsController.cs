@@ -1,12 +1,9 @@
 ﻿using BL.Contracts.Services.Accounting.ChartOfAccount;
 using BL.Contracts.Services.Inventory.InventoryCount;
 using BL.Contracts.Services.Warehouse;
-using BL.Services.Warehouse;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Inventory.InventoryCount;
-using Shared.DTOs.Product;
-using Shared.GeneralModels.ResultModels;
 using Ui.Areas.Client.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.Controllers.Inventory.InventoryCount
@@ -89,7 +86,7 @@ namespace Ui.Areas.Dashboard.Controllers.Inventory.InventoryCount
                 // Repopulate lookup data before returning the view
                 dto.Warehouses = await _warehouseService.GetAllAsync();
                 dto.Accounts = await _chartOfAccountService.GetAllAsync();
-                
+
                 TempData["ErrorMessage"] = ValidationResources.ValidationError;
                 return View(nameof(Details), dto);
             }
@@ -113,7 +110,7 @@ namespace Ui.Areas.Dashboard.Controllers.Inventory.InventoryCount
             // If we reach here, something failed; repopulate lookup data before redisplaying form
             dto.Warehouses = await _warehouseService.GetAllAsync();
             dto.Accounts = await _chartOfAccountService.GetAllAsync();
-            
+
             return View(nameof(Details), dto);
         }
 

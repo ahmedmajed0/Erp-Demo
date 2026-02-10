@@ -1,27 +1,19 @@
 ﻿using BL.Contracts.IMapper;
+using BL.Contracts.Services.Accounting.OpeningBalance;
 using BL.Contracts.Services.Client;
 using BL.Contracts.Services.Product;
 using BL.Services.Base;
 using Common.Enumerations.Inventory;
-using DAL.Contracts.Repositories;
 using DAL.Contracts.UnitOfWork;
-using DAL.Models;
+using DocumentFormat.OpenXml.Bibliography;
 using Domains.Entities.Inventory;
 using Domains.Entities.Product;
-using Domains.Entities.Warehouse;
 using Resources;
 using Serilog;
+using Shared.DTOs.Accounting.OpeningBalance.Product;
 using Shared.DTOs.Inventory;
 using Shared.DTOs.Product;
-using Shared.DTOs.Warehouse;
 using Shared.GeneralModels.ResultModels;
-using Shared.GeneralModels.SearchCriteriaModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Product
 {
@@ -31,24 +23,29 @@ namespace BL.Services.Product
         private readonly IBaseMapper _mapper;
         private readonly IClientService _clientService;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IOpeningBalanceService _openingBalanceService;
 
         public ProductService(
             ILogger logger,
             IBaseMapper mapper,
             IClientService clientService,
-            IUnitOfWork unitOfWork)
+            IUnitOfWork unitOfWork,
+            IOpeningBalanceService openingBalanceService)
             : base(unitOfWork.TableRepository<TbProduct>(), mapper)
         {
             _logger = logger;
             _mapper = mapper;
             _clientService = clientService;
             _unitOfWork = unitOfWork;
+            _openingBalanceService = openingBalanceService;
         }
 
         public async Task<OperationResult> CreateAsync(ProductFormDto dto)
         {
             // Validate input
             if (dto == null) throw new ArgumentNullException(nameof(dto));
+
+            dto.ProductOpeningBalances = dto.ProductOpeningBalances.Where(p => p.Amount > 0 && p.UnitCost > 0).ToList();
 
             try
             {
@@ -57,37 +54,28 @@ namespace BL.Services.Product
                 var productEntity = _mapper.MapModel<ProductDto, TbProduct>(dto.Product);
                 var productResult = await _unitOfWork.TableRepository<TbProduct>().CreateAsync(productEntity);
 
-                foreach (var inventory in dto.Inventories)
+                if(dto.ProductOpeningBalances.Count > 0)
                 {
-                    inventory.ProductId = productResult.Id;
-                    inventory.AvailableQuantity = inventory.OpeningBalance;
-                }
-
-                var inventoryEntities = _mapper.MapList<InventoryDto, TbInventory>(dto.Inventories);
-                await _unitOfWork.TableRepository<TbInventory>().AddRangeAsync(inventoryEntities);
-
-
-                List<TbInventoryTransaction> transactions = new List<TbInventoryTransaction>();
-                foreach(var inventory in inventoryEntities)
-                {
-                    var transaction = new TbInventoryTransaction 
-                    { 
-                        ProductId = productResult.Id,
-                        WarehouseId = inventory.WarehouseId,
-                        Quantity = inventory.OpeningBalance,
-                        RunningBalance = inventory.OpeningBalance,
-                        Type = InventoryTransactionType.OpeningBalance,  
-                        ReferenceCode = "TRN-1"
+                    //Add Opening balance to client account
+                    var request = new ProductOpeningBalancesRequestDto
+                    {
+                        TransactionDate = DateTime.Now,
+                        Items = dto.ProductOpeningBalances
                     };
 
-                    transactions.Add(transaction);
+                    var openingBalanceResult = await _openingBalanceService.AddProductsOpeningBalancesAsync(request);
+                    if (!openingBalanceResult.Success)
+                    {
+                        _unitOfWork.Rollback();
+                        return OperationResult.FailureResult(openingBalanceResult.Message);
+                    }
                 }
-                await _unitOfWork.TableRepository<TbInventoryTransaction>().AddRangeAsync(transactions);
 
                 await _unitOfWork.CommitAsync();
 
-                return new OperationResult { 
-                    Success = true ,
+                return new OperationResult
+                {
+                    Success = true,
                     Message = NotifiAndAlertsResources.SavedSuccessfully,
                 };
             }
@@ -98,7 +86,6 @@ namespace BL.Services.Product
                 throw new Exception(string.Format(ValidationResources.SaveEntityError, ErpResources.Product), ex);
             }
         }
-
 
         public async Task<OperationResult> UpdateAsync(ProductFormDto dto)
         {
@@ -111,39 +98,6 @@ namespace BL.Services.Product
 
                 var productEntity = _mapper.MapModel<ProductDto, TbProduct>(dto.Product);
                 var productResult = await _unitOfWork.TableRepository<TbProduct>().UpdateAsync(productEntity);
-
-                // check if he removed inventory to remove it from db
-                var dbInventories = await _unitOfWork.TableRepository<TbInventory>().GetAsync(i => i.ProductId == dto.Product.Id);
-                foreach (var dbInventory in dbInventories)
-                {
-                    var inventoryToDelete = dto.Inventories.FirstOrDefault(i => i.Id == dbInventory.Id);
-                    if (inventoryToDelete == null)
-                    {
-                        await _unitOfWork.TableRepository<TbInventory>().DeleteAsync(dbInventory.Id);
-                    }
-                }
-
-                // check if he update inventoy data
-                foreach (var inventory in dto.Inventories)
-                {
-                    var inventoryToUpdate = dbInventories.FirstOrDefault(i => i.Id == inventory.Id);
-                    if (inventoryToUpdate == null)
-                    {
-                        inventory.ProductId = productResult.Id;
-                        var inventoryEntity = _mapper.MapModel<InventoryDto, TbInventory>(inventory);
-
-                        await _unitOfWork.TableRepository<TbInventory>().CreateAsync(inventoryEntity);
-                    }
-                    else
-                    {
-                        if(inventoryToUpdate.OpeningBalance != inventory.OpeningBalance)
-                        {
-                            inventoryToUpdate.AvailableQuantity = inventoryToUpdate.AvailableQuantity - inventoryToUpdate.OpeningBalance + inventory.OpeningBalance; // remove old opening balance and add the new one
-                            await _unitOfWork.TableRepository<TbInventory>().UpdateAsync(inventoryToUpdate);
-                        }
-
-                    }
-                }
 
                 await _unitOfWork.CommitAsync();
 

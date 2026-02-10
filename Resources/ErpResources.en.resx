@@ -435,6 +435,13 @@
   <data name="OpeningBalance" xml:space="preserve">
     <value>Opening Balance</value>
   </data>
+  <data name="CustomerOpeningBalanceDescription" xml:space="preserve">
+    <value>Positive number: The customer owes you.
+Negative number (-): You owe the customer.</value>
+  </data>
+  <data name="OpeningBalances" xml:space="preserve">
+    <value>Opening Balances</value>
+  </data>
   <data name="CustomerOpeningBalances" xml:space="preserve">
     <value>Customer Opening Balances</value>
   </data>
@@ -446,9 +453,6 @@
   </data>
   <data name="SelectOpeningBalanceAccount" xml:space="preserve">
     <value>Select Opening Balance Account</value>
-  </data>
-  <data name="OpeningBalances" xml:space="preserve">
-    <value>Opening Balances</value>
   </data>
   <data name="OpeningBalancesChooseModule" xml:space="preserve">
     <value>Choose a module to enter opening balances</value>
@@ -924,6 +928,9 @@
   <data name="AllStatuses" xml:space="preserve">
     <value>All Statuses</value>
   </data>
+  <data name="AllRequiredFields" xml:space="preserve">
+    <value>All required fields must be filled</value>
+  </data>
   <data name="Total" xml:space="preserve">
     <value>Total</value>
   </data>
@@ -962,6 +969,18 @@
   </data>
   <data name="SupplierName" xml:space="preserve">
     <value>Supplier Name</value>
+  </data>
+  <data name="FinancialSummary" xml:space="preserve">
+    <value>Financial Summary</value>
+  </data>
+  <data name="SupplierPaymentVouchers" xml:space="preserve">
+    <value>Supplier Payment Vouchers</value>
+  </data>
+  <data name="NewPurchaseReturn" xml:space="preserve">
+    <value>New Purchase Return</value>
+  </data>
+  <data name="NewSupplierVoucher" xml:space="preserve">
+    <value>New Supplier Voucher</value>
   </data>
   <data name="BusinessName" xml:space="preserve">
     <value>Business Name</value>
@@ -1061,6 +1080,9 @@
   </data>
   <data name="NetTotal" xml:space="preserve">
     <value>Net Total</value>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>New</value>
   </data>
   <data name="IssueDate" xml:space="preserve">
     <value>Issue Date</value>
@@ -1359,6 +1381,9 @@
   <data name="Customer" xml:space="preserve">
     <value>Customer</value>
   </data>
+  <data name="CreateNewCustomerAccount" xml:space="preserve">
+    <value>Create new customer account</value>
+  </data>
   <data name="SalesQuote_NotFound" xml:space="preserve">
     <value>Sales quote not found</value>
   </data>
@@ -1488,7 +1513,128 @@
   <data name="EntryLinesCount" xml:space="preserve">
     <value>Number of Entry Lines</value>
   </data>
+  <data name="TotalInvoices" xml:space="preserve">
+    <value>Total Invoices</value>
+  </data>
+  <data name="TotalInvoicesAmount" xml:space="preserve">
+    <value>Total Invoices Amount</value>
+  </data>
+  <data name="InvoiceDate" xml:space="preserve">
+    <value>Invoice Date</value>
+  </data>
+  <data name="OutstandingAmount" xml:space="preserve">
+    <value>Outstanding Amount</value>
+  </data>
+  <data name="CustomerInvoices" xml:space="preserve">
+    <value>Customer Invoices</value>
+  </data>
+  <data name="CurrentBalance" xml:space="preserve">
+    <value>Current Balance</value>
+  </data>
+  <data name="NewInvoice" xml:space="preserve">
+    <value>New Invoice</value>
+  </data>
   <data name="IsPosted" xml:space="preserve">
     <value>Posted</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="NewCustomerVoucher" xml:space="preserve">
+    <value>New Customer Voucher</value>
+  </data>
+  <data name="NewSalesReturn" xml:space="preserve">
+    <value>New Sales Return</value>
+  </data>
+  <data name="DebitBalanceFriendly" xml:space="preserve">
+    <value>Debit Balance (Customer owes us)</value>
+  </data>
+  <data name="CreditBalanceFriendly" xml:space="preserve">
+    <value>Credit Balance (Customer has money with us)</value>
+  </data>
+  <data name="ZeroBalanceFriendly" xml:space="preserve">
+    <value>Zero Balance</value>
+  </data>
+  <data name="CustomerDetails" xml:space="preserve">
+    <value>Customer Details</value>
+  </data>
+  <data name="BusinessInformation" xml:space="preserve">
+    <value>Business Information</value>
+  </data>
+  <data name="BusinessCustomer" xml:space="preserve">
+    <value>Business Customer</value>
+  </data>
+  <data name="BusinessCustomerDescription" xml:space="preserve">
+    <value>This customer is a company or organization that requires business-specific information like VAT number and business details.</value>
+  </data>
+  <data name="IndividualCustomerNonBusiness" xml:space="preserve">
+    <value>Individual customer (non-business)</value>
+  </data>
+  <data name="CustomerAccountType" xml:space="preserve">
+    <value>Customer Account Type</value>
+  </data>
+  <data name="CreateNewSupplierAccount" xml:space="preserve">
+    <value>Create New Supplier Account</value>
+  </data>
+  <data name="SupplierAccountType" xml:space="preserve">
+    <value>Supplier Account Type</value>
+  </data>
+  <data name="SupplierOpeningBalanceDescription" xml:space="preserve">
+    <value>Positive number: You owe the supplier.
+Negative number (-): The supplier owes you.</value>
+  </data>
+  <data name="CreateNewProduct" xml:space="preserve">
+    <value>Create New Product</value>
+  </data>
+  <data name="Accounting" xml:space="preserve">
+    <value>Accounting</value>
+  </data>
+  <data name="ProductsAndWarehouses" xml:space="preserve">
+    <value>Products and Warehouses</value>
+  </data>
+  <data name="CreateInvoiceReturn" xml:space="preserve">
+    <value>Create Invoice Return</value>
+  </data>
+  <data name="AddPermissions" xml:space="preserve">
+    <value>Add Permissions</value>
+  </data>
+  <data name="Position" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="Permissions" xml:space="preserve">
+    <value>Permissions</value>
+  </data>
+  <data name="lblService" xml:space="preserve">
+    <value>Service</value>
+  </data>
+  <data name="Read" xml:space="preserve">
+    <value>Read</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Approve" xml:space="preserve">
+    <value>Approve</value>
+  </data>
+  <data name="Units" xml:space="preserve">
+    <value>Units</value>
+  </data>
+  <data name="Taxes" xml:space="preserve">
+    <value>Taxes</value>
+  </data>
+  <data name="Dashboard" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="OrganizationAccountingSettings" xml:space="preserve">
+    <value>Accounting Settings</value>
+  </data>
+  <data name="Categories" xml:space="preserve">
+    <value>Categories</value>
+  </data>
+  <data name="InventoryTransactions" xml:space="preserve">
+    <value>Inventory Transactions</value>
   </data>
 </root>

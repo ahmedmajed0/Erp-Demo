@@ -1,28 +1,18 @@
 ﻿using BL.Contracts.IMapper;
-using BL.Contracts.Services.Client;
-using BL.Contracts.Services.Organization;
 using BL.Contracts.Services.Purchase.PurchaseInvoice;
 using BL.Contracts.Services.Purchase.PurchaseReturn;
 using BL.Contracts.Services.SupplierPaymentVoucher;
 using BL.Services.Base;
 using Common.Enumerations.Payment;
 using Common.Enumerations.Purchase.PurchaseReturn;
-using DAL.Contracts.Repositories;
 using DAL.Contracts.UnitOfWork;
 using Domains.Entities.Purchase.PurchaseInvoice;
 using Domains.Entities.Purchase.PurchaseReturn;
-using Domains.Entities.SupplierPaymentVoucher;
-using Domains.Entities.Tax;
 using Resources;
 using Serilog;
 using Shared.DTOs.Purchase.PurchaseReturn;
 using Shared.DTOs.SupplierPaymentVoucher;
 using Shared.GeneralModels.ResultModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Purchase.PurchaseReturn
 {
@@ -66,12 +56,12 @@ namespace BL.Services.Purchase.PurchaseReturn
 
 
                 //update available balance
-                var totalUsedBalance  = (await GetTotalUsedAmountByPurchaseReturnIdAsync(dto.PurchaseReturnId)) + dto.CreditAmount;
+                var totalUsedBalance = (await GetTotalUsedAmountByPurchaseReturnIdAsync(dto.PurchaseReturnId)) + dto.CreditAmount;
                 purchaseReturn.AvailableBalance = purchaseReturn.NetTotal - totalUsedBalance;
 
                 if (purchaseReturn.AvailableBalance < purchaseReturn.NetTotal && purchaseReturn.AvailableBalance > 0)
                     purchaseReturn.Status = InvoiceReturnStatus.PartiallyUsed;
-                else if(purchaseReturn.AvailableBalance == 0)
+                else if (purchaseReturn.AvailableBalance == 0)
                     purchaseReturn.Status = InvoiceReturnStatus.FullyUsed;
 
                 await _unitOfWork.TableRepository<TbPurchaseReturn>().UpdateAsync(purchaseReturn);
@@ -84,7 +74,7 @@ namespace BL.Services.Purchase.PurchaseReturn
                 invoice.RemainingAmountToPay = invoice.NetTotal - totalPaid;
 
                 //check if no remiaing update status
-                if(invoice.RemainingAmountToPay == 0)
+                if (invoice.RemainingAmountToPay == 0)
                     invoice.PaymentStatus = PaymentStatus.FullyPaid;
                 else
                     invoice.PaymentStatus = PaymentStatus.PartiallyPaid;
@@ -125,7 +115,7 @@ namespace BL.Services.Purchase.PurchaseReturn
                 var purchaseReturn = await _unitOfWork.TableRepository<TbPurchaseReturn>().FindByIdAsync(dto.PurchaseReturnId);
 
                 // Update return balance
-                var totalUsedBalance = await GetTotalUsedAmountByPurchaseReturnIdAsync(dto.PurchaseReturnId) ;
+                var totalUsedBalance = await GetTotalUsedAmountByPurchaseReturnIdAsync(dto.PurchaseReturnId);
                 purchaseReturn.AvailableBalance = purchaseReturn.NetTotal - totalUsedBalance;
 
                 // Validation

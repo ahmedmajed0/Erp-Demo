@@ -2,13 +2,11 @@
 using BL.Contracts.Services.Package;
 using BL.Services.Base;
 using Common.Enumerations.Plan;
-using DAL.Contracts.Repositories;
 using DAL.Contracts.UnitOfWork;
 using Domains.Entities.Package;
 using Resources;
 using Serilog;
 using Shared.DTOs.Package;
-using System.Threading.Tasks;
 
 namespace BL.Services.Package
 {
@@ -35,13 +33,13 @@ namespace BL.Services.Package
         {
             try
             {
-                var plansEntites =await _unitOfWork.TableRepository<TbPlan>().GetAllAsync();
+                var plansEntites = await _unitOfWork.TableRepository<TbPlan>().GetAllAsync();
                 var plansDtos = _mapper.MapList<TbPlan, PlanDto>(plansEntites);
                 var plansWithFields = new List<PlansWithFieldsDto>();
 
                 foreach (var package in plansDtos)
                 {
-                    var packageFields =(await _packageFieldService.GetFieldsByPackageIdAsync(package.Id)).ToList(); // You'd need this service method
+                    var packageFields = (await _packageFieldService.GetFieldsByPackageIdAsync(package.Id)).ToList(); // You'd need this service method
                     plansWithFields.Add(new PlansWithFieldsDto
                     {
                         Plan = package,
@@ -60,7 +58,7 @@ namespace BL.Services.Package
 
         public async Task<PlanDto> GettFreePlanAsync()
         {
-            var planEntity =(await _unitOfWork.TableRepository<TbPlan>().GetAsync(a => a.PlanType == PlanType.Free)).FirstOrDefault();
+            var planEntity = (await _unitOfWork.TableRepository<TbPlan>().GetAsync(a => a.PlanType == PlanType.Free)).FirstOrDefault();
             var palnDto = _mapper.MapModel<TbPlan, PlanDto>(planEntity);
             return palnDto;
         }
@@ -101,7 +99,7 @@ namespace BL.Services.Package
         {
 
             var entity = _mapper.MapModel<PlanDto, TbPlan>(dto.Plan);
-            var package =await _unitOfWork.TableRepository<TbPlan>().CreateAsync(entity);
+            var package = await _unitOfWork.TableRepository<TbPlan>().CreateAsync(entity);
 
             var fieldsEntities = _mapper.MapList<PlanFieldDto, TbPlanField>(dto.PlanFields);
             if (fieldsEntities.Any())
@@ -119,7 +117,7 @@ namespace BL.Services.Package
         {
 
             var entity = _mapper.MapModel<PlanDto, TbPlan>(dto.Plan);
-            var package =await _unitOfWork.TableRepository<TbPlan>().UpdateAsync(entity);
+            var package = await _unitOfWork.TableRepository<TbPlan>().UpdateAsync(entity);
 
             if (dto.PlanFields.Any())
             {
@@ -129,7 +127,7 @@ namespace BL.Services.Package
                 }
             }
 
-            var dbOldFields =await _packageFieldService.GetFieldsByPackageIdAsync(package.Id);
+            var dbOldFields = await _packageFieldService.GetFieldsByPackageIdAsync(package.Id);
 
             foreach (var field in dto.PlanFields)
             {

@@ -12,7 +12,6 @@ using Common.Enumerations.Purchase.PurchaseReturn;
 using Common.StaticClasses;
 using DAL.Contracts.UnitOfWork;
 using DAL.Exceptions;
-using DAL.Models;
 using Domains.Entities.Customer;
 using Domains.Entities.Sales.SalesInvoice;
 using Domains.Entities.Sales.SalesReturn;
@@ -23,6 +22,7 @@ using Serilog;
 using Shared.DTOs.Sales.SalesInvoice;
 using Shared.DTOs.Sales.SalesReturn;
 using Shared.DTOs.Sales.SearchDto;
+using Shared.GeneralModels.PaginationModels;
 using Shared.GeneralModels.ResultModels;
 using System.Linq.Expressions;
 
@@ -185,7 +185,7 @@ namespace BL.Services.Sales.SalesReturn
 
                 if (submitAction == SaveActionType.Approve)
                 {
-                    var approveResult =  await ApproveAsync(result.Id);
+                    var approveResult = await ApproveAsync(result.Id);
                     if (!approveResult.Success)
                     {
                         _unitOfWork.Rollback();

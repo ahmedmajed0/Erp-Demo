@@ -2,8 +2,6 @@
 using BL.Contracts.GeneralService.DateTimeSettings;
 using BL.Contracts.IMapper;
 using BL.Contracts.Services.Attachment;
-using BL.Contracts.Services.Inventory;
-using BL.Contracts.Services.Inventory.InventoryCount;
 using BL.Contracts.Services.Purchase.PurchaseInvoice;
 using BL.Contracts.Services.Purchase.PurchaseOrder;
 using BL.Services.Base;
@@ -11,14 +9,10 @@ using Common.Enumerations.Attachment;
 using Common.Enumerations.CommonEntities;
 using Common.Enumerations.Purchase.PurchaseInvoice;
 using Common.Enumerations.Purchase.PurchaseOrder;
-using Common.Enumerations.Tax;
 using Common.StaticClasses;
 using DAL.Contracts.UnitOfWork;
 using DAL.Exceptions;
-using DAL.ResultModels;
-using DAL.UnitOfWork;
 using Domains.Entities.Attachment;
-using Domains.Entities.Inventory.InventoryCount;
 using Domains.Entities.Product;
 using Domains.Entities.Purchase.PurchaseInvoice;
 using Domains.Entities.Purchase.PurchaseOrder;
@@ -28,15 +22,8 @@ using Microsoft.AspNetCore.Http;
 using Resources;
 using Serilog;
 using Shared.DTOs.Attachment;
-using Shared.DTOs.Inventory.InventoryCount;
 using Shared.DTOs.Purchase.PurchaseOrder;
 using Shared.GeneralModels.ResultModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net.Mail;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Purchase.PurchaseOrder
 {
@@ -192,7 +179,7 @@ namespace BL.Services.Purchase.PurchaseOrder
                 await _unitOfWork.TableRepository<TbPurchaseOrder>().UpdateAsync(purchaseOrder);
 
                 // now create copy of PO to Purchase Invoice
-                TbPurchaseInvoice purchaseInvoice = _mapper.MapModel<TbPurchaseOrder,TbPurchaseInvoice>(purchaseOrder);
+                TbPurchaseInvoice purchaseInvoice = _mapper.MapModel<TbPurchaseOrder, TbPurchaseInvoice>(purchaseOrder);
 
                 purchaseInvoice.Id = Guid.Empty;
                 purchaseInvoice.Status = DocumentStatus.Draft;
@@ -299,7 +286,7 @@ namespace BL.Services.Purchase.PurchaseOrder
             }
         }
 
-        private async Task<OperationResult> UpdateAsync(PurchaseOrderDto dto, List<IFormFile> attachments )
+        private async Task<OperationResult> UpdateAsync(PurchaseOrderDto dto, List<IFormFile> attachments)
         {
 
             try
@@ -466,12 +453,12 @@ namespace BL.Services.Purchase.PurchaseOrder
                 if (products.TryGetValue(item.ProductId, out var product))
                 {
                     item.ProductName = product.Title;
-                    item.ProductCode = product.BarCode  ?? "-";
+                    item.ProductCode = product.BarCode ?? "-";
                 }
 
 
                 //Fill snapshot of unit name
-                if ( units.TryGetValue(item.UnitId, out var unit))
+                if (units.TryGetValue(item.UnitId, out var unit))
                 {
                     item.UnitOfMeasure = unit.TitleAr;  // Snapshot
                 }
@@ -522,7 +509,7 @@ namespace BL.Services.Purchase.PurchaseOrder
             dto.TotalTax = totalTax;
             dto.TotalDiscount = totalDiscount;
             dto.NetTotal = netTotal;
-            
+
         }
 
         private DocumentStatus DetermineStatus(SaveActionType submitAction)
@@ -538,7 +525,7 @@ namespace BL.Services.Purchase.PurchaseOrder
         {
             var prefix = $"{ReferenceCodePrefixes.PurchaseOrder}{ReferenceCodePrefixes.Separator}";
 
-            var existing = (await _unitOfWork.Repository<TbPurchaseInvoice>()
+            var existing = (await _unitOfWork.Repository<TbPurchaseOrder>()
                 .GetAsync(a => a.ReferenceCode.StartsWith(prefix)))
                 .OrderByDescending(t => t.CreatedDateUtc)
                 .FirstOrDefault();

@@ -4,23 +4,15 @@ using BL.Contracts.Services.Inventory;
 using BL.Contracts.Services.Organization;
 using BL.Services.Base;
 using Common.Enumerations.Inventory;
-using DAL.Contracts.Repositories;
 using DAL.Contracts.UnitOfWork;
-using DAL.Models;
 using Domains.Entities.Inventory;
-using Domains.Entities.Inventory.InventoryCount;
-using Domains.Entities.Purchase.PurchaseInvoice;
 using Resources;
 using Serilog;
 using Shared.DTOs.Inventory;
+using Shared.GeneralModels.PaginationModels;
 using Shared.GeneralModels.ResultModels;
 using Shared.GeneralModels.SearchCriteriaModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Inventory
 {
@@ -57,13 +49,13 @@ namespace BL.Services.Inventory
                 throw new ArgumentOutOfRangeException(nameof(criteriaModel.PageSize), ValidationResources.PageSizeRange);
 
             // Base filter for active entities
-            Expression<Func<TbInventoryTransaction, bool>> filter = x =>  x.IsDeleted == false;
+            Expression<Func<TbInventoryTransaction, bool>> filter = x => x.IsDeleted == false;
 
             // Apply search term if provided
             if (!string.IsNullOrWhiteSpace(criteriaModel.SearchTerm))
             {
                 string searchTerm = criteriaModel.SearchTerm.Trim().ToLower();
-                filter = x =>  x.IsDeleted == false;
+                filter = x => x.IsDeleted == false;
             }
 
             var inventories = await _unitOfWork.TableRepository<TbInventoryTransaction>().GetPageAsync(
@@ -84,7 +76,7 @@ namespace BL.Services.Inventory
         {
             try
             {
-                var entities = await _unitOfWork.TableRepository<TbInventoryTransaction>().GetAsync(a =>  a.ProductId == prroductId);
+                var entities = await _unitOfWork.TableRepository<TbInventoryTransaction>().GetAsync(a => a.ProductId == prroductId);
                 var dtos = _mapper.MapList<TbInventoryTransaction, InventoryTransactionDto>(entities);
                 return dtos;
             }
@@ -120,7 +112,7 @@ namespace BL.Services.Inventory
                     NextTransactionReferenceCode = $"TRN-{nextNumber:D4}", // TRN-0001, TRN-0002 ...
                     NextNumber = nextNumber,
                     LastRunningBalance = runningBalance
-                };  
+                };
 
             }
             catch (Exception ex)
@@ -147,7 +139,7 @@ namespace BL.Services.Inventory
 
                 await _unitOfWork.BeginTransactionAsync();
 
-                var inventoryRepo =  _unitOfWork.TableRepository<TbInventory>();
+                var inventoryRepo = _unitOfWork.TableRepository<TbInventory>();
 
                 // ===== 1. البحث عن المخزون الحالي =====
                 var existingInventory = await inventoryRepo.FindAsync(
@@ -189,7 +181,7 @@ namespace BL.Services.Inventory
                 {
                     ProductId = productId,
                     WarehouseId = warehouseId,
-                    Type = InventoryTransactionType.OpeningBalance, 
+                    Type = InventoryTransactionType.OpeningBalance,
                     Quantity = quantity,
                     CostPerUnit = unitCost,
                     ReferenceCode = referenceCode,

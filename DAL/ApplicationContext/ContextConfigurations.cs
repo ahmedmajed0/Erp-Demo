@@ -1,14 +1,18 @@
 ﻿using Common.Enumerations.Identity;
+using Common.Enumerations.Permissions;
 using DAL.Contracts.Repositories;
 using Domains.Entities;
 using Domains.Enums;
 using Domains.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Shared.GeneralModels.Permissions;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Data;
 using System.Linq;
+using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -21,15 +25,14 @@ namespace DAL.ApplicationContext
         public static async Task SeedDataAsync(
             ApplicationDbContext context,
             UserManager<ApplicationUser> userManager,
-            RoleManager<IdentityRole> roleManager)
+            RoleManager<ApplicationRole> roleManager)
         {
             await SeedSystemDataAsync(context);
-            await SeedUserAsync(userManager);
             await SeedRolesAsync(roleManager);
-            //await GenerateMarketingTree(context);
-            //await SeedMarketerAsync(userManager,marketerService);
-            // await SeedSettingsAsync(context);
-            // await SeedPagesAsync(context);
+            await SeedUserAsync(userManager);
+            await SeedClaimsForAdminAsync(roleManager);
+            await SeedClaimsForTenantAsync(roleManager);
+
         }
 
         private static async Task SeedSystemDataAsync(ApplicationDbContext context)
@@ -49,24 +52,52 @@ namespace DAL.ApplicationContext
 
         }
 
-
-
-        private static async Task SeedRolesAsync(RoleManager<IdentityRole> roleManager)
+        private static async Task SeedRolesAsync(RoleManager<ApplicationRole> roleManager)
         {
             // Ensure roles exist
-            if (!await roleManager.RoleExistsAsync(RoleType.Admin))
+            if (!await roleManager.RoleExistsAsync(RoleType.SystemAdmin))
             {
-                await roleManager.CreateAsync(new IdentityRole(RoleType.Admin));
+                await roleManager.CreateAsync(new ApplicationRole {Name =  RoleType.SystemAdmin });
             }
 
-            if (!await roleManager.RoleExistsAsync(RoleType.ClientUser))
+            if (!await roleManager.RoleExistsAsync(RoleType.Tenant))
             {
-                await roleManager.CreateAsync(new IdentityRole(RoleType.ClientUser));
+                await roleManager.CreateAsync(new ApplicationRole {Name =  RoleType.Tenant });
             }
+        }
 
-            if (!await roleManager.RoleExistsAsync(RoleType.Client))
+        private static async Task SeedClaimsForAdminAsync(RoleManager<ApplicationRole> roleManager)
+        {
+            var adminRole = await roleManager.FindByNameAsync(RoleType.SystemAdmin.ToString());
+            await AddAdminPermissionsClaimsAsync(roleManager, adminRole);
+        }
+        private static async Task SeedClaimsForTenantAsync(RoleManager<ApplicationRole> roleManager)
+        {
+            var tenantRole = await roleManager.FindByNameAsync(RoleType.Tenant.ToString());
+            await AddTenantPermissionsClaimsAsync(roleManager, tenantRole);
+        }
+
+        private static async Task AddAdminPermissionsClaimsAsync(RoleManager<ApplicationRole> roleManager, ApplicationRole role)
+        {
+            var allClaims = await roleManager.GetClaimsAsync(role);
+            var allPermissions = SystemPermissions.GenerateAllPermissions();
+
+            foreach (var permission in allPermissions)
             {
-                await roleManager.CreateAsync(new IdentityRole(RoleType.Client));
+                if (!allClaims.Any(c => c.Type == PermissionKeyWord.Permission && c.Value == permission))
+                    await roleManager.AddClaimAsync(role, new Claim(PermissionKeyWord.Permission, permission));
+            }
+        }
+
+        private static async Task AddTenantPermissionsClaimsAsync(RoleManager<ApplicationRole> roleManager, ApplicationRole role)
+        {
+            var allClaims = await roleManager.GetClaimsAsync(role);
+            var allPermissions = OrganizationPermissions.GenerateAllPermissions();
+
+            foreach (var permission in allPermissions)
+            {
+                if (!allClaims.Any(c => c.Type == PermissionKeyWord.Permission && c.Value == permission))
+                    await roleManager.AddClaimAsync(role, new Claim(PermissionKeyWord.Permission, permission));
             }
         }
 
@@ -77,7 +108,7 @@ namespace DAL.ApplicationContext
             var adminUser = await userManager.FindByEmailAsync(adminEmail);
             if (adminUser == null)
             {
-                var id = Guid.NewGuid().ToString();
+                var id = Guid.NewGuid();
                 adminUser = new ApplicationUser
                 {
                     Id = id,
@@ -93,8 +124,8 @@ namespace DAL.ApplicationContext
                     LastLoginDate = DateTime.UtcNow,
                     UserState = UserStateType.Active
                 };
-                var result = await userManager.CreateAsync(adminUser, "admin123456");
-                await userManager.AddToRoleAsync(adminUser, RoleType.Admin);
+                var result = await userManager.CreateAsync(adminUser, "123456");
+                await userManager.AddToRoleAsync(adminUser, RoleType.SystemAdmin);
             }
         }
 

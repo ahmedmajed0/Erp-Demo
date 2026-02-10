@@ -1,7 +1,6 @@
 ﻿using BL.Contracts.Services.Organization;
 using BL.Contracts.Services.Package;
 using Microsoft.AspNetCore.Mvc;
-using System.Threading.Tasks;
 using Ui.Areas.Client.Controllers.Base;
 
 namespace MvcUi.Areas.Client.Controllers

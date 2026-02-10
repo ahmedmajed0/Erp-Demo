@@ -1,10 +1,7 @@
-﻿using BL.Contracts.Services.Purchase.PurchaseReturn;
-using BL.Contracts.Services.Sales.SalesReturn;
+﻿using BL.Contracts.Services.Sales.SalesReturn;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
-using Shared.DTOs.Purchase.PurchaseReturn;
 using Shared.DTOs.Sales.SalesReturn;
 using Shared.GeneralModels;
 using Ui.Areas.Client.Controllers.Base;

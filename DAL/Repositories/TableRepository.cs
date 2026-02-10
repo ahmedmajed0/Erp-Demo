@@ -2,13 +2,12 @@
 using DAL.Contracts.Repositories;
 using DAL.Contracts.Sass.Context;
 using DAL.Exceptions;
-using DAL.Models;
 using DAL.ResultModels;
 using Domains.Contracts;
-using Domains.Entities;
 using Domains.Entities.Base;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
+using Shared.GeneralModels.PaginationModels;
 using System.Linq.Expressions;
 
 namespace DAL.Repositories

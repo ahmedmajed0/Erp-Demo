@@ -1,10 +1,4 @@
-﻿using Domains.Views.Purchase.PurchaseInvoice;
-using Shared.DTOs.Purchase.PurchaseInvoice;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Shared.DTOs.Purchase.PurchaseInvoice;
 
 namespace BL.Contracts.Services.Purchase.PurchaseInvoice
 {

@@ -1,16 +1,12 @@
 ﻿using BL.Contracts.Services.Accounting.ChartOfAccount;
-using BL.Contracts.Services.Accounting.JournalEntry;
 using BL.Contracts.Services.Accounting.OpeningBalance;
 using BL.Contracts.Services.Customer;
 using BL.Contracts.Services.Product;
 using BL.Contracts.Services.Supplier;
 using BL.Contracts.Services.Warehouse;
 using Common.Enumerations.Accounting;
-using Common.Enumerations.Purchase.PurchaseOrder;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.Blazor;
 using Resources;
-using Shared.DTOs.Accounting.JournalEntry;
 using Shared.DTOs.Accounting.OpeningBalance.Account;
 using Shared.DTOs.Accounting.OpeningBalance.Customer;
 using Shared.DTOs.Accounting.OpeningBalance.Product;

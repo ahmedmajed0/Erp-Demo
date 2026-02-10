@@ -1,13 +1,10 @@
 ﻿using BL.Contracts.Services.PaymentTerm;
-using BL.Contracts.Services.Tax;
-using DAL.Models;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.PaymentTerm;
-using Shared.DTOs.Tax;
 using Shared.GeneralModels;
+using Shared.GeneralModels.PaginationModels;
 using Shared.GeneralModels.SearchCriteriaModels;
 using Ui.Areas.Client.Controllers.Base;
 

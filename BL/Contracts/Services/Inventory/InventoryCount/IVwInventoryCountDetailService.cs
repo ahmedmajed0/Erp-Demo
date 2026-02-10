@@ -1,12 +1,4 @@
-﻿using DAL.Models;
-using Domains.Views.Inventory.InventoryCount;
-using Shared.DTOs.Inventory.InventoryCount;
-using Shared.DTOs.Inventory.SearchDto;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Shared.DTOs.Inventory.InventoryCount;
 
 namespace BL.Contracts.Services.Inventory.InventoryCount
 {

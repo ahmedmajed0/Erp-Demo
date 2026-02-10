@@ -1,14 +1,9 @@
 ﻿using BL.Contracts.Services.Accounting.ChartOfAccount;
 using BL.Contracts.Services.Customer;
 using BL.Contracts.Services.CustomerPaymentVoucher;
-using BL.Contracts.Services.Supplier;
-using BL.Contracts.Services.SupplierPaymentVoucher;
-using BL.Services.Supplier;
-using BL.Services.SupplierPaymentVoucher;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.CustomerPaymentVoucher;
-using Shared.DTOs.SupplierPaymentVoucher;
 using Ui.Areas.Client.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.Controllers.CustomerPaymentVoucher

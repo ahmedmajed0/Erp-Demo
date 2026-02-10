@@ -1,30 +1,16 @@
 ﻿using BL.Contracts.IMapper;
 using BL.Contracts.Services.Attachment;
 using BL.Contracts.Services.Purchase.PurchaseInvoice;
-using BL.Contracts.Services.Purchase.PurchaseOrder;
 using BL.Extensions;
-using BL.Services.Attachment;
-using Common.Enumerations.Payment;
-using Common.Enumerations.Purchase.PurchaseInvoice;
 using DAL.Contracts.Repositories;
 using DAL.Exceptions;
-using DAL.Models;
-using Domains.Entities.Attachment;
-using Domains.Entities.Purchase.PurchaseInvoice;
 using Domains.Views.Purchase.PurchaseInvoice;
-using Domains.Views.Purchase.PurchaseOrder;
 using Resources;
 using Serilog;
-using Shared.DTOs.Attachment;
 using Shared.DTOs.Purchase.PurchaseInvoice;
-using Shared.DTOs.Purchase.PurchaseOrder;
 using Shared.DTOs.Purchase.SearchDto;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+using Shared.GeneralModels.PaginationModels;
 using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Purchase.PurchaseInvoice
 {

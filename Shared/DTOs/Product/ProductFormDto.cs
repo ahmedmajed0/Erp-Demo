@@ -1,5 +1,5 @@
-﻿using Shared.DTOs.Category;
-using Shared.DTOs.Inventory;
+﻿using Shared.DTOs.Accounting.OpeningBalance.Product;
+using Shared.DTOs.Category;
 using Shared.DTOs.Unit;
 using Shared.DTOs.Warehouse;
 using System;
@@ -18,12 +18,12 @@ namespace Shared.DTOs.Product
             Units = new List<UnitDto>();
             Categories = new List<CategoryDto>();
             Warehouses = new List<WarehouseDto>();
-            Inventories = new List<InventoryDto>();
+            ProductOpeningBalances = new List<ProductOpeningBalanceDto>();
         }
         public ProductDto Product { get; set; }
         public IEnumerable<UnitDto> Units { get; set; }
         public IEnumerable<CategoryDto> Categories { get; set; }
         public IEnumerable<WarehouseDto> Warehouses { get; set; }
-        public List<InventoryDto> Inventories { get; set; }
+        public List<ProductOpeningBalanceDto> ProductOpeningBalances { get; set; }
     }
 }

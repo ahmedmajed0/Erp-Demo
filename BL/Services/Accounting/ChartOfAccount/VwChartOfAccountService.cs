@@ -1,22 +1,15 @@
 ﻿using BL.Contracts.IMapper;
 using BL.Contracts.Services.Accounting.ChartOfAccount;
-using BL.Services.Base;
 using Common.Enumerations.Accounting;
 using DAL.Contracts.Repositories;
-using Domains.Entities.Accounting;
 using Domains.Views.Accounting.ChartOfAccount;
 using Resources;
 using Serilog;
 using Shared.DTOs.Accounting.ChartOfAccount;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Accounting.ChartOfAccount
 {
-    public class VwChartOfAccountService :   IVwChartOfAccountService
+    public class VwChartOfAccountService : IVwChartOfAccountService
     {
         private readonly ILogger _logger;
         private readonly IBaseMapper _mapper;

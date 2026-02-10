@@ -1,31 +1,19 @@
 ﻿using BL.Contracts.IMapper;
 using BL.Contracts.Services.CustomerPaymentVoucher;
-using BL.Contracts.Services.Purchase.PurchaseInvoice;
-using BL.Contracts.Services.Purchase.PurchaseReturn;
 using BL.Contracts.Services.Sales.SalesInvoice;
 using BL.Contracts.Services.Sales.SalesReturn;
-using BL.Contracts.Services.SupplierPaymentVoucher;
 using BL.Services.Base;
 using Common.Enumerations.CustomerPaymentVoucher;
 using Common.Enumerations.Payment;
 using Common.Enumerations.Purchase.PurchaseReturn;
 using DAL.Contracts.UnitOfWork;
-using Domains.Entities.Purchase.PurchaseInvoice;
-using Domains.Entities.Purchase.PurchaseReturn;
 using Domains.Entities.Sales.SalesInvoice;
 using Domains.Entities.Sales.SalesReturn;
 using Resources;
 using Serilog;
 using Shared.DTOs.CustomerPaymentVoucher;
-using Shared.DTOs.Purchase.PurchaseReturn;
 using Shared.DTOs.Sales.SalesReturn;
-using Shared.DTOs.SupplierPaymentVoucher;
 using Shared.GeneralModels.ResultModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Sales.SalesReturn
 {
@@ -145,7 +133,7 @@ namespace BL.Services.Sales.SalesReturn
                     TotalAmount = dto.TotalAmount,
                     PaymentDate = dto.PaymentDate,
                     Description = dto.Description ?? $"{ErpResources.CashRefundFromPurchaseReturn} {salesReturn.ReferenceCode}",
-                    Type = CustomerVoucherType.Refund, 
+                    Type = CustomerVoucherType.Refund,
                     PayOldFirst = false,
                     SalesInvoiceIds = new List<Guid>
                 {

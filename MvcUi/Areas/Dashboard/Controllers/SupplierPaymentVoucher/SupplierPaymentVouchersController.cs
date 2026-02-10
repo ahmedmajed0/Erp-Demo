@@ -1,16 +1,9 @@
 ﻿using BL.Contracts.Services.Accounting.ChartOfAccount;
 using BL.Contracts.Services.Supplier;
 using BL.Contracts.Services.SupplierPaymentVoucher;
-using Common.Enumerations.Payment;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.Blazor;
 using Resources;
-using Shared.DTOs.Supplier;
 using Shared.DTOs.SupplierPaymentVoucher;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Ui.Areas.Client.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.Controllers.SupplierPaymentVoucher

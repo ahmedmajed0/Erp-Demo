@@ -6,11 +6,6 @@ using BL.Contracts.Services.SupplierPaymentVoucher;
 using Serilog;
 using Shared.DTOs.Purchase.PurchaseInvoice;
 using Shared.DTOs.SupplierPaymentVoucher;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Purchase.PurchaseInvoice
 {
@@ -103,8 +98,8 @@ namespace BL.Services.Purchase.PurchaseInvoice
 
                 var items = await _itemService.GetItemsByInvoiceIdAsync(invoiceId);
                 var attachments = await _attachmentService.GetAttachmentsByReferenceIdAsync(invoiceId);
-                var payments =await _paymentService.GetByPurchaseInvoiceIdAsync(invoiceId);
-                var returns =await _returnUsageService.GetUsagesByInvoiceAsync(invoiceId);
+                var payments = await _paymentService.GetByPurchaseInvoiceIdAsync(invoiceId);
+                var returns = await _returnUsageService.GetUsagesByInvoiceAsync(invoiceId);
 
                 // STEP 2: Start parallel data fetching for related entities
                 // These 4 queries can run simultaneously without conflicts because:

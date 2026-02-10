@@ -1,8 +1,8 @@
 ﻿using BL.Contracts.GeneralService.UserManagement;
-using BL.Contracts.Services.Package;
 using BL.Contracts.Services.Subscription;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.User;
@@ -10,6 +10,7 @@ using Ui.Controllers.Base;
 
 namespace Ui.Controllers.Auth
 {
+    [AllowAnonymous]
     public class AuthController : BaseController
     {
         private readonly ISubscriptionService _subscriptionService;
@@ -27,7 +28,7 @@ namespace Ui.Controllers.Auth
         }
 
         public IActionResult Login()
-        {       
+        {
             return View(new LoginDto());
         }
 
@@ -38,7 +39,7 @@ namespace Ui.Controllers.Auth
             if (!ModelState.IsValid)
             {
                 TempData["ErrorMessage"] = ValidationResources.ValidationError;
-                return RedirectToAction(nameof(Login),dto);
+                return RedirectToAction(nameof(Login), dto);
             }
             try
             {

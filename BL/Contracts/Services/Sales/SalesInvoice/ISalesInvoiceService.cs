@@ -1,19 +1,11 @@
 ﻿using BL.Contracts.Services.Base;
 using Common.Enumerations.Purchase.PurchaseOrder;
-using DAL.Models;
-using Domains.Entities.Purchase.PurchaseInvoice;
 using Domains.Entities.Sales.SalesInvoice;
 using Microsoft.AspNetCore.Http;
-using Shared.DTOs.Purchase.PurchaseInvoice;
 using Shared.DTOs.Sales.SalesInvoice;
-using Shared.DTOs.Sales.SalesQuote;
 using Shared.DTOs.Sales.SearchDto;
+using Shared.GeneralModels.PaginationModels;
 using Shared.GeneralModels.ResultModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Contracts.Services.Sales.SalesInvoice
 {

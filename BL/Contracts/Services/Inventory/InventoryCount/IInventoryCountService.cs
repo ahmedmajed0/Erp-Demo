@@ -8,7 +8,7 @@ namespace BL.Contracts.Services.Inventory.InventoryCount
     public interface IInventoryCountService : IBaseService<TbInventoryCount, InventoryCountDto>
     {
         Task<OperationResult> ApproveAsync(Guid id, Guid userId);
-        Task<OperationResult> InventoryCountHandlerAsync(InventoryCountFormDto dto , Guid userId, string submitAction);
+        Task<OperationResult> InventoryCountHandlerAsync(InventoryCountFormDto dto, Guid userId, string submitAction);
 
         //Custom
         Task<InventoryCountFormDto> FindWithDetailsByIdAsyn(Guid? id);

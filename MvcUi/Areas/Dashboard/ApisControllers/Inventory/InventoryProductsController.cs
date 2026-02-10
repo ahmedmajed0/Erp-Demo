@@ -1,10 +1,7 @@
-﻿using BL.Contracts.Services.Category;
-using BL.Contracts.Services.Inventory;
+﻿using BL.Contracts.Services.Inventory;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
-using Shared.DTOs.Category;
 using Shared.DTOs.Inventory;
 using Shared.GeneralModels;
 using Ui.Areas.Client.Controllers.Base;

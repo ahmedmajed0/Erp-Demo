@@ -1,18 +1,9 @@
 ﻿using BL.Contracts.IMapper;
 using BL.Contracts.Services.Client;
-using BL.Contracts.Services.Organization;
 using BL.Services.Base;
-using BL.Services.Organization;
 using DAL.Contracts.Repositories;
-using Domains.Entities.Organization;
 using Domains.Identity;
-using Shared.DTOs.Organization;
 using Shared.DTOs.User.Client;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Client
 {
@@ -33,7 +24,7 @@ namespace BL.Services.Client
 
         public async Task<ClientDto> FindByUserIdAsync(Guid userId)
         {
-            var clientEntity =(await _baseRepository.GetAsync(a => a.ApplicationUserId == userId.ToString())).FirstOrDefault();
+            var clientEntity = (await _baseRepository.GetAsync(a => a.ApplicationUserId == userId)).FirstOrDefault();
             var clientDto = _mapper.MapModel<TbClient, ClientDto>(clientEntity);
             return clientDto;
         }

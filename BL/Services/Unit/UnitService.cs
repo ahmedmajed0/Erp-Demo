@@ -4,18 +4,13 @@ using BL.Contracts.Services.Organization;
 using BL.Contracts.Services.Unit;
 using BL.Services.Base;
 using DAL.Contracts.Repositories;
-using DAL.Models;
 using Domains.Entities.Unit;
 using Resources;
 using Serilog;
 using Shared.DTOs.Unit;
+using Shared.GeneralModels.PaginationModels;
 using Shared.GeneralModels.SearchCriteriaModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Unit
 {
@@ -60,7 +55,7 @@ namespace BL.Services.Unit
             if (!string.IsNullOrWhiteSpace(criteriaModel.SearchTerm))
             {
                 string searchTerm = criteriaModel.SearchTerm.Trim().ToLower();
-                filter = x =>   x.IsDeleted == false && ( x.TitleAr != null && x.TitleAr.ToLower().Contains(searchTerm) ||
+                filter = x => x.IsDeleted == false && (x.TitleAr != null && x.TitleAr.ToLower().Contains(searchTerm) ||
                               x.TitleEn != null && x.TitleEn.ToLower().Contains(searchTerm));
             }
 

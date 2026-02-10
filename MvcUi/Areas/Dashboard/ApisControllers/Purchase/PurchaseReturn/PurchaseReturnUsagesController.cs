@@ -1,10 +1,8 @@
 ﻿using BL.Contracts.Services.Purchase.PurchaseReturn;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Purchase.PurchaseReturn;
-using Shared.DTOs.Tax;
 using Shared.GeneralModels;
 using Ui.Areas.Client.Controllers.Base;
 

@@ -1,8 +1,6 @@
-﻿using BL.Contracts.Services.Product;
-using BL.Contracts.Services.Tax;
+﻿using BL.Contracts.Services.Tax;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
-using Shared.DTOs.Product;
 using Shared.DTOs.Tax;
 using Ui.Areas.Client.Controllers.Base;
 

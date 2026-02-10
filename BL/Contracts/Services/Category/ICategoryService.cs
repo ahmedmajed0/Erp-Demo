@@ -1,15 +1,8 @@
 ﻿using BL.Contracts.Services.Base;
-using DAL.Models;
 using Domains.Entities.Category;
-using Domains.Entities.Package;
 using Shared.DTOs.Category;
-using Shared.DTOs.Package;
+using Shared.GeneralModels.PaginationModels;
 using Shared.GeneralModels.SearchCriteriaModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Contracts.Services.Category
 {

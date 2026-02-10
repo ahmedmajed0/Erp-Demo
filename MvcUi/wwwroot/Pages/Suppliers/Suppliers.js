@@ -109,8 +109,8 @@ class SuppliersPagination {
             const email = item.email || item.Email || '';
             const balance = item.balance ?? item.Balance ?? 0;
 
-            const viewButton = `<a class="btn btn-sm btn-info" href="/Dashboard/Suppliers/Details?id=${id}" data-bs-toggle="tooltip" title="View"><i class="fas fa-eye"></i></a>`;
-            const editButton = `<a class="btn btn-sm btn-primary" href="/Dashboard/Suppliers/Details?id=${id}" data-bs-toggle="tooltip" title="Edit"><i class="fas fa-edit"></i></a>`;
+            const viewButton = `<a class="btn btn-sm btn-info" href="/Dashboard/Suppliers/View?id=${id}" data-bs-toggle="tooltip" title="View"><i class="fas fa-eye"></i></a>`;
+            const editButton = `<a class="btn btn-sm btn-primary" href="/Dashboard/Suppliers/Create?id=${id}" data-bs-toggle="tooltip" title="Edit"><i class="fas fa-edit"></i></a>`;
 
             const row = `
                 <tr>

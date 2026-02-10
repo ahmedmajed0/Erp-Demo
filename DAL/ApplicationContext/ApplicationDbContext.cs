@@ -29,7 +29,9 @@ using Domains.Entities.Unit;
 using Domains.Entities.Warehouse;
 using Domains.Entities.Warehouse.WarehouseTransfer;
 using Domains.Identity;
+using Domains.Procedures.Customer;
 using Domains.Procedures.Inventory;
+using Domains.Procedures.Supplier;
 using Domains.Views.Accounting.ChartOfAccount;
 using Domains.Views.Accounting.JournalEntry;
 using Domains.Views.Customer;
@@ -47,12 +49,13 @@ using Domains.Views.Supplier;
 using Domains.Views.SupplierPaymentVoucher;
 using Domains.Views.Warehouse;
 using Domains.Views.Warehouse.WarehouseTransfer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace DAL.ApplicationContext
 {
-    public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
+    public class ApplicationDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options)
@@ -117,6 +120,9 @@ namespace DAL.ApplicationContext
         public virtual DbSet<TbSalesReturn> TbSalesReturns { get; set; }
         public virtual DbSet<TbSalesReturnItem> TbSalesReturnItems { get; set; }
         public virtual DbSet<TbSalesReturnUsage> TbSalesReturnUsages { get; set; }
+        public virtual DbSet<TbOrganizationRole> TbOrganizationRoles { get; set; }
+        public virtual DbSet<TbOrganizationUser> TbOrganizationUsers { get; set; }
+        public virtual DbSet<TbOrganizationUserRole> TbOrganizationUserRoles { get; set; }
         
 
 
@@ -151,6 +157,8 @@ namespace DAL.ApplicationContext
         //Stored Procedure
 
         public virtual DbSet<SpGetInventoryTransaction> SpGetInventoryTransactions { get; set; }
+        public virtual DbSet<SpGetCustomerFinancialSummary> SpGetCustomerFinancialSummary { get; set; }
+        public virtual DbSet<SpSupplierFinancialSummary> SpSupplierFinancialSummary { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -196,6 +204,50 @@ namespace DAL.ApplicationContext
                       .HasForeignKey(uc => uc.ApplicationUserId);
 
             });
+
+            modelBuilder.Entity<TbOrganizationRole>(entity =>
+            {
+
+                entity.HasOne(a => a.ApplicationRole)
+                      .WithMany(a => a.OrganizationRoles)
+                      .HasForeignKey(uc => uc.RoleId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(a => a.Organization)
+                      .WithMany(a => a.OrganizationRoles)
+                      .HasForeignKey(uc => uc.OrganizationId);
+
+            });
+
+            modelBuilder.Entity<TbOrganizationUser>(entity =>
+            {
+
+                entity.HasOne(a => a.ApplicationUser)
+                      .WithMany(a => a.OrganizationUsers)
+                      .HasForeignKey(uc => uc.UserId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(a => a.Organization)
+                      .WithMany(a => a.OrganizationUsers)
+                      .HasForeignKey(uc => uc.OrganizationId);
+
+            });
+
+            modelBuilder.Entity<TbOrganizationUserRole>(entity =>
+            {
+
+                entity.HasOne(a => a.OrganizationUser)
+                      .WithMany(a => a.OrganizationUserRoles)
+                      .HasForeignKey(uc => uc.OrganizationUserId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(a => a.OrganizationRole)
+                      .WithMany(a => a.OrganizationUserRoles)
+                      .HasForeignKey(uc => uc.OrganizationRoleId);
+
+            });
+            
+
 
             modelBuilder.Entity<TbOrganizationAccountingSetting>(entity =>
             {
@@ -1029,6 +1081,8 @@ namespace DAL.ApplicationContext
 
             //Stored Procedures
             modelBuilder.Entity<SpGetInventoryTransaction>().HasNoKey().ToView("SpGetInventoryTransactions");
+            modelBuilder.Entity<SpGetCustomerFinancialSummary>().HasNoKey().ToView("SpGetCustomerFinancialSummary");
+            modelBuilder.Entity<SpSupplierFinancialSummary>().HasNoKey().ToView("SpSupplierFinancialSummary");
             
         }
 

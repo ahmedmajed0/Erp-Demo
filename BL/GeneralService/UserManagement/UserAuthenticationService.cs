@@ -4,17 +4,10 @@ using BL.Contracts.GeneralService.UserManagement;
 using Domains.Enums;
 using Domains.Identity;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using Resources;
 using Shared.DTOs.User;
 using Shared.GeneralModels.ResultModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Security.Claims;
-using System.Text;
-using System.Threading.Tasks;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace BL.GeneralService.UserManagement
 {

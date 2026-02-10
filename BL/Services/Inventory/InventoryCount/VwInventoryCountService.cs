@@ -3,20 +3,13 @@ using BL.Contracts.IMapper;
 using BL.Contracts.Services.Inventory.InventoryCount;
 using BL.Extensions;
 using DAL.Contracts.Repositories;
-using DAL.Models;
-using Domains.Views.Inventory;
 using Domains.Views.Inventory.InventoryCount;
 using Resources;
 using Serilog;
-using Shared.DTOs.Inventory;
 using Shared.DTOs.Inventory.InventoryCount;
 using Shared.DTOs.Inventory.SearchDto;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+using Shared.GeneralModels.PaginationModels;
 using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Inventory.InventoryCount
 {

@@ -2,17 +2,13 @@
 using BL.Contracts.Services.Purchase.PurchaseOrder;
 using BL.Extensions;
 using DAL.Contracts.Repositories;
-using DAL.Models;
 using Domains.Views.Purchase.PurchaseOrder;
 using Resources;
 using Serilog;
 using Shared.DTOs.Purchase.PurchaseOrder;
 using Shared.DTOs.Purchase.SearchDto;
-using Shared.GeneralModels.SearchCriteriaModels;
-using System;
-using System.Linq;
+using Shared.GeneralModels.PaginationModels;
 using System.Linq.Expressions;
-using System.Threading.Tasks;
 
 namespace BL.Services.Purchase.PurchaseOrder
 {

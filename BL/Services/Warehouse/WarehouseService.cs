@@ -1,24 +1,16 @@
 ﻿using BL.Contracts.IMapper;
 using BL.Contracts.Services.Client;
 using BL.Contracts.Services.Organization;
-using BL.Contracts.Services.Tax;
 using BL.Contracts.Services.Warehouse;
 using BL.Services.Base;
 using DAL.Contracts.Repositories;
-using DAL.Models;
-using Domains.Entities.Tax;
 using Domains.Entities.Warehouse;
 using Resources;
 using Serilog;
-using Shared.DTOs.Tax;
 using Shared.DTOs.Warehouse;
+using Shared.GeneralModels.PaginationModels;
 using Shared.GeneralModels.SearchCriteriaModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Warehouse
 {
@@ -64,7 +56,7 @@ namespace BL.Services.Warehouse
             if (!string.IsNullOrWhiteSpace(criteriaModel.SearchTerm))
             {
                 string searchTerm = criteriaModel.SearchTerm.Trim().ToLower();
-                filter = x =>  x.IsDeleted == false && (x.NameAr != null && x.NameAr.ToLower().Contains(searchTerm) ||
+                filter = x => x.IsDeleted == false && (x.NameAr != null && x.NameAr.ToLower().Contains(searchTerm) ||
                               x.NameEn != null && x.NameEn.ToLower().Contains(searchTerm));
             }
 

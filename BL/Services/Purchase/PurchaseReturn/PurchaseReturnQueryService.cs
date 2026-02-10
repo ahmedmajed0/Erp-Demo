@@ -1,16 +1,9 @@
 ﻿using BL.Contracts.IMapper;
 using BL.Contracts.Services.Attachment;
-using BL.Contracts.Services.Purchase.PurchaseOrder;
 using BL.Contracts.Services.Purchase.PurchaseReturn;
 using BL.Contracts.Services.SupplierPaymentVoucher;
 using Serilog;
-using Shared.DTOs.Purchase.PurchaseOrder;
 using Shared.DTOs.Purchase.PurchaseReturn;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Purchase.PurchaseReturn
 {
@@ -48,7 +41,7 @@ namespace BL.Services.Purchase.PurchaseReturn
             try
             {
 
-                var purchaseReturn= await _vwPurchaseReturnDetailService.FindByReturnIdAsync(returnId);
+                var purchaseReturn = await _vwPurchaseReturnDetailService.FindByReturnIdAsync(returnId);
                 var items = await _itemService.GetItemsByReturnIdAsync(returnId);
                 var attachments = await _attachmentService.GetAttachmentsByReferenceIdAsync(returnId);
                 var usages = (await _returnUsageService.GetUsagesByPurchaseReturnIdAsync(returnId)).ToList();

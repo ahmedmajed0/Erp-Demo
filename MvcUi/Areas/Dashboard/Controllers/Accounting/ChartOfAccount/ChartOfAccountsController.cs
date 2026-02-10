@@ -1,12 +1,7 @@
 ﻿using BL.Contracts.Services.Accounting.ChartOfAccount;
-using BL.Contracts.Services.Tax;
-using BL.Services.Tax;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.Blazor;
 using Resources;
 using Shared.DTOs.Accounting.ChartOfAccount;
-using Shared.DTOs.Tax;
-using System.Threading.Tasks;
 using Ui.Areas.Client.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.Controllers.Accounting.ChartOfAccount
@@ -39,7 +34,7 @@ namespace Ui.Areas.Dashboard.Controllers.Accounting.ChartOfAccount
         {
             try
             {
-                var chartOfAccounts = await  _chartOfAccountService.GetArchiveHistoryAsync();
+                var chartOfAccounts = await _chartOfAccountService.GetArchiveHistoryAsync();
                 return View(chartOfAccounts);
             }
             catch (Exception ex)
@@ -78,7 +73,7 @@ namespace Ui.Areas.Dashboard.Controllers.Accounting.ChartOfAccount
 
             try
             {
-                if(dto.Account.ParentId == Guid.Empty)
+                if (dto.Account.ParentId == Guid.Empty)
                 {
                     dto.Account.ParentId = null; // Ensure ParentId is null if not set
                 }

@@ -105,7 +105,7 @@ namespace BL.Services.Purchase.PurchaseInvoice
 
                 if (submitAction == SaveActionType.Approve)
                 {
-                    var approveResult =  await ApproveAsync(result.Id);
+                    var approveResult = await ApproveAsync(result.Id);
 
                     if (!approveResult.Success)
                     {
@@ -135,7 +135,7 @@ namespace BL.Services.Purchase.PurchaseInvoice
         {
             try
             {
-                var entities = await _unitOfWork.TableRepository<TbPurchaseInvoice>().GetAsync(a => a.SupplierId == supplierId &&  a.PaymentStatus != PaymentStatus.FullyPaid
+                var entities = await _unitOfWork.TableRepository<TbPurchaseInvoice>().GetAsync(a => a.SupplierId == supplierId && a.PaymentStatus != PaymentStatus.FullyPaid
                 && (a.Status != DocumentStatus.Draft || a.Status != DocumentStatus.Cancelled));
 
                 return _mapper.MapList<TbPurchaseInvoice, PurchaseInvoiceDto>(entities);
@@ -150,7 +150,7 @@ namespace BL.Services.Purchase.PurchaseInvoice
         {
             try
             {
-                var purchaseInvoice= await _unitOfWork.Repository<TbPurchaseInvoice>().FindAsync(x => x.Id == id);
+                var purchaseInvoice = await _unitOfWork.Repository<TbPurchaseInvoice>().FindAsync(x => x.Id == id);
 
                 if (purchaseInvoice == null)
                     return OperationResult.FailureResult(ErpResources.PurchaseInvoice_NotFound);
@@ -186,7 +186,7 @@ namespace BL.Services.Purchase.PurchaseInvoice
         {
             try
             {
-                dto.Status = DocumentStatus.Draft; 
+                dto.Status = DocumentStatus.Draft;
 
                 //  Calculate totals using reusable method
                 await CalculateItemTotals(dto);

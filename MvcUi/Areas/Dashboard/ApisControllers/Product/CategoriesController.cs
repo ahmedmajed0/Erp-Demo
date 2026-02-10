@@ -1,15 +1,11 @@
 ﻿using BL.Contracts.Services.Category;
-using DAL.Models;
-using Humanizer;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Category;
 using Shared.GeneralModels;
+using Shared.GeneralModels.PaginationModels;
 using Shared.GeneralModels.SearchCriteriaModels;
-using System.Threading.Tasks;
 using Ui.Areas.Client.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.ApisControllers.Product

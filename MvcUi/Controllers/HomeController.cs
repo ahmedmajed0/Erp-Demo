@@ -1,10 +1,7 @@
 using BL.Contracts.Services.Package;
-using BL.Services.Package;
 using Microsoft.AspNetCore.Mvc;
 using MvcUi.Models;
-using Shared.DTOs.Package;
 using System.Diagnostics;
-using System.Threading.Tasks;
 using Ui.Controllers.Base;
 
 namespace MvcUi.Controllers

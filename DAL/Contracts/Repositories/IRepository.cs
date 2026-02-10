@@ -1,6 +1,5 @@
-﻿using DAL.Models;
-using Microsoft.Data.SqlClient;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.Data.SqlClient;
+using Shared.GeneralModels.PaginationModels;
 using System.Linq.Expressions;
 
 namespace DAL.Contracts.Repositories

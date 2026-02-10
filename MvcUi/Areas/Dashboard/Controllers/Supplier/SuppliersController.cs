@@ -1,9 +1,10 @@
-﻿using BL.Contracts.Services.Supplier;
-using BL.Contracts.Services.Tax;
+﻿using BL.Contracts.Services.Customer;
+using BL.Contracts.Services.Supplier;
+using BL.Services.Customer;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
+using Shared.DTOs.Customer;
 using Shared.DTOs.Supplier;
-using Shared.DTOs.Warehouse.WarehouseTransfer;
 using Ui.Areas.Client.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.Controllers.Supplier
@@ -12,12 +13,15 @@ namespace Ui.Areas.Dashboard.Controllers.Supplier
     public class SuppliersController : DashboardController
     {
         private readonly ISupplierService _supplierService;
+        private readonly ISupplierStatementService _supplierStatementService;
         public SuppliersController(
             ISupplierService supplierService,
-            Serilog.ILogger logger)
+            Serilog.ILogger logger,
+            ISupplierStatementService supplierStatementService)
             : base(logger)
         {
             _supplierService = supplierService;
+            _supplierStatementService = supplierStatementService;
         }
 
         public IActionResult Index()
@@ -25,15 +29,37 @@ namespace Ui.Areas.Dashboard.Controllers.Supplier
             return View();
         }
 
-        public async Task<IActionResult> Details(Guid? id)
+        public IActionResult Create()
         {
             try
             {
                 SupplierFormDto dto = new SupplierFormDto();
+                return View(dto);
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
+        }
 
-                if (id != Guid.Empty && id != null)
-                    dto = await _supplierService.FindWithDetailsAsync(id.Value);
+        public async Task<IActionResult> Edit(Guid id)
+        {
+            try
+            {
+                var dto = await _supplierService.FindWithDetailsAsync(id);
+                return View(nameof(Create), dto);
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
+        }
 
+        public async Task<IActionResult> View(Guid id)
+        {
+            try
+            {
+                var dto = await _supplierStatementService.GetSupplierStatementAsync(id);
                 return View(dto);
             }
             catch (Exception ex)
@@ -49,7 +75,7 @@ namespace Ui.Areas.Dashboard.Controllers.Supplier
             if (!ModelState.IsValid)
             {
                 TempData["ErrorMessage"] = ValidationResources.ValidationError;
-                return View(nameof(Details), dto);
+                return View(nameof(Create), dto);
             }
 
             try
@@ -71,7 +97,7 @@ namespace Ui.Areas.Dashboard.Controllers.Supplier
                 TempData["ErrorMessage"] = NotifiAndAlertsResources.SaveFailed;
             }
 
-            return View(nameof(Details), dto);
+            return View(nameof(Create), dto);
         }
     }
 }

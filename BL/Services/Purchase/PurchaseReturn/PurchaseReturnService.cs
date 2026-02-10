@@ -83,7 +83,7 @@ namespace BL.Services.Purchase.PurchaseReturn
                 //remove the items with returned quantity = 0
                 dto.Items.RemoveAll(x => x.ReturnedQuantity <= 0);
 
-                if(dto.Items.Count == 0)
+                if (dto.Items.Count == 0)
                     return OperationResult.FailureResult(ErpResources.PurchaseReturnInvoice_ReturnedQuantityRequired);
 
 
@@ -113,7 +113,7 @@ namespace BL.Services.Purchase.PurchaseReturn
 
                 if (submitAction == SaveActionType.Approve)
                 {
-                    var approveResult =  await ApproveAsync(result.Id);
+                    var approveResult = await ApproveAsync(result.Id);
 
                     if (!approveResult.Success)
                     {
@@ -324,9 +324,9 @@ namespace BL.Services.Purchase.PurchaseReturn
                 item.ProductName = originalItem.ProductName;
                 item.ProductCode = originalItem.ProductCode ?? "-";
                 item.ProductType = originalItem.ProductType;
-                item.UnitOfMeasure = originalItem.UnitOfMeasure;  
-                item.TaxRate = originalItem.TaxRate;      
-                item.TaxType = originalItem.TaxType;      
+                item.UnitOfMeasure = originalItem.UnitOfMeasure;
+                item.TaxRate = originalItem.TaxRate;
+                item.TaxType = originalItem.TaxType;
 
                 // Calculate tax amount
                 if (item.IsTaxIncluded)

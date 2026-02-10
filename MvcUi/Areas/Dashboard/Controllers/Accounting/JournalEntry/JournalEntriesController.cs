@@ -4,7 +4,6 @@ using Common.Enumerations.Purchase.PurchaseOrder;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Accounting.JournalEntry;
-using Shared.DTOs.Sales.SalesInvoice;
 using Ui.Areas.Client.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.Controllers.Accounting.JournalEntry

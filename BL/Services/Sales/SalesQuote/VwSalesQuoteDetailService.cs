@@ -3,16 +3,9 @@ using BL.Contracts.Services.Attachment;
 using BL.Contracts.Services.Purchase.PurchaseInvoice;
 using BL.Contracts.Services.Sales.SalesQuote;
 using DAL.Contracts.Repositories;
-using Domains.Views.Purchase.PurchaseOrder;
 using Domains.Views.Sales.SalesQuote;
 using Serilog;
-using Shared.DTOs.Purchase.PurchaseOrder;
 using Shared.DTOs.Sales.SalesQuote;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Sales.SalesQuote
 {

@@ -332,7 +332,7 @@
                 <div class="card-body">
                     <button class="btn btn-primary d-grid w-100 mb-4 waves-effect waves-light" data-bs-toggle="offcanvas" data-bs-target="#sendInvoiceOffcanvas">
                         <span class="d-flex align-items-center justify-content-center text-nowrap">
-                            <i class="icon-base ri ri-send-plane-line icon-16px scaleX-n1-rtl me-1_5"></i>@ErpResources.SendPurchaseInvoice
+                            <i class="icon-base ri ri-send-plane-line icon-16px scaleX-n1-rtl me-1_5"></i>@ErpResources.SendInvoice
                         </span>
                     </button>
 
@@ -340,7 +340,7 @@
                     {
                         <a class="btn btn-primary d-grid w-100 mb-4 waves-effect waves-light" asp-controller="PurchaseReturns" asp-action="Create" asp-route-purchaseInvoiceId="@Model.Invoice.Id">
                             <span class="d-flex align-items-center justify-content-center text-nowrap">
-                                <i class="icon-base ri ri-send-plane-line icon-16px scaleX-n1-rtl me-1_5"></i>Return
+                                <i class="icon-base ri ri-send-plane-line icon-16px scaleX-n1-rtl me-1_5"></i>@ErpResources.CreateInvoiceReturn
                             </span>
                         </a>
                     }

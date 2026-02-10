@@ -1,15 +1,9 @@
 ﻿using BL.Contracts.IMapper;
 using BL.Contracts.Services.SupplierPaymentVoucher;
 using DAL.Contracts.Repositories;
-using Domains.Views.Product;
 using Domains.Views.SupplierPaymentVoucher;
 using Serilog;
 using Shared.DTOs.SupplierPaymentVoucher;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.SupplierPaymentVoucher
 {

@@ -3,6 +3,7 @@ using Domains.Entities.CustomerPaymentVoucher;
 using Domains.Entities.Sales.SalesInvoice;
 using Domains.Entities.Sales.SalesQuote;
 using Domains.Entities.Sales.SalesReturn;
+using Domains.Procedures.Customer;
 using Domains.Views.Customer;
 using Domains.Views.CustomerPaymentVoucher;
 using Domains.Views.Sales.SalesInvoice;
@@ -22,6 +23,7 @@ namespace BL.Mapper
         {
             CreateMap<TbCustomer, CustomerDto>().ReverseMap();
             CreateMap<VwCustomersWithBalance, VwCustomersWithBalanceDto>().ReverseMap();
+            CreateMap<SpGetCustomerFinancialSummary, SpGetCustomerFinancialSummaryDto>().ReverseMap();
 
             //Sales Quote
             CreateMap<TbSalesQuote, SalesQuoteDto>().ReverseMap();
@@ -39,7 +41,7 @@ namespace BL.Mapper
             CreateMap<TbSalesReturnUsage, SalesReturnUsageDto>().ReverseMap();
             CreateMap<VwSalesReturn, VwSalesReturnDto>().ReverseMap();
             CreateMap<VwSalesReturnDetail, VwSalesReturnDetailDto>().ReverseMap();
-            
+
 
 
 

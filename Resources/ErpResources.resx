@@ -435,6 +435,13 @@
   <data name="OpeningBalance" xml:space="preserve">
     <value>الرصيد الافتتاحي</value>
   </data>
+  <data name="CustomerOpeningBalanceDescription" xml:space="preserve">
+    <value>رقم موجب: العميل عليه مبلغ لك.
+رقم سالب (-): عليك مبلغ للعميل.</value>
+  </data>
+  <data name="OpeningBalances" xml:space="preserve">
+    <value>الأرصدة الافتتاحية</value>
+  </data>
   <data name="CustomerOpeningBalances" xml:space="preserve">
     <value>أرصدة افتتاحية للعملاء</value>
   </data>
@@ -446,9 +453,6 @@
   </data>
   <data name="SelectOpeningBalanceAccount" xml:space="preserve">
     <value>اختر حساب الرصيد الافتتاحي</value>
-  </data>
-  <data name="OpeningBalances" xml:space="preserve">
-    <value>الأرصدة الافتتاحية</value>
   </data>
   <data name="OpeningBalancesChooseModule" xml:space="preserve">
     <value>اختر القسم لإدخال الأرصدة الافتتاحية</value>
@@ -924,6 +928,9 @@
   <data name="AllStatuses" xml:space="preserve">
     <value>جميع الحالات</value>
   </data>
+  <data name="AllRequiredFields" xml:space="preserve">
+    <value>جميع الحقول المطلوبة يجب ملؤها</value>
+  </data>
   <data name="Total" xml:space="preserve">
     <value>الإجمالي</value>
   </data>
@@ -962,6 +969,18 @@
   </data>
   <data name="SupplierName" xml:space="preserve">
     <value>اسم المورد</value>
+  </data>
+  <data name="FinancialSummary" xml:space="preserve">
+    <value>الملخص المالي</value>
+  </data>
+  <data name="SupplierPaymentVouchers" xml:space="preserve">
+    <value>سندات صرف الموردين</value>
+  </data>
+  <data name="NewPurchaseReturn" xml:space="preserve">
+    <value>مرتجع مشتريات جديد</value>
+  </data>
+  <data name="NewSupplierVoucher" xml:space="preserve">
+    <value>سند صرف مورد جديد</value>
   </data>
   <data name="BusinessName" xml:space="preserve">
     <value>الاسم التجاري</value>
@@ -1061,6 +1080,9 @@
   </data>
   <data name="NetTotal" xml:space="preserve">
     <value>الإجمالي الصافي</value>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>جديد</value>
   </data>
   <data name="IssueDate" xml:space="preserve">
     <value>تاريخ الإصدار</value>
@@ -1357,7 +1379,10 @@
     <value>بيانات العميل</value>
   </data>
   <data name="Customer" xml:space="preserve">
-    <value>عميل</value>
+    <value>العميل</value>
+  </data>
+  <data name="CreateNewCustomerAccount" xml:space="preserve">
+    <value>إنشاء حساب عميل جديد</value>
   </data>
   <data name="SalesQuote_NotFound" xml:space="preserve">
     <value>عرض السعر غير موجود</value>
@@ -1488,7 +1513,128 @@
   <data name="EntryLinesCount" xml:space="preserve">
     <value>عدد أسطر القيد</value>
   </data>
+  <data name="TotalInvoices" xml:space="preserve">
+    <value>إجمالي الفواتير</value>
+  </data>
+  <data name="TotalInvoicesAmount" xml:space="preserve">
+    <value>إجمالي مبلغ الفواتير</value>
+  </data>
+  <data name="InvoiceDate" xml:space="preserve">
+    <value>تاريخ الفاتورة</value>
+  </data>
+  <data name="OutstandingAmount" xml:space="preserve">
+    <value>المبلغ المستحق</value>
+  </data>
+  <data name="CustomerInvoices" xml:space="preserve">
+    <value>فواتير العميل</value>
+  </data>
+  <data name="CurrentBalance" xml:space="preserve">
+    <value>الرصيد الحالي</value>
+  </data>
+  <data name="NewInvoice" xml:space="preserve">
+    <value>فاتورة جديدة</value>
+  </data>
   <data name="IsPosted" xml:space="preserve">
     <value>مرحل</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>التفاصيل</value>
+  </data>
+  <data name="NewCustomerVoucher" xml:space="preserve">
+    <value>ضافة سند عميل جديد</value>
+  </data>
+  <data name="NewSalesReturn" xml:space="preserve">
+    <value>إضافة مرتجع مبيعات</value>
+  </data>
+  <data name="DebitBalanceFriendly" xml:space="preserve">
+    <value>عليه رصيد مدين (عليه مبلغ)</value>
+  </data>
+  <data name="CreditBalanceFriendly" xml:space="preserve">
+    <value>له رصيد دائن (له مبلغ عندنا)</value>
+  </data>
+  <data name="ZeroBalanceFriendly" xml:space="preserve">
+    <value>الرصيد متعادل</value>
+  </data>
+  <data name="CustomerDetails" xml:space="preserve">
+    <value>تفاصيل بيانات العميل</value>
+  </data>
+  <data name="BusinessInformation" xml:space="preserve">
+    <value>المعلومات التجارية</value>
+  </data>
+  <data name="BusinessCustomer" xml:space="preserve">
+    <value>عميل تجاري</value>
+  </data>
+  <data name="BusinessCustomerDescription" xml:space="preserve">
+    <value>هذا العميل هو شركة أو منظمة تتطلب معلومات تجارية محددة مثل رقم الضريبة والتفاصيل التجارية.</value>
+  </data>
+  <data name="IndividualCustomerNonBusiness" xml:space="preserve">
+    <value>عميل فردي (غير تجاري)</value>
+  </data>
+  <data name="CustomerAccountType" xml:space="preserve">
+    <value>نوع حساب العميل</value>
+  </data>
+  <data name="CreateNewSupplierAccount" xml:space="preserve">
+    <value>إنشاء حساب مورد جديد</value>
+  </data>
+  <data name="SupplierAccountType" xml:space="preserve">
+    <value>نوع حساب المورد</value>
+  </data>
+  <data name="SupplierOpeningBalanceDescription" xml:space="preserve">
+    <value>رقم موجب: عليك مبلغ للمورد.
+رقم سالب (-): للمورد مبلغ عليك.</value>
+  </data>
+  <data name="CreateNewProduct" xml:space="preserve">
+    <value>إضافة منتج جديد</value>
+  </data>
+  <data name="Accounting" xml:space="preserve">
+    <value>المحاسبة</value>
+  </data>
+  <data name="ProductsAndWarehouses" xml:space="preserve">
+    <value>المنتجات والمخازن</value>
+  </data>
+  <data name="CreateInvoiceReturn" xml:space="preserve">
+    <value>إنشاء مرتجع للفاتورة</value>
+  </data>
+  <data name="AddPermissions" xml:space="preserve">
+    <value>إضافة الصلاحيات</value>
+  </data>
+  <data name="Position" xml:space="preserve">
+    <value>المنصب</value>
+  </data>
+  <data name="Permissions" xml:space="preserve">
+    <value>الصلاحيات</value>
+  </data>
+  <data name="lblService" xml:space="preserve">
+    <value>الخدمة</value>
+  </data>
+  <data name="Read" xml:space="preserve">
+    <value>القراءة</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>الإنشاء</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>الحذف</value>
+  </data>
+  <data name="Approve" xml:space="preserve">
+    <value>الموافقة</value>
+  </data>
+  <data name="Units" xml:space="preserve">
+    <value>وحدات القياس</value>
+  </data>
+  <data name="Taxes" xml:space="preserve">
+    <value>الضرائب</value>
+  </data>
+  <data name="Dashboard" xml:space="preserve">
+    <value>لوحة المتابعة</value>
+  </data>
+  <data name="OrganizationAccountingSettings" xml:space="preserve">
+    <value>إعدادات المحاسبة</value>
+  </data>
+  <data name="Categories" xml:space="preserve">
+    <value>التصنيفات</value>
+  </data>
+  <data name="InventoryTransactions" xml:space="preserve">
+    <value>حركة المخزون</value>
   </data>
 </root>

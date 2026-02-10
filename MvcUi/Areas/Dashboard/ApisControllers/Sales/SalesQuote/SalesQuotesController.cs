@@ -1,13 +1,10 @@
-﻿using BL.Contracts.Services.Purchase.PurchaseOrder;
-using BL.Contracts.Services.Sales.SalesQuote;
-using DAL.Models;
+﻿using BL.Contracts.Services.Sales.SalesQuote;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
-using Shared.DTOs.Purchase.PurchaseOrder;
-using Shared.DTOs.Purchase.SearchDto;
 using Shared.DTOs.Sales.SalesQuote;
 using Shared.DTOs.Sales.SearchDto;
 using Shared.GeneralModels;
+using Shared.GeneralModels.PaginationModels;
 using Ui.Areas.Client.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.ApisControllers.Sales.SalesQuote

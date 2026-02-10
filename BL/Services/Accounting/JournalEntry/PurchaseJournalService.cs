@@ -1,7 +1,5 @@
-﻿using BL.Contracts.GeneralService.CMS;
-using BL.Contracts.IMapper;
+﻿using BL.Contracts.IMapper;
 using BL.Contracts.Services.Accounting.JournalEntry;
-using BL.Contracts.Services.Attachment;
 using BL.Contracts.Services.Supplier;
 using Common.Enumerations.Accounting;
 using Common.Enumerations.Payment;
@@ -16,11 +14,6 @@ using Domains.Entities.Warehouse;
 using Resources;
 using Serilog;
 using Shared.GeneralModels.ResultModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Accounting.JournalEntry
 {
@@ -129,7 +122,7 @@ namespace BL.Services.Accounting.JournalEntry
                     lines.Add(new TbJournalEntryLine
                     {
                         JournalEntryId = result.Id,
-                        AccountId =  settings.ExpensesAccountId,
+                        AccountId = settings.ExpensesAccountId,
                         Debit = servicesTotal,
                         Credit = 0,
                         Notes = "Services"
@@ -153,7 +146,7 @@ namespace BL.Services.Accounting.JournalEntry
                 {
                     JournalEntryId = result.Id,
                     AccountId = settings.AccountsPayableId,
-                    SupplierId = invoice.SupplierId, 
+                    SupplierId = invoice.SupplierId,
                     Debit = 0,
                     Credit = invoice.NetTotal,
                     Notes = "Accounts Payable"
@@ -231,7 +224,7 @@ namespace BL.Services.Accounting.JournalEntry
                 {
                     JournalEntryId = result.Id,
                     AccountId = settings.AccountsPayableId,
-                    SupplierId = purchaseReturn.SupplierId,  
+                    SupplierId = purchaseReturn.SupplierId,
                     Debit = purchaseReturn.NetTotal,
                     Credit = 0,
                     Notes = "Purchase Return - Payable Reduction"
@@ -337,26 +330,27 @@ namespace BL.Services.Accounting.JournalEntry
                 if (!settings.AutoPostJournalEntries)
                     return OperationResult.SuccessResult("Auto posting is enabled, no manual entry created");
 
-                if (!settings.AllowNegativeSupplierBalance)
-                {
-                    var supplierBalance = await _supplierBalanceService.GetSupplierBalanceAsync(voucher.SupplierId);
-                    // لازم المورد يكون دائن (ليه فلوس عندك)
-                    if (supplierBalance.Balance <= 0)
-                    {
-                        return OperationResult.FailureResult(
-                            $"Cannot pay supplier. Supplier balance is {supplierBalance.Balance} " +
-                            "(supplier has no payable balance)"
-                        );
-                    }
+                //if (!settings.AllowNegativeSupplierBalance)
+                //{
+                //    var supplierBalance = await _supplierBalanceService.GetSupplierBalanceAsync(voucher.SupplierId);
+                //    // لازم المورد يكون دائن (ليه فلوس عندك)
+                //    if (supplierBalance.Balance <= 0)
+                //    {
+                //        return OperationResult.FailureResult(
+                //            $"Cannot pay supplier. Supplier balance is {supplierBalance.Balance} " +
+                //            "(supplier has no payable balance)"
+                //        );
+                //    }
 
-                    if (voucher.TotalAmount > supplierBalance.Balance)
-                        return OperationResult.FailureResult($"Payment amount ({voucher.TotalAmount}) exceeds supplier payable balance ({supplierBalance.Balance})");
-                }
+                //    if (voucher.TotalAmount > supplierBalance.Balance)
+                //        return OperationResult.FailureResult($"Payment amount ({voucher.TotalAmount}) exceeds supplier payable balance ({supplierBalance.Balance})");
+                //}
 
                 // 3. Create journal entry header
                 var journalEntry = new TbJournalEntry
                 {
                     OrganizationId = voucher.OrganizationId,
+                    ReferenceCode = await _journalEntryService.GenerateNextReferenceCodeAsync(),
                     ReferenceId = voucher.Id,
                     ReferenceType = JournalReferenceType.SupplierPayment,
                     EntryDate = voucher.PaymentDate,

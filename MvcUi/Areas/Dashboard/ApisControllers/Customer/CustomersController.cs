@@ -1,11 +1,11 @@
 using BL.Contracts.Services.Customer;
-using DAL.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Customer;
 using Shared.DTOs.Customer.SearchDto;
 using Shared.GeneralModels;
+using Shared.GeneralModels.PaginationModels;
 using Ui.Areas.Client.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.ApisControllers.Customer

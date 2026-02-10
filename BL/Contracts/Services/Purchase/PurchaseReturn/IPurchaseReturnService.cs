@@ -1,16 +1,9 @@
 ﻿using BL.Contracts.Services.Base;
 using Common.Enumerations.Purchase.PurchaseOrder;
-using Domains.Entities.Purchase.PurchaseInvoice;
 using Domains.Entities.Purchase.PurchaseReturn;
 using Microsoft.AspNetCore.Http;
-using Shared.DTOs.Purchase.PurchaseOrder;
 using Shared.DTOs.Purchase.PurchaseReturn;
 using Shared.GeneralModels.ResultModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Contracts.Services.Purchase.PurchaseReturn
 {

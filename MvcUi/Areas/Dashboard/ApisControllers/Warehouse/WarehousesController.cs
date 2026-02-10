@@ -1,14 +1,10 @@
-﻿using BL.Contracts.Services.Tax;
-using BL.Contracts.Services.Warehouse;
-using DAL.Models;
+﻿using BL.Contracts.Services.Warehouse;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
-using Shared.DTOs.Product;
-using Shared.DTOs.Tax;
 using Shared.DTOs.Warehouse;
 using Shared.GeneralModels;
+using Shared.GeneralModels.PaginationModels;
 using Shared.GeneralModels.SearchCriteriaModels;
 using Ui.Areas.Client.Controllers.Base;
 

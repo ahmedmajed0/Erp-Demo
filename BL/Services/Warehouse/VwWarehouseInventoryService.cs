@@ -1,20 +1,10 @@
 ﻿using BL.Contracts.IMapper;
 using BL.Contracts.Services.Warehouse;
 using DAL.Contracts.Repositories;
-using DAL.Models;
-using Domains.Views.Product;
 using Domains.Views.Warehouse;
 using Resources;
 using Serilog;
-using Shared.DTOs.Product;
-using Shared.DTOs.Product.SearchDto;
 using Shared.DTOs.Warehouse;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Warehouse
 {
@@ -38,7 +28,7 @@ namespace BL.Services.Warehouse
         {
             try
             {
-                var entities = await _baseRepository.GetAsync(a =>  a.ProductId == productId);
+                var entities = await _baseRepository.GetAsync(a => a.ProductId == productId);
                 var dtos = _mapper.MapList<VwWarehouseInventory, VwWarehouseInventoryDto>(entities);
                 return dtos;
             }

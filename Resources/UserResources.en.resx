@@ -292,7 +292,9 @@
     <value>Forgot Password</value>
   </data>
   <data name="ActivationCodeResent" xml:space="preserve">
-  <value>Activation code has been resent successfully.</value>
-</data>
-
+    <value>Activation code has been resent successfully.</value>
+  </data>
+  <data name="RoleNotFound" xml:space="preserve">
+    <value>Role Not Found</value>
+  </data>
 </root>

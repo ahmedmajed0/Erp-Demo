@@ -1,15 +1,10 @@
 ﻿using BL.Contracts.Services.Inventory;
 using BL.Contracts.Services.Product;
-using BL.Services.Product;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Inventory;
 using Shared.DTOs.Product.SearchDto;
-using Shared.DTOs.Unit;
 using Shared.GeneralModels;
-using Shared.GeneralModels.SearchCriteriaModels;
 using Ui.Areas.Client.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.ApisControllers.Product
@@ -67,7 +62,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Product
 
         [HttpGet("search")]
         public async Task<IActionResult> Search([FromQuery] ProductSearchDto criteria)
-       {
+        {
             try
             {
                 // Validate and set default pagination values

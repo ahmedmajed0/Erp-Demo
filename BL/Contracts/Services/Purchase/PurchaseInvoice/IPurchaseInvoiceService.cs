@@ -3,13 +3,7 @@ using Common.Enumerations.Purchase.PurchaseOrder;
 using Domains.Entities.Purchase.PurchaseInvoice;
 using Microsoft.AspNetCore.Http;
 using Shared.DTOs.Purchase.PurchaseInvoice;
-using Shared.DTOs.Purchase.PurchaseOrder;
 using Shared.GeneralModels.ResultModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Contracts.Services.Purchase.PurchaseInvoice
 {

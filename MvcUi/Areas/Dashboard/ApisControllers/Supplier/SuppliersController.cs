@@ -1,17 +1,11 @@
-﻿using BL.Contracts.Services.Category;
-using BL.Contracts.Services.Supplier;
-using BL.Services.Category;
-using DAL.Models;
+﻿using BL.Contracts.Services.Supplier;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
-using Shared.DTOs.Category;
-using Shared.DTOs.Inventory;
-using Shared.DTOs.Inventory.SearchDto;
 using Shared.DTOs.Supplier;
 using Shared.DTOs.Supplier.SearchDto;
 using Shared.GeneralModels;
+using Shared.GeneralModels.PaginationModels;
 using Ui.Areas.Client.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.ApisControllers.Supplier

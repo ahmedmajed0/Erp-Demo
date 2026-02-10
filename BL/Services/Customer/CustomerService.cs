@@ -1,25 +1,18 @@
 ﻿using BL.Contracts.IMapper;
+using BL.Contracts.Services.Accounting.OpeningBalance;
 using BL.Contracts.Services.Customer;
-using BL.Contracts.Services.Supplier;
 using BL.Services.Base;
 using Common.Enumerations.CommonEntities;
 using Common.StaticClasses;
 using DAL.Contracts.UnitOfWork;
 using Domains.Entities.CommonEntities;
 using Domains.Entities.Customer;
-using Domains.Entities.Purchase.PurchaseInvoice;
-using Domains.Entities.Supplier;
 using Resources;
 using Serilog;
+using Shared.DTOs.Accounting.OpeningBalance.Customer;
 using Shared.DTOs.CommonEntities;
 using Shared.DTOs.Customer;
-using Shared.DTOs.Supplier;
 using Shared.GeneralModels.ResultModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Customer
 {
@@ -29,16 +22,22 @@ namespace BL.Services.Customer
         private readonly IBaseMapper _mapper;
 
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IOpeningBalanceService _openingBalanceService;
+        private readonly ICustomerBalanceService _customerBalanceService;
 
         public CustomerService(
             ILogger logger,
             IBaseMapper mapper,
-            IUnitOfWork unitOfWork)
+            IUnitOfWork unitOfWork,
+            IOpeningBalanceService openingBalanceService,
+            ICustomerBalanceService customerBalanceService)
             : base(unitOfWork.TableRepository<TbCustomer>(), mapper)
         {
             _logger = logger;
             _mapper = mapper;
             _unitOfWork = unitOfWork;
+            _openingBalanceService = openingBalanceService;
+            _customerBalanceService = customerBalanceService;
         }
 
         public async Task<OperationResult> SaveAsync(CustomerFormDto dto)
@@ -132,6 +131,41 @@ namespace BL.Services.Customer
 
                     var bankAccountEntities = _mapper.MapList<BankAccountDto, TbBankAccount>(dto.BankAccounts);
                     await _unitOfWork.TableRepository<TbBankAccount>().AddRangeAsync(bankAccountEntities);
+                }
+
+                // ===== 5. إنشاء Customer Balance Record (Empty) =====
+                var initialBalanceResult = await _customerBalanceService.CreateInitialBalanceRecordAsync(customerResult.Id);
+
+                if (!initialBalanceResult.Success)
+                {
+                    _unitOfWork.Rollback();
+                    return OperationResult.FailureResult("Failed to create customer balance record");
+                }
+
+                // ===== 6. إضافة Opening Balance (لو موجود) =====
+
+                //Create the customer balance record
+
+                if (dto.Customer.OpeningBalance != 0)
+                {
+                    CustomerOpeningBalancesRequestDto request = new CustomerOpeningBalancesRequestDto
+                    {
+                        TransactionDate = DateTime.Now,
+                        Items = new List<CustomerOpeningBalanceDto>
+                    {
+                        new CustomerOpeningBalanceDto
+                        {
+                            CustomerId = customerResult.Id,
+                            Amount = dto.Customer.OpeningBalance
+                        }
+                    }
+                    };
+                    var openingBalanceResult = await _openingBalanceService.AddCustomersOpeningBalancesEntryAsync(request);
+                    if (!openingBalanceResult.Success)
+                    {
+                        _unitOfWork.Rollback();
+                        return OperationResult.FailureResult(openingBalanceResult.Message);
+                    }
                 }
 
 

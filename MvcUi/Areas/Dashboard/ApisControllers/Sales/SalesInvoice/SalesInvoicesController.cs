@@ -1,14 +1,10 @@
-﻿using BL.Contracts.Services.Purchase.PurchaseInvoice;
-using BL.Contracts.Services.Sales.SalesInvoice;
-using DAL.Models;
-using Microsoft.AspNetCore.Http;
+﻿using BL.Contracts.Services.Sales.SalesInvoice;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
-using Shared.DTOs.Purchase.PurchaseInvoice;
-using Shared.DTOs.Purchase.SearchDto;
 using Shared.DTOs.Sales.SalesInvoice;
 using Shared.DTOs.Sales.SearchDto;
 using Shared.GeneralModels;
+using Shared.GeneralModels.PaginationModels;
 using Ui.Areas.Client.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.ApisControllers.Sales.SalesInvoice
@@ -65,10 +61,56 @@ namespace Ui.Areas.Dashboard.ApisControllers.Sales.SalesInvoice
             }
         }
 
+        /// <summary>
+        /// Searches sales invoices with pagination and filtering.
+        /// </summary>
+        /// <param name="criteria">Search criteria including pagination parameters.</param>
+        [HttpGet("search-by-customerId")]
+        public async Task<IActionResult> SearchByCustomerIdAsync([FromQuery] SalesSearchDto criteria)
+        {
+            try
+            {
+                if(criteria.CustomerId == null || criteria.CustomerId == Guid.Empty)
+                    {
+                    return BadRequest(new ResponseModel<string>
+                    {
+                        Success = false,
+                        Message = NotifiAndAlertsResources.InvalidInputAlert
+                    });
+                }
+                // Validate and set default pagination values
+                criteria.PageNumber = criteria.PageNumber < 1 ? 1 : criteria.PageNumber;
+                criteria.PageSize = criteria.PageSize < 1 || criteria.PageSize > 100 ? 10 : criteria.PageSize;
+
+                var result = await _salesInvoiceService.GetPageAsync(criteria);
+
+                if (result == null || !result.Items.Any())
+                {
+                    return Ok(new ResponseModel<PaginatedDataModel<SalesInvoiceDto>>
+                    {
+                        Success = true,
+                        Message = NotifiAndAlertsResources.NoDataFound,
+                        Data = result
+                    });
+                }
+
+                return Ok(new ResponseModel<PaginatedDataModel<SalesInvoiceDto>>
+                {
+                    Success = true,
+                    Message = NotifiAndAlertsResources.DataRetrieved,
+                    Data = result
+                });
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
+        }
+
 
 
         /// <summary>
-        /// Get unpaid invoices by Customer Id.
+        /// Get unpaid  invoices by Customer Id. this will use in payment module
         /// </summary>
         [HttpPost("customer-invoices/{customerId}")]
         public async Task<IActionResult> CustomerInvoices([FromBody] Guid customerId)

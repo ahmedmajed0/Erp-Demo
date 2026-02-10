@@ -43,7 +43,7 @@ namespace BL.Services.Base
             return result.Success;
         }
 
-        public async Task<bool> UpdateAsync(TD dto )
+        public async Task<bool> UpdateAsync(TD dto)
         {
             var entity = _mapper.MapModel<TD, TS>(dto);
             var result = await _baseRepository.UpdateAsync(entity);

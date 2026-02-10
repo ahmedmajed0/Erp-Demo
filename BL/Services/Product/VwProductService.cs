@@ -1,23 +1,15 @@
 ﻿using BL.Contracts.IMapper;
-using BL.Contracts.Services.Client;
 using BL.Contracts.Services.Product;
 using BL.Extensions;
 using Common.Enumerations.Product;
 using DAL.Contracts.Repositories;
-using DAL.Models;
-using Domains.Entities.Product;
 using Domains.Views.Product;
 using Resources;
 using Serilog;
 using Shared.DTOs.Product;
 using Shared.DTOs.Product.SearchDto;
-using Shared.GeneralModels.SearchCriteriaModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+using Shared.GeneralModels.PaginationModels;
 using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Product
 {
@@ -30,7 +22,7 @@ namespace BL.Services.Product
         public VwProductService(
             IRepository<VwProduct> baseRepository,
             IBaseMapper mapper,
-            ILogger logger)          
+            ILogger logger)
         {
             _baseRepository = baseRepository;
             _mapper = mapper;
@@ -113,7 +105,7 @@ namespace BL.Services.Product
                 throw new ArgumentOutOfRangeException(nameof(searchModel.PageSize), ValidationResources.PageSizeRange);
 
             // Base filter for active entities (without IsService so we can reuse it for counts)
-            Expression<Func<VwProduct, bool>> baseFilter = x =>  x.IsDeleted == false;
+            Expression<Func<VwProduct, bool>> baseFilter = x => x.IsDeleted == false;
 
             // Search specifically in ProductName field
             if (!string.IsNullOrWhiteSpace(searchModel.ProductName))

@@ -2,6 +2,8 @@ using BL.Contracts.GeneralService;
 using BL.Contracts.GeneralService.CMS;
 using BL.Contracts.GeneralService.DateTimeSettings;
 using BL.Contracts.GeneralService.Notification;
+using BL.Contracts.GeneralService.Permission;
+using BL.Contracts.GeneralService.RoleManagement;
 using BL.Contracts.GeneralService.UserManagement;
 using BL.Contracts.IMapper;
 using BL.Contracts.Services.Accounting.ChartOfAccount;
@@ -34,6 +36,9 @@ using BL.Contracts.Services.Warehouse;
 using BL.Contracts.Services.Warehouse.WarehouseTransfer;
 using BL.GeneralService.CMS;
 using BL.GeneralService.DateTimeSettings;
+using BL.GeneralService.Permission;
+using BL.GeneralService.Permission.Filters;
+using BL.GeneralService.RoleManagement;
 using BL.GeneralService.UserManagement;
 using BL.Mapper;
 using BL.Mapper.Base;
@@ -80,6 +85,8 @@ using DAL.Sass.CurrentOrganization;
 using DAL.Sass.CurrentUser;
 using DAL.UnitOfWork;
 using Domains.Identity;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
@@ -96,7 +103,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 
-builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+builder.Services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
 {
     // Password settings
     options.Password.RequiredLength = 6;             // Minimum length of 6 characters
@@ -112,6 +119,42 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     .AddDefaultTokenProviders();
 
 
+// Configure Application Cookie
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Auth/Login";           // Changed from /Account/Login
+    options.LogoutPath = "/Auth/Logout";         // Changed from /Account/Logout
+    options.AccessDeniedPath = "/Auth/AccessDenied"; // Changed from /Account/AccessDenied
+    options.SlidingExpiration = true;
+    options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+
+    // CRITICAL: Prevent redirect loops
+    options.Events = new CookieAuthenticationEvents
+    {
+        OnRedirectToLogin = context =>
+        {
+            // If we're already on the login page, don't redirect again
+            if (context.Request.Path.StartsWithSegments("/Auth/Login"))
+            {
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                return Task.CompletedTask;
+            }
+
+            // Normal redirect to login
+            context.Response.Redirect(context.RedirectUri);
+            return Task.CompletedTask;
+        },
+        OnRedirectToAccessDenied = context =>
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            context.Response.Redirect(context.RedirectUri);
+            return Task.CompletedTask;
+        }
+    };
+});
+
 // Localization configuration
 builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 
@@ -124,7 +167,8 @@ Log.Logger = new LoggerConfiguration()
 builder.Host.UseSerilog();
 
 
-builder.Services.AddSession(options => {
+builder.Services.AddSession(options =>
+{
     options.Cookie.Name = "SecureOrgSession";
     options.Cookie.SameSite = SameSiteMode.Strict;
     // Conditional based on environment
@@ -165,7 +209,6 @@ builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IVwProductService, VwProductService>();
 
-
 //CMS
 builder.Services.AddScoped<ISmsService, SmsService>();
 builder.Services.AddScoped<ICacheService, CacheService>();
@@ -187,12 +230,16 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 //Supplier
 builder.Services.AddScoped<ISupplierService, SupplierService>();
 builder.Services.AddScoped<ISupplierBalanceService, SupplierBalanceService>();
+builder.Services.AddScoped<ISupplierStatementService, SupplierStatementService>();
 builder.Services.AddScoped<IVwSupplierWithBalanceService, VwSupplierWithBalanceService>();
+builder.Services.AddScoped<ISpSupplierFinancialSummaryService, SpSupplierFinancialSummaryService>();
 
 //Customer
 builder.Services.AddScoped<ICustomerService, CustomerService>();
 builder.Services.AddScoped<ICustomerBalanceService, CustomerBalanceService>();
+builder.Services.AddScoped<ICustomerStatementService, CustomerStatementService>();
 builder.Services.AddScoped<IVwCustomersWithBalanceService, VwCustomersWithBalanceService>();
+builder.Services.AddScoped<ISpGetCustomerFinancialSummaryService, SpGetCustomerFinancialSummaryService>();
 
 
 
@@ -312,8 +359,20 @@ builder.Services.AddScoped<IOrganizationSectorService, OrganizationSectorService
 
 //User
 builder.Services.AddScoped<IAuthRedirectService, AuthRedirectService>();
-builder.Services.AddScoped<IUserRegistrationService, UserRegistrationService>();
+builder.Services.AddScoped<ITenantRegistrationService, TenantRegistrationService>();
 builder.Services.AddScoped<IUserAuthenticationService, UserAuthenticationService>();
+
+
+
+
+//Permission
+builder.Services.AddScoped<IPermissionCacheService, PermissionCacheService>();
+builder.Services.AddScoped<IRoleManagementService, RoleManagementService>();
+builder.Services.AddScoped<IOrganizationPermissionService, OrganizationPermissionService>();
+
+builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
+builder.Services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
+
 
 var app = builder.Build();
 
@@ -388,7 +447,7 @@ using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
-    var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+    var roleManager = services.GetRequiredService<RoleManager<ApplicationRole>>();
     var dbContext = services.GetRequiredService<ApplicationDbContext>();
 
     // Apply migrations

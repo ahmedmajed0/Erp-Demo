@@ -4,12 +4,6 @@ using DAL.Contracts.Repositories;
 using Domains.Views.Inventory;
 using Serilog;
 using Shared.DTOs.Inventory;
-using Shared.DTOs.Product;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Inventory
 {

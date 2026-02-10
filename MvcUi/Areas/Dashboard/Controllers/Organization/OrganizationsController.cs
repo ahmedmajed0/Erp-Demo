@@ -1,19 +1,10 @@
 ﻿using BL.Contracts.GeneralService.CMS;
 using BL.Contracts.Services.Organization;
 using BL.Contracts.Services.Package;
-using BL.Services.GeneralService.CMS;
-using BL.Services.Organization;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Organization;
-using Shared.DTOs.Package;
-using System.Security.Claims;
-using Ui.Controllers.Base;
-using Serilog;
-using System.Threading.Tasks;
 using Ui.Areas.Dashboard.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.Controllers.Organization
@@ -50,7 +41,7 @@ namespace Ui.Areas.Dashboard.Controllers.Organization
             try
             {
                 //TempData["SuccessMessage"] = null;
-                var organizations =await _organizationService.GetAllAsync(GuidUserId);
+                var organizations = await _organizationService.GetAllAsync(GuidUserId);
                 return View(organizations);
             }
             catch (Exception ex)
@@ -107,7 +98,7 @@ namespace Ui.Areas.Dashboard.Controllers.Organization
         public async Task<IActionResult> Save(OrganizationFormDto dto, IFormFile file)
         {
             // check if someone tring to add new organization because it is only allowed from new subscription
-            if(dto.Organization.Id == Guid.Empty) return Redirect("/Subscription/New");
+            if (dto.Organization.Id == Guid.Empty) return Redirect("/Subscription/New");
 
             if (file?.Length == 0 || file == null)
             {
@@ -148,7 +139,7 @@ namespace Ui.Areas.Dashboard.Controllers.Organization
         {
             try
             {
-                var result =await _organizationService.DeleteAsync(id);
+                var result = await _organizationService.DeleteAsync(id);
                 if (result)
                     TempData["SuccessMessage"] = NotifiAndAlertsResources.DeletedSuccessfully;
                 else

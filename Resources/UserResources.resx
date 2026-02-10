@@ -292,7 +292,9 @@
     <value>نسيت كلمة المرور</value>
   </data>
   <data name="ActivationCodeResent" xml:space="preserve">
-  <value>تم إعادة إرسال رمز التفعيل بنجاح.</value>
-</data>
-
+    <value>تم إعادة إرسال رمز التفعيل بنجاح.</value>
+  </data>
+  <data name="RoleNotFound" xml:space="preserve">
+    <value>لم يتم العثور علي الدور الوظيفي</value>
+  </data>
 </root>

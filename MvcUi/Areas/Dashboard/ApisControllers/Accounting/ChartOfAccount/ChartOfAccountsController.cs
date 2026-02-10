@@ -1,16 +1,10 @@
 ﻿using BL.Contracts.Services.Accounting.ChartOfAccount;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
-using Shared.DTOs.Accounting;
 using Shared.DTOs.Accounting.ChartOfAccount;
-using Shared.DTOs.Category;
-using Shared.DTOs.Product;
 using Shared.GeneralModels;
-using Shared.GeneralModels.SearchCriteriaModels;
 using Ui.Areas.Client.Controllers.Base;
-using Ui.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.ApisControllers.Accounting.ChartOfAccount
 {

@@ -1,10 +1,4 @@
-﻿using Shared.DTOs.Purchase.PurchaseInvoice;
-using Shared.DTOs.Sales.SalesInvoice;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Shared.DTOs.Sales.SalesInvoice;
 
 namespace BL.Contracts.Services.Sales.SalesInvoice
 {

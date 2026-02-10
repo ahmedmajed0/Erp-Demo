@@ -1,10 +1,7 @@
 ﻿using BL.Contracts.Services.Customer;
-using BL.Contracts.Services.Supplier;
-using BL.Services.Supplier;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Customer;
-using Shared.DTOs.Supplier;
 using Ui.Areas.Client.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.Controllers.Customer
@@ -13,33 +10,19 @@ namespace Ui.Areas.Dashboard.Controllers.Customer
     public class CustomersController : DashboardController
     {
         private readonly ICustomerService _customerService;
+        private readonly ICustomerStatementService _customerStatementService;
         public CustomersController(
             ICustomerService customerService,
+            ICustomerStatementService customerStatementService,
             Serilog.ILogger logger)
             : base(logger)
         {
             _customerService = customerService;
+            _customerStatementService = customerStatementService;
         }
         public IActionResult Index()
         {
             return View();
-        }
-
-        public async Task<IActionResult> Details(Guid? id)
-        {
-            try
-            {
-                CustomerFormDto dto = new CustomerFormDto();
-
-                if (id != Guid.Empty && id != null)
-                    dto = await _customerService.FindWithDetailsAsync(id.Value);
-
-                return View(nameof(Create), dto);
-            }
-            catch (Exception ex)
-            {
-                return HandleException(ex);
-            }
         }
 
         public IActionResult Create()
@@ -61,6 +44,19 @@ namespace Ui.Areas.Dashboard.Controllers.Customer
             {
                 var dto = await _customerService.FindWithDetailsAsync(id);
                 return View(nameof(Create), dto);
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
+        }
+
+        public async Task<IActionResult> View(Guid id)
+        {
+            try
+            {
+                var dto = await _customerStatementService.GetCustomerStatementAsync(id);
+                return View(dto);
             }
             catch (Exception ex)
             {

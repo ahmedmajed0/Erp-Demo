@@ -1,15 +1,10 @@
-﻿using BL.Contracts.Services.Inventory;
-using BL.Contracts.Services.Purchase.PurchaseOrder;
-using BL.Services.Inventory;
-using DAL.Models;
-using Microsoft.AspNetCore.Http;
+﻿using BL.Contracts.Services.Purchase.PurchaseOrder;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
-using Shared.DTOs.Inventory;
 using Shared.DTOs.Purchase.PurchaseOrder;
 using Shared.DTOs.Purchase.SearchDto;
 using Shared.GeneralModels;
-using Shared.GeneralModels.SearchCriteriaModels;
+using Shared.GeneralModels.PaginationModels;
 using Ui.Areas.Client.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseOrder

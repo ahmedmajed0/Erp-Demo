@@ -1,0 +1,232 @@
+﻿
+@section Styles {
+    <style>
+        .card-header-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+    </style>
+
+
+}
+
+@model PermissionFormDto
+
+<div class="container-xxl flex-grow-1 container-p-y">
+    <div class="row">
+        <!-- User Content -->
+        <div class="col-xl-12 col-lg-7 col-md-7 order-0 order-md-1">
+            <!-- User Tabs -->
+            <div class="nav-align-top">
+
+            <!-- Project table -->
+            <div class="card mb-6">
+                <!-- Notifications -->
+                    <div class="card-header card-header-custom  d-flex justify-content-between align-items-center mb-9">
+                        <div class="d-flex align-items-center gap-3">
+                            <h5 class="mb-0 text-white">@ErpResources.AddPermissions</h5>
+                        </div>
+                    </div>
+                <form asp-action="Save" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="RoleId" />
+
+                    <div class="card-body py-4">
+                        <div class="col-md-6 mb-1">
+                            <div class="form-floating form-floating-outline">
+                                <input class="form-control" type="text" asp-for="RoleName" />
+                                <label asp-for="RoleName">@ErpResources.Position <span class="required-asterisk">*</span></label>
+                            </div>
+                            <span asp-validation-for="RoleName" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <span class="text-heading fw-medium">@ErpResources.Permissions</span>
+
+                    @{
+                        var claims = Model?.RoleClaims ?? new List<Shared.GeneralModels.CMS.CheckBoxDto>();
+                        var indexByModuleOperation = claims
+                            .Select((c, i) => new { c.DisplayValue, Index = i })
+                            .Select(x =>
+                            {
+                                var parts = (x.DisplayValue ?? string.Empty).Split('.');
+                                var module = parts.Length >= 3 ? parts[1] : string.Empty;
+                                var operation = parts.Length >= 3 ? parts[2] : string.Empty;
+                                return new { Module = module, Operation = operation, x.Index };
+                            })
+                            .Where(x => !string.IsNullOrWhiteSpace(x.Module) && !string.IsNullOrWhiteSpace(x.Operation))
+                            .ToDictionary(x => $"{x.Module}.{x.Operation}", x => x.Index);
+
+                        string Humanize(string s)
+                        {
+                            if (string.IsNullOrWhiteSpace(s)) return s;
+                            var sb = new System.Text.StringBuilder();
+                            for (int i = 0; i < s.Length; i++)
+                            {
+                                var ch = s[i];
+                                if (i > 0 && char.IsUpper(ch) && !char.IsUpper(s[i - 1])) sb.Append(' ');
+                                sb.Append(ch);
+                            }
+                            return sb.ToString();
+                        }
+
+                        string ModuleDisplayName(string module)
+                        {
+                            var localized = ErpResources.ResourceManager.GetString(module, ErpResources.Culture);
+                            return string.IsNullOrWhiteSpace(localized) ? Humanize(module) : localized;
+                        }
+
+                        var preferredOrder = new List<string>
+                        {
+                            "Dashboard",
+                            "ChartOfAccounts",
+                            "JournalEntries",
+                            "Customers",
+                            "Suppliers",
+                            "Products",
+                            "SalesQuotes",
+                            "SalesInvoices",
+                            "SalesReturns",
+                            "PurchaseOrders",
+                            "PurchaseInvoices",
+                            "PurchaseReturns",
+                            "Warehouses",
+                            "InventoryCounts",
+                            "WarehouseTransfers",
+                            "InventoryTransactions"
+                        };
+
+                        var modules = claims
+                            .Select(c => (c.DisplayValue ?? string.Empty).Split('.'))
+                            .Where(parts => parts.Length >= 3 && !string.IsNullOrWhiteSpace(parts[1]))
+                            .Select(parts => parts[1])
+                            .Distinct()
+                            .OrderBy(m =>
+                            {
+                                var idx = preferredOrder.IndexOf(m);
+                                return idx < 0 ? int.MaxValue : idx;
+                            })
+                            .ThenBy(m => ModuleDisplayName(m))
+                            .ToList();
+
+                        var operations = new[] { "View", "Save", "Delete", "Approve" };
+                    }
+
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th class="text-nowrap">@ErpResources.lblService</th>
+                                    <th class="text-nowrap text-center">@ErpResources.Read</th>
+                                    <th class="text-nowrap text-center">@ErpResources.Create</th>
+                                    <th class="text-nowrap text-center">@ErpResources.Delete</th>
+                                    <th class="text-nowrap text-center">@ErpResources.Approve</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var module in modules)
+                                {
+                                    var rowIndices = operations
+                                        .Select(op =>
+                                        {
+                                            var key = $"{module}.{op}";
+                                            return indexByModuleOperation.TryGetValue(key, out var i) ? (int?)i : null;
+                                        })
+                                        .Where(i => i.HasValue)
+                                        .Select(i => i!.Value)
+                                        .ToList();
+
+                                    var rowAllSelected = rowIndices.Count > 0 && rowIndices.All(i => claims[i].IsSelected);
+
+                                    <tr>
+                                        <td class="text-nowrap text-heading">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="form-check mb-0">
+                                                    <input class="form-check-input module-select-all" type="checkbox" data-module="@module" @(rowAllSelected ? "checked=\"checked\"" : "") />
+                                                </div>
+                                                <span>@ModuleDisplayName(module)</span>
+                                            </div>
+                                        </td>
+
+                                        @foreach (var op in operations)
+                                        {
+                                            var key = $"{module}.{op}";
+                                            if (!indexByModuleOperation.TryGetValue(key, out var idx))
+                                            {
+                                                <td></td>
+                                                continue;
+                                            }
+
+                                            <td>
+                                                <div class="form-check mb-0 d-flex justify-content-center">
+                                                    <input type="hidden" name="RoleClaims[@idx].DisplayValue" value="@claims[idx].DisplayValue" />
+                                                    <input class="form-check-input perm-checkbox" data-module="@module" type="checkbox" name="RoleClaims[@idx].IsSelected" value="true" @(claims[idx].IsSelected ? "checked=\"checked\"" : "") />
+                                                    <input type="hidden" name="RoleClaims[@idx].IsSelected" value="false" />
+                                                </div>
+                                            </td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="card-body">
+                        <button type="submit" class="btn btn-primary me-3 waves-effect waves-light">Save changes</button>
+                        <button type="reset" class="btn btn-outline-secondary waves-effect">Discard</button>
+                    </div>
+                </form>
+                <!-- /Notifications -->
+            </div>
+            <!-- /Project table -->
+        </div>
+        <!--/ User Content -->
+    </div>
+
+
+</div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            function updateModuleState(module) {
+                var row = document.querySelector('input.module-select-all[data-module="' + module + '"]')?.closest('tr');
+                if (!row) return;
+
+                var selectAll = row.querySelector('input.module-select-all');
+                var perms = row.querySelectorAll('input.perm-checkbox');
+                if (!selectAll || perms.length === 0) return;
+
+                var checkedCount = 0;
+                perms.forEach(function (c) { if (c.checked) checkedCount++; });
+
+                selectAll.indeterminate = checkedCount > 0 && checkedCount < perms.length;
+                selectAll.checked = checkedCount === perms.length;
+            }
+
+            document.addEventListener('change', function (e) {
+                var target = e.target;
+                if (!(target instanceof HTMLInputElement)) return;
+
+                if (target.classList.contains('module-select-all')) {
+                    var row = target.closest('tr');
+                    if (!row) return;
+                    var perms = row.querySelectorAll('input.perm-checkbox');
+                    perms.forEach(function (c) { c.checked = target.checked; });
+                    target.indeterminate = false;
+                }
+
+                if (target.classList.contains('perm-checkbox')) {
+                    var module = target.getAttribute('data-module');
+                    if (module) updateModuleState(module);
+                }
+            });
+
+            document.querySelectorAll('input.module-select-all').forEach(function (c) {
+                var module = c.getAttribute('data-module');
+                if (module) updateModuleState(module);
+            });
+        })();
+    </script>
+}

@@ -8,6 +8,6 @@ namespace Shared.GeneralModels.ResultModels
 {
     public class OperationResultWithId : OperationResult
     {
-        public string UserId { get; set; }
+        public Guid UserId { get; set; }
     }
 }

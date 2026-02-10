@@ -1,12 +1,6 @@
-﻿using DAL.Models;
-using Shared.DTOs.Purchase.PurchaseInvoice;
-using Shared.DTOs.Purchase.PurchaseOrder;
+﻿using Shared.DTOs.Purchase.PurchaseInvoice;
 using Shared.DTOs.Purchase.SearchDto;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Shared.GeneralModels.PaginationModels;
 
 namespace BL.Contracts.Services.Purchase.PurchaseInvoice
 {

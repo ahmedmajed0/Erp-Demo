@@ -1,14 +1,12 @@
 ﻿using BL.Contracts.Services.PaymentTerm;
-using BL.Contracts.Services.Tax;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.PaymentTerm;
-using Shared.DTOs.Tax;
 using Ui.Areas.Client.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.Controllers.PaymentTerm
 {
-     [Area("Dashboard")]
+    [Area("Dashboard")]
     public class PaymentTermsController : DashboardController
     {
         private readonly IPaymentTermService _paymentTermService;

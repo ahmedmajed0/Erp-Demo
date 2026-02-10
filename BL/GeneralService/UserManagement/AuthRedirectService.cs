@@ -1,13 +1,8 @@
 ﻿using BL.Contracts.GeneralService.UserManagement;
 using BL.Contracts.Services.Subscription;
+using Common.Enumerations.Identity;
 using Domains.Identity;
 using Microsoft.AspNetCore.Identity;
-using Resources;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.GeneralService.UserManagement
 {
@@ -27,12 +22,12 @@ namespace BL.GeneralService.UserManagement
         public async Task<string> GetRedirectUrlAsync(Guid userId)
         {
             var user = await _userManager.FindByIdAsync(userId.ToString());
-            if (await _userManager.IsInRoleAsync(user, "Admin"))
+            if (await _userManager.IsInRoleAsync(user, RoleType.SystemAdmin))
             {
                 return "/Dashboard/Admin";
             }
 
-            if (await _userManager.IsInRoleAsync(user, "Client"))
+            if (await _userManager.IsInRoleAsync(user, RoleType.Tenant))
             {
                 await _subscriptionService.CheckForExpiredSubscriptionsAsync(userId);
                 return "/Dashboard/Organizations";

@@ -1,8 +1,6 @@
-﻿using BL.Contracts.GeneralService.CMS;
-using BL.Contracts.IMapper;
+﻿using BL.Contracts.IMapper;
 using BL.Contracts.Services.Accounting.JournalEntry;
 using BL.Contracts.Services.Accounting.OpeningBalance;
-using BL.Contracts.Services.Attachment;
 using BL.Contracts.Services.Customer;
 using BL.Contracts.Services.Inventory;
 using BL.Contracts.Services.Supplier;
@@ -15,17 +13,13 @@ using Domains.Entities.Customer;
 using Domains.Entities.Product;
 using Domains.Entities.Supplier;
 using Domains.Entities.Warehouse;
+using Resources;
 using Serilog;
 using Shared.DTOs.Accounting.OpeningBalance.Account;
 using Shared.DTOs.Accounting.OpeningBalance.Customer;
 using Shared.DTOs.Accounting.OpeningBalance.Product;
 using Shared.DTOs.Accounting.OpeningBalance.Supplier;
 using Shared.GeneralModels.ResultModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Accounting.OpeningBalance
 {
@@ -61,7 +55,7 @@ namespace BL.Services.Accounting.OpeningBalance
         public async Task<OperationResult> AddCustomersOpeningBalancesEntryAsync(CustomerOpeningBalancesRequestDto dto)
         {
             if (dto.Items == null || !dto.Items.Any())
-                return OperationResult.FailureResult("No هفثةس provided");
+                return OperationResult.FailureResult("No Items provided");
 
             try
             {
@@ -69,6 +63,22 @@ namespace BL.Services.Accounting.OpeningBalance
 
                 if (settings == null)
                     return OperationResult.FailureResult("Accounting settings not configured");
+
+                // Try to get the opening balance account ID
+                var openingBalanceAccountId = dto.OpeningBalanceAccountId != Guid.Empty
+                    ? dto.OpeningBalanceAccountId
+                    : settings.OpeningBalanceAccountId;
+
+                // Validate account exists
+                if (openingBalanceAccountId == Guid.Empty)
+                {
+
+                    _logger.Error("Opening balance account is not configured in settings");
+                    throw new InvalidOperationException(
+                        "حساب الرصيد الافتتاحي غير محدد في إعدادات النظام. " +
+                        "يرجى تحديد حساب الرصيد الافتتاحي من الإعدادات قبل إنشاء عملاء برصيد افتتاحي."
+                    );
+                }
 
                 await _unitOfWork.BeginTransactionAsync();
 
@@ -85,49 +95,100 @@ namespace BL.Services.Accounting.OpeningBalance
 
                 List<TbJournalEntryLine> lines = new List<TbJournalEntryLine>();
                 decimal totalDebit = 0;
+                decimal totalCredit = 0;
 
                 var customerIds = dto.Items.Select(b => b.CustomerId).ToList();
                 var customers = (await _unitOfWork.TableRepository<TbCustomer>().GetAsync(c => customerIds.Contains(c.Id)))
                                 .ToDictionary(c => c.Id);
 
                 // ===== إضافة كل عميل كـ Debit =====
-                foreach (var bal in dto.Items)
+                foreach (var item in dto.Items)
                 {
-                    if (bal.Amount <= 0)
+                    if (item.Amount == 0)
                         continue;
 
-                    var customer = customers[bal.CustomerId];
+                    if (!customers.TryGetValue(item.CustomerId, out var customer))
+                        throw new InvalidOperationException(
+                            $"Customer not found: {item.CustomerId}");
 
+                    decimal debit = 0;
+                    decimal credit = 0;
+
+                    if (item.Amount > 0)
+                    {
+                        debit = item.Amount;
+                        totalDebit += item.Amount;
+                    }
+                    else
+                    {
+                        credit = Math.Abs(item.Amount);
+                        totalCredit += Math.Abs(item.Amount);
+                    }
+ 
                     // Entry Line للـ Journal
-
                     var line = new TbJournalEntryLine
                     {
                         JournalEntryId = journalEntry.Id,
                         AccountId = settings.AccountsReceivableId, // حساب العميل (AR)
-                        CustomerId = bal.CustomerId,
-                        Debit = bal.Amount,
-                        Credit = 0,
-                        Notes = $"Opening balance for customer {customer.Name} " +
+                        CustomerId = item.CustomerId,
+                        Debit = debit,
+                        Credit = credit,
+                        Notes = item.Amount > 0
+                        ?
+                        $"Opening debit  balance for customer {customer.Name} " +
+                        $"رصيد افتتاحي للعميل {customer.Name}" 
+                        :
+                        $"Opening credit   balance for customer {customer.Name} " +
                         $"رصيد افتتاحي للعميل {customer.Name}"
                     };
 
 
                     lines.Add(line);
 
-                    await _customerBalanceService.UpdateCustomerBalance(line);
 
-                    totalDebit += bal.Amount;
+                    var balanceResult =await _customerBalanceService.UpdateCustomerBalance(line);
+
+                    if (!balanceResult.Success)
+                        throw new InvalidOperationException(
+                            $"Failed to update balance for customer {customer.Id}");
+
+                    totalDebit += item.Amount;
                 }
 
                 // ===== إضافة Credit إجمالي للحساب الافتتاحي =====
-                lines.Add(new TbJournalEntryLine
+
+                // ===== Counter Entry (Opening Balance Account) =====
+                if (totalDebit > 0)
                 {
-                    JournalEntryId = journalEntry.Id,
-                    AccountId = dto.OpeningBalanceAccountId,
-                    Debit = 0,
-                    Credit = totalDebit,
-                    Notes = "Total opening balances "
-                });
+                    lines.Add(new TbJournalEntryLine
+                    {
+                        JournalEntryId = journalEntry.Id,
+                        AccountId = openingBalanceAccountId,
+                        Debit = 0,
+                        Credit = totalDebit,
+                        Notes = "Opening balances - debit customers"
+                    });
+                }
+
+                if (totalCredit > 0)
+                {
+                    lines.Add(new TbJournalEntryLine
+                    {
+                        JournalEntryId = journalEntry.Id,
+                        AccountId = openingBalanceAccountId,
+                        Debit = totalCredit,
+                        Credit = 0,
+                        Notes = "Opening balances - credit customers"
+                    });
+                }
+
+                // ===== Validation =====
+                var debitSum = lines.Sum(l => l.Debit);
+                var creditSum = lines.Sum(l => l.Credit);
+
+                if (debitSum != creditSum)
+                    throw new InvalidOperationException(
+                        $"Unbalanced journal entry. Debit={debitSum}, Credit={creditSum}");
 
                 await _unitOfWork.TableRepository<TbJournalEntryLine>().AddRangeAsync(lines);
 
@@ -139,24 +200,38 @@ namespace BL.Services.Accounting.OpeningBalance
             {
                 _unitOfWork.Rollback();
                 _logger.Error("Error adding opening balances", ex);
-                throw;
+                return OperationResult.FailureResult(NotifiAndAlertsResources.General_UnexpectedError);
             }
         }
 
         public async Task<OperationResult> AddSuppliersOpeningBalancesEntryAsync(SupplierOpeningBalancesRequestDto dto)
         {
             if (dto.Items == null || !dto.Items.Any())
-                return OperationResult.FailureResult("No items provided");
+                return OperationResult.FailureResult("No opening balance items provided");
 
             try
             {
-                var settings = (await _unitOfWork.TableRepository<TbOrganizationAccountingSetting>().GetAllAsync()).FirstOrDefault();
+                // ===== Load Accounting Settings =====
+                var settings = (await _unitOfWork
+                    .TableRepository<TbOrganizationAccountingSetting>()
+                    .GetAllAsync())
+                    .FirstOrDefault();
+
                 if (settings == null)
                     return OperationResult.FailureResult("Accounting settings not configured");
 
+                // ===== Resolve Opening Balance Account =====
+                var openingBalanceAccountId = dto.OpeningBalanceAccountId != Guid.Empty
+                    ? dto.OpeningBalanceAccountId
+                    : settings.OpeningBalanceAccountId;
+
+                if (openingBalanceAccountId == Guid.Empty)
+                    return OperationResult.FailureResult(
+                        "Opening balance account is not configured");
+
                 await _unitOfWork.BeginTransactionAsync();
 
-                // ===== إنشاء الـ Journal Entry =====
+                // ===== Create Journal Entry =====
                 var journalEntry = new TbJournalEntry
                 {
                     ReferenceCode = await _journalEntryService.GenerateNextReferenceCodeAsync(),
@@ -165,51 +240,110 @@ namespace BL.Services.Accounting.OpeningBalance
                     CreatedDateUtc = DateTime.UtcNow
                 };
 
-                var result = await _unitOfWork.TableRepository<TbJournalEntry>().CreateAsync(journalEntry);
+                await _unitOfWork
+                    .TableRepository<TbJournalEntry>()
+                    .CreateAsync(journalEntry);
 
-                List<TbJournalEntryLine> lines = new List<TbJournalEntryLine>();
+                var lines = new List<TbJournalEntryLine>();
+                decimal totalDebit = 0;
                 decimal totalCredit = 0;
 
-                var supplierIds = dto.Items.Select(b => b.SupplierId).ToList();
-                var suppliers = (await _unitOfWork.TableRepository<TbSupplier>().GetAsync(s => supplierIds.Contains(s.Id)))
-                                .ToDictionary(s => s.Id);
+                // ===== Load Suppliers =====
+                var supplierIds = dto.Items
+                    .Select(i => i.SupplierId)
+                    .Distinct()
+                    .ToList();
 
-                foreach (var bal in dto.Items)
+                var suppliers = (await _unitOfWork
+                    .TableRepository<TbSupplier>()
+                    .GetAsync(s => supplierIds.Contains(s.Id)))
+                    .ToDictionary(s => s.Id);
+
+                // ===== Supplier Opening Balance Lines =====
+                foreach (var item in dto.Items)
                 {
-                    if (bal.Amount <= 0)
+                    if (item.Amount == 0)
                         continue;
 
-                    var supplier = suppliers[bal.SupplierId];
+                    if (!suppliers.TryGetValue(item.SupplierId, out var supplier))
+                        throw new InvalidOperationException(
+                            $"Supplier not found: {item.SupplierId}");
 
-                    // Entry Line للـ Journal - المورد Credit في AP
+                    decimal debit = 0;
+                    decimal credit = 0;
+
+                    // AP Logic (inverse of customer)
+                    if (item.Amount > 0)
+                    {
+                        credit = item.Amount;       // We owe supplier
+                        totalCredit += item.Amount;
+                    }
+                    else
+                    {
+                        debit = Math.Abs(item.Amount); // Supplier owes us
+                        totalDebit += Math.Abs(item.Amount);
+                    }
 
                     var line = new TbJournalEntryLine
                     {
                         JournalEntryId = journalEntry.Id,
                         AccountId = settings.AccountsPayableId,
                         SupplierId = supplier.Id,
-                        Debit = 0,
-                        Credit = bal.Amount,
-                        Notes = $"Opening balance for supplier {supplier.Name} - " +
-                                $"رصيد افتتاحي للمورد {supplier.Name}"
+                        Debit = debit,
+                        Credit = credit,
+                        Notes = item.Amount > 0
+                            ? $"Opening credit balance for supplier {supplier.Name}"
+                            : $"Opening debit balance for supplier {supplier.Name}"
                     };
 
                     lines.Add(line);
-                    await _supplierBalanceService.UpdateSupplierBalanceAsync(line);
 
-                    totalCredit += bal.Amount;
+                    var balanceResult =
+                        await _supplierBalanceService.UpdateSupplierBalanceAsync(line);
+
+                    if (!balanceResult.Success)
+                        throw new InvalidOperationException(
+                            $"Failed to update balance for supplier {supplier.Id}");
                 }
 
-                lines.Add(new TbJournalEntryLine
+                // ===== Counter Entry (Opening Balance Account) =====
+                if (totalCredit > 0)
                 {
-                    JournalEntryId = journalEntry.Id,
-                    AccountId = dto.OpeningBalanceAccountId,
-                    Debit = totalCredit,
-                    Credit = 0,
-                    Notes = "Total suppliers opening balances - إجمالي الأرصدة الافتتاحية للموردين"
-                });
+                    lines.Add(new TbJournalEntryLine
+                    {
+                        JournalEntryId = journalEntry.Id,
+                        AccountId = openingBalanceAccountId,
+                        Debit = totalCredit,
+                        Credit = 0,
+                        Notes = "Opening balances - credit suppliers"
+                    });
+                }
 
-                await _unitOfWork.TableRepository<TbJournalEntryLine>().AddRangeAsync(lines);
+                if (totalDebit > 0)
+                {
+                    lines.Add(new TbJournalEntryLine
+                    {
+                        JournalEntryId = journalEntry.Id,
+                        AccountId = openingBalanceAccountId,
+                        Debit = 0,
+                        Credit = totalDebit,
+                        Notes = "Opening balances - debit suppliers"
+                    });
+                }
+
+                // ===== Validate Journal Entry Balance =====
+                var debitSum = lines.Sum(l => l.Debit);
+                var creditSum = lines.Sum(l => l.Credit);
+
+                if (debitSum != creditSum)
+                    throw new InvalidOperationException(
+                        $"Unbalanced journal entry. Debit={debitSum}, Credit={creditSum}");
+
+                // ===== Persist Lines =====
+                await _unitOfWork
+                    .TableRepository<TbJournalEntryLine>()
+                    .AddRangeAsync(lines);
+
                 await _unitOfWork.CommitAsync();
 
                 return OperationResult.SuccessResult();
@@ -218,9 +352,11 @@ namespace BL.Services.Accounting.OpeningBalance
             {
                 _unitOfWork.Rollback();
                 _logger.Error("Error adding suppliers opening balances", ex);
-                throw;
+                return OperationResult.FailureResult(
+                    NotifiAndAlertsResources.General_UnexpectedError);
             }
         }
+
 
         public async Task<OperationResult> AddProductsOpeningBalancesAsync(ProductOpeningBalancesRequestDto dto)
         {

@@ -2,6 +2,7 @@
 using Domains.Entities.Purchase.PurchaseOrder;
 using Domains.Entities.Purchase.PurchaseReturn;
 using Domains.Entities.Supplier;
+using Domains.Procedures.Supplier;
 using Domains.Views.Purchase.PurchaseInvoice;
 using Domains.Views.Purchase.PurchaseOrder;
 using Domains.Views.Purchase.PurchaseReturn;
@@ -23,6 +24,7 @@ namespace BL.Mapper
             CreateMap<TbSupplier, SupplierDto>().ReverseMap();
             CreateMap<TbSupplierBalance, SupplierBalanceDto>().ReverseMap();
             CreateMap<VwSupplierWithBalance, VwSupplierWithBalanceDto>().ReverseMap();
+            CreateMap<SpSupplierFinancialSummary, SpSupplierFinancialSummaryDto>().ReverseMap();
 
             //Purchase Invoice
             CreateMap<TbPurchaseInvoice, PurchaseInvoiceDto>().ReverseMap();

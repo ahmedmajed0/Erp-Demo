@@ -1,20 +1,10 @@
 ﻿using BL.Contracts.IMapper;
-using BL.Contracts.Services.Client;
-using BL.Contracts.Services.Organization;
-using BL.Contracts.Services.Purchase.PurchaseInvoice;
 using BL.Contracts.Services.Purchase.PurchaseOrder;
 using BL.Services.Base;
 using DAL.Contracts.Repositories;
-using Domains.Entities.Purchase.PurchaseInvoice;
 using Domains.Entities.Purchase.PurchaseOrder;
 using Serilog;
-using Shared.DTOs.Purchase.PurchaseInvoice;
 using Shared.DTOs.Purchase.PurchaseOrder;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Purchase.PurchaseOrder
 {

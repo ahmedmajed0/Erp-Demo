@@ -5,11 +5,6 @@ using DAL.Contracts.Repositories;
 using Domains.Views.Purchase.PurchaseInvoice;
 using Serilog;
 using Shared.DTOs.Purchase.PurchaseInvoice;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Purchase.PurchaseInvoice
 {
@@ -41,7 +36,7 @@ namespace BL.Services.Purchase.PurchaseInvoice
             catch (Exception ex)
             {
                 _logger.Error($"Error while getting VwPurchaseInvoiceDetails by InvoiceId {invoiceId}");
-                throw ;
+                throw;
             }
         }
     }

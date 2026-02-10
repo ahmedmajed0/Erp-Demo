@@ -1,20 +1,14 @@
 ﻿using BL.Contracts.IMapper;
 using BL.Contracts.Services.Inventory;
 using DAL.Contracts.Repositories;
-using DAL.Models;
 using Domains.Procedures.Inventory;
-using Domains.Views.Inventory;
 using Microsoft.Data.SqlClient;
 using Resources;
 using Serilog;
 using Shared.DTOs.Inventory;
 using Shared.DTOs.Inventory.SearchDto;
-using System;
-using System.Collections.Generic;
+using Shared.GeneralModels.PaginationModels;
 using System.Data;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Inventory
 {

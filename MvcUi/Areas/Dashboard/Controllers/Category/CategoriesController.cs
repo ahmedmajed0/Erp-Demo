@@ -1,13 +1,8 @@
 ﻿using BL.Contracts.Services.Category;
-using BL.Contracts.Services.Package;
-using DAL.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Category;
-using Shared.DTOs.Package;
-using Shared.GeneralModels.SearchCriteriaModels;
-using System.Threading.Tasks;
 using Ui.Areas.Client.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.Controllers.Category

@@ -2,35 +2,22 @@
 using BL.Contracts.Services.Client;
 using BL.Contracts.Services.Inventory;
 using BL.Contracts.Services.Organization;
-using BL.Contracts.Services.Warehouse;
 using BL.Services.Base;
 using Common.Enumerations.Inventory;
-using DAL.Contracts.Repositories;
 using DAL.Contracts.UnitOfWork;
-using DAL.Models;
-using DAL.UnitOfWork;
 using Domains.Entities.Inventory;
 using Domains.Entities.Product;
-using Domains.Entities.Warehouse;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 using Resources;
 using Serilog;
 using Shared.DTOs.Inventory;
-using Shared.DTOs.Inventory.SearchDto;
 using Shared.DTOs.Purchase.PurchaseInvoice;
 using Shared.DTOs.Purchase.PurchaseReturn;
 using Shared.DTOs.Sales.SalesInvoice;
 using Shared.DTOs.Sales.SalesReturn;
-using Shared.DTOs.Warehouse;
+using Shared.GeneralModels.PaginationModels;
 using Shared.GeneralModels.ResultModels;
 using Shared.GeneralModels.SearchCriteriaModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Inventory
 {
@@ -62,7 +49,7 @@ namespace BL.Services.Inventory
             _inventoryTransactionService = inventoryTransactionService;
         }
 
-        public async Task<OperationResult> IncreaseQuantityAsync(EditInventoryQuantityDto dto )
+        public async Task<OperationResult> IncreaseQuantityAsync(EditInventoryQuantityDto dto)
         {
             try
             {
@@ -97,7 +84,7 @@ namespace BL.Services.Inventory
                     ProductId = dto.ProductId,
                     WarehouseId = dto.WarehouseId,
                     Quantity = dto.Quantity,
-                    RunningBalance = runningBalance +  dto.Quantity,
+                    RunningBalance = runningBalance + dto.Quantity,
                     Type = InventoryTransactionType.ManualAdding,
                     CostPerUnit = product.PurchasePrice ?? 0,
                     ReferenceCode = $"TRN-{nextNumber:D4}" // TRN-0001, TRN-0002 ...
@@ -138,7 +125,7 @@ namespace BL.Services.Inventory
 
                 int nextNumber = 1;
                 decimal runningBalance = 0m;
-                if (lastTransaction!= null && lastTransaction.ReferenceCode.StartsWith("TRN-"))
+                if (lastTransaction != null && lastTransaction.ReferenceCode.StartsWith("TRN-"))
                 {
                     var numberPart = lastTransaction.ReferenceCode.Split('-').Last();
                     if (int.TryParse(numberPart, out int parsed))
@@ -343,7 +330,7 @@ namespace BL.Services.Inventory
                     var inventory = await _unitOfWork.TableRepository<TbInventory>().FindAsync(a => a.ProductId == item.ProductId && a.WarehouseId == warehouseId);
                     if (inventory != null)
                     {
-                        if(inventory.AvailableQuantity < item.Quantity)
+                        if (inventory.AvailableQuantity < item.Quantity)
                             return OperationResult.FailureResult("The inventory dont have enough items to sale ");
 
                         inventory.AvailableQuantity -= item.Quantity;

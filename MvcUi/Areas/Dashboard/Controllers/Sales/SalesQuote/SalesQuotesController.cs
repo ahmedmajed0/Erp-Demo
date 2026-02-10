@@ -4,13 +4,11 @@ using BL.Contracts.Services.PaymentTerm;
 using BL.Contracts.Services.Product;
 using BL.Contracts.Services.Purchase.PurchaseOrder;
 using BL.Contracts.Services.Sales.SalesQuote;
-using BL.Contracts.Services.Supplier;
 using BL.Contracts.Services.Tax;
 using BL.Contracts.Services.Warehouse;
 using Common.Enumerations.Purchase.PurchaseOrder;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
-using Shared.DTOs.Purchase.PurchaseOrder;
 using Shared.DTOs.Sales.SalesQuote;
 using Ui.Areas.Client.Controllers.Base;
 

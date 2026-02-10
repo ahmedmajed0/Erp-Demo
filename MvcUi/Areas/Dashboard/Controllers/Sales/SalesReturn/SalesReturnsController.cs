@@ -1,10 +1,7 @@
-﻿using BL.Contracts.Services.Purchase.PurchaseInvoice;
-using BL.Contracts.Services.Purchase.PurchaseReturn;
-using BL.Contracts.Services.Sales.SalesReturn;
+﻿using BL.Contracts.Services.Sales.SalesReturn;
 using Common.Enumerations.Purchase.PurchaseOrder;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
-using Shared.DTOs.Purchase.PurchaseReturn;
 using Shared.DTOs.Sales.SalesReturn;
 using Ui.Areas.Client.Controllers.Base;
 

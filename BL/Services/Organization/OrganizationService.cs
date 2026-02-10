@@ -6,24 +6,14 @@ using BL.Contracts.Services.Organization;
 using BL.Contracts.Services.Package;
 using BL.Contracts.Services.Subscription;
 using BL.Services.Base;
-using BL.Services.Client;
-using BL.Services.Package;
-using BL.Services.Subscription;
 using Common.Enumerations.Organization;
 using DAL.Contracts.Repositories;
 using Domains.Entities.Organization;
-using Domains.Identity;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
 using Resources;
 using Serilog;
 using Shared.DTOs.Organization;
 using Shared.GeneralModels.ResultModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Organization
 {
@@ -63,8 +53,8 @@ namespace BL.Services.Organization
         {
             try
             {
-                var client =await _clientService.FindByUserIdAsync(userId);
-                var organizationEntities =await _baseRepository.GetAsync(a => a.ClientId == client.Id);
+                var client = await _clientService.FindByUserIdAsync(userId);
+                var organizationEntities = await _baseRepository.GetAsync(a => a.ClientId == client.Id);
 
                 var dtos = _mapper.MapList<TbOrganization, OrganizationDto>(organizationEntities);
                 return dtos;
@@ -83,9 +73,9 @@ namespace BL.Services.Organization
             try
             {
                 // here i must take into consideration if it is not the client but the user he added it 
-                var client =await _clientService.FindByUserIdAsync(userId);
+                var client = await _clientService.FindByUserIdAsync(userId);
                 if (client == null) throw new ArgumentException(UserResources.UserNotFound, nameof(client));
-                var clientOrganizationsIds =(await _baseRepository.GetAsync(a =>  a.ClientId == client.Id)).Select( a => a.Id).ToList();
+                var clientOrganizationsIds = (await _baseRepository.GetAsync(a => a.ClientId == client.Id)).Select(a => a.Id).ToList();
 
                 return clientOrganizationsIds;
             }
@@ -95,14 +85,14 @@ namespace BL.Services.Organization
                 throw new Exception(string.Format(ValidationResources.SaveEntityError, ErpResources.Organization), ex);
             }
         }
-        public  async Task<OperationResult> SaveAsync(OrganizationDto dto,IFormFile file, Guid userId)
+        public async Task<OperationResult> SaveAsync(OrganizationDto dto, IFormFile file, Guid userId)
         {
             try
             {
-                var client =await _clientService.FindByUserIdAsync(userId);
-                if(client == null) throw new ArgumentException(UserResources.UserNotFound, nameof(client));
+                var client = await _clientService.FindByUserIdAsync(userId);
+                if (client == null) throw new ArgumentException(UserResources.UserNotFound, nameof(client));
 
-                if(file != null)
+                if (file != null)
                 {
                     dto.ImagePath = await _fileUploadService.UploadFileAsync(file, "Logo");
                 }
@@ -132,9 +122,9 @@ namespace BL.Services.Organization
         {
             try
             {
-                var client =await _clientService.FindByIdAsync(userId);
+                var client = await _clientService.FindByIdAsync(userId);
                 if (client == null) throw new ArgumentException(UserResources.UserNotFound, nameof(client));
-                var clientOrganization =(await _baseRepository.GetAsync(a => a.Id == organizationId && a.ClientId == client.Id)).FirstOrDefault();
+                var clientOrganization = (await _baseRepository.GetAsync(a => a.Id == organizationId && a.ClientId == client.Id)).FirstOrDefault();
 
                 return clientOrganization == null ? false : true;
             }

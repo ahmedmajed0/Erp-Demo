@@ -1,25 +1,18 @@
 ﻿using BL.Contracts.IMapper;
-using BL.Contracts.Services.Client;
-using BL.Contracts.Services.Product;
+using BL.Contracts.Services.Accounting.OpeningBalance;
 using BL.Contracts.Services.Supplier;
 using BL.Services.Base;
 using Common.Enumerations.CommonEntities;
 using DAL.Contracts.UnitOfWork;
 using Domains.Entities.CommonEntities;
-using Domains.Entities.Inventory.InventoryCount;
-using Domains.Entities.Product;
 using Domains.Entities.Supplier;
 using Resources;
 using Serilog;
+using Shared.DTOs.Accounting.OpeningBalance.Customer;
+using Shared.DTOs.Accounting.OpeningBalance.Supplier;
 using Shared.DTOs.CommonEntities;
-using Shared.DTOs.Product;
 using Shared.DTOs.Supplier;
 using Shared.GeneralModels.ResultModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Supplier
 {
@@ -29,16 +22,22 @@ namespace BL.Services.Supplier
         private readonly IBaseMapper _mapper;
 
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IOpeningBalanceService _openingBalanceService;
+        private readonly ISupplierBalanceService _supplierBalanceService;
 
         public SupplierService(
             ILogger logger,
             IBaseMapper mapper,
-            IUnitOfWork unitOfWork)
+            IUnitOfWork unitOfWork,
+            IOpeningBalanceService openingBalanceService,
+            ISupplierBalanceService supplierBalanceService)
             : base(unitOfWork.TableRepository<TbSupplier>(), mapper)
         {
             _logger = logger;
             _mapper = mapper;
             _unitOfWork = unitOfWork;
+            _openingBalanceService = openingBalanceService;
+            _supplierBalanceService = supplierBalanceService;
         }
 
         public async Task<OperationResult> SaveAsync(SupplierFormDto dto)
@@ -66,7 +65,7 @@ namespace BL.Services.Supplier
 
         public async Task<SupplierFormDto> FindWithDetailsAsync(Guid id)
         {
-            if(id == Guid.Empty || id == null)
+            if (id == Guid.Empty || id == null)
                 throw new ArgumentNullException(nameof(id));
             try
             {
@@ -76,7 +75,7 @@ namespace BL.Services.Supplier
                 supplierFormDto.Supplier.ReferenceCode = await GenerateNextReferenceCodeAsync();
                 supplierFormDto.Supplier = _mapper.MapModel<TbSupplier, SupplierDto>(supplier);
 
-                var contacts = await _unitOfWork.TableRepository<TbContactInfo>().GetAsync(a => a.SupplierId == id );
+                var contacts = await _unitOfWork.TableRepository<TbContactInfo>().GetAsync(a => a.SupplierId == id);
                 supplierFormDto.Contacts = _mapper.MapList<TbContactInfo, ContactInfoDto>(contacts).ToList();
 
                 var addreses = await _unitOfWork.TableRepository<TbAddress>().GetAsync(a => a.SupplierId == id);
@@ -104,7 +103,7 @@ namespace BL.Services.Supplier
                 supplierEntity.ReferenceCode = await GenerateNextReferenceCodeAsync();
                 var supplierResult = await _unitOfWork.TableRepository<TbSupplier>().CreateAsync(supplierEntity);
 
-                if(dto.Contacts != null && dto.Contacts.Any())
+                if (dto.Contacts != null && dto.Contacts.Any())
                 {
                     foreach (var contact in dto.Contacts)
                         contact.SupplierId = supplierResult.Id;
@@ -113,7 +112,7 @@ namespace BL.Services.Supplier
                     await _unitOfWork.TableRepository<TbContactInfo>().AddRangeAsync(contactEntities);
                 }
 
-                if(dto.Addreses != null && dto.Addreses.Any())
+                if (dto.Addreses != null && dto.Addreses.Any())
                 {
                     foreach (var address in dto.Addreses)
                         address.SupplierId = supplierResult.Id;
@@ -122,7 +121,7 @@ namespace BL.Services.Supplier
                     await _unitOfWork.TableRepository<TbAddress>().AddRangeAsync(addressEntities);
                 }
 
-                if(dto.BankAccounts != null && dto.BankAccounts.Any())
+                if (dto.BankAccounts != null && dto.BankAccounts.Any())
                 {
                     foreach (var bankAccount in dto.BankAccounts)
                     {
@@ -133,6 +132,42 @@ namespace BL.Services.Supplier
                     var bankAccountEntities = _mapper.MapList<BankAccountDto, TbBankAccount>(dto.BankAccounts);
                     await _unitOfWork.TableRepository<TbBankAccount>().AddRangeAsync(bankAccountEntities);
                 }
+
+                // ===== 5. إنشاء Customer Balance Record (Empty) =====
+                var initialBalanceResult = await _supplierBalanceService.CreateInitialBalanceRecordAsync(supplierResult.Id);
+
+                if (!initialBalanceResult.Success)
+                {
+                    _unitOfWork.Rollback();
+                    return OperationResult.FailureResult("Failed to create customer balance record");
+                }
+
+
+                //Create the customer balance record
+
+                if (dto.Supplier.OpeningBalance != 0)
+                {
+                    SupplierOpeningBalancesRequestDto request = new SupplierOpeningBalancesRequestDto
+                    {
+                        TransactionDate = DateTime.Now,
+                        Items = new List<SupplierOpeningBalanceDto>
+                    {
+                        new SupplierOpeningBalanceDto
+                        {
+                            SupplierId = supplierResult.Id,
+                            Amount = dto.Supplier.OpeningBalance
+                        }
+                    }
+                    };
+
+                    var openingBalanceResult = await _openingBalanceService.AddSuppliersOpeningBalancesEntryAsync(request);
+                    if (!openingBalanceResult.Success)
+                    {
+                        _unitOfWork.Rollback();
+                        return OperationResult.FailureResult(openingBalanceResult.Message);
+                    }
+                }
+
 
 
                 await _unitOfWork.CommitAsync();
@@ -217,7 +252,7 @@ namespace BL.Services.Supplier
             }
 
             // 3) Edited items → Update
-            var updatedOnes = newContacts.Where(x => x.Id != Guid.Empty).ToList(); 
+            var updatedOnes = newContacts.Where(x => x.Id != Guid.Empty).ToList();
             foreach (var item in updatedOnes)
             {
                 var oldEntity = oldContacts.FirstOrDefault(x => x.Id == item.Id);

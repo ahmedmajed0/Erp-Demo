@@ -1,15 +1,12 @@
 ﻿using BL.Contracts.Services.Inventory;
-using BL.Contracts.Services.Tax;
-using DAL.Models;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Inventory;
 using Shared.DTOs.Inventory.SearchDto;
-using Shared.DTOs.Tax;
 using Shared.DTOs.Warehouse.WarehouseTransfer;
 using Shared.GeneralModels;
+using Shared.GeneralModels.PaginationModels;
 using Shared.GeneralModels.SearchCriteriaModels;
 using Ui.Areas.Client.Controllers.Base;
 
@@ -183,7 +180,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Inventory
         /// <param name="id">The ID of the Tax.</param>
         [HttpGet("GetByWarehouseId")]
         [Authorize]
-        public async Task<IActionResult> GetByWareHouseIdAsync([FromQuery]  InvetoryWrehouseSearchDto searchDto)
+        public async Task<IActionResult> GetByWareHouseIdAsync([FromQuery] InvetoryWrehouseSearchDto searchDto)
         {
             try
             {
@@ -221,7 +218,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Inventory
                     });
                 }
 
-  
+
                 if (dto.SourceQuantity == 0 || dto.DestinationQuantity == 0)
                 {
                     return Ok(new ResponseModel<TransferInvenoryQuantityDto>

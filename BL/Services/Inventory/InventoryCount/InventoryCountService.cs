@@ -5,21 +5,16 @@ using BL.Contracts.Services.Inventory.InventoryCount;
 using BL.Services.Base;
 using Common.Enumerations.Inventory;
 using DAL.Contracts.UnitOfWork;
-using DocumentFormat.OpenXml.Spreadsheet;
 using Domains.Entities.Accounting.ChartOfAccount;
 using Domains.Entities.Inventory;
 using Domains.Entities.Inventory.InventoryCount;
-using Domains.Entities.Product;
 using Domains.Entities.Warehouse;
-using Domains.Views.Inventory;
 using Resources;
 using Serilog;
 using Shared.DTOs.Accounting.ChartOfAccount;
 using Shared.DTOs.Inventory.InventoryCount;
 using Shared.DTOs.Warehouse;
 using Shared.GeneralModels.ResultModels;
-using System.Security.AccessControl;
-using System.Text.RegularExpressions;
 
 namespace BL.Services.Inventory.InventoryCount
 {
@@ -99,7 +94,7 @@ namespace BL.Services.Inventory.InventoryCount
                     };
                 }
 
-                if(inventoryCount?.Status == InventoryCountType.Draft)
+                if (inventoryCount?.Status == InventoryCountType.Draft)
                 {
                     inventoryCount.Status = InventoryCountType.Approved;
                     inventoryCount.ApprovedDateUTC = DateTime.UtcNow;
@@ -336,7 +331,7 @@ namespace BL.Services.Inventory.InventoryCount
             {
                 await _unitOfWork.BeginTransactionAsync();
 
-                var oldInventoryCount = await _unitOfWork.TableRepository<TbInventoryCount>().FindAsyncNoTracking( a => a.Id == dto.InventoryCount.Id);
+                var oldInventoryCount = await _unitOfWork.TableRepository<TbInventoryCount>().FindAsyncNoTracking(a => a.Id == dto.InventoryCount.Id);
                 if (oldInventoryCount != null && oldInventoryCount.Status == InventoryCountType.Approved)
                 {
                     return new OperationResult

@@ -1,30 +1,18 @@
 ﻿using BL.Contracts.GeneralService.DateTimeSettings;
 using BL.Contracts.IMapper;
-using BL.Contracts.Services.Client;
 using BL.Contracts.Services.Inventory;
-using BL.Contracts.Services.Product;
 using BL.Contracts.Services.Warehouse.WarehouseTransfer;
 using BL.Services.Base;
 using Common.Enumerations.Inventory;
 using Common.Enumerations.Transfer;
 using DAL.Contracts.UnitOfWork;
-using DocumentFormat.OpenXml.Drawing.Diagrams;
-using DocumentFormat.OpenXml.Spreadsheet;
 using Domains.Entities.Inventory;
-using Domains.Entities.Product;
 using Domains.Entities.Warehouse;
 using Domains.Entities.Warehouse.WarehouseTransfer;
 using Resources;
 using Serilog;
-using Shared.DTOs.Inventory;
-using Shared.DTOs.Product;
 using Shared.DTOs.Warehouse.WarehouseTransfer;
 using Shared.GeneralModels.ResultModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Warehouse.WarehouseTransfer
 {
@@ -191,7 +179,7 @@ namespace BL.Services.Warehouse.WarehouseTransfer
                     };
                 }
 
-                var items = await _unitOfWork.TableRepository<TbWarehouseTransferItem>().GetAsync(a => a.TransferId == transferId && a.IsDeleted == false) ;
+                var items = await _unitOfWork.TableRepository<TbWarehouseTransferItem>().GetAsync(a => a.TransferId == transferId && a.IsDeleted == false);
                 foreach (var item in items)
                 {
                     var itemInventoryInDestination = await _unitOfWork.TableRepository<TbInventory>().FindAsync(a => a.ProductId == item.ProductId && a.WarehouseId == destinationWarehouse.Id && a.IsDeleted == false);
@@ -288,7 +276,7 @@ namespace BL.Services.Warehouse.WarehouseTransfer
                 var sourceWarehouse = await _unitOfWork.TableRepository<TbWarehouse>().FindByIdAsync(dto.WarehouseTransfer.SourceId);
                 var destinationWarehouse = await _unitOfWork.TableRepository<TbWarehouse>().FindByIdAsync(dto.WarehouseTransfer.DestinationId);
 
-                if(sourceWarehouse == null || destinationWarehouse == null)
+                if (sourceWarehouse == null || destinationWarehouse == null)
                 {
                     return new OperationResult
                     {
@@ -297,7 +285,7 @@ namespace BL.Services.Warehouse.WarehouseTransfer
                     };
                 }
 
-                foreach (var  item in dto.Items)
+                foreach (var item in dto.Items)
                 {
                     var itemInventoryInSource = await _unitOfWork.TableRepository<TbInventory>().FindAsync(a => a.ProductId == item.ProductId && a.WarehouseId == sourceWarehouse.Id && a.IsDeleted == false);
                     var itemInventoryInDestination = await _unitOfWork.TableRepository<TbInventory>().FindAsync(a => a.ProductId == item.ProductId && a.WarehouseId == destinationWarehouse.Id && a.IsDeleted == false);

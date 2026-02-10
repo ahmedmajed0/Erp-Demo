@@ -1,13 +1,11 @@
 ﻿using BL.Contracts.Services.Organization;
 using BL.Contracts.Services.Package;
 using BL.Contracts.Services.Subscription;
-using BL.Services.Package;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Organization;
 using Shared.DTOs.Subscription;
-using System.Numerics;
-using System.Threading.Tasks;
 using Ui.Controllers.Base;
 
 namespace Ui.Controllers.Subscription
@@ -23,7 +21,7 @@ namespace Ui.Controllers.Subscription
             ISubscriptionService subscriptionService,
             IOrganizationSizeService organizationSizeService,
             IOrganizationSectorService organizationSectorService,
-            Serilog.ILogger logger) : base(logger) 
+            Serilog.ILogger logger) : base(logger)
         {
             _planService = planService;
             _subscriptionService = subscriptionService;
@@ -38,6 +36,7 @@ namespace Ui.Controllers.Subscription
             return View();
         }
 
+        [AllowAnonymous]
         public async Task<IActionResult> FreeTrial()
         {
             FreePlanSubscripeDto dto = new FreePlanSubscripeDto();
@@ -47,6 +46,7 @@ namespace Ui.Controllers.Subscription
         }
 
         [HttpPost]
+        [AllowAnonymous]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SubscribeFreePlan(FreePlanSubscripeDto dto)
         {

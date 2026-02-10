@@ -1,17 +1,10 @@
 ﻿using BL.Contracts.IMapper;
-using BL.Contracts.Services.Inventory;
 using BL.Contracts.Services.Inventory.InventoryCount;
 using BL.Services.Base;
 using DAL.Contracts.Repositories;
-using DAL.Contracts.UnitOfWork;
 using Domains.Entities.Inventory.InventoryCount;
 using Serilog;
 using Shared.DTOs.Inventory.InventoryCount;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Inventory.InventoryCount
 {

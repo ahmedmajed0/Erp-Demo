@@ -1,20 +1,12 @@
 ﻿using BL.Contracts.IMapper;
 using BL.Contracts.Services.Client;
 using BL.Contracts.Services.Organization;
-using BL.Contracts.Services.Purchase.PurchaseReturn;
 using BL.Contracts.Services.Sales.SalesReturn;
 using BL.Services.Base;
 using DAL.Contracts.Repositories;
-using Domains.Entities.Purchase.PurchaseReturn;
 using Domains.Entities.Sales.SalesReturn;
 using Serilog;
-using Shared.DTOs.Purchase.PurchaseReturn;
 using Shared.DTOs.Sales.SalesReturn;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Sales.SalesReturn
 {

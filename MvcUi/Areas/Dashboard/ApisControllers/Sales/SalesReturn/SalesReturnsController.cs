@@ -1,14 +1,10 @@
-﻿using BL.Contracts.Services.Purchase.PurchaseReturn;
-using BL.Contracts.Services.Sales.SalesReturn;
-using DAL.Models;
-using Microsoft.AspNetCore.Http;
+﻿using BL.Contracts.Services.Sales.SalesReturn;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
-using Shared.DTOs.Purchase.PurchaseReturn;
-using Shared.DTOs.Purchase.SearchDto;
 using Shared.DTOs.Sales.SalesReturn;
 using Shared.DTOs.Sales.SearchDto;
 using Shared.GeneralModels;
+using Shared.GeneralModels.PaginationModels;
 using Ui.Areas.Client.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.ApisControllers.Sales.SalesReturn
@@ -39,6 +35,52 @@ namespace Ui.Areas.Dashboard.ApisControllers.Sales.SalesReturn
         {
             try
             {
+                // Validate and set default pagination values
+                criteria.PageNumber = criteria.PageNumber < 1 ? 1 : criteria.PageNumber;
+                criteria.PageSize = criteria.PageSize < 1 || criteria.PageSize > 100 ? 10 : criteria.PageSize;
+
+                var result = await _vwSalesReturnService.GetPageAsync(criteria);
+
+                if (result == null || !result.Items.Any())
+                {
+                    return Ok(new ResponseModel<PaginatedDataModel<VwSalesReturnDto>>
+                    {
+                        Success = true,
+                        Message = NotifiAndAlertsResources.NoDataFound,
+                        Data = result
+                    });
+                }
+
+                return Ok(new ResponseModel<PaginatedDataModel<VwSalesReturnDto>>
+                {
+                    Success = true,
+                    Message = NotifiAndAlertsResources.DataRetrieved,
+                    Data = result
+                });
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
+        }
+
+        /// <summary>
+        /// Searches sales returns by customer ID with pagination and filtering.
+        /// </summary>
+        /// <param name="criteria">Search criteria including customer ID and pagination parameters.</param>
+        [HttpGet("search-by-customerId")]
+        public async Task<IActionResult> SearchByCustomerIdAsync([FromQuery] SalesSearchDto criteria)
+        {
+            try
+            {
+                if (criteria.CustomerId == null || criteria.CustomerId == Guid.Empty)
+                {
+                    return BadRequest(new ResponseModel<string>
+                    {
+                        Success = false,
+                        Message = NotifiAndAlertsResources.InvalidInputAlert
+                    });
+                }
                 // Validate and set default pagination values
                 criteria.PageNumber = criteria.PageNumber < 1 ? 1 : criteria.PageNumber;
                 criteria.PageSize = criteria.PageSize < 1 || criteria.PageSize > 100 ? 10 : criteria.PageSize;

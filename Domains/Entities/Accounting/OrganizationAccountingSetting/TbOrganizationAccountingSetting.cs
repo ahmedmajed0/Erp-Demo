@@ -23,6 +23,7 @@ namespace Domains.Entities.Accounting.OrganizationAccSetting
         public Guid COGSAccountId { get; set; }  // تكلفة البضاعة المباعة
         public Guid ExpensesAccountId { get; set; }
         public Guid SalesRevenueAccountId { get; set; }
+        public Guid OpeningBalanceAccountId { get; set; }
 
         public Guid? InputVATAccountId { get; set; }  // ض.ق.م على المشتريات
         public Guid? OutputVATAccountId { get; set; }  // ض.ق.م على المبيعات

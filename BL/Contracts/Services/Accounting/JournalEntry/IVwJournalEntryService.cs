@@ -1,13 +1,6 @@
-﻿using DAL.Models;
-using Shared.DTOs.Accounting.JournalEntry;
+﻿using Shared.DTOs.Accounting.JournalEntry;
 using Shared.DTOs.Accounting.SearchDto;
-using Shared.DTOs.Purchase.PurchaseInvoice;
-using Shared.DTOs.Purchase.SearchDto;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Shared.GeneralModels.PaginationModels;
 
 namespace BL.Contracts.Services.Accounting.JournalEntry
 {

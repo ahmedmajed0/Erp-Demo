@@ -2,16 +2,9 @@
 using Common.Enumerations.Payment;
 using Common.Enumerations.Purchase.PurchaseReturn;
 using DAL.Contracts.UnitOfWork;
-using DAL.Exceptions;
-using Domains.Entities.Purchase.PurchaseInvoice;
 using Domains.Entities.Purchase.PurchaseReturn;
 using Domains.Views.SupplierPaymentVoucher;
 using Serilog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Purchase.PurchaseInvoice
 {

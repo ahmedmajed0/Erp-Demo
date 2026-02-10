@@ -1,23 +1,16 @@
 ﻿using BL.Contracts.IMapper;
-using BL.Contracts.Services.Customer;
 using BL.Contracts.Services.Supplier;
 using BL.Extensions;
 using DAL.Contracts.Repositories;
-using DAL.Models;
 using Domains.Views.Customer;
 using Domains.Views.Supplier;
 using Resources;
 using Serilog;
 using Shared.DTOs.Customer;
-using Shared.DTOs.Customer.SearchDto;
 using Shared.DTOs.Supplier;
 using Shared.DTOs.Supplier.SearchDto;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+using Shared.GeneralModels.PaginationModels;
 using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Supplier
 {
@@ -77,6 +70,20 @@ namespace BL.Services.Supplier
                 result.TotalRecords,
                 criteriaModel.PageNumber,
                 criteriaModel.PageSize);
+        }
+
+        public async Task<VwSupplierWithBalanceDto> FindBySupplierIdAsync(Guid supplierId)
+        {
+            if (supplierId == Guid.Empty)
+                throw new ArgumentException("Invalid SupplierId", nameof(supplierId));
+
+            var entity = await _baseRepository.FindAsync(x => x.Id == supplierId && x.IsDeleted == false);
+            if (entity == null)
+            {
+                throw new KeyNotFoundException("Supplier Not Found");
+            }
+            var dto = _mapper.MapModel<VwSupplierWithBalance, VwSupplierWithBalanceDto>(entity);
+            return dto;
         }
     }
 }

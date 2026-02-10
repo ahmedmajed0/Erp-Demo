@@ -1,23 +1,14 @@
 ﻿using BL.Contracts.IMapper;
 using BL.Contracts.Services.Customer;
-using BL.Contracts.Services.Sales.SalesReturn;
 using BL.Extensions;
 using DAL.Contracts.Repositories;
-using DAL.Models;
 using Domains.Views.Customer;
-using Domains.Views.Sales.SalesReturn;
 using Resources;
 using Serilog;
 using Shared.DTOs.Customer;
 using Shared.DTOs.Customer.SearchDto;
-using Shared.DTOs.Sales.SalesReturn;
-using Shared.DTOs.Sales.SearchDto;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+using Shared.GeneralModels.PaginationModels;
 using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Customer
 {
@@ -77,6 +68,20 @@ namespace BL.Services.Customer
                 result.TotalRecords,
                 criteriaModel.PageNumber,
                 criteriaModel.PageSize);
+        }
+
+        public async Task<VwCustomersWithBalanceDto> FindByCustomerIdAsync(Guid customerId)
+        {
+            if (customerId == Guid.Empty)
+                throw new ArgumentException("Invalid CustomerId", nameof(customerId));
+
+            var entity = await _baseRepository.FindAsync(x => x.Id == customerId && x.IsDeleted == false);
+            if (entity == null)
+            {
+                throw new KeyNotFoundException("Customer Not Found");
+            }
+            var dto = _mapper.MapModel<VwCustomersWithBalance, VwCustomersWithBalanceDto>(entity);
+            return dto;
         }
     }
 }
