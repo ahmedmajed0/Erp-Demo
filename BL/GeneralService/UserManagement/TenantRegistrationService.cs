@@ -1,8 +1,7 @@
 ﻿using BL.Contracts.GeneralService.UserManagement;
 using BL.Contracts.IMapper;
 using Common.Enumerations.Identity;
-using DAL.Contracts.UnitOfWork;
-using Domains.Enums;
+using Common.Enumerations.User;
 using Domains.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -15,15 +14,12 @@ namespace BL.GeneralService.UserManagement
     public class TenantRegistrationService : ITenantRegistrationService
     {
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly IUnitOfWork _marketerUnitOfWork;
         private readonly IBaseMapper _mapper;
 
         public TenantRegistrationService(UserManager<ApplicationUser> userManager,
-            IUnitOfWork marketerUnitOfWork,
             IBaseMapper mapper)
         {
             _userManager = userManager;
-            _marketerUnitOfWork = marketerUnitOfWork;
             _mapper = mapper;
         }
 
@@ -110,60 +106,7 @@ namespace BL.GeneralService.UserManagement
 
         #region Helper functions
 
-        //private async Task<string> GetNextPathCode(string SponsorPathCode)
-        //{
-        //    if (!_marketerUnitOfWork.TableRepository<TbMarketer>().IsExists("PathCode", SponsorPathCode))
-        //        throw new Exception("Can't find sponsor");
 
-        //    var hasLeft = _marketerRepository.IsExists("PathCode", SponsorPathCode + "1");
-        //    var hasRight = _marketerRepository.IsExists("PathCode", SponsorPathCode + "2");
-
-        //    if (hasLeft == false && hasRight == false)
-        //        return SponsorPathCode + "1";
-        //    else if (hasLeft == true && hasRight == false)
-        //        return SponsorPathCode + "2";
-        //    else
-        //        return null;
-        //}
-
-
-        //private async Task<string> SaveImage(string image)
-        //{
-        //    // Check if the file is null or empty
-        //    if (image == null || image.Length == 0)
-        //    {
-        //        throw new ValidationException(ValidationResources.ImageRequired);
-        //    }
-
-        //    // Validate the file
-        //    var imageValidation = _fileUploadService.ValidateFile(image);
-        //    if (!imageValidation.isValid)
-        //    {
-        //        throw new ValidationException(imageValidation.errorMessage);
-        //    }
-
-        //    try
-        //    {
-        //        // Convert the file to byte array
-        //        var imageBytes = await _fileUploadService.GetFileBytesAsync(image);
-
-        //        // Resize the image
-        //        var resizedImage = _imageProcessingService.ResizeImage(imageBytes, 1024, 1024);
-
-        //        // Convert the resized image to WebP format
-        //        var webpImage = _imageProcessingService.ConvertToWebP(resizedImage);
-
-        //        // Upload the WebP image to the specified location
-        //        var imagePath = await _fileUploadService.UploadFileAsync(webpImage, "Images/IdAndPassports");
-
-        //        // Return the path of the uploaded image
-        //        return imagePath;
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        throw new ApplicationException(ValidationResources.ErrorProcessingImage, ex);
-        //    }
-        //}
 
         private string GetUserFriendlyErrorMessage(string errorCode)
         {

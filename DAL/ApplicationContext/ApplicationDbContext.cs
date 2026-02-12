@@ -155,6 +155,7 @@ namespace DAL.ApplicationContext
         public virtual DbSet<VwCustomersWithBalance> VwCustomersWithBalances { get; set; }
         public virtual DbSet<VwSupplierWithBalance> VwSupplierWithBalances { get; set; }
         public virtual DbSet<VwOrganizationRole> VwOrganizationRoles { get; set; }
+        public virtual DbSet<VwOrganizationUser> VwOrganizationUsers { get; set; }
 
 
 
@@ -239,16 +240,19 @@ namespace DAL.ApplicationContext
 
             modelBuilder.Entity<TbOrganizationUserRole>(entity =>
             {
-
-                entity.HasOne(a => a.OrganizationUser)
+                entity.HasOne(a => a.Organization)
                       .WithMany(a => a.OrganizationUserRoles)
-                      .HasForeignKey(uc => uc.OrganizationUserId)
+                      .HasForeignKey(uc => uc.OrganizationId);
+
+                entity.HasOne(a => a.ApplicationUser)
+                      .WithMany(a => a.OrganizationUserRoles)
+                      .HasForeignKey(uc => uc.UserId)
                       .OnDelete(DeleteBehavior.Restrict);
 
-                entity.HasOne(a => a.OrganizationRole)
+                entity.HasOne(a => a.ApplicationRole)
                       .WithMany(a => a.OrganizationUserRoles)
-                      .HasForeignKey(uc => uc.OrganizationRoleId);
-
+                      .HasForeignKey(uc => uc.RoleId)
+                      .OnDelete(DeleteBehavior.Restrict);
             });
             
 
@@ -1082,6 +1086,7 @@ namespace DAL.ApplicationContext
             modelBuilder.Entity<VwCustomersWithBalance>().HasNoKey().ToView("VwCustomersWithBalances");
             modelBuilder.Entity<VwSupplierWithBalance>().HasNoKey().ToView("VwSupplierWithBalances");
             modelBuilder.Entity<VwOrganizationRole>().HasNoKey().ToView("VwOrganizationRoles");
+            modelBuilder.Entity<VwOrganizationUser>().HasNoKey().ToView("VwOrganizationUsers");
 
 
             //Stored Procedures

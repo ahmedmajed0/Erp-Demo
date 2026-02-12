@@ -1907,6 +1907,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to آخر تسجيل دخول.
+        /// </summary>
+        public static string LastLoginDate {
+            get {
+                return ResourceManager.GetString("LastLoginDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to الخدمة.
         /// </summary>
         public static string lblService {
@@ -3248,6 +3257,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to المنصب.
+        /// </summary>
+        public static string Role {
+            get {
+                return ResourceManager.GetString("Role", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to المناصب.
         /// </summary>
         public static string Roles {
@@ -4442,6 +4460,15 @@ namespace Resources {
         public static string UsageHistory {
             get {
                 return ResourceManager.GetString("UsageHistory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to المستخدمين.
+        /// </summary>
+        public static string Users {
+            get {
+                return ResourceManager.GetString("Users", resourceCulture);
             }
         }
         

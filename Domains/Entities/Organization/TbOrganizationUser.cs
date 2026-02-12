@@ -16,6 +16,5 @@ namespace Domains.Entities.Organization
 
         public virtual TbOrganization? Organization { get; set; }
         public virtual ApplicationUser? ApplicationUser { get; set; }
-        public virtual ICollection<TbOrganizationUserRole> OrganizationUserRoles { get; set; } = new HashSet<TbOrganizationUserRole>();
     }
 }

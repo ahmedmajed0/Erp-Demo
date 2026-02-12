@@ -67,5 +67,19 @@ namespace BL.Services.Organization
                 searchModel.PageNumber,
                 searchModel.PageSize);
         }
+
+        public async Task<IEnumerable<VwOrganizationRoleDto>> GetAllAsync()
+        {
+            try
+            {
+                var entities = await _baseRepository.GetAllAsync();
+                return _mapper.MapList<VwOrganizationRole, VwOrganizationRoleDto>(entities);
+            }
+            catch (Exception ex)
+            {
+                _logger.Error("Error while getting all organization roles");
+                throw;
+            }
+        }
     }
 }

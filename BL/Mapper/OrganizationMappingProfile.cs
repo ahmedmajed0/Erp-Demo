@@ -15,6 +15,7 @@ namespace BL.Mapper
 
             // Organization Role mappings
             CreateMap<VwOrganizationRole, VwOrganizationRoleDto>().ReverseMap();
+            CreateMap<VwOrganizationUser, VwOrganizationUserDto>().ReverseMap();
 
         }
     }

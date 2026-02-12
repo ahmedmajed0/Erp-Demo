@@ -1,20 +1,11 @@
 ﻿using Common.Enumerations.Identity;
 using Common.Enumerations.Permissions;
-using DAL.Contracts.Repositories;
+using Common.Enumerations.User;
 using Domains.Entities;
-using Domains.Enums;
 using Domains.Identity;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using Shared.GeneralModels.Permissions;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Linq;
 using System.Security.Claims;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace DAL.ApplicationContext
 {
@@ -118,7 +109,6 @@ namespace DAL.ApplicationContext
                     FirstName = "Admin",
                     LastName = "Eladmin",
                     PhoneNumber = "1234560",
-                    PhoneCode = "+20",
                     CreatedBy = Guid.Empty,
                     CreatedDateUtc = DateTime.UtcNow,
                     LastLoginDate = DateTime.UtcNow,

@@ -11,5 +11,6 @@ namespace Domains.Identity
     public class ApplicationRole : IdentityRole<Guid>
     {
         public virtual ICollection<TbOrganizationRole> OrganizationRoles { get; set; } = new HashSet<TbOrganizationRole>();
+        public virtual ICollection<TbOrganizationUserRole> OrganizationUserRoles { get; set; } = new HashSet<TbOrganizationUserRole>();
     }
 }

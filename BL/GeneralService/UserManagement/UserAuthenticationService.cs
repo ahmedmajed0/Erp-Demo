@@ -1,7 +1,7 @@
 ﻿using BL.Contracts.GeneralService;
 using BL.Contracts.GeneralService.Notification;
 using BL.Contracts.GeneralService.UserManagement;
-using Domains.Enums;
+using Common.Enumerations.User;
 using Domains.Identity;
 using Microsoft.AspNetCore.Identity;
 using Resources;

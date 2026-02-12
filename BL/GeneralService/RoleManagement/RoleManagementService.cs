@@ -1,5 +1,5 @@
 ﻿using BL.Contracts.GeneralService.RoleManagement;
-using Domains.Enums;
+using Common.Enumerations.User;
 using Domains.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;

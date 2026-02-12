@@ -1,4 +1,5 @@
-﻿using Domains.Entities.Base;
+﻿using Domains.Contracts;
+using Domains.Entities.Base;
 using Domains.Identity;
 using System;
 using System.Collections.Generic;
@@ -8,12 +9,14 @@ using System.Threading.Tasks;
 
 namespace Domains.Entities.Organization
 {
-    public class TbOrganizationUserRole : BaseEntity
+    public class TbOrganizationUserRole : BaseEntity ,IOrganizationScoped
     {
-        public Guid OrganizationUserId { get; set; }
-        public Guid OrganizationRoleId { get; set; }
+        public Guid UserId { get; set; }
+        public Guid RoleId { get; set; }
+        public Guid OrganizationId { get; set; }
 
-        public virtual TbOrganizationUser? OrganizationUser { get; set; }
-        public virtual TbOrganizationRole? OrganizationRole { get; set; }
+        public virtual TbOrganization? Organization { get; set; }
+        public virtual ApplicationUser? ApplicationUser { get; set; }
+        public virtual ApplicationRole? ApplicationRole { get; set; }
     }
 }

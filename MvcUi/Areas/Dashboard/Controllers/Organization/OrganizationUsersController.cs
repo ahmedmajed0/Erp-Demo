@@ -1,29 +1,24 @@
 ﻿using BL.Contracts.GeneralService.Permission;
-using BL.Contracts.Services.PaymentTerm;
-using BL.Services.PaymentTerm;
-using Common.Enumerations.Purchase.PurchaseOrder;
+using BL.Contracts.Services.Organization;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
-using Shared.DTOs.Sales.SalesInvoice;
+using Shared.DTOs.Organization;
 using Shared.GeneralModels.CMS;
 using Shared.GeneralModels.Permissions;
 using Ui.Areas.Client.Controllers.Base;
 
-namespace Ui.Areas.Dashboard.Controllers.Permission
+namespace Ui.Areas.Dashboard.Controllers.Organization
 {
     [Area("Dashboard")]
-    public class OrganizationRolesController : DashboardController
+    public class OrganizationUsersController : DashboardController
     {
-        private readonly IOrganizationPermissionService _rolePermissionService;
-        private readonly IPermissionCacheService _cachePermissionService;
-        public OrganizationRolesController(
-            IOrganizationPermissionService rolePermissionService,
-            IPermissionCacheService cachePermissionService,
+        private readonly IOrganizationUserService _organizationUserService;
+        public OrganizationUsersController(
+            IOrganizationUserService organizationUserService,
             Serilog.ILogger logger)
             : base(logger)
         {
-            _rolePermissionService = rolePermissionService;
-            _cachePermissionService = cachePermissionService;
+            _organizationUserService = organizationUserService;
         }
 
         public IActionResult Index()
@@ -33,21 +28,14 @@ namespace Ui.Areas.Dashboard.Controllers.Permission
 
         public async Task<IActionResult> Create()
         {
-            var dto = new PermissionFormDto
-            {
-                RoleClaims = OrganizationPermissions.GenerateAllPermissions()
-                    .Select(p => new CheckBoxDto { DisplayValue = p })
-                    .ToList()
-            };
-
-            return View(dto);
+            return View(new OrganizationUserDto());
         }
 
         public async Task<IActionResult> Edit(Guid id)
         {
             try
             {
-                var dto = await _rolePermissionService.GetRoleWithPermissions(id);
+                var dto = await _organizationUserService.FindByIdAsync(id);
                 return View(nameof(Create), dto);
             }
             catch (Exception ex)
@@ -58,7 +46,7 @@ namespace Ui.Areas.Dashboard.Controllers.Permission
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Save(PermissionFormDto dto)
+        public async Task<IActionResult> Save(OrganizationUserDto dto)
         {
             if (!ModelState.IsValid)
             {
@@ -68,12 +56,9 @@ namespace Ui.Areas.Dashboard.Controllers.Permission
 
             try
             {
-                var result = await _rolePermissionService.SaveRoleWithPermissions(dto);
+                var result = await _organizationUserService.SaveAsync(dto);
                 if (result.Success)
                 {
-                    // Clear cache for ALL users who have this role
-                    await _cachePermissionService.ClearCacheForAllUsers(dto.RoleId);
-
                     TempData["SuccessMessage"] = result.Message ?? NotifiAndAlertsResources.SavedSuccessfully;
                     return RedirectToAction(nameof(Index));
                 }

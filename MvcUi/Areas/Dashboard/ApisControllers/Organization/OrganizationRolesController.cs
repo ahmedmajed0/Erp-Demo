@@ -1,19 +1,21 @@
-﻿using BL.Contracts.Services.Customer;
+﻿using BL.Contracts.GeneralService.Permission;
+using BL.Contracts.Services.Customer;
 using BL.Contracts.Services.Organization;
 using BL.Services.Customer;
-using BL.Contracts.GeneralService.Permission;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Customer;
 using Shared.DTOs.Customer.SearchDto;
 using Shared.DTOs.Organization;
+using Shared.DTOs.Tax;
 using Shared.GeneralModels;
 using Shared.GeneralModels.PaginationModels;
 using Shared.GeneralModels.SearchCriteriaModels;
 using Ui.Areas.Client.Controllers.Base;
 
-namespace Ui.Areas.Dashboard.ApisControllers.Permission
+namespace Ui.Areas.Dashboard.ApisControllers.Organization
 {
     [Route("api/[controller]")]
     [ApiController]
@@ -30,6 +32,38 @@ namespace Ui.Areas.Dashboard.ApisControllers.Permission
         {
             _vwOrganizationRoleService = vwOrganizationRoleService;
             _rolePermissionService = rolePermissionService;
+        }
+
+        /// <summary>
+        /// Retrieves organization roles.
+        /// </summary>
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> GetAsync()
+        {
+            try
+            {
+
+
+                var taxes = await _vwOrganizationRoleService.GetAllAsync();
+                if (taxes == null || !taxes.Any())
+                    return NotFound(new ResponseModel<string>
+                    {
+                        Success = false,
+                        Message = NotifiAndAlertsResources.NoDataFound
+                    });
+
+                return Ok(new ResponseModel<IEnumerable<VwOrganizationRoleDto>>
+                {
+                    Success = true,
+                    Message = GetResource<NotifiAndAlertsResources>(nameof(NotifiAndAlertsResources.DataRetrieved)),
+                    Data = taxes
+                });
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
         }
 
 

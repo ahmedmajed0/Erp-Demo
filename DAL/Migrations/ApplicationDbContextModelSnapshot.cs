@@ -1490,10 +1490,10 @@ namespace DAL.Migrations
                         .HasColumnType("bit")
                         .HasDefaultValue(false);
 
-                    b.Property<Guid>("OrganizationRoleId")
+                    b.Property<Guid>("OrganizationId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("OrganizationUserId")
+                    b.Property<Guid>("RoleId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("UpdatedBy")
@@ -1502,13 +1502,18 @@ namespace DAL.Migrations
                     b.Property<DateTime?>("UpdatedDateUtc")
                         .HasColumnType("datetime2(2)");
 
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id");
 
                     b.HasIndex("IsDeleted");
 
-                    b.HasIndex("OrganizationRoleId");
+                    b.HasIndex("OrganizationId");
 
-                    b.HasIndex("OrganizationUserId");
+                    b.HasIndex("RoleId");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("TbOrganizationUserRoles");
                 });
@@ -3822,11 +3827,6 @@ namespace DAL.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
-                    b.Property<string>("PhoneCode")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
                     b.Property<string>("PhoneNumber")
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
@@ -4617,6 +4617,9 @@ namespace DAL.Migrations
 
             modelBuilder.Entity("Domains.Views.Organization.VwOrganizationRole", b =>
                 {
+                    b.Property<DateTime>("CreatedDateUtc")
+                        .HasColumnType("datetime2");
+
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
 
@@ -4637,6 +4640,55 @@ namespace DAL.Migrations
                     b.ToTable((string)null);
 
                     b.ToView("VwOrganizationRoles", (string)null);
+                });
+
+            modelBuilder.Entity("Domains.Views.Organization.VwOrganizationUser", b =>
+                {
+                    b.Property<DateTime>("CreatedDateUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTime>("LastLoginDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<Guid>("RoleId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RoleName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("UserState")
+                        .HasColumnType("int");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("VwOrganizationUsers", (string)null);
                 });
 
             modelBuilder.Entity("Domains.Views.Product.VwProduct", b =>
@@ -6618,21 +6670,29 @@ namespace DAL.Migrations
 
             modelBuilder.Entity("Domains.Entities.Organization.TbOrganizationUserRole", b =>
                 {
-                    b.HasOne("Domains.Entities.Organization.TbOrganizationRole", "OrganizationRole")
+                    b.HasOne("Domains.Entities.Organization.TbOrganization", "Organization")
                         .WithMany("OrganizationUserRoles")
-                        .HasForeignKey("OrganizationRoleId")
+                        .HasForeignKey("OrganizationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Domains.Entities.Organization.TbOrganizationUser", "OrganizationUser")
+                    b.HasOne("Domains.Identity.ApplicationRole", "ApplicationRole")
                         .WithMany("OrganizationUserRoles")
-                        .HasForeignKey("OrganizationUserId")
+                        .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("OrganizationRole");
+                    b.HasOne("Domains.Identity.ApplicationUser", "ApplicationUser")
+                        .WithMany("OrganizationUserRoles")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
-                    b.Navigation("OrganizationUser");
+                    b.Navigation("ApplicationRole");
+
+                    b.Navigation("ApplicationUser");
+
+                    b.Navigation("Organization");
                 });
 
             modelBuilder.Entity("Domains.Entities.Package.TbPlanField", b =>
@@ -7405,6 +7465,8 @@ namespace DAL.Migrations
 
                     b.Navigation("OrganizationRoles");
 
+                    b.Navigation("OrganizationUserRoles");
+
                     b.Navigation("OrganizationUsers");
 
                     b.Navigation("Products");
@@ -7438,11 +7500,6 @@ namespace DAL.Migrations
                     b.Navigation("Warehouses");
                 });
 
-            modelBuilder.Entity("Domains.Entities.Organization.TbOrganizationRole", b =>
-                {
-                    b.Navigation("OrganizationUserRoles");
-                });
-
             modelBuilder.Entity("Domains.Entities.Organization.TbOrganizationSector", b =>
                 {
                     b.Navigation("Organizations");
@@ -7451,11 +7508,6 @@ namespace DAL.Migrations
             modelBuilder.Entity("Domains.Entities.Organization.TbOrganizationSize", b =>
                 {
                     b.Navigation("Organizations");
-                });
-
-            modelBuilder.Entity("Domains.Entities.Organization.TbOrganizationUser", b =>
-                {
-                    b.Navigation("OrganizationUserRoles");
                 });
 
             modelBuilder.Entity("Domains.Entities.Package.TbPlan", b =>
@@ -7624,11 +7676,15 @@ namespace DAL.Migrations
             modelBuilder.Entity("Domains.Identity.ApplicationRole", b =>
                 {
                     b.Navigation("OrganizationRoles");
+
+                    b.Navigation("OrganizationUserRoles");
                 });
 
             modelBuilder.Entity("Domains.Identity.ApplicationUser", b =>
                 {
                     b.Navigation("Clients");
+
+                    b.Navigation("OrganizationUserRoles");
 
                     b.Navigation("OrganizationUsers");
                 });

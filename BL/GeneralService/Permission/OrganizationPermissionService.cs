@@ -72,7 +72,7 @@ namespace BL.GeneralService.Permission
                 return false;
 
             var hasUsers = (await _unitOfWork.TableRepository<TbOrganizationUserRole>()
-                .GetAsync(x => x.OrganizationRoleId == orgRole.Id))
+                .GetAsync(x => x.RoleId == roleId))
                 .Any();
 
             if (hasUsers)

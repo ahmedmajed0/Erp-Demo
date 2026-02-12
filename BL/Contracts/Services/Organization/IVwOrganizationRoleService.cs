@@ -14,5 +14,6 @@ namespace BL.Contracts.Services.Organization
     public interface IVwOrganizationRoleService
     {
         Task<PaginatedDataModel<VwOrganizationRoleDto>> GetPageAsync(BaseSearchCriteriaModel searchModel);
+        Task<IEnumerable<VwOrganizationRoleDto>> GetAllAsync();
     }
 }

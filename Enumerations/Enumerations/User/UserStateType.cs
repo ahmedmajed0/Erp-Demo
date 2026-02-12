@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Domains.Enums
+namespace Common.Enumerations.User
 {
     // Pending Activation
     //The user has created an account but hasn't paid the subscription  yet.
