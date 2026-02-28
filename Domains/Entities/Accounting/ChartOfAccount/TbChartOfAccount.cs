@@ -7,6 +7,7 @@ using Domains.Entities.Inventory.InventoryCount;
 using Domains.Entities.Organization;
 using Domains.Entities.Product;
 using Domains.Entities.SupplierPaymentVoucher;
+using Domains.Entities.Tax;
 using Domains.Entities.Warehouse;
 using System;
 using System.Collections.Generic;
@@ -23,13 +24,17 @@ namespace Domains.Entities.Accounting.ChartOfAccount
         public string Code { get; set; } = null!;
         public string NameAr { get; set; } = null!;
         public string NameEn { get; set; } = null!;
-        public string? Description { get; set; } 
-        public AccountCategory AccountCategory { get; set; } // Assets / Liabilities / Equity / Revenue / Expenses
-        public AccountNature AccountNature { get; set; }     // Debit / Credit
+        public string? Description { get; set; }
+
+        public AccountType? AccountType { get; set; }        // ← جديد (null لو مش posting)
+        public AccountCategory AccountCategory { get; set; } // بتتحسب تلقائي من AccountType
+        public AccountNature AccountNature { get; set; }     // بتتحسب تلقائي من AccountType
         public AccountStatus AccountStatus { get; set; }     // Active / Archived
+        public bool IsPostingAccount { get; set; }
 
         public virtual TbChartOfAccount? Parent { get; set; }
         public virtual TbOrganization? Organization { get; set; }
+        public virtual ICollection<TbTax> Taxes { get; set; } = new HashSet<TbTax>();
         public virtual ICollection<TbWarehouse> Warehouses { get; set; } = new HashSet<TbWarehouse>();
         public virtual ICollection<TbChartOfAccount> Children { get; set; } = new HashSet<TbChartOfAccount>();
         public virtual ICollection<TbInventoryCount> InventoryGainCounts { get; set; } = new HashSet<TbInventoryCount>();

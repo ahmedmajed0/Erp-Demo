@@ -19,7 +19,6 @@ namespace Domains.Entities.Inventory
         public Guid WarehouseId { get; set; }
         public Guid OrganizationId { get; set; }
         public decimal AvailableQuantity { get; set; }
-        public decimal OpeningBalance { get; set; }
 
         // Relationshops
         public virtual TbProduct? Product { get; set; }

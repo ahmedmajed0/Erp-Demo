@@ -16,7 +16,7 @@ namespace Domains.Views.Sales.SalesReturn
         public Guid CustomerId { get; set; }
         public Guid WarehouseId { get; set; }
         public InvoiceReturnStatus Status { get; set; }
-        public DateTime ReturnDate { get; set; }
+        public DateTime ReturnDateUtc { get; set; }
         public string ReferenceCode { get; set; } = null!;
         public string OriginalInvoiceRefCode { get; set; } = null!;
         public decimal OriginalInvoiceRemainingToPay { get; set; } //Orignal Invoice Remaining Amount to Pay

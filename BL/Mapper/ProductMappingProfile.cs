@@ -1,6 +1,7 @@
 ﻿using Domains.Entities.Category;
 using Domains.Entities.Product;
 using Domains.Entities.Unit;
+using Domains.Procedures.Product;
 using Domains.Views.Product;
 using Shared.DTOs.Category;
 using Shared.DTOs.Product;
@@ -15,6 +16,7 @@ namespace BL.Mapper
             //Product Mappings
             CreateMap<TbProduct, ProductDto>().ReverseMap();
             CreateMap<VwProduct, VwProductDto>().ReverseMap();
+            CreateMap<SpGetProduct, SpGetProductDto>().ReverseMap();
 
             // Category Mappings
             CreateMap<TbCategory, CategoryDto>().ReverseMap();

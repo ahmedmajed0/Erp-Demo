@@ -34,17 +34,20 @@ namespace Domains.Entities.Organization
         public string Name { get; set; } = null!;
         //Relationships
         public Guid ClientId { get; set; }
+        public Guid CountryId { get; set; }
         public Guid OrganizationSectorId { get; set; }
         public Guid OrganizationSizeId { get; set; }
         public OrganizationStatus OrganizationStatus { get; set; }
         public string? District { get; set; }
         public string? CommercialRegistrationNo { get; set; }
+        public bool? IsVATRegistered { get; set; }
         public string? VATNumber { get; set; }
         public string? ImagePath { get; set; }
         public DateTime? FiscalYearStartDate { get; set; }
         public DateTime? LockDate { get; set; }
 
         public virtual TbClient? Client { get; set; }
+        public virtual TbCountry? Country { get; set; }
         public virtual TbOrganizationSize? OrganizationSize { get; set; }
         public virtual TbOrganizationSector? OrganizationSector { get; set; }
         public virtual TbOrganizationAccountingSetting? OrganizationAccountingSetting { get; set; }

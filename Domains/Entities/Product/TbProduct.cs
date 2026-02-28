@@ -26,10 +26,8 @@ namespace Domains.Entities.Product
     public class TbProduct : BaseEntity, IOrganizationScoped
     {
         public string Title { get; set; } = null!;
-        //public string SerialNumber { get; set; } = null!;
         public string? BarCode { get; set; }
         public string? Description { get; set; }
-        public string? TermsAndConditions { get; set; }
         public decimal? SalesPrice { get; set; } 
         public decimal? PurchasePrice { get; set; }
         public decimal? ReorderPoint { get; set; }

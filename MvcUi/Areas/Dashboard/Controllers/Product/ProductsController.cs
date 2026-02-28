@@ -68,11 +68,6 @@ namespace Ui.Areas.Dashboard.Controllers.Product
                         dto.Product = new ProductDto();
                     }
 
-                    // If creating new and isService parameter is provided, set it
-                    if (isService.HasValue)
-                    {
-                        dto.Product.IsService = isService.Value;
-                    }
                     return View(dto);
                 }
 

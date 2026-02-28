@@ -23,9 +23,14 @@ namespace Domains.Entities.Purchase.PurchaseReturn
         public Guid SupplierId { get; set; }
         public Guid WarehouseId { get; set; }
 
+        // SupplierSnap shot data
+        public string SupplierName { get; set; } = null!;
+        public string? SupplierVATNumber { get; set; }
+        public string SupplierReferenceCode { get; set; } = null!; // SUP-0001
+
         public InvoiceReturnStatus Status { get; set; }
 
-        public DateTime ReturnDate { get; set; }
+        public DateTime ReturnDateUtc { get; set; }
         public string ReferenceCode { get; set; } = null!; // PR-2024-001
 
         public string? Reason { get; set; } // سبب الإرجاع

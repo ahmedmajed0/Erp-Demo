@@ -1,12 +1,6 @@
 ﻿using Domains.Contracts;
 using Domains.Entities.Base;
-using Domains.Entities.Customer;
 using Domains.Entities.Organization;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Domains.Entities.Supplier
 {
@@ -14,6 +8,7 @@ namespace Domains.Entities.Supplier
     {
         public Guid OrganizationId { get; set; }
         public Guid SupplierId { get; set; }
+        public decimal OpeningBalance { get; set; }
         public decimal DebitTotal { get; set; }
         public decimal CreditTotal { get; set; }
         public decimal Balance { get; set; }

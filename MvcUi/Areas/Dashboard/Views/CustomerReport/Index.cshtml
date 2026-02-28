@@ -1,0 +1,432 @@
+@using Resources
+
+@section Styles {
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css" />
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css" />
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-buttons-bs5/buttons-bootstrap5.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --success-color: #06ffa5;
+            --danger-color: #ff006e;
+            --warning-color: #ffbe0b;
+            --info-color: #00b4d8;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+        }
+
+        body {
+            font-family: var(--bs-font-cairo, 'Cairo', sans-serif);
+            background-color: #f5f7fb;
+            color: #333;
+        }
+
+        .dashboard-header {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .dashboard-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin: 0;
+        }
+
+        .filter-section {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .filter-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            min-width: 260px;
+        }
+
+        .filter-item label {
+            font-size: 12px;
+            color: #6c757d;
+            margin: 0;
+        }
+
+        .filter-item input {
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            padding: 5px 10px;
+            font-size: 14px;
+            height: 32px;
+        }
+
+        .metrics-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .metric-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background-color: var(--primary-color);
+        }
+
+        .metric-card.success::before { background-color: var(--success-color); }
+        .metric-card.danger::before { background-color: var(--danger-color); }
+        .metric-card.warning::before { background-color: var(--warning-color); }
+        .metric-card.info::before { background-color: var(--info-color); }
+
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .metric-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            color: white;
+        }
+
+        .metric-icon.primary { background-color: var(--primary-color); }
+        .metric-icon.success { background-color: var(--success-color); }
+        .metric-icon.danger { background-color: var(--danger-color); }
+        .metric-icon.warning { background-color: var(--warning-color); }
+        .metric-icon.info { background-color: var(--info-color); }
+
+        .metric-title {
+            font-size: 14px;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+
+        .metric-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--dark-color);
+        }
+
+        .metric-change {
+            font-size: 12px;
+            margin-top: 5px;
+            min-height: 18px;
+        }
+
+        .list-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .list-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark-color);
+            margin: 0;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th {
+            background-color: #f8f9fa;
+            padding: 10px;
+            text-align: right;
+            font-size: 12px;
+            font-weight: 600;
+            color: #6c757d;
+            border-bottom: 2px solid #e9ecef;
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        .data-table tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .amount-cell {
+            font-weight: 600;
+            color: var(--dark-color);
+            white-space: nowrap;
+        }
+
+        .card {
+            border: none;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            border-radius: 0.5rem;
+        }
+
+        .card-header {
+            background: #ffffff;
+            color: var(--dark-color);
+            border-radius: 0.5rem 0.5rem 0 0 !important;
+            border-bottom: 1px solid #edf0f7;
+            padding: 0.75rem 1rem;
+        }
+
+        .cr-filter-section {
+            background: #f8f9fa;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .cr-inline-summary {
+            background: #e7f5ff;
+            color: #055160;
+            border: 1px solid #b6effb;
+            border-radius: 999px;
+            padding: 0.25rem 0.6rem;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            border-radius: 0.5rem;
+        }
+
+        .table-purple thead {
+            background-color: #f3f0ff;
+        }
+
+        .table-purple thead th {
+            font-weight: bolder;
+            font-size: 14px;
+            color: #5a4a78;
+            border-top: none;
+            border-bottom: 3px solid #e0d8f7;
+            vertical-align: middle;
+            padding: 1rem 0.75rem;
+            white-space: nowrap;
+        }
+
+        @@media (max-width: 768px) {
+            .dashboard-header { flex-direction: column; align-items: flex-start; }
+            .metrics-container { grid-template-columns: 1fr; }
+        }
+    </style>
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">تقرير العملاء</h1>
+    </div>
+
+    <div class="alert alert-info py-2 px-3 mb-3" role="alert" style="font-size: 13px;">
+        هذا التقرير يعرض بيانات أرصدة العملاء. يمكنك البحث عن عميل بالاسم أو الكود من خلال حقل <strong>بحث</strong> ثم الضغط على <strong>بحث</strong>.
+    </div>
+
+    <div class="metrics-container" id="crKpiCards">
+        <div class="metric-card">
+            <div class="metric-header">
+                <div>
+                    <div class="metric-title">عدد العملاء</div>
+                    <div class="metric-value" id="crKpiTotalCustomers">0</div>
+                    <div class="metric-change" id="crKpiTotalCustomersChange"></div>
+                </div>
+                <div class="metric-icon primary">
+                    <i class="fas fa-users"></i>
+                </div>
+            </div>
+        </div>
+        <div class="metric-card info">
+            <div class="metric-header">
+                <div>
+                    <div class="metric-title">إجمالي الفواتير</div>
+                    <div class="metric-value" id="crKpiTotalInvoices">0</div>
+                    <div class="metric-change" id="crKpiTotalInvoicesChange"></div>
+                </div>
+                <div class="metric-icon info">
+                    <i class="fas fa-file-invoice"></i>
+                </div>
+            </div>
+        </div>
+        <div class="metric-card success">
+            <div class="metric-header">
+                <div>
+                    <div class="metric-title">إجمالي المدفوع</div>
+                    <div class="metric-value" id="crKpiTotalPaid">0</div>
+                    <div class="metric-change" id="crKpiTotalPaidChange"></div>
+                </div>
+                <div class="metric-icon success">
+                    <i class="fas fa-money-bill-wave"></i>
+                </div>
+            </div>
+        </div>
+        <div class="metric-card danger">
+            <div class="metric-header">
+                <div>
+                    <div class="metric-title">إجمالي المرتجعات</div>
+                    <div class="metric-value" id="crKpiTotalReturns">0</div>
+                    <div class="metric-change" id="crKpiTotalReturnsChange"></div>
+                </div>
+                <div class="metric-icon danger">
+                    <i class="fas fa-undo-alt"></i>
+                </div>
+            </div>
+        </div>
+        <div class="metric-card warning">
+            <div class="metric-header">
+                <div>
+                    <div class="metric-title">إجمالي المستحق</div>
+                    <div class="metric-value" id="crKpiTotalOutstanding">0</div>
+                    <div class="metric-change" id="crKpiTotalOutstandingChange"></div>
+                </div>
+                <div class="metric-icon warning">
+                    <i class="fas fa-hourglass-half"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card position-relative">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-table me-2"></i>أرصدة العملاء
+            </h5>
+
+            <div class="d-flex gap-2">
+                <div class="btn-group">
+                    <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-download me-1"></i>تصدير
+                    </button>
+                    <ul class="dropdown-menu" id="crExportButtons"></ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="cr-filter-section">
+                <div class="row g-2 align-items-center">
+                    <div class="col-12 col-md-4">
+                        <input type="text" id="crSearchTerm" class="form-control form-control-sm" placeholder="بحث باسم العميل أو الكود..." autocomplete="off" />
+                    </div>
+                    <div class="col-12 col-md-5">
+                        <div class="d-flex gap-2 align-items-center flex-wrap">
+                            <button class="btn btn-sm btn-primary" id="crApplyFilters" type="button">
+                                <i class="fas fa-filter me-1"></i>بحث
+                            </button>
+                            <button class="btn btn-sm btn-outline-secondary" id="crRefresh" type="button">
+                                <i class="fas fa-sync-alt me-1"></i>تحديث
+                            </button>
+                            <span class="cr-inline-summary">
+                                <i class="fas fa-info-circle me-1"></i>
+                                <span>عرض <span id="crResultsSummary">...</span> عميل</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <div class="d-flex align-items-center justify-content-md-end">
+                            <label class="me-2 mb-0" style="font-size: 13px;">عرض:</label>
+                            <select id="crPageSizeSelect" class="form-select form-select-sm" style="width: 80px;">
+                                <option value="10">10</option>
+                                <option value="20">20</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive position-relative">
+                <div class="loading-overlay" id="crLoadingOverlay" style="display: none;">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+
+                <table id="crCustomersTable" class="table table-purple">
+                    <thead>
+                        <tr>
+                            <th class="text-center">العميل</th>
+                            <th class="text-center">كود العميل</th>
+                            <th class="text-center">الرصيد الافتتاحي</th>
+                            <th class="text-center">إجمالي الفواتير</th>
+                            <th class="text-center">إجمالي المدفوع</th>
+                            <th class="text-center">إجمالي المرتجعات</th>
+                            <th class="text-center">الرصيد الحالي</th>
+                        </tr>
+                    </thead>
+                    <tbody id="crBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card-footer d-flex flex-column flex-md-row justify-content-between align-items-center">
+            <nav aria-label="Page navigation">
+                <ul id="crPaginationList" class="pagination mb-0"></ul>
+            </nav>
+            <div class="text-muted mb-2 mb-md-0">
+                عرض <span id="crStartItem">0</span> إلى <span id="crEndItem">0</span> من
+                <span id="crTotalRecords">0</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/Dashboard/assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js"></script>
+    <script src="~/Pages/Reports/Operational/CustomerReport.js" asp-append-version="true"></script>
+}

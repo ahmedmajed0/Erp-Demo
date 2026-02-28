@@ -33,24 +33,43 @@ namespace BL.Services.Supplier
             _requestContext = requestContext;
         }
 
-        public async Task<OperationResult> CreateInitialBalanceRecordAsync(Guid supplierId)
+        public async Task<OperationResult> CreateInitialBalanceRecordAsync(Guid supplierId, decimal openingBalance = 0)
         {
             try
             {
+                // ✅ Validation - تحقق إن المورد مش عنده رصيد خالص
+                var existing = await _unitOfWork.TableRepository<TbSupplierBalance>()
+                    .FindAsync(b => b.SupplierId == supplierId
+                                              && b.OrganizationId == _requestContext.OrganizationId);
+
+                if (existing != null)
+                    throw new InvalidOperationException(
+                        $"المورد لديه رصيد افتتاحي بالفعل");
+
+                // AP Logic (عكس العميل)
+                decimal debit = openingBalance < 0 ? Math.Abs(openingBalance) : 0;
+                decimal credit = openingBalance > 0 ? openingBalance : 0;
+
                 var supplierBalance = new TbSupplierBalance
                 {
                     SupplierId = supplierId,
                     OrganizationId = _requestContext.OrganizationId,
-                    DebitTotal = 0,
-                    CreditTotal =  0,
-                    Balance = 0
+                    OpeningBalance = openingBalance,
+                    DebitTotal = debit,
+                    CreditTotal = credit,
+                    Balance = openingBalance
                 };
+
                 await _unitOfWork.TableRepository<TbSupplierBalance>().CreateAsync(supplierBalance);
+                await _unitOfWork.CommitAsync();
+
+                _logger.Information($"Supplier balance created successfully. SupplierId: {supplierId}");
+
                 return OperationResult.SuccessResult();
             }
             catch (Exception ex)
             {
-                _logger.Error("Error while creating initial Supplier balance", ex);
+                _logger.Error($"Error while creating supplier balance for SupplierId: {supplierId}", ex);
                 throw;
             }
         }

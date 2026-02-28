@@ -1,5 +1,6 @@
 ﻿using Common.Enumerations.Tax;
 using Domains.Contracts;
+using Domains.Entities.Accounting.ChartOfAccount;
 using Domains.Entities.Base;
 using Domains.Entities.Organization;
 using Domains.Entities.Product;
@@ -24,9 +25,11 @@ namespace Domains.Entities.Tax
         public decimal Rate { get; set; }
         public TaxType Type { get; set; }
         public Guid OrganizationId { get; set; }
+        public Guid AccountId { get; set; }
 
         // Relationships
         public virtual TbOrganization? Organization { get; set; }
+        public virtual TbChartOfAccount? Account { get; set; }
         public virtual ICollection<TbPurchaseReturnItem> PurchaseReturnItems { get; set; } = new HashSet<TbPurchaseReturnItem>();
         public virtual ICollection<TbPurchaseInvoiceItem> PurchaseInvoiceItems { get; set; } = new HashSet<TbPurchaseInvoiceItem>();
         public virtual ICollection<TbSalesInvoiceItem> SalesInvoiceItems { get; set; } = new HashSet<TbSalesInvoiceItem>();

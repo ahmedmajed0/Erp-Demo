@@ -258,7 +258,7 @@ namespace BL.Services.Sales.SalesQuote
 
                 salesInvoice.Id = Guid.Empty;
                 salesInvoice.Status = DocumentStatus.Draft;
-                salesInvoice.SupplyDate = DateTime.Now;
+                salesInvoice.SupplyDateUtc = DateTime.UtcNow;
                 salesInvoice.ReferenceCode = await _purchaseInvoiceService.GenerateNextReferenceCodeAsync();
                 salesInvoice.RemainingAmountToPay = salesQuote.NetTotal;
                 salesInvoice.ConvertedFromSalesQuoteId = salesQuote.Id;

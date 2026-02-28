@@ -37,7 +37,7 @@ namespace Shared.DTOs.Sales.SalesQuote
         // Pricing 
         [Required(ErrorMessageResourceName = "FieldRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         [Range(1, 99999999999, ErrorMessageResourceName = "PositiveRange", ErrorMessageResourceType = typeof(ValidationResources))]
-        public int Quantity { get; set; }
+        public decimal Quantity { get; set; }
         public Guid UnitId { get; set; }
         public string UnitOfMeasure { get; set; } = null!;
         [Required(ErrorMessageResourceName = "FieldRequired", ErrorMessageResourceType = typeof(ValidationResources))]

@@ -27,7 +27,7 @@ namespace Domains.Entities.Sales.SalesReturn
         // ═══════════════════════════════════════
         // Quantities
         // ═══════════════════════════════════════
-        public int ReturnedQuantity { get; set; }
+        public decimal ReturnedQuantity { get; set; }
 
         // ═══════════════════════════════════════
         // Snapshot (وقت الإرجاع)

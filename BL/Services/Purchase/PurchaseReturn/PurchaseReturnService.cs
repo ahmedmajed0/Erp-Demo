@@ -11,6 +11,7 @@ using Common.Enumerations.CommonEntities;
 using Common.Enumerations.Purchase.PurchaseOrder;
 using Common.Enumerations.Purchase.PurchaseReturn;
 using Common.StaticClasses;
+using DAL.Contracts.Sass.Context;
 using DAL.Contracts.UnitOfWork;
 using DAL.Exceptions;
 using Domains.Entities.Purchase.PurchaseInvoice;
@@ -36,6 +37,8 @@ namespace BL.Services.Purchase.PurchaseReturn
         private readonly IFileUploadService _fileUploadService;
         private readonly IPurchaseJournalService _purchaseJournalService;
         private readonly IVwPurchaseInvoiceService _vwPurchaseInvoiceService;
+        private readonly ITimeZoneService _timeZoneService; //
+        private readonly IRequestContextService _requestContext; // 
 
         public PurchaseReturnService(
             ILogger logger,
@@ -46,7 +49,9 @@ namespace BL.Services.Purchase.PurchaseReturn
             IAttachmentService attachmentService,
             IFileUploadService fileUploadService,
             IVwPurchaseInvoiceService vwPurchaseInvoiceService,
-            IPurchaseJournalService purchaseJournalService)
+            IPurchaseJournalService purchaseJournalService,
+            ITimeZoneService timeZoneService,
+            IRequestContextService requestContext)
             : base(unitOfWork.TableRepository<TbPurchaseReturn>(), mapper)
         {
             _logger = logger;
@@ -58,6 +63,8 @@ namespace BL.Services.Purchase.PurchaseReturn
             _fileUploadService = fileUploadService;
             _vwPurchaseInvoiceService = vwPurchaseInvoiceService;
             _purchaseJournalService = purchaseJournalService;
+            _timeZoneService = timeZoneService;
+            _requestContext = requestContext;
         }
 
         public async Task<OperationResult> PurchaseReturnHandlerAsync(PurchaseReturnDto dto, List<IFormFile> attachments, SaveActionType submitAction)
@@ -184,6 +191,10 @@ namespace BL.Services.Purchase.PurchaseReturn
                 await CalculateItemTotals(dto);
 
                 var purchaseReturnEntity = _mapper.MapModel<PurchaseReturnDto, TbPurchaseReturn>(dto);
+
+                var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+                purchaseReturnEntity.ReturnDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.ReturnDate, orgTimeZone);
+
                 purchaseReturnEntity.ReferenceCode = await GenerateNextReferenceCodeAsync();
                 purchaseReturnEntity.Status = InvoiceReturnStatus.Draft;
 
@@ -226,6 +237,8 @@ namespace BL.Services.Purchase.PurchaseReturn
 
                 var purchaseReturnEntity = _mapper.MapModel<PurchaseReturnDto, TbPurchaseReturn>(dto);
 
+                var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+                purchaseReturnEntity.ReturnDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.ReturnDate, orgTimeZone);
 
                 var result = await _unitOfWork.TableRepository<TbPurchaseReturn>().UpdateAsync(purchaseReturnEntity);
 

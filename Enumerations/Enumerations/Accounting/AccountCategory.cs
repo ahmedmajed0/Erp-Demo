@@ -8,10 +8,11 @@ namespace Common.Enumerations.Accounting
 {
     public enum AccountCategory
     {
-        Assets = 1,        // الأصول
-        Liabilities = 2,   // الخصوم
-        Equity = 3,        // حقوق الملكية
-        Revenue = 4,       // الإيرادات
-        Expenses = 5       // المصروفات
+        Assets = 1,
+        Liabilities = 2,
+        Equity = 3,
+        Income = 4,
+        Expense = 5,
+        OffBalanceSheet = 6
     }
 }

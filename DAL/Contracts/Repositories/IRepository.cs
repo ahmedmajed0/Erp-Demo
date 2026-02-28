@@ -22,6 +22,12 @@ namespace DAL.Contracts.Repositories
         Task<T> FindAsync(Expression<Func<T, bool>> predicate);
         Task<T> FindAsyncNoTracking(Expression<Func<T, bool>> predicate);
 
+        /// <summary>
+        /// Finds single entity with includes
+        /// </summary>
+        Task<T> FindWithIncludeAsync(
+            Expression<Func<T, bool>> predicate,
+            params Expression<Func<T, object>>[] includes);
 
         Task<int> CountAsync(Expression<Func<T, bool>> predicate);
         Task<bool> IsExistsAsync<TValue>(string key, TValue value);

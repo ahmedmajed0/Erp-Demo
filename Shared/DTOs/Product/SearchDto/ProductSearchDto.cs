@@ -15,6 +15,6 @@ namespace Shared.DTOs.Product.SearchDto
         public Guid? UnitId { get; set; }
         public Guid OrganizationId { get; set; }
         public bool? IsService { get; set; } = null;
-        public bool? ShowLowStock { get; set; } = null;
+        public bool LowStockOnly { get; set; } = false;
     }
 }

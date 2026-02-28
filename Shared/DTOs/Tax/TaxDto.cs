@@ -17,6 +17,7 @@ namespace Shared.DTOs.Tax
         public decimal Rate { get; set; }
         public TaxType Type { get; set; }
         public Guid OrganizationId { get; set; }
+        public Guid AccountId { get; set; }
         public string Title
         => ResourceManager.CurrentLanguage == Language.Arabic ? NameAr : NameEn;
     }

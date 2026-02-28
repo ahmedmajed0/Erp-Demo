@@ -33,7 +33,7 @@ namespace BL.Services.Accounting.OpeningBalance
         private readonly ISupplierBalanceService _supplierBalanceService;
         private readonly IJournalEntryService _journalEntryService;
 
-
+        
         public OpeningBalanceService(
             ILogger logger,
             IBaseMapper mapper,
@@ -86,8 +86,9 @@ namespace BL.Services.Accounting.OpeningBalance
                 var journalEntry = new TbJournalEntry
                 {
                     ReferenceCode = await _journalEntryService.GenerateNextReferenceCodeAsync(),
-                    EntryDate = dto.TransactionDate,
+                    EntryDateUtc = dto.TransactionDate,
                     Description = dto.Description,
+                    ReferenceType = JournalReferenceType.OpeningBalance,
                     CreatedDateUtc = DateTime.UtcNow
                 };
 
@@ -146,13 +147,24 @@ namespace BL.Services.Accounting.OpeningBalance
                     lines.Add(line);
 
 
-                    var balanceResult =await _customerBalanceService.UpdateCustomerBalance(line);
+                    //var balanceResult =await _customerBalanceService.UpdateCustomerBalance(line);
+                    //if (!balanceResult.Success)
+                    //    throw new InvalidOperationException(
+                    //        $"Failed to update balance for customer {customer.Id}");
+
+
+                    var balanceResult = await _customerBalanceService.CreateInitialBalanceRecordAsync(
+                            item.CustomerId,
+                            item.Amount
+                        );
 
                     if (!balanceResult.Success)
                         throw new InvalidOperationException(
-                            $"Failed to update balance for customer {customer.Id}");
+                            $"Failed to create opening balance for customer {customer.Id}");
 
-                    totalDebit += item.Amount;
+
+
+                    //totalDebit += item.Amount;
                 }
 
                 // ===== إضافة Credit إجمالي للحساب الافتتاحي =====
@@ -235,7 +247,7 @@ namespace BL.Services.Accounting.OpeningBalance
                 var journalEntry = new TbJournalEntry
                 {
                     ReferenceCode = await _journalEntryService.GenerateNextReferenceCodeAsync(),
-                    EntryDate = dto.TransactionDate,
+                    EntryDateUtc = dto.TransactionDate,
                     Description = dto.Description,
                     CreatedDateUtc = DateTime.UtcNow
                 };
@@ -298,12 +310,21 @@ namespace BL.Services.Accounting.OpeningBalance
 
                     lines.Add(line);
 
-                    var balanceResult =
-                        await _supplierBalanceService.UpdateSupplierBalanceAsync(line);
+                    //var balanceResult =
+                    //    await _supplierBalanceService.UpdateSupplierBalanceAsync(line);
+
+                    //if (!balanceResult.Success)
+                    //    throw new InvalidOperationException(
+                    //        $"Failed to update balance for supplier {supplier.Id}");
+
+                    var balanceResult = await _supplierBalanceService.CreateInitialBalanceRecordAsync(
+                            item.SupplierId,
+                            item.Amount
+                        );
 
                     if (!balanceResult.Success)
                         throw new InvalidOperationException(
-                            $"Failed to update balance for supplier {supplier.Id}");
+                            $"Failed to create opening balance for supplier {supplier.Id}");
                 }
 
                 // ===== Counter Entry (Opening Balance Account) =====
@@ -375,7 +396,7 @@ namespace BL.Services.Accounting.OpeningBalance
                 var journalEntry = new TbJournalEntry
                 {
                     ReferenceCode = await _journalEntryService.GenerateNextReferenceCodeAsync(),
-                    EntryDate = dto.TransactionDate,
+                    EntryDateUtc = dto.TransactionDate,
                     Description = dto.Description,
                     CreatedDateUtc = DateTime.UtcNow
                 };
@@ -486,7 +507,7 @@ namespace BL.Services.Accounting.OpeningBalance
                 var journalEntry = new TbJournalEntry
                 {
                     ReferenceCode = await _journalEntryService.GenerateNextReferenceCodeAsync(),
-                    EntryDate = dto.TransactionDate,
+                    EntryDateUtc = dto.TransactionDate,
                     Description = dto.Description,
                     ReferenceType = JournalReferenceType.OpeningBalance,
                 };

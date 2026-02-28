@@ -13,11 +13,9 @@ namespace Shared.DTOs.Product
         //public string SerialNumber { get; set; } = null!;
         public string? BarCode { get; set; }
         public string? Description { get; set; }
-        public string? TermsAndConditions { get; set; }
         public decimal? SalesPrice { get; set; }
         public decimal? PurchasePrice { get; set; }
         public decimal? ReorderPoint { get; set; }
-        public bool IsService { get; set; }
         public Guid UnitId { get; set; }
         public Guid CategoryId { get; set; }
         public Guid OrganizationId { get; set; }

@@ -34,8 +34,8 @@ namespace Common.Extensions
                 AccountCategory.Assets => ErpResources.Assets,
                 AccountCategory.Liabilities => ErpResources.Liabilities,
                 AccountCategory.Equity => ErpResources.Equity,
-                AccountCategory.Revenue => ErpResources.Revenue,
-                AccountCategory.Expenses => ErpResources.Expenses,
+                AccountCategory.Income => ErpResources.Revenue,
+                AccountCategory.Expense => ErpResources.Expenses,
                 _ => category.ToString()
             };
         }

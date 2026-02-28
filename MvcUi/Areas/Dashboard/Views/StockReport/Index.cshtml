@@ -1,0 +1,679 @@
+﻿
+
+@section Styles {
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css" />
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css" />
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-buttons-bs5/buttons-bootstrap5.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --accent-color: #7209b7;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --success-color: #06ffa5;
+            --info-color: #00b4d8;
+            --warning-color: #ffbe0b;
+            --danger-color: #fb5607;
+            --text-muted: #6c757d;
+            --border-color: #e9ecef;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f5f7fb;
+            color: #4a5568;
+        }
+
+        .container-xxl {
+            padding-top: 1.5rem;
+            padding-bottom: 1.5rem;
+        }
+
+        .card {
+            border: none;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border-radius: 0.75rem;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+            .card:hover {
+                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            }
+
+        .card-header {
+/*             background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%); */
+            color: black;
+            border-radius: 0 !important;
+            padding: 1.5rem;
+            border-bottom: none;
+        }
+
+        .card-title {
+            font-weight: 600;
+            font-size: 1.25rem;
+            margin-bottom: 0;
+            display: flex;
+            align-items: center;
+        }
+
+            .card-title i {
+                margin-right: 0.75rem;
+                font-size: 1.25rem;
+            }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        .card-footer {
+            background-color: #f8f9fa;
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .filter-section {
+            background: white;
+            border-radius: 0.5rem;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            border: 1px solid var(--border-color);
+        }
+
+            .filter-section .form-control,
+            .filter-section .form-select {
+                border-radius: 0.375rem;
+                border: 1px solid #d2d6dc;
+                padding: 0.625rem 0.875rem;
+                font-size: 0.9375rem;
+                transition: all 0.15s ease-in-out;
+            }
+
+                .filter-section .form-control:focus,
+                .filter-section .form-select:focus {
+                    border-color: var(--primary-color);
+                    box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+                }
+
+        .btn {
+            border-radius: 0.375rem;
+            font-weight: 500;
+            padding: 0.625rem 1rem;
+            font-size: 0.9375rem;
+            transition: all 0.15s ease-in-out;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+            .btn-primary:hover {
+                background-color: var(--secondary-color);
+                border-color: var(--secondary-color);
+                transform: translateY(-1px);
+            }
+
+        .btn-outline-secondary {
+            color: var(--text-muted);
+            border-color: #d2d6dc;
+        }
+
+            .btn-outline-secondary:hover {
+                background-color: #f8f9fa;
+                color: var(--dark-color);
+                transform: translateY(-1px);
+            }
+
+        .btn-outline-light {
+            color: white;
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+            .btn-outline-light:hover {
+                background-color: rgba(255, 255, 255, 0.1);
+                border-color: rgba(255, 255, 255, 0.7);
+            }
+
+        .dropdown-menu {
+            border: none;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border-radius: 0.5rem;
+            padding: 0.5rem;
+        }
+
+        .dropdown-item {
+            border-radius: 0.375rem;
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            transition: all 0.15s ease-in-out;
+        }
+
+            .dropdown-item:hover {
+                background-color: #f8f9fa;
+                color: var(--primary-color);
+            }
+
+        .alert-info {
+            background-color: rgba(0, 180, 216, 0.1);
+            border-color: rgba(0, 180, 216, 0.2);
+            color: #055160;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+        }
+
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            border-radius: 0.5rem;
+        }
+
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+            border-width: 0.3em;
+        }
+
+        .table-responsive {
+            border-radius: 0.5rem;
+            overflow: hidden;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table-purple {
+            background-color: white;
+        }
+
+            .table-purple thead {
+                background-color: #f8f9fa;
+            }
+
+                .table-purple thead th {
+                    font-weight: 600;
+                    font-size: 0.875rem;
+                    color: #495057;
+                    border-top: none;
+                    border-bottom: 2px solid var(--border-color);
+                    vertical-align: middle;
+                    padding: 1rem 0.75rem;
+                    text-transform: uppercase;
+                    letter-spacing: 0.025em;
+                }
+
+            .table-purple tbody tr {
+                transition: all 0.15s ease-in-out;
+            }
+
+                .table-purple tbody tr:hover {
+                    background-color: #f8f9fa;
+                }
+
+            .table-purple tbody td {
+                padding: 0.875rem 0.75rem;
+                vertical-align: middle;
+                border-bottom: 1px solid var(--border-color);
+                font-size: 0.9375rem;
+            }
+
+        table.dataTable thead .sorting,
+        table.dataTable thead .sorting_asc,
+        table.dataTable thead .sorting_desc,
+        table.dataTable thead .sorting_asc_disabled,
+        table.dataTable thead .sorting_desc_disabled {
+            cursor: pointer;
+            position: relative;
+            background-image: none !important;
+        }
+
+            table.dataTable thead .sorting:after,
+            table.dataTable thead .sorting_asc:after,
+            table.dataTable thead .sorting_desc:after {
+                position: absolute;
+                top: 50%;
+                right: 8px;
+                transform: translateY(-50%);
+                display: block;
+                font-family: "Font Awesome 6 Free";
+                font-weight: 900;
+                font-size: 10px;
+                color: #adb5bd;
+                content: "\f0dc";
+                opacity: 0.8;
+            }
+
+            table.dataTable thead .sorting_asc:after {
+                content: "\f0de" !important;
+                color: var(--primary-color) !important;
+                opacity: 1 !important;
+            }
+
+            table.dataTable thead .sorting_desc:after {
+                content: "\f0dd" !important;
+                color: var(--primary-color) !important;
+                opacity: 1 !important;
+            }
+
+        table.dataTable thead .no-sort:after {
+            display: none !important;
+        }
+
+        table.dataTable thead .no-sort {
+            cursor: default !important;
+        }
+
+        .pagination {
+            margin-bottom: 0;
+        }
+
+        .page-link {
+            border: none;
+            color: var(--primary-color);
+            padding: 0.5rem 0.75rem;
+            margin: 0 0.125rem;
+            border-radius: 0.375rem;
+            font-weight: 500;
+        }
+
+            .page-link:hover {
+                background-color: #f8f9fa;
+                color: var(--secondary-color);
+            }
+
+        .page-item.active .page-link {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .page-item.disabled .page-link {
+            color: #adb5bd;
+        }
+
+        .form-select-sm {
+            border-radius: 0.375rem;
+            border: 1px solid #d2d6dc;
+        }
+
+        .stats-card {
+            background: white;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            border-left: 4px solid var(--primary-color);
+        }
+
+            .stats-card h6 {
+                font-size: 0.875rem;
+                font-weight: 600;
+                color: var(--text-muted);
+                margin-bottom: 0.25rem;
+            }
+
+            .stats-card .stats-value {
+                font-size: 1.5rem;
+                font-weight: 700;
+                color: var(--dark-color);
+            }
+
+        .badge {
+            font-weight: 500;
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.375rem;
+        }
+
+        .badge-success {
+            background-color: rgba(6, 255, 165, 0.1);
+            color: #06a160;
+        }
+
+        .badge-warning {
+            background-color: rgba(255, 190, 11, 0.1);
+            color: #d69e2e;
+        }
+
+        .badge-danger {
+            background-color: rgba(251, 86, 7, 0.1);
+            color: #c53030;
+        }
+
+        /* KPI Cards Styles */
+        .kpi-card {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1rem 1.25rem;
+            box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+        }
+
+        .kpi-card:hover {
+            box-shadow: 0 4px 6px rgba(16, 24, 40, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .kpi-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .kpi-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 0.25rem;
+            line-height: 1.2;
+        }
+
+        .kpi-sub {
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+    </style>
+}
+
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4 class="fw-bold text-dark mb-1">@ErpResources.ProductReports</h4>
+            <p class="text-muted mb-0">@ErpResources.ProductReportsDescription</p>
+        </div>
+    </div>
+
+
+    <!-- KPI Cards Section -->
+    <!-- KPI Cards Section -->
+    <div class="row g-3 mb-4" id="stockReportKpiCards">
+        <!-- Inventory Status KPIs - First Row -->
+        <div class="col-12 col-sm-6 col-lg-4">
+            <div class="kpi-card border-start border-4 border-primary">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-title">@ErpResources.TotalInventoryProductsTitle</div>
+                        <div class="kpi-value" id="kpiTotalProducts">0</div>
+                        <div class="kpi-sub">@ErpResources.TotalInventoryProductsDescription</div>
+                    </div>
+                    <div class="ms-2">
+                        <div class="rounded-circle bg-primary bg-opacity-10 p-3">
+                            <i class="fas fa-box text-primary fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-4">
+            <div class="kpi-card border-start border-4 border-warning">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-title">@ErpResources.ProductsBelowReorderLevelTitle</div>
+                        <div class="kpi-value" id="kpiProductsLowStock">0</div>
+                        <div class="kpi-sub">@ErpResources.ProductsBelowReorderLevelDescription</div>
+                    </div>
+                    <div class="ms-2">
+                        <div class="rounded-circle bg-warning bg-opacity-10 p-3">
+                            <i class="fas fa-exclamation-triangle text-warning fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-4">
+            <div class="kpi-card border-start border-4 border-danger">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-title">@ErpResources.OutOfStockInventoryProductsTitle</div>
+                        <div class="kpi-value" id="kpiProductsOutOfStock">0</div>
+                        <div class="kpi-sub">@ErpResources.OutOfStockInventoryProductsDescription</div>
+                    </div>
+                    <div class="ms-2">
+                        <div class="rounded-circle bg-danger bg-opacity-10 p-3">
+                            <i class="fas fa-times-circle text-danger fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Financial KPIs - Second Row -->
+        <div class="col-12 col-sm-6 col-lg-4">
+            <div class="kpi-card border-start border-4 border-info">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-title">@ErpResources.TotalInventoryCost</div>
+                        <div class="kpi-value" id="kpiStockAtPurchasePrice">0</div>
+                        <div class="kpi-sub">@ErpResources.TotalInventoryCostSubTitle</div>
+                    </div>
+                    <div class="ms-2">
+                        <div class="rounded-circle bg-info bg-opacity-10 p-3">
+                            <i class="fas fa-dollar-sign text-info fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-4">
+            <div class="kpi-card border-start border-4 border-success">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-title">@ErpResources.TotalPotentialSalesValue</div>
+                        <div class="kpi-value" id="kpiStockAtSalesPrice">0</div>
+                        <div class="kpi-sub">@ErpResources.TotalPotentialSalesValueSubtitle</div>
+                    </div>
+                    <div class="ms-2">
+                        <div class="rounded-circle bg-success bg-opacity-10 p-3">
+                            <i class="fas fa-chart-line text-success fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-4">
+            <div class="kpi-card border-start border-4 border-secondary">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-title">@ErpResources.PotentialGrossProfit</div>
+                        <div class="kpi-value" id="kpiStockGrossMargin">0</div>
+                        <div class="kpi-sub">@ErpResources.PotentialGrossProfitSubtitle</div>
+                    </div>
+                    <div class="ms-2">
+                        <div class="rounded-circle bg-secondary bg-opacity-10 p-3">
+                            <i class="fas fa-percentage text-secondary fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="card position-relative">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0 ">
+                <i class="fas fa-chart-bar me-2"></i>@ErpResources.Products
+            </h5>
+            <div class="d-flex gap-2">
+                <div class="btn-group">
+                    <button type="button" class="btn  dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-download me-1"></i>@ActionsResources.Export
+                    </button>
+                    <ul class="dropdown-menu" id="exportButtons"></ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="filter-section">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <input type="text" id="productNameFilter" class="form-control" placeholder="@ErpResources.ProductName" autocomplete="off" />
+                    </div>
+                    <div class="col-md-3">
+                        <input type="text" id="barcodeFilter" class="form-control" placeholder="@ErpResources.BarCode" autocomplete="off" />
+                    </div>
+                    <div class="col-md-3">
+                        <select id="isServiceFilter" class="form-select">
+                            <option value="">@GeneralResources.All</option>
+                            <option value="false">@ErpResources.Product</option>
+                            <option value="true">@ErpResources.Service</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-check mt-2">
+                            <input class="form-check-input" type="checkbox" id="lowStockOnlyFilter">
+                            <label class="form-check-label" for="lowStockOnlyFilter">
+                                @ErpResources.LowStock 
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mt-2">
+                    <div class="col-md-8">
+                        <div class="d-flex gap-2 align-items-center">
+                            <button class="btn btn-primary" onclick="handleSearch()">
+                                <i class="fas fa-filter me-1"></i>@ActionsResources.Search
+                            </button>
+                            <button class="btn btn-outline-secondary" onclick="clearFilters()">
+                                <i class="fas fa-times me-1"></i>@ActionsResources.Clear
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <div class="d-flex align-items-center justify-content-end">
+                            <label class="me-2 mb-0">@GeneralResources.Show:</label>
+                            <select id="pageSizeSelect" class="form-select form-select-sm" style="width: 80px;">
+                                <option value="10">10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-12">
+                    <div class="alert alert-info py-2 mb-0 d-flex justify-content-between align-items-center">
+                        <div style="color:#055160">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <span>@GeneralResources.Show <span id="resultsSummary">@ErpResources.Loading...</span> @ErpResources.Products</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive position-relative">
+                <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">@ErpResources.Loading...</span>
+                    </div>
+                </div>
+
+                <table id="productReportsTable" class="table table-purple">
+                    <thead>
+                        <tr>
+                            <th class="text-center no-sort">#</th>
+                            <th class="text-center sorting">@ErpResources.ProductName</th>
+                            <th class="text-center sorting">@ErpResources.BarCode</th>
+                            <th class="text-center sorting">@ErpResources.SalesPrice</th>
+                            <th class="text-center sorting">@ErpResources.PurchasePrice</th>
+                            <th class="text-center sorting">@ErpResources.ReorderPoint</th>
+                            <th class="text-center sorting">@ErpResources.AvailableStock</th>
+                            <th class="text-center no-sort">@ActionsResources.View</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card-footer d-flex flex-column flex-md-row justify-content-between align-items-center">
+            <nav aria-label="Page navigation">
+                <ul id="paginationList" class="pagination mb-0"></ul>
+            </nav>
+            <div class="text-muted mb-2 mb-md-0">
+                @GeneralResources.Show <span id="startItem">1</span> @GeneralResources.to <span id="endItem">10</span> @GeneralResources.of
+                <span id="totalRecords">0</span> @GeneralResources.entries
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Warehouse Inventory Modal -->
+<div class="modal fade" id="warehouseInventoryModal" tabindex="-1" aria-labelledby="warehouseInventoryModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="warehouseInventoryModalLabel">
+                    <i class="fas fa-warehouse me-2"></i>@ErpResources.AvailableQuantityByWarehouse
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Product Information -->
+                <div class="alert alert-light border mb-3" id="productInfo">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>@ErpResources.ProductName:</strong> <span id="modalProductName">-</span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>@ErpResources.BarCode:</strong> <span id="modalBarCode">-</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover" id="warehouseInventoryTable">
+                        <thead>
+                            <tr>
+                                <th class="text-center">#</th>
+                                <th class="text-center">@ErpResources.Warehouse</th>
+                                <th class="text-center">@ErpResources.AvailableStock</th>
+                            </tr>
+                        </thead>
+                        <tbody id="warehouseInventoryBody">
+                            <tr>
+                                <td colspan="3" class="text-center">
+                                    <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                                    @GeneralResources.Loading
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@ActionsResources.Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/Dashboard/assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js"></script>
+    <script src="~/Pages/Reports/Operational/Stockreport.js" asp-append-version="true"></script>
+
+}

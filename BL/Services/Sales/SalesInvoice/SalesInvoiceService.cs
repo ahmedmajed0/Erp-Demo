@@ -13,6 +13,7 @@ using Common.Enumerations.Payment;
 using Common.Enumerations.Purchase.PurchaseInvoice;
 using Common.Enumerations.Purchase.PurchaseOrder;
 using Common.StaticClasses;
+using DAL.Contracts.Sass.Context;
 using DAL.Contracts.UnitOfWork;
 using DAL.Exceptions;
 using Domains.Entities.Attachment;
@@ -43,6 +44,8 @@ namespace BL.Services.Sales.SalesInvoice
         private readonly IAttachmentService _attachmentService;
         private readonly IFileUploadService _fileUploadService;
         private readonly ISalesJournalService _salesJournalService;
+        private readonly ITimeZoneService _timeZoneService; //
+        private readonly IRequestContextService _requestContext; // 
 
 
         public SalesInvoiceService(
@@ -53,7 +56,9 @@ namespace BL.Services.Sales.SalesInvoice
             IInventoryService inventoryService,
             IAttachmentService attachmentService,
             IFileUploadService fileUploadService,
-            ISalesJournalService salesJournalService)
+            ISalesJournalService salesJournalService,
+            ITimeZoneService timeZoneService, // 
+           IRequestContextService requestContext) // 
             : base(unitOfWork.TableRepository<TbSalesInvoice>(), mapper)
         {
             _logger = logger;
@@ -64,6 +69,8 @@ namespace BL.Services.Sales.SalesInvoice
             _attachmentService = attachmentService;
             _fileUploadService = fileUploadService;
             _salesJournalService = salesJournalService;
+            _timeZoneService = timeZoneService; // 
+            _requestContext = requestContext; // 
         }
 
 
@@ -77,6 +84,10 @@ namespace BL.Services.Sales.SalesInvoice
 
             if (criteriaModel.PageSize < 1 || criteriaModel.PageSize > 100)
                 throw new ArgumentOutOfRangeException(nameof(criteriaModel.PageSize), ValidationResources.PageSizeRange);
+
+
+            // Get Organization TimeZone 
+            var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
 
             var searchModel = criteriaModel as SalesSearchDto;
 
@@ -120,14 +131,16 @@ namespace BL.Services.Sales.SalesInvoice
 
                 if (searchModel.StartDate.HasValue)
                 {
-                    var dateFromLocal = searchModel.StartDate.Value.Date;
-                    filter = filter.And(x => x.IssueDate >= dateFromLocal);
+                    var startUtc = TimeZoneInfo.ConvertTimeToUtc(searchModel.StartDate.Value.Date, orgTimeZone);
+                    //var dateFromLocal = searchModel.StartDate.Value.Date;
+                    filter = filter.And(x => x.IssueDateUtc >= startUtc);
                 }
 
                 if (searchModel.EndDate.HasValue)
                 {
-                    var dateToLocal = searchModel.EndDate.Value.Date.AddDays(1).AddTicks(-1);
-                    filter = filter.And(x => x.IssueDate <= dateToLocal);
+                    var endUtc = TimeZoneInfo.ConvertTimeToUtc(searchModel.EndDate.Value.Date.AddDays(1).AddTicks(-1), orgTimeZone);
+                    //var dateToLocal = searchModel.EndDate.Value.Date.AddDays(1).AddTicks(-1);
+                    filter = filter.And(x => x.IssueDateUtc <= endUtc);
                 }
             }
 
@@ -135,9 +148,17 @@ namespace BL.Services.Sales.SalesInvoice
                 criteriaModel.PageNumber,
                 criteriaModel.PageSize,
                 filter,
-                orderBy: q => q.OrderByDescending(x => x.IssueDate));
+                orderBy: q => q.OrderByDescending(x => x.IssueDateUtc));
 
             var dtos = _mapper.MapList<TbSalesInvoice, SalesInvoiceDto>(result.Items);
+
+            //  Transform UTC → Local 
+            foreach (var dto in dtos)
+            {
+                dto.IssueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.IssueDate, orgTimeZone);
+                dto.DueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.DueDate, orgTimeZone);
+                dto.SupplyDate = TimeZoneInfo.ConvertTimeFromUtc(dto.SupplyDate, orgTimeZone);
+            }
 
             return new PaginatedDataModel<SalesInvoiceDto>(
                 dtos,
@@ -223,7 +244,20 @@ namespace BL.Services.Sales.SalesInvoice
                 var entities = await _unitOfWork.TableRepository<TbSalesInvoice>().GetAsync(a => a.CustomerId == customerId && a.PaymentStatus != PaymentStatus.FullyPaid
                 && (a.Status != DocumentStatus.Draft || a.Status != DocumentStatus.Cancelled));
 
-                return _mapper.MapList<TbSalesInvoice, SalesInvoiceDto>(entities);
+                var dtos =  _mapper.MapList<TbSalesInvoice, SalesInvoiceDto>(entities);
+
+                // Get Organization TimeZone 
+                var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+
+                //  Transform UTC → Local 
+                foreach (var dto in dtos)
+                {
+                    dto.IssueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.IssueDate, orgTimeZone);
+                    dto.DueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.DueDate, orgTimeZone);
+                    dto.SupplyDate = TimeZoneInfo.ConvertTimeFromUtc(dto.SupplyDate, orgTimeZone);
+                }
+
+                return dtos;
             }
             catch (Exception ex)
             {
@@ -275,6 +309,14 @@ namespace BL.Services.Sales.SalesInvoice
                 await CalculateItemTotals(dto);
 
                 var salesInvoiceEntity = _mapper.MapModel<SalesInvoiceDto, TbSalesInvoice>(dto);
+
+                // Transform Local → UTC 
+                var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+                salesInvoiceEntity.IssueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.IssueDate, orgTimeZone);
+                salesInvoiceEntity.DueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.DueDate, orgTimeZone);
+                salesInvoiceEntity.SupplyDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.SupplyDate, orgTimeZone);
+
+
                 salesInvoiceEntity.ReferenceCode = await GenerateNextReferenceCodeAsync();
                 salesInvoiceEntity.CustomerName = customer.Name; // Snapshot of customer name
                 salesInvoiceEntity.CustomerVATNumber = customer?.VATNumber; // Snapshot of customer VAT number
@@ -336,6 +378,12 @@ namespace BL.Services.Sales.SalesInvoice
 
 
                 var salesInvoiceEntity = _mapper.MapModel<SalesInvoiceDto, TbSalesInvoice>(dto);
+
+                var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+                salesInvoiceEntity.IssueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.IssueDate, orgTimeZone);
+                salesInvoiceEntity.DueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.DueDate, orgTimeZone);
+                salesInvoiceEntity.SupplyDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.SupplyDate, orgTimeZone);
+
                 salesInvoiceEntity.CustomerName = customer.Name; // Snapshot of customer name
                 salesInvoiceEntity.CustomerVATNumber = customer?.VATNumber; // Snapshot of customer VAT number
 

@@ -8,7 +8,7 @@ namespace BL.Contracts.Services.Customer
 {
     public interface ICustomerBalanceService : IBaseService<TbCustomerBalance, CustomerBalanceDto>
     {
-        Task<OperationResult> CreateInitialBalanceRecordAsync(Guid customerId);
+        Task<OperationResult> CreateInitialBalanceRecordAsync(Guid customerId, decimal openingBalance = 0);
         Task<OperationResult> UpdateCustomerBalance(TbJournalEntryLine line);
         Task<CustomerBalanceDto> GetCustomerBalanceAsync(Guid customerId);
     }

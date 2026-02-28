@@ -133,16 +133,6 @@ namespace BL.Services.Supplier
                     await _unitOfWork.TableRepository<TbBankAccount>().AddRangeAsync(bankAccountEntities);
                 }
 
-                // ===== 5. إنشاء Customer Balance Record (Empty) =====
-                var initialBalanceResult = await _supplierBalanceService.CreateInitialBalanceRecordAsync(supplierResult.Id);
-
-                if (!initialBalanceResult.Success)
-                {
-                    _unitOfWork.Rollback();
-                    return OperationResult.FailureResult("Failed to create customer balance record");
-                }
-
-
                 //Create the customer balance record
 
                 if (dto.Supplier.OpeningBalance != 0)
@@ -167,8 +157,6 @@ namespace BL.Services.Supplier
                         return OperationResult.FailureResult(openingBalanceResult.Message);
                     }
                 }
-
-
 
                 await _unitOfWork.CommitAsync();
 

@@ -30,7 +30,7 @@ namespace Domains.Entities.Sales.SalesInvoice
         public ProductType ProductType { get; set; }
 
         // Pricing 
-        public int Quantity { get; set; }
+        public decimal Quantity { get; set; }
         public string UnitOfMeasure { get; set; } = null!;
         public decimal CostPerUnit { get; set; }
         public decimal UnitPrice { get; set; }

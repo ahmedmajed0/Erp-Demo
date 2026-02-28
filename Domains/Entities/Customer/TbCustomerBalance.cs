@@ -13,6 +13,7 @@ namespace Domains.Entities.Customer
     {
         public Guid OrganizationId { get; set; }
         public Guid CustomerId { get; set; }
+        public decimal OpeningBalance { get; set; }
         public decimal DebitTotal { get; set; }
         public decimal CreditTotal { get; set; }
         public decimal Balance { get; set; }  // debit - credit

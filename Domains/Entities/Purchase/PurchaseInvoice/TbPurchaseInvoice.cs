@@ -24,9 +24,9 @@ namespace Domains.Entities.Purchase.PurchaseInvoice
         public Guid WarehouseId { get; set; }
         public Guid SupplierId { get; set; }
         public DocumentStatus Status { get; set; }
-        public DateTime IssueDate { get; set; }
-        public DateTime DueDate { get; set; }
-        public DateTime SupplyDate { get; set; }
+        public DateTime IssueDateUtc { get; set; }
+        public DateTime DueDateUtc { get; set; }
+        public DateTime SupplyDateUtc { get; set; }
         public string ReferenceCode { get; set; } = null!;  
         public Guid? ConvertedFromPOId { get; set; }      // Link to original PO
         public string? Description { get; set; }

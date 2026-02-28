@@ -31,9 +31,9 @@ namespace Domains.Entities.Sales.SalesInvoice
         public string? CustomerVATNumber { get; set; }
 
         public DocumentStatus Status { get; set; }
-        public DateTime IssueDate { get; set; }
-        public DateTime DueDate { get; set; }
-        public DateTime SupplyDate { get; set; }
+        public DateTime IssueDateUtc { get; set; }
+        public DateTime DueDateUtc { get; set; }
+        public DateTime SupplyDateUtc { get; set; }
         public string ReferenceCode { get; set; } = null!;
         public Guid? ConvertedFromSalesQuoteId { get; set; }      // Link to original SQ
         public string? Description { get; set; }

@@ -20,19 +20,8 @@ namespace Domains.Views.Warehouse
 
         public string? WarehousesCity { get; set; }
 
-        public bool IsDeleted { get; set; }
 
         public Guid OrganizationId { get; set; }
-
-        public Guid AccountId { get; set; }
-
-        public string AccountNameAr { get; set; } = null!;
-
-        public string AccountNameEn { get; set; } = null!;
-
-        public string AccountCode { get; set; } = null!;
-
-        public AccountNature AccountNature { get; set; }
 
         public Guid InventoryId { get; set; }
 
@@ -40,6 +29,5 @@ namespace Domains.Views.Warehouse
 
         public decimal AvailableQuantity { get; set; }
 
-        public decimal OpeningBalance { get; set; }
     }
 }

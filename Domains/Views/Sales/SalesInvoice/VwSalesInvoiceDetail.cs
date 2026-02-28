@@ -17,9 +17,9 @@ namespace Domains.Views.Sales.SalesInvoice
         public string WarehouseNameAr { get; set; } = null!;
         public string WarehouseNameEn { get; set; } = null!;
         public DocumentStatus Status { get; set; }
-        public DateTime IssueDate { get; set; }
-        public DateTime DueDate { get; set; }
-        public DateTime SupplyDate { get; set; }
+        public DateTime IssueDateUtc { get; set; }
+        public DateTime DueDateUtc { get; set; }
+        public DateTime SupplyDateUtc { get; set; }
         public string ReferenceCode { get; set; } = null!;
         public string? Description { get; set; }
         public string? Notes { get; set; }

@@ -11,6 +11,7 @@ namespace BL.Mapper
             ConfigureUserMappings();
             ConfigurePlanMappings();
             ConfigureSalesMappings();
+            ConfigureReportsMappings();
             ConfigureProductMappings();
             ConfigureSettingsMappings();
             ConfigurePurchaseMappings();

@@ -31,6 +31,13 @@ using Domains.Entities.Warehouse.WarehouseTransfer;
 using Domains.Identity;
 using Domains.Procedures.Customer;
 using Domains.Procedures.Inventory;
+using Domains.Procedures.Product;
+using Domains.Procedures.Reports.Financial.ProfitAndLoss;
+using Domains.Procedures.Reports.Operational.Customer;
+using Domains.Procedures.Reports.Operational.Purchase;
+using Domains.Procedures.Reports.Operational.Sales;
+using Domains.Procedures.Reports.Operational.Stock;
+using Domains.Procedures.Reports.Operational.Supplier;
 using Domains.Procedures.Supplier;
 using Domains.Views.Accounting.ChartOfAccount;
 using Domains.Views.Accounting.JournalEntry;
@@ -43,6 +50,7 @@ using Domains.Views.Product;
 using Domains.Views.Purchase.PurchaseInvoice;
 using Domains.Views.Purchase.PurchaseOrder;
 using Domains.Views.Purchase.PurchaseReturn;
+using Domains.Views.Reports.Operational.Stock;
 using Domains.Views.Sales.SalesInvoice;
 using Domains.Views.Sales.SalesQuote;
 using Domains.Views.Sales.SalesReturn;
@@ -156,6 +164,7 @@ namespace DAL.ApplicationContext
         public virtual DbSet<VwSupplierWithBalance> VwSupplierWithBalances { get; set; }
         public virtual DbSet<VwOrganizationRole> VwOrganizationRoles { get; set; }
         public virtual DbSet<VwOrganizationUser> VwOrganizationUsers { get; set; }
+        public virtual DbSet<VwStockReportKPI> VwStockReportKPIs { get; set; }
 
 
 
@@ -164,6 +173,20 @@ namespace DAL.ApplicationContext
         public virtual DbSet<SpGetInventoryTransaction> SpGetInventoryTransactions { get; set; }
         public virtual DbSet<SpGetCustomerFinancialSummary> SpGetCustomerFinancialSummary { get; set; }
         public virtual DbSet<SpSupplierFinancialSummary> SpSupplierFinancialSummary { get; set; }
+        public virtual DbSet<SpGetProduct> SpGetProducts { get; set; }
+        public virtual DbSet<SpStockReport> SpStockReport { get; set; }
+        public virtual DbSet<SpSalesDashboardKpi> SpSalesDashboardKpis { get; set; }
+        public virtual DbSet<SpSalesTrendChart> SpSalesTrendCharts { get; set; }
+        public virtual DbSet<SpTopBuyingCustomer> SpTopBuyingCustomers { get; set; }
+        public virtual DbSet<SpTopSellingProduct> SpTopSellingProducts { get; set; }
+        public virtual DbSet<SpPurchaseDashboardKpi> SpPurchaseDashboardKpis { get; set; }
+        public virtual DbSet<SpPurchaseTrendChart> SpPurchaseTrendCharts { get; set; }
+        public virtual DbSet<SpTopReturnedProductsBySupplier> SpTopReturnedProductsBySuppliers { get; set; }
+        public virtual DbSet<SpCustomerBalanceReport> SpCustomerBalanceReports { get; set; }
+        public virtual DbSet<SpCustomerBalanceReportKpi> SpCustomerBalanceReportKpis { get; set; }
+        public virtual DbSet<SpSupplierBalanceReport> SpSupplierBalanceReports { get; set; }
+        public virtual DbSet<SpSupplierBalanceReportKpi> SpSupplierBalanceReportKpis { get; set; }
+        public virtual DbSet<SpProfitAndLossStatement> SpProfitAndLossStatements { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -196,7 +219,6 @@ namespace DAL.ApplicationContext
                         .Property(nameof(BaseEntity.IsDeleted))
                         .HasDefaultValue(0);
 
-                    modelBuilder.Entity(entityType.ClrType).HasIndex(nameof(BaseEntity.IsDeleted)).IsUnique(false);
                 }
             }
 
@@ -237,6 +259,7 @@ namespace DAL.ApplicationContext
                       .HasForeignKey(uc => uc.OrganizationId);
 
             });
+
 
             modelBuilder.Entity<TbOrganizationUserRole>(entity =>
             {
@@ -344,6 +367,10 @@ namespace DAL.ApplicationContext
                 entity.HasOne(a => a.Organization)
                       .WithMany(a => a.JournalEntries)
                       .HasForeignKey(uc => uc.OrganizationId);
+
+                //  Index 
+                entity.HasIndex(a => new { a.OrganizationId, a.IsPosted, a.IsDeleted, a.EntryDateUtc })
+                      .HasDatabaseName("IX_JournalEntries_OrgId_Posted");
 
             });
 
@@ -899,6 +926,12 @@ namespace DAL.ApplicationContext
                   .WithMany(a => a.Inventories)
                   .HasForeignKey(uc => uc.WarehouseId);
 
+
+                // Index للـ Aggregation في الفيو
+                entity.HasIndex(i => new { i.OrganizationId, i.ProductId })
+                      .IncludeProperties(i => new { i.AvailableQuantity })
+                      .HasDatabaseName("IX_TbInventories_Org_Product");
+
             });
 
             modelBuilder.Entity<TbInventoryTransaction>(entity =>
@@ -920,6 +953,12 @@ namespace DAL.ApplicationContext
                 entity.HasOne(a => a.Organization)
                       .WithMany(a => a.Taxes)
                       .HasForeignKey(uc => uc.OrganizationId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+
+                entity.HasOne(a => a.Account)
+                      .WithMany(a => a.Taxes)
+                      .HasForeignKey(uc => uc.AccountId)
                       .OnDelete(DeleteBehavior.Restrict);
 
             });
@@ -975,6 +1014,11 @@ namespace DAL.ApplicationContext
                       .WithMany(a => a.Products)
                       .HasForeignKey(uc => uc.OrganizationId)
                       .OnDelete(DeleteBehavior.Restrict);
+
+                // Index للـ Pagination + OrderBy CreatedDate
+                entity.HasIndex(p => new { p.OrganizationId, p.IsDeleted, p.CreatedDateUtc })
+                      .HasDatabaseName("IX_TbProducts_Org_CreatedDate");
+
             });
 
 
@@ -1032,6 +1076,11 @@ namespace DAL.ApplicationContext
                       .WithMany(a => a.Organizations)
                       .HasForeignKey(uc => uc.ClientId);
 
+                entity.HasOne(a => a.Country)
+                      .WithMany(a => a.Organizations)
+                      .HasForeignKey(uc => uc.CountryId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
                 entity.HasOne(a => a.OrganizationSector)
                   .WithMany(a => a.Organizations)
                   .HasForeignKey(uc => uc.OrganizationSectorId);
@@ -1048,6 +1097,10 @@ namespace DAL.ApplicationContext
                       .WithMany(a => a.Units)
                       .HasForeignKey(uc => uc.OrganizationId)
                       .OnDelete(DeleteBehavior.Restrict);
+
+                // ✅ Index للفلترة والترتيب
+                entity.HasIndex(e => new { e.OrganizationId, e.IsDeleted, e.CreatedDateUtc })
+                    .HasDatabaseName("IX_TbUnits_Org_Deleted_Created");
             });
 
             modelBuilder.Entity<TbCategory>(entity =>
@@ -1057,6 +1110,10 @@ namespace DAL.ApplicationContext
                       .WithMany(a => a.Categories)
                       .HasForeignKey(uc => uc.OrganizationId)
                       .OnDelete(DeleteBehavior.Restrict);
+
+                // ✅ Index للفلترة والترتيب
+                entity.HasIndex(e => new { e.OrganizationId, e.IsDeleted, e.CreatedDateUtc })
+                    .HasDatabaseName("IX_TbCategories_Org_Deleted_Created");
             });
 
             //Views
@@ -1087,12 +1144,27 @@ namespace DAL.ApplicationContext
             modelBuilder.Entity<VwSupplierWithBalance>().HasNoKey().ToView("VwSupplierWithBalances");
             modelBuilder.Entity<VwOrganizationRole>().HasNoKey().ToView("VwOrganizationRoles");
             modelBuilder.Entity<VwOrganizationUser>().HasNoKey().ToView("VwOrganizationUsers");
+            modelBuilder.Entity<VwStockReportKPI>().HasNoKey().ToView("VwStockReportKPIs");
 
 
             //Stored Procedures
             modelBuilder.Entity<SpGetInventoryTransaction>().HasNoKey().ToView("SpGetInventoryTransactions");
             modelBuilder.Entity<SpGetCustomerFinancialSummary>().HasNoKey().ToView("SpGetCustomerFinancialSummary");
             modelBuilder.Entity<SpSupplierFinancialSummary>().HasNoKey().ToView("SpSupplierFinancialSummary");
+            modelBuilder.Entity<SpGetProduct>().HasNoKey().ToView("SpGetProducts");
+            modelBuilder.Entity<SpStockReport>().HasNoKey().ToView("SpStockReport");
+            modelBuilder.Entity<SpSalesDashboardKpi>().HasNoKey().ToView("SpSalesDashboardKpis");
+            modelBuilder.Entity<SpSalesTrendChart>().HasNoKey().ToView("SpSalesTrendCharts");
+            modelBuilder.Entity<SpTopBuyingCustomer>().HasNoKey().ToView("SpTopBuyingCustomers");
+            modelBuilder.Entity<SpTopSellingProduct>().HasNoKey().ToView("SpTopSellingProducts");
+            modelBuilder.Entity<SpPurchaseDashboardKpi>().HasNoKey().ToView("SpPurchaseDashboardKpis");
+            modelBuilder.Entity<SpPurchaseTrendChart>().HasNoKey().ToView("SpPurchaseTrendCharts");
+            modelBuilder.Entity<SpTopReturnedProductsBySupplier>().HasNoKey().ToView("SpTopReturnedProductsBySuppliers");
+            modelBuilder.Entity<SpCustomerBalanceReport>().HasNoKey().ToView("SpCustomerBalanceReports");
+            modelBuilder.Entity<SpCustomerBalanceReportKpi>().HasNoKey().ToView("SpCustomerBalanceReportKpis");
+            modelBuilder.Entity<SpSupplierBalanceReport>().HasNoKey().ToView("SpSupplierBalanceReports");
+            modelBuilder.Entity<SpSupplierBalanceReportKpi>().HasNoKey().ToView("SpSupplierBalanceReportKpis");
+            modelBuilder.Entity<SpProfitAndLossStatement>().HasNoKey().ToView("SpProfitAndLossStatements");
             
         }
 

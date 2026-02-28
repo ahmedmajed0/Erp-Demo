@@ -1,14 +1,19 @@
 ﻿using BL.Contracts.Services.Inventory;
+using BL.Contracts.Services.Warehouse;
+using BL.Services.Inventory;
+using BL.Services.Warehouse;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Inventory;
 using Shared.DTOs.Inventory.SearchDto;
+using Shared.DTOs.Warehouse;
 using Shared.DTOs.Warehouse.WarehouseTransfer;
 using Shared.GeneralModels;
 using Shared.GeneralModels.PaginationModels;
 using Shared.GeneralModels.SearchCriteriaModels;
 using Ui.Areas.Client.Controllers.Base;
+using static Shared.GeneralModels.Permissions.OrganizationPermissions;
 
 namespace Ui.Areas.Dashboard.ApisControllers.Inventory
 {
@@ -17,12 +22,15 @@ namespace Ui.Areas.Dashboard.ApisControllers.Inventory
     public class InventoriesController : DashboardController
     {
         private readonly IInventoryService _inventoryService;
+        private readonly IVwWarehouseInventoryService _vwWarehouseInventoryService;
         public InventoriesController(
+            IVwWarehouseInventoryService vwWarehouseInventoryService,
             IInventoryService inventoryService,
             Serilog.ILogger logger)
             : base(logger)
         {
             _inventoryService = inventoryService;
+            _vwWarehouseInventoryService = vwWarehouseInventoryService;
         }
         /// <summary>
         /// Searches categories with pagination and filtering.
@@ -165,6 +173,37 @@ namespace Ui.Areas.Dashboard.ApisControllers.Inventory
                     Success = true,
                     Message = GetResource<NotifiAndAlertsResources>(nameof(NotifiAndAlertsResources.DataRetrieved)),
                     Data = category
+                });
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
+        }
+
+        /// <summary>
+        /// Retrieves a  invetories by product id
+        /// </summary>
+        [HttpGet("GetByProductId/{productId}")]
+        public async Task<IActionResult> GetInventoryByProductIdAsync(Guid productId)
+        {
+            try
+            {
+
+
+                var units = await _vwWarehouseInventoryService.GetAllAsync(productId);
+                if (units == null || !units.Any())
+                    return Ok(new ResponseModel<string>
+                    {
+                        Success = true,
+                        Message = NotifiAndAlertsResources.NoDataFound
+                    });
+
+                return Ok(new ResponseModel<IEnumerable<VwWarehouseInventoryDto>>
+                {
+                    Success = true,
+                    Message = GetResource<NotifiAndAlertsResources>(nameof(NotifiAndAlertsResources.DataRetrieved)),
+                    Data = units
                 });
             }
             catch (Exception ex)

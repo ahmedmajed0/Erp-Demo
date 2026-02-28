@@ -157,7 +157,6 @@ namespace BL.Services.Inventory
                     {
                         ProductId = productId,
                         WarehouseId = warehouseId,
-                        OpeningBalance = quantity,
                         AvailableQuantity = quantity
                     };
 
@@ -167,7 +166,6 @@ namespace BL.Services.Inventory
                 {
                     // ===== 3. تحديث المخزون الموجود =====
                     currentBalance = existingInventory.AvailableQuantity;
-                    existingInventory.OpeningBalance += quantity;
                     existingInventory.AvailableQuantity += quantity;
 
                     await inventoryRepo.UpdateAsync(existingInventory);

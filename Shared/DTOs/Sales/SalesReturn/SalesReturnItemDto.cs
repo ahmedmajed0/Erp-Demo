@@ -16,7 +16,7 @@ namespace Shared.DTOs.Sales.SalesReturn
         public Guid OriginalInvoiceItemId { get; set; }
         public Guid ProductId { get; set; }  // للـ performance
 
-        public int ReturnedQuantity { get; set; } 
+        public decimal ReturnedQuantity { get; set; } 
 
         public string ProductName { get; set; } = null!;
         public string ProductCode { get; set; } = null!;

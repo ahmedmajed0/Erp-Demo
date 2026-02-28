@@ -1,4 +1,5 @@
 ﻿using BL.Contracts.GeneralService.CMS;
+using BL.Contracts.GeneralService.DateTimeSettings;
 using BL.Contracts.IMapper;
 using BL.Contracts.Services.Accounting.JournalEntry;
 using BL.Contracts.Services.Customer;
@@ -10,6 +11,7 @@ using Common.Enumerations.CommonEntities;
 using Common.Enumerations.Purchase.PurchaseOrder;
 using Common.Enumerations.Purchase.PurchaseReturn;
 using Common.StaticClasses;
+using DAL.Contracts.Sass.Context;
 using DAL.Contracts.UnitOfWork;
 using DAL.Exceptions;
 using Domains.Entities.Customer;
@@ -37,6 +39,8 @@ namespace BL.Services.Sales.SalesReturn
         private readonly IFileUploadService _fileUploadService;
         private readonly ISalesJournalService _salesJournalService;
         private readonly ICustomerBalanceService _customerBalanceService;
+        private readonly ITimeZoneService _timeZoneService; // 
+        private readonly IRequestContextService _requestContext; // 
 
         public SalesReturnService(
             ILogger logger,
@@ -45,7 +49,9 @@ namespace BL.Services.Sales.SalesReturn
             IInventoryService inventoryService,
             IFileUploadService fileUploadService,
             ISalesJournalService salesJournalService,
-            ICustomerBalanceService customerBalanceService)
+            ICustomerBalanceService customerBalanceService,
+            ITimeZoneService timeZoneService, 
+            IRequestContextService requestContext)
             : base(unitOfWork.TableRepository<TbSalesReturn>(), mapper)
         {
             _logger = logger;
@@ -55,6 +61,8 @@ namespace BL.Services.Sales.SalesReturn
             _fileUploadService = fileUploadService;
             _salesJournalService = salesJournalService;
             _customerBalanceService = customerBalanceService;
+            _timeZoneService = timeZoneService; 
+            _requestContext = requestContext; 
         }
 
         public async Task<PaginatedDataModel<SalesReturnDto>> GetPageAsync(SalesSearchDto criteriaModel)
@@ -67,6 +75,9 @@ namespace BL.Services.Sales.SalesReturn
 
             if (criteriaModel.PageSize < 1 || criteriaModel.PageSize > 100)
                 throw new ArgumentOutOfRangeException(nameof(criteriaModel.PageSize), ValidationResources.PageSizeRange);
+
+            // Get Organization TimeZone 
+            var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
 
             var searchModel = criteriaModel as SalesSearchDto;
 
@@ -107,14 +118,16 @@ namespace BL.Services.Sales.SalesReturn
 
                 if (searchModel.StartDate.HasValue)
                 {
-                    var dateFromLocal = searchModel.StartDate.Value.Date;
-                    filter = filter.And(x => x.ReturnDate >= dateFromLocal);
+                    var startUtc = TimeZoneInfo.ConvertTimeToUtc(searchModel.StartDate.Value.Date, orgTimeZone);
+                    //var dateFromLocal = searchModel.StartDate.Value.Date;
+                    filter = filter.And(x => x.ReturnDateUtc >= startUtc);
                 }
 
                 if (searchModel.EndDate.HasValue)
                 {
-                    var dateToLocal = searchModel.EndDate.Value.Date.AddDays(1).AddTicks(-1);
-                    filter = filter.And(x => x.ReturnDate <= dateToLocal);
+                    var endUtc = TimeZoneInfo.ConvertTimeToUtc(searchModel.EndDate.Value.Date.AddDays(1).AddTicks(-1), orgTimeZone);
+                    //var dateToLocal = searchModel.EndDate.Value.Date.AddDays(1).AddTicks(-1);
+                    filter = filter.And(x => x.ReturnDateUtc <= endUtc);
                 }
             }
 
@@ -122,9 +135,14 @@ namespace BL.Services.Sales.SalesReturn
                 criteriaModel.PageNumber,
                 criteriaModel.PageSize,
                 filter,
-                orderBy: q => q.OrderByDescending(x => x.ReturnDate));
+                orderBy: q => q.OrderByDescending(x => x.ReturnDateUtc));
 
             var dtos = _mapper.MapList<TbSalesReturn, SalesReturnDto>(result.Items);
+
+            foreach (var dto in dtos)
+            {
+                dto.ReturnDate = TimeZoneInfo.ConvertTimeFromUtc(dto.ReturnDate, orgTimeZone);
+            }
 
             return new PaginatedDataModel<SalesReturnDto>(
                 dtos,
@@ -255,6 +273,10 @@ namespace BL.Services.Sales.SalesReturn
                 var customer = await _unitOfWork.TableRepository<TbCustomer>().FindByIdAsync(dto.CustomerId);
 
                 var salesReturnEntity = _mapper.MapModel<SalesReturnDto, TbSalesReturn>(dto);
+
+                var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+                salesReturnEntity.ReturnDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.ReturnDate, orgTimeZone);
+
                 salesReturnEntity.ReferenceCode = await GenerateNextReferenceCodeAsync();
                 salesReturnEntity.CustomerName = customer.Name;
                 salesReturnEntity.CustomerVATNumber = customer.VATNumber;
@@ -302,6 +324,10 @@ namespace BL.Services.Sales.SalesReturn
                 var customer = await _unitOfWork.TableRepository<TbCustomer>().FindByIdAsync(dto.CustomerId);
 
                 var salesReturnEntity = _mapper.MapModel<SalesReturnDto, TbSalesReturn>(dto);
+
+                var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+                salesReturnEntity.ReturnDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.ReturnDate, orgTimeZone);
+
                 salesReturnEntity.CustomerName = customer.Name;
                 salesReturnEntity.CustomerVATNumber = customer.VATNumber;
 

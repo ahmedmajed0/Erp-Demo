@@ -16,7 +16,7 @@ namespace Domains.Views.Sales.SalesReturn
         public string WarehouseNameAr { get; set; } = null!;
         public string WarehouseNameEn { get; set; } = null!;
         public InvoiceReturnStatus Status { get; set; }
-        public DateTime ReturnDate { get; set; }
+        public DateTime ReturnDateUtc { get; set; }
         public string ReferenceCode { get; set; } = null!;
         public string? Reason { get; set; }
         public string? Notes { get; set; }

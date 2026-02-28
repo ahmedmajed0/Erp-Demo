@@ -23,8 +23,8 @@ namespace Domains.Entities.Purchase.PurchaseOrder
         public Guid WarehouseId { get; set; }
         public Guid SupplierId { get; set; }
         public DocumentStatus Status { get; set; }
-        public DateTime IssueDate { get; set; }
-        public DateTime DueDate { get; set; }
+        public DateTime IssueDateUtc { get; set; }
+        public DateTime DueDateUtc { get; set; }
         public string ReferenceCode { get; set; } = null!;
         public string? Description { get; set; }
         public string? Notes { get; set; }

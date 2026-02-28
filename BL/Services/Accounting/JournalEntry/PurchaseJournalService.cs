@@ -10,6 +10,7 @@ using Domains.Entities.Accounting.OrganizationAccSetting;
 using Domains.Entities.Purchase.PurchaseInvoice;
 using Domains.Entities.Purchase.PurchaseReturn;
 using Domains.Entities.SupplierPaymentVoucher;
+using Domains.Entities.Tax;
 using Domains.Entities.Warehouse;
 using Resources;
 using Serilog;
@@ -65,7 +66,7 @@ namespace BL.Services.Accounting.JournalEntry
                     OrganizationId = invoice.OrganizationId,
                     ReferenceId = invoice.Id,
                     ReferenceType = JournalReferenceType.PurchaseInvoice,
-                    EntryDate = invoice.IssueDate,
+                    EntryDateUtc = invoice.IssueDateUtc,
                     ReferenceCode = await _journalEntryService.GenerateNextReferenceCodeAsync(),
                     Description = $"Purchase Invoice {invoice.ReferenceCode}"
                 };
@@ -129,16 +130,34 @@ namespace BL.Services.Accounting.JournalEntry
                     });
                 }
 
-                if (invoice.TotalTax > 0 && settings.InputVATAccountId != null)
+                // Input VAT - كل ضريبة على حسابها
+                if (invoice.TotalTax > 0)
                 {
-                    // Debit Input VAT
-                    lines.Add(new TbJournalEntryLine
+                    var taxGroups = invoiceItems
+                        .Where(i => i.TaxAmount > 0)
+                        .GroupBy(i => i.TaxId)
+                        .ToList();
+
+                    var taxIds = taxGroups.Select(g => g.Key).ToList();
+                    var taxes = await _unitOfWork.TableRepository<TbTax>()
+                        .GetAsync(t => taxIds.Contains(t.Id));
+
+                    foreach (var taxGroup in taxGroups)
                     {
-                        JournalEntryId = result.Id,
-                        AccountId = settings.InputVATAccountId.Value,
-                        Debit = invoice.TotalTax,
-                        Credit = 0
-                    });
+                        var tax = taxes.FirstOrDefault(t => t.Id == taxGroup.Key);
+                        if (tax == null) continue;
+
+                        decimal taxTotal = taxGroup.Sum(i => i.TaxAmount);
+
+                        lines.Add(new TbJournalEntryLine
+                        {
+                            JournalEntryId = result.Id,
+                            AccountId = tax.AccountId,
+                            Debit = taxTotal,    // ✅ Debit عشان Input VAT أصل
+                            Credit = 0,
+                            Notes = $"Input VAT - {tax.NameEn} ({tax.Rate}%)"
+                        });
+                    }
                 }
 
                 // Credit Accounts Payable
@@ -192,7 +211,7 @@ namespace BL.Services.Accounting.JournalEntry
                     OrganizationId = purchaseReturn.OrganizationId,
                     ReferenceId = purchaseReturn.Id,
                     ReferenceType = JournalReferenceType.PurchaseReturn,
-                    EntryDate = purchaseReturn.ReturnDate,
+                    EntryDateUtc = purchaseReturn.ReturnDateUtc,
                     ReferenceCode = await _journalEntryService.GenerateNextReferenceCodeAsync(),
                     Description = $"Purchase Return {purchaseReturn.ReferenceCode}"
                 };
@@ -272,16 +291,34 @@ namespace BL.Services.Accounting.JournalEntry
                     });
                 }
 
-                if (purchaseReturn.TotalTax > 0 && settings.InputVATAccountId != null)
+                // Credit Input VAT Reversal - كل ضريبة على حسابها
+                if (purchaseReturn.TotalTax > 0)
                 {
-                    // Debit Input VAT
-                    lines.Add(new TbJournalEntryLine
+                    var taxGroups = returnItems
+                        .Where(i => i.TaxAmount > 0)
+                        .GroupBy(i => i.TaxId)
+                        .ToList();
+
+                    var taxIds = taxGroups.Select(g => g.Key).ToList();
+                    var taxes = await _unitOfWork.TableRepository<TbTax>()
+                        .GetAsync(t => taxIds.Contains(t.Id));
+
+                    foreach (var taxGroup in taxGroups)
                     {
-                        JournalEntryId = result.Id,
-                        AccountId = settings.InputVATAccountId.Value,
-                        Debit = 0,
-                        Credit = purchaseReturn.TotalTax
-                    });
+                        var tax = taxes.FirstOrDefault(t => t.Id == taxGroup.Key);
+                        if (tax == null) continue;
+
+                        decimal taxTotal = taxGroup.Sum(i => i.TaxAmount);
+
+                        lines.Add(new TbJournalEntryLine
+                        {
+                            JournalEntryId = result.Id,
+                            AccountId = tax.AccountId,
+                            Debit = 0,
+                            Credit = taxTotal,    // ✅ Credit عشان عكس Input VAT
+                            Notes = $"Input VAT Reversal - {tax.NameEn} ({tax.Rate}%)"
+                        });
+                    }
                 }
 
 
@@ -353,7 +390,7 @@ namespace BL.Services.Accounting.JournalEntry
                     ReferenceCode = await _journalEntryService.GenerateNextReferenceCodeAsync(),
                     ReferenceId = voucher.Id,
                     ReferenceType = JournalReferenceType.SupplierPayment,
-                    EntryDate = voucher.PaymentDate,
+                    EntryDateUtc = voucher.PaymentDate,
                     Description = $"Supplier Payment {voucher.ReferenceCode}"
                 };
 
@@ -456,7 +493,7 @@ namespace BL.Services.Accounting.JournalEntry
                     ReferenceId = voucher.Id,
                     ReferenceType = JournalReferenceType.SupplierRefund,
                     ReferenceCode = await _journalEntryService.GenerateNextReferenceCodeAsync(),
-                    EntryDate = voucher.PaymentDate,
+                    EntryDateUtc = voucher.PaymentDate,
                     Description = $"Supplier Refund {voucher.ReferenceCode}"
                 };
 

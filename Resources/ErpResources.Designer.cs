@@ -538,6 +538,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to الكمية المتوفرة بكل مخزن.
+        /// </summary>
+        public static string AvailableQuantityByWarehouse {
+            get {
+                return ResourceManager.GetString("AvailableQuantityByWarehouse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to الكمية المتوفرة بالمخزون.
         /// </summary>
         public static string AvailableStock {
@@ -579,6 +588,15 @@ namespace Resources {
         public static string BankAccounts {
             get {
                 return ResourceManager.GetString("BankAccounts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to البنوك والنقدية.
+        /// </summary>
+        public static string BankAndCash {
+            get {
+                return ResourceManager.GetString("BankAndCash", resourceCulture);
             }
         }
         
@@ -826,6 +844,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to تكلفة الإيراد.
+        /// </summary>
+        public static string CostOfRevenue {
+            get {
+                return ResourceManager.GetString("CostOfRevenue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to تكلفة الوحدة.
         /// </summary>
         public static string CostPerUnit {
@@ -1006,6 +1033,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to بطاقة ائتمان.
+        /// </summary>
+        public static string CreditCard {
+            get {
+                return ResourceManager.GetString("CreditCard", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to مستوى حرج.
         /// </summary>
         public static string CriticalLevel {
@@ -1024,6 +1060,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to الأصول المتداولة.
+        /// </summary>
+        public static string CurrentAssets {
+            get {
+                return ResourceManager.GetString("CurrentAssets", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to الرصيد الحالي.
         /// </summary>
         public static string CurrentBalance {
@@ -1033,11 +1078,29 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to الخصوم المتداولة.
+        /// </summary>
+        public static string CurrentLiabilities {
+            get {
+                return ResourceManager.GetString("CurrentLiabilities", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to المخزون الحالي في المستودع.
         /// </summary>
         public static string CurrentStockInWarehouse {
             get {
                 return ResourceManager.GetString("CurrentStockInWarehouse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to أرباح السنة الحالية.
+        /// </summary>
+        public static string CurrentYearEarnings {
+            get {
+                return ResourceManager.GetString("CurrentYearEarnings", resourceCulture);
             }
         }
         
@@ -1192,6 +1255,15 @@ namespace Resources {
         public static string Delete {
             get {
                 return ResourceManager.GetString("Delete", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to مصروف إهلاك الأصول.
+        /// </summary>
+        public static string Depreciation {
+            get {
+                return ResourceManager.GetString("Depreciation", resourceCulture);
             }
         }
         
@@ -1520,6 +1592,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to الأصول الثابتة.
+        /// </summary>
+        public static string FixedAssets {
+            get {
+                return ResourceManager.GetString("FixedAssets", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to   خصم ثابت.
         /// </summary>
         public static string FixedDiscount {
@@ -1651,6 +1732,15 @@ namespace Resources {
         public static string InboundTransactions {
             get {
                 return ResourceManager.GetString("InboundTransactions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to الإيرادات.
+        /// </summary>
+        public static string Income {
+            get {
+                return ResourceManager.GetString("Income", resourceCulture);
             }
         }
         
@@ -2177,6 +2267,24 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to الأصول غير المتداولة.
+        /// </summary>
+        public static string NonCurrentAssets {
+            get {
+                return ResourceManager.GetString("NonCurrentAssets", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to الخصوم غير المتداولة.
+        /// </summary>
+        public static string NonCurrentLiabilities {
+            get {
+                return ResourceManager.GetString("NonCurrentLiabilities", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to لا توجد باقات متاحة حالياً.
         /// </summary>
         public static string NoPackagesAvailbale {
@@ -2245,6 +2353,15 @@ namespace Resources {
         public static string NumberOfUsers {
             get {
                 return ResourceManager.GetString("NumberOfUsers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to تسويات الميزان.
+        /// </summary>
+        public static string OffBalanceSheet {
+            get {
+                return ResourceManager.GetString("OffBalanceSheet", resourceCulture);
             }
         }
         
@@ -2420,6 +2537,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to إيرادات أخرى.
+        /// </summary>
+        public static string OtherIncome {
+            get {
+                return ResourceManager.GetString("OtherIncome", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to الصادر.
         /// </summary>
         public static string Outbound {
@@ -2443,6 +2569,33 @@ namespace Resources {
         public static string OutboundTransactions {
             get {
                 return ResourceManager.GetString("OutboundTransactions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to منتجات نافدة المخزون.
+        /// </summary>
+        public static string OutOfStock {
+            get {
+                return ResourceManager.GetString("OutOfStock", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to إيرادات معرضة للخطر.
+        /// </summary>
+        public static string OutOfStockInventoryProductsDescription {
+            get {
+                return ResourceManager.GetString("OutOfStockInventoryProductsDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to منتجات نافدة (المبيعات متأثرة).
+        /// </summary>
+        public static string OutOfStockInventoryProductsTitle {
+            get {
+                return ResourceManager.GetString("OutOfStockInventoryProductsTitle", resourceCulture);
             }
         }
         
@@ -2560,6 +2713,15 @@ namespace Resources {
         public static string PartiallyUsed {
             get {
                 return ResourceManager.GetString("PartiallyUsed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to الدائنون.
+        /// </summary>
+        public static string Payable {
+            get {
+                return ResourceManager.GetString("Payable", resourceCulture);
             }
         }
         
@@ -2717,6 +2879,33 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to الربح المحتمل.
+        /// </summary>
+        public static string PotentialGrossProfit {
+            get {
+                return ResourceManager.GetString("PotentialGrossProfit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to الفرق بين سعر البيع والتكلفة.
+        /// </summary>
+        public static string PotentialGrossProfitSubtitle {
+            get {
+                return ResourceManager.GetString("PotentialGrossProfitSubtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to المدفوعات المقدمة.
+        /// </summary>
+        public static string Prepayments {
+            get {
+                return ResourceManager.GetString("Prepayments", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to المنتج.
         /// </summary>
         public static string Product {
@@ -2762,6 +2951,24 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to تقرير المنتجات.
+        /// </summary>
+        public static string ProductReports {
+            get {
+                return ResourceManager.GetString("ProductReports", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ملخص تقرير المنتجات.
+        /// </summary>
+        public static string ProductReportsDescription {
+            get {
+                return ResourceManager.GetString("ProductReportsDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to المنتجات.
         /// </summary>
         public static string Products {
@@ -2789,11 +2996,38 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to أقل من حد الأمان.
+        /// </summary>
+        public static string ProductsBelowReorderLevelDescription {
+            get {
+                return ResourceManager.GetString("ProductsBelowReorderLevelDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to منتجات تحتاج إعادة طلب.
+        /// </summary>
+        public static string ProductsBelowReorderLevelTitle {
+            get {
+                return ResourceManager.GetString("ProductsBelowReorderLevelTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to إجمالي المنتج.
         /// </summary>
         public static string ProductTotal {
             get {
                 return ResourceManager.GetString("ProductTotal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to نوع المنتج.
+        /// </summary>
+        public static string ProductType {
+            get {
+                return ResourceManager.GetString("ProductType", resourceCulture);
             }
         }
         
@@ -3109,6 +3343,15 @@ namespace Resources {
         public static string Receipt {
             get {
                 return ResourceManager.GetString("Receipt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to المدينون.
+        /// </summary>
+        public static string Receivable {
+            get {
+                return ResourceManager.GetString("Receivable", resourceCulture);
             }
         }
         
@@ -4167,6 +4410,42 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to إجمالي تكلفة المخزون.
+        /// </summary>
+        public static string TotalInventoryCost {
+            get {
+                return ResourceManager.GetString("TotalInventoryCost", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to رأس المال المستثمر في المخزون.
+        /// </summary>
+        public static string TotalInventoryCostSubTitle {
+            get {
+                return ResourceManager.GetString("TotalInventoryCostSubTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to المنتجات الفعلية التي لها رصيد بالمخازن.
+        /// </summary>
+        public static string TotalInventoryProductsDescription {
+            get {
+                return ResourceManager.GetString("TotalInventoryProductsDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to إجمالي المنتجات المخزنية.
+        /// </summary>
+        public static string TotalInventoryProductsTitle {
+            get {
+                return ResourceManager.GetString("TotalInventoryProductsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to إجمالي الفواتير.
         /// </summary>
         public static string TotalInvoices {
@@ -4208,6 +4487,33 @@ namespace Resources {
         public static string TotalOutbound {
             get {
                 return ResourceManager.GetString("TotalOutbound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to إجمالي القيمة البيعية المحتملة.
+        /// </summary>
+        public static string TotalPotentialSalesValue {
+            get {
+                return ResourceManager.GetString("TotalPotentialSalesValue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to في حالة بيع كامل المخزون.
+        /// </summary>
+        public static string TotalPotentialSalesValueSubtitle {
+            get {
+                return ResourceManager.GetString("TotalPotentialSalesValueSubtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to إجمالي عدد المنتجات.
+        /// </summary>
+        public static string TotalProducts {
+            get {
+                return ResourceManager.GetString("TotalProducts", resourceCulture);
             }
         }
         

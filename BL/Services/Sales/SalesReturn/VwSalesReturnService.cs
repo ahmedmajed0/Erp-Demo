@@ -80,13 +80,13 @@ namespace BL.Services.Sales.SalesReturn
                 if (searchModel.StartDate.HasValue)
                 {
                     var dateFromLocal = searchModel.StartDate.Value.Date;
-                    filter = filter.And(x => x.ReturnDate >= dateFromLocal);
+                    filter = filter.And(x => x.ReturnDateUtc >= dateFromLocal);
                 }
 
                 if (searchModel.EndDate.HasValue)
                 {
                     var dateToLocal = searchModel.EndDate.Value.Date.AddDays(1).AddTicks(-1);
-                    filter = filter.And(x => x.ReturnDate <= dateToLocal);
+                    filter = filter.And(x => x.ReturnDateUtc <= dateToLocal);
                 }
             }
 
@@ -94,7 +94,7 @@ namespace BL.Services.Sales.SalesReturn
                 criteriaModel.PageNumber,
                 criteriaModel.PageSize,
                 filter,
-                orderBy: q => q.OrderByDescending(x => x.ReturnDate));
+                orderBy: q => q.OrderByDescending(x => x.ReturnDateUtc));
 
             var dtos = _mapper.MapList<VwSalesReturn, VwSalesReturnDto>(result.Items);
 

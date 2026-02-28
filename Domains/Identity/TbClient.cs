@@ -18,7 +18,6 @@ namespace Domains.Identity
 
 
         public virtual ApplicationUser? ApplicationUser { get; set; }
-        public virtual ICollection<TbProduct> Products { get; set; } = new HashSet<TbProduct>();
         public virtual ICollection<TbOrganization> Organizations { get; set; } = new HashSet<TbOrganization>();
     }
 }

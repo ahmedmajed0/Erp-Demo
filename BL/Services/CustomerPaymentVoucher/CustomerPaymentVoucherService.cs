@@ -106,8 +106,8 @@ namespace BL.Services.CustomerPaymentVoucher
 
 
                 var orderedInvoices = dto.PayOldFirst
-                    ? validInvoices.OrderBy(a => a.IssueDate).ToList()
-                    : validInvoices.OrderByDescending(a => a.IssueDate).ToList();
+                    ? validInvoices.OrderBy(a => a.IssueDateUtc).ToList()
+                    : validInvoices.OrderByDescending(a => a.IssueDateUtc).ToList();
 
                 List<TbCustomerPaymentVoucherItem> voucherItems = new List<TbCustomerPaymentVoucherItem>();
                 decimal voucherTotalAmount = dto.TotalAmount;
@@ -207,8 +207,8 @@ namespace BL.Services.CustomerPaymentVoucher
 
 
                 var orderedInvoices = dto.PayOldFirst
-                    ? validInvoices.OrderBy(a => a.IssueDate).ToList()
-                    : validInvoices.OrderByDescending(a => a.IssueDate).ToList();
+                    ? validInvoices.OrderBy(a => a.IssueDateUtc).ToList()
+                    : validInvoices.OrderByDescending(a => a.IssueDateUtc).ToList();
 
                 List<TbCustomerPaymentVoucherItem> voucherItems = new List<TbCustomerPaymentVoucherItem>();
                 foreach (var invoice in orderedInvoices)

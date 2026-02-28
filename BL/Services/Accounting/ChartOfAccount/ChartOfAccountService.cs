@@ -638,7 +638,7 @@ namespace BL.Services.Accounting.ChartOfAccount
                 Code = "4",
                 NameEn = "Revenue",
                 NameAr = "الإيرادات",
-                AccountCategory = AccountCategory.Revenue,
+                AccountCategory = AccountCategory.Income,
                 AccountNature = AccountNature.Credit,
                 AccountStatus = AccountStatus.Active
             });
@@ -649,7 +649,7 @@ namespace BL.Services.Accounting.ChartOfAccount
                 Code = "41",
                 NameEn = "Sales Revenue",
                 NameAr = "إيرادات المبيعات",
-                AccountCategory = AccountCategory.Revenue,
+                AccountCategory = AccountCategory.Income,
                 AccountNature = AccountNature.Credit,
                 AccountStatus = AccountStatus.Active,
                 Description = "PARENT:4"
@@ -661,7 +661,7 @@ namespace BL.Services.Accounting.ChartOfAccount
                 Code = "42",
                 NameEn = "Service Revenue",
                 NameAr = "إيرادات الخدمات",
-                AccountCategory = AccountCategory.Revenue,
+                AccountCategory = AccountCategory.Income,
                 AccountNature = AccountNature.Credit,
                 AccountStatus = AccountStatus.Active,
                 Description = "PARENT:4"
@@ -673,7 +673,7 @@ namespace BL.Services.Accounting.ChartOfAccount
                 Code = "43",
                 NameEn = "Other Revenue",
                 NameAr = "الإيرادات الأخرى",
-                AccountCategory = AccountCategory.Revenue,
+                AccountCategory = AccountCategory.Income,
                 AccountNature = AccountNature.Credit,
                 AccountStatus = AccountStatus.Active,
                 Description = "PARENT:4"
@@ -686,7 +686,7 @@ namespace BL.Services.Accounting.ChartOfAccount
                 Code = "5",
                 NameEn = "Expenses",
                 NameAr = "المصاريف",
-                AccountCategory = AccountCategory.Expenses,
+                AccountCategory = AccountCategory.Expense,
                 AccountNature = AccountNature.Debit,
                 AccountStatus = AccountStatus.Active
             });
@@ -697,7 +697,7 @@ namespace BL.Services.Accounting.ChartOfAccount
                 Code = "51",
                 NameEn = "Cost of Goods Sold",
                 NameAr = "تكلفة البضاعة المباعة",
-                AccountCategory = AccountCategory.Expenses,
+                AccountCategory = AccountCategory.Expense,
                 AccountNature = AccountNature.Debit,
                 AccountStatus = AccountStatus.Active,
                 Description = "PARENT:5"
@@ -709,7 +709,7 @@ namespace BL.Services.Accounting.ChartOfAccount
                 Code = "52",
                 NameEn = "Operating Expenses",
                 NameAr = "مصاريف التشغيل",
-                AccountCategory = AccountCategory.Expenses,
+                AccountCategory = AccountCategory.Expense,
                 AccountNature = AccountNature.Debit,
                 AccountStatus = AccountStatus.Active,
                 Description = "PARENT:5"
@@ -721,7 +721,7 @@ namespace BL.Services.Accounting.ChartOfAccount
                 Code = "521",
                 NameEn = "Salaries and Wages",
                 NameAr = "الرواتب والأجور",
-                AccountCategory = AccountCategory.Expenses,
+                AccountCategory = AccountCategory.Expense,
                 AccountNature = AccountNature.Debit,
                 AccountStatus = AccountStatus.Active,
                 Description = "PARENT:52"
@@ -733,7 +733,7 @@ namespace BL.Services.Accounting.ChartOfAccount
                 Code = "522",
                 NameEn = "Rent Expense",
                 NameAr = "مصاريف الإيجار",
-                AccountCategory = AccountCategory.Expenses,
+                AccountCategory = AccountCategory.Expense,
                 AccountNature = AccountNature.Debit,
                 AccountStatus = AccountStatus.Active,
                 Description = "PARENT:52"
@@ -745,7 +745,7 @@ namespace BL.Services.Accounting.ChartOfAccount
                 Code = "523",
                 NameEn = "Utilities Expense",
                 NameAr = "مصاريف المرافق",
-                AccountCategory = AccountCategory.Expenses,
+                AccountCategory = AccountCategory.Expense,
                 AccountNature = AccountNature.Debit,
                 AccountStatus = AccountStatus.Active,
                 Description = "PARENT:52"
@@ -757,7 +757,7 @@ namespace BL.Services.Accounting.ChartOfAccount
                 Code = "524",
                 NameEn = "Depreciation Expense",
                 NameAr = "مصاريف الإهلاك",
-                AccountCategory = AccountCategory.Expenses,
+                AccountCategory = AccountCategory.Expense,
                 AccountNature = AccountNature.Debit,
                 AccountStatus = AccountStatus.Active,
                 Description = "PARENT:52"
@@ -769,7 +769,7 @@ namespace BL.Services.Accounting.ChartOfAccount
                 Code = "53",
                 NameEn = "Administrative Expenses",
                 NameAr = "المصاريف الإدارية",
-                AccountCategory = AccountCategory.Expenses,
+                AccountCategory = AccountCategory.Expense,
                 AccountNature = AccountNature.Debit,
                 AccountStatus = AccountStatus.Active,
                 Description = "PARENT:5"
@@ -781,7 +781,7 @@ namespace BL.Services.Accounting.ChartOfAccount
                 Code = "54",
                 NameEn = "Financial Expenses",
                 NameAr = "المصاريف المالية",
-                AccountCategory = AccountCategory.Expenses,
+                AccountCategory = AccountCategory.Expense,
                 AccountNature = AccountNature.Debit,
                 AccountStatus = AccountStatus.Active,
                 Description = "PARENT:5"

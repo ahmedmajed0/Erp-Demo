@@ -32,7 +32,7 @@ namespace Domains.Entities.Sales.SalesReturn
 
         public InvoiceReturnStatus Status { get; set; }
 
-        public DateTime ReturnDate { get; set; }
+        public DateTime ReturnDateUtc { get; set; }
         public string ReferenceCode { get; set; } = null!; // PR-2024-001
 
         public string? Reason { get; set; } // سبب الإرجاع

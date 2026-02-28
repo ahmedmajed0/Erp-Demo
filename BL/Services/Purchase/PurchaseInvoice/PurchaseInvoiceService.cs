@@ -12,6 +12,7 @@ using Common.Enumerations.Payment;
 using Common.Enumerations.Purchase.PurchaseInvoice;
 using Common.Enumerations.Purchase.PurchaseOrder;
 using Common.StaticClasses;
+using DAL.Contracts.Sass.Context;
 using DAL.Contracts.UnitOfWork;
 using DAL.Exceptions;
 using Domains.Entities.Attachment;
@@ -38,6 +39,8 @@ namespace BL.Services.Purchase.PurchaseInvoice
         private readonly IAttachmentService _attachmentService;
         private readonly IFileUploadService _fileUploadService;
         private readonly IPurchaseJournalService _purchaseJournalService;
+        private readonly ITimeZoneService _timeZoneService; //
+        private readonly IRequestContextService _requestContext; // 
 
         public PurchaseInvoiceService(
             ILogger logger,
@@ -47,7 +50,9 @@ namespace BL.Services.Purchase.PurchaseInvoice
             IInventoryService inventoryService,
             IAttachmentService attachmentService,
             IFileUploadService fileUploadService,
-            IPurchaseJournalService purchaseJournalService)
+            IPurchaseJournalService purchaseJournalService,
+            ITimeZoneService timeZoneService,
+            IRequestContextService requestContext)
             : base(unitOfWork.TableRepository<TbPurchaseInvoice>(), mapper)
         {
             _logger = logger;
@@ -58,6 +63,8 @@ namespace BL.Services.Purchase.PurchaseInvoice
             _attachmentService = attachmentService;
             _fileUploadService = fileUploadService;
             _purchaseJournalService = purchaseJournalService;
+            _timeZoneService = timeZoneService;
+            _requestContext = requestContext;
         }
 
         public async Task<OperationResult> PurchaseInvoiceHandlerAsync(PurchaseInvoiceDto dto, List<IFormFile> attachments, SaveActionType submitAction)
@@ -138,7 +145,20 @@ namespace BL.Services.Purchase.PurchaseInvoice
                 var entities = await _unitOfWork.TableRepository<TbPurchaseInvoice>().GetAsync(a => a.SupplierId == supplierId && a.PaymentStatus != PaymentStatus.FullyPaid
                 && (a.Status != DocumentStatus.Draft || a.Status != DocumentStatus.Cancelled));
 
-                return _mapper.MapList<TbPurchaseInvoice, PurchaseInvoiceDto>(entities);
+                var dtos =  _mapper.MapList<TbPurchaseInvoice, PurchaseInvoiceDto>(entities);
+
+                // Get Organization TimeZone 
+                var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+
+                //  Transform UTC → Local 
+                foreach (var dto in dtos)
+                {
+                    dto.IssueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.IssueDate, orgTimeZone);
+                    dto.DueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.DueDate, orgTimeZone);
+                    dto.SupplyDate = TimeZoneInfo.ConvertTimeFromUtc(dto.SupplyDate, orgTimeZone);
+                }
+
+                return dtos;
             }
             catch (Exception ex)
             {
@@ -192,6 +212,13 @@ namespace BL.Services.Purchase.PurchaseInvoice
                 await CalculateItemTotals(dto);
 
                 var purchaseInvoiceEntity = _mapper.MapModel<PurchaseInvoiceDto, TbPurchaseInvoice>(dto);
+
+                // Transform Local → UTC 
+                var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+                purchaseInvoiceEntity.IssueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.IssueDate, orgTimeZone);
+                purchaseInvoiceEntity.DueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.DueDate, orgTimeZone);
+                purchaseInvoiceEntity.SupplyDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.SupplyDate, orgTimeZone);
+
                 purchaseInvoiceEntity.ReferenceCode = await GenerateNextReferenceCodeAsync();
 
                 var result = await _unitOfWork.TableRepository<TbPurchaseInvoice>().CreateAsync(purchaseInvoiceEntity);
@@ -247,6 +274,12 @@ namespace BL.Services.Purchase.PurchaseInvoice
                     return OperationResult.FailureResult(ErpResources.PurchaseInvoice_CannotEditApprovedPI);
 
                 var purchaseInvoiceEntity = _mapper.MapModel<PurchaseInvoiceDto, TbPurchaseInvoice>(dto);
+
+                // Transform Local → UTC 
+                var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+                purchaseInvoiceEntity.IssueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.IssueDate, orgTimeZone);
+                purchaseInvoiceEntity.DueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.DueDate, orgTimeZone);
+                purchaseInvoiceEntity.SupplyDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.SupplyDate, orgTimeZone);
 
                 //  Calculate totals using reusable method
                 await CalculateItemTotals(dto);

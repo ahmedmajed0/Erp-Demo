@@ -39,43 +39,34 @@ namespace BL.Services.Customer
         /// <param name="customerId">The customer ID</param>
         /// <param name="openingBalance">The opening balance (positive = customer owes us, negative = we owe customer)</param>
         /// <returns>Operation result</returns>
-        public async Task<OperationResult> CreateInitialBalanceRecordAsync(Guid customerId)
+        public async Task<OperationResult> CreateInitialBalanceRecordAsync(Guid customerId, decimal openingBalance = 0)
         {
             try
             {
-                /*
-                 * ACCOUNTING LOGIC FOR CUSTOMER BALANCE:
-                 * ======================================
-                 * 
-                 * Customer accounts are typically treated as ASSET accounts from the company's perspective.
-                 * 
-                 * DEBIT (المدين):
-                 * - Positive balance = Customer OWES us money (Accounts Receivable)
-                 * - This is an asset for the company
-                 * - Example: Customer bought goods worth $1000, they owe us $1000 (Debit)
-                 * 
-                 * CREDIT (الدائن):
-                 * - Negative balance = We OWE the customer money (Accounts Payable / Advance Payment)
-                 * - This is a liability for the company
-                 * - Example: Customer paid $500 in advance, we owe them goods (Credit)
-                 * 
-                 * ZERO:
-                 * - No outstanding balance
-                 */
+                // ✅ Validation - تحقق إن العميل مش عنده رصيد خالص
+                var existing = await _unitOfWork.TableRepository<TbCustomerBalance>()
+                    .FindAsync(b => b.CustomerId == customerId
+                                              && b.OrganizationId == _requestContext.OrganizationId);
+
+                if (existing != null)
+                    throw new InvalidOperationException(
+                        $"العميل لديه رصيد افتتاحي بالفعل");
+
+                decimal debit = openingBalance > 0 ? openingBalance : 0;
+                decimal credit = openingBalance < 0 ? Math.Abs(openingBalance) : 0;
 
                 var customerBalance = new TbCustomerBalance
                 {
                     CustomerId = customerId,
                     OrganizationId = _requestContext.OrganizationId,
-                    Balance = 0,
-                    DebitTotal = 0,
-                    CreditTotal =  0
+                    OpeningBalance = openingBalance,
+                    DebitTotal = debit,
+                    CreditTotal = credit,
+                    Balance = openingBalance
                 };
 
                 await _unitOfWork.TableRepository<TbCustomerBalance>().CreateAsync(customerBalance);
                 await _unitOfWork.CommitAsync();
-
-                _logger.Information($"Customer balance created successfully. CustomerId: {customerId}");
 
                 return OperationResult.SuccessResult();
             }
@@ -84,7 +75,6 @@ namespace BL.Services.Customer
                 _logger.Error($"Error while creating customer balance for CustomerId: {customerId}", ex);
                 throw;
             }
-
         }
 
         //This method uses raw sql to acoid con currency problem

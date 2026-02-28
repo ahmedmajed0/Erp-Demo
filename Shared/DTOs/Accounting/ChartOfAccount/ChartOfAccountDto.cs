@@ -23,8 +23,13 @@ namespace Shared.DTOs.Accounting.ChartOfAccount
         public string? Description { get; set; }
         public string Name
         => ResourceManager.CurrentLanguage == Language.Arabic ? NameAr : NameEn;
+
+        public AccountType? AccountType { get; set; }
+        [ValidateNever]
         public AccountCategory AccountCategory { get; set; } // Assets / Liabilities / Equity / Revenue / Expenses
+        [ValidateNever]
         public AccountNature AccountNature { get; set; }     // Debit / Credit
         public AccountStatus AccountStatus { get; set; }     // Active / Archived
+        public bool IsPostingAccount { get; set; }
     }
 }

@@ -10,6 +10,7 @@ using Common.Enumerations.CommonEntities;
 using Common.Enumerations.Purchase.PurchaseInvoice;
 using Common.Enumerations.Purchase.PurchaseOrder;
 using Common.StaticClasses;
+using DAL.Contracts.Sass.Context;
 using DAL.Contracts.UnitOfWork;
 using DAL.Exceptions;
 using Domains.Entities.Attachment;
@@ -36,6 +37,8 @@ namespace BL.Services.Purchase.PurchaseOrder
         private readonly IAttachmentService _attachmentService;
         private readonly IPurchaseInvoiceService _purchaseInvoiceService;
         private readonly IFileUploadService _fileUploadService;
+        private readonly ITimeZoneService _timeZoneService; //
+        private readonly IRequestContextService _requestContext; // 
 
         public PurchaseOrderService(
             ILogger logger,
@@ -44,7 +47,9 @@ namespace BL.Services.Purchase.PurchaseOrder
             IDateTimeService dateTimeService,
             IAttachmentService attachmentService,
             IPurchaseInvoiceService purchaseInvoiceService,
-            IFileUploadService fileUploadService)
+            IFileUploadService fileUploadService,
+            ITimeZoneService timeZoneService,
+            IRequestContextService requestContext)
             : base(unitOfWork.TableRepository<TbPurchaseOrder>(), mapper)
         {
             _logger = logger;
@@ -54,6 +59,8 @@ namespace BL.Services.Purchase.PurchaseOrder
             _attachmentService = attachmentService;
             _fileUploadService = fileUploadService;
             _purchaseInvoiceService = purchaseInvoiceService;
+            _timeZoneService = timeZoneService;
+            _requestContext = requestContext;
         }
 
         public async Task<OperationResult> PurchaseOrderHandlerAsync(PurchaseOrderDto dto, List<IFormFile> attachments, SaveActionType submitAction)
@@ -183,7 +190,7 @@ namespace BL.Services.Purchase.PurchaseOrder
 
                 purchaseInvoice.Id = Guid.Empty;
                 purchaseInvoice.Status = DocumentStatus.Draft;
-                purchaseInvoice.SupplyDate = DateTime.Now;
+                purchaseInvoice.SupplyDateUtc = DateTime.UtcNow;
                 purchaseInvoice.ReferenceCode = await _purchaseInvoiceService.GenerateNextReferenceCodeAsync();
                 purchaseInvoice.RemainingAmountToPay = purchaseOrder.NetTotal;
                 purchaseInvoice.ConvertedFromPOId = purchaseOrder.Id;
@@ -238,6 +245,12 @@ namespace BL.Services.Purchase.PurchaseOrder
                 await _unitOfWork.BeginTransactionAsync();
 
                 var poEntity = _mapper.MapModel<PurchaseOrderDto, TbPurchaseOrder>(dto);
+
+                // Transform Local → UTC 
+                var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+                poEntity.IssueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.IssueDate, orgTimeZone);
+                poEntity.DueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.DueDate, orgTimeZone);
+
                 poEntity.ReferenceCode = await GenerateNextReferenceCodeAsync();
 
                 //  Calculate totals using reusable method
@@ -300,6 +313,11 @@ namespace BL.Services.Purchase.PurchaseOrder
                     return OperationResult.FailureResult(NotifiAndAlertsResources.PurchaseOrder_CannotEditApprovedPO);
 
                 var poEntity = _mapper.MapModel<PurchaseOrderDto, TbPurchaseOrder>(dto);
+
+                // Transform Local → UTC 
+                var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+                poEntity.IssueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.IssueDate, orgTimeZone);
+                poEntity.DueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.DueDate, orgTimeZone);
 
                 //  Calculate totals using reusable method
                 await CalculateItemTotals(dto);

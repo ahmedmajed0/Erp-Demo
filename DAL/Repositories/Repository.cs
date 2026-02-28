@@ -40,7 +40,43 @@ namespace DAL.Repositories
             return query;
         }
 
+        /// <summary>
+        /// Finds single entity with type-safe includes
+        /// </summary>
+        public async Task<T> FindWithIncludeAsync(
+            Expression<Func<T, bool>> predicate,
+            params Expression<Func<T, object>>[] includes)
+        {
+            try
+            {
+                IQueryable<T> query = DbSet.AsNoTracking();
 
+                // ✅ Apply type-safe includes
+                if (includes != null && includes.Length > 0)
+                {
+                    foreach (var include in includes)
+                    {
+                        query = query.Include(include);
+                    }
+                }
+
+                // Apply filter
+                if (predicate != null)
+                {
+                    query = query.Where(predicate);
+                }
+
+                // Apply Organization Filter
+                query = ApplyOrganizationFilter(query);
+
+                return await query.FirstOrDefaultAsync();
+            }
+            catch (Exception ex)
+            {
+                HandleException(nameof(FindWithIncludeAsync), "An error occurred while retrieving data.", $"Error occurred while finding entity of type {typeof(T).Name}.", ex);
+                throw;
+            }
+        }
 
         /// <summary>
         /// Retrieves all entities.
@@ -156,14 +192,14 @@ namespace DAL.Repositories
             {
                 IQueryable<T> query = DbSet.AsNoTracking();
 
+                //Apply Organization Filter
+                query = ApplyOrganizationFilter(query);
+
                 // Apply the filter if it exists
                 if (filter != null)
                 {
                     query = query.Where(filter);
                 }
-
-                //Apply Organization Filter
-                query = ApplyOrganizationFilter(query);
 
                 // Apply ordering if provided
                 if (orderBy != null)
@@ -172,7 +208,9 @@ namespace DAL.Repositories
                 }
 
                 // Get the total count before pagination
-                int totalCount = query.Count();
+                //int totalCount = query.Count();
+
+                int totalCount = await query.CountAsync();
 
                 // Apply pagination
                 query = query.Skip((pageNumber - 1) * pageSize).Take(pageSize);

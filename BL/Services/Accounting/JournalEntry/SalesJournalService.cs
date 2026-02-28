@@ -10,6 +10,7 @@ using Domains.Entities.Accounting.OrganizationAccSetting;
 using Domains.Entities.CustomerPaymentVoucher;
 using Domains.Entities.Sales.SalesInvoice;
 using Domains.Entities.Sales.SalesReturn;
+using Domains.Entities.Tax;
 using Resources;
 using Serilog;
 using Shared.GeneralModels.ResultModels;
@@ -69,7 +70,7 @@ namespace BL.Services.Accounting.JournalEntry
                     OrganizationId = invoice.OrganizationId,
                     ReferenceId = invoice.Id,
                     ReferenceType = JournalReferenceType.SalesInvoice,
-                    EntryDate = invoice.IssueDate,
+                    EntryDateUtc = invoice.IssueDateUtc,
                     ReferenceCode = await _journalEntryService.GenerateNextReferenceCodeAsync(),
                     Description = $"Sales Invoice {invoice.ReferenceCode}"
                 };
@@ -115,8 +116,6 @@ namespace BL.Services.Accounting.JournalEntry
 
                 lines.Add(receivableLine);
 
-                // ✅ تحديث رصيد العميل
-                await _customerBalanceService.UpdateCustomerBalance(receivableLine);
 
                 // 2️⃣ Credit: Sales Revenue (إيراد السلع المخزنية)
                 if (inventoryRevenueTotal > 0)
@@ -157,17 +156,35 @@ namespace BL.Services.Accounting.JournalEntry
                     });
                 }
 
-                // 5️⃣ Credit: Output VAT (ضريبة القيمة المضافة)
-                if (invoice.TotalTax > 0 && settings.OutputVATAccountId.HasValue)
+                // 5️⃣ Credit: Output VAT 
+                if (invoice.TotalTax > 0)
                 {
-                    lines.Add(new TbJournalEntryLine
+                    var taxGroups = invoiceItems
+                        .Where(i => i.TaxAmount > 0)
+                        .GroupBy(i => i.TaxId)
+                        .ToList();
+
+                    // ✅ جيب كل الضرائب مرة واحدة بدل N queries
+                    var taxIds = taxGroups.Select(g => g.Key).ToList();
+                    var taxes = await _unitOfWork.TableRepository<TbTax>()
+                        .GetAsync(t => taxIds.Contains(t.Id));
+
+                    foreach (var taxGroup in taxGroups)
                     {
-                        JournalEntryId = result.Id,
-                        AccountId = settings.OutputVATAccountId.Value,
-                        Debit = 0,
-                        Credit = invoice.TotalTax,
-                        Notes = "Output VAT"
-                    });
+                        var tax = taxes.FirstOrDefault(t => t.Id == taxGroup.Key);
+                        if (tax == null) continue;
+
+                        decimal taxTotal = taxGroup.Sum(i => i.TaxAmount);
+
+                        lines.Add(new TbJournalEntryLine
+                        {
+                            JournalEntryId = result.Id,
+                            AccountId = tax.AccountId,
+                            Debit = 0,
+                            Credit = taxTotal,
+                            Notes = $"Output VAT - {tax.NameEn} ({tax.Rate}%)"
+                        });
+                    }
                 }
 
                 // 6️⃣ قيد COGS (للمنتجات المخزنية فقط)
@@ -195,6 +212,9 @@ namespace BL.Services.Accounting.JournalEntry
                 }
 
                 await _unitOfWork.TableRepository<TbJournalEntryLine>().AddRangeAsync(lines);
+
+                // ✅ تحديث رصيد العميل
+                await _customerBalanceService.UpdateCustomerBalance(receivableLine);
 
                 await _unitOfWork.CommitAsync();
 
@@ -245,7 +265,7 @@ namespace BL.Services.Accounting.JournalEntry
                     OrganizationId = salesReturn.OrganizationId,
                     ReferenceId = salesReturn.Id,
                     ReferenceType = JournalReferenceType.SalesReturn,
-                    EntryDate = salesReturn.ReturnDate,
+                    EntryDateUtc = salesReturn.ReturnDateUtc,
                     ReferenceCode = await _journalEntryService.GenerateNextReferenceCodeAsync(),
                     Description = $"Sales Return {salesReturn.ReferenceCode}"
                 };
@@ -285,7 +305,7 @@ namespace BL.Services.Accounting.JournalEntry
                     lines.Add(new TbJournalEntryLine
                     {
                         JournalEntryId = result.Id,
-                        AccountId = settings.SalesRevenueAccountId,
+                        AccountId = settings.SalesReturnAccountId,
                         Debit = inventoryRevenueTotal,
                         Credit = 0,
                         Notes = "Inventory Products Sales Return"
@@ -298,7 +318,7 @@ namespace BL.Services.Accounting.JournalEntry
                     lines.Add(new TbJournalEntryLine
                     {
                         JournalEntryId = result.Id,
-                        AccountId = settings.SalesRevenueAccountId,
+                        AccountId = settings.SalesReturnAccountId,
                         Debit = nonInventoryRevenueTotal,
                         Credit = 0,
                         Notes = "Non-Inventory Products Sales Return"
@@ -311,7 +331,7 @@ namespace BL.Services.Accounting.JournalEntry
                     lines.Add(new TbJournalEntryLine
                     {
                         JournalEntryId = result.Id,
-                        AccountId = settings.SalesRevenueAccountId,
+                        AccountId = settings.SalesReturnAccountId,
                         Debit = servicesRevenueTotal,
                         Credit = 0,
                         Notes = "Services Sales Return"
@@ -319,16 +339,34 @@ namespace BL.Services.Accounting.JournalEntry
                 }
 
                 // 4️⃣ Debit: Output VAT (عكس الضريبة)
-                if (salesReturn.TotalTax > 0 && settings.OutputVATAccountId.HasValue)
+                if (salesReturn.TotalTax > 0)
                 {
-                    lines.Add(new TbJournalEntryLine
+                    var taxGroups = returnItems
+                        .Where(i => i.TaxAmount > 0)
+                        .GroupBy(i => i.TaxId)
+                        .ToList();
+
+                    // ✅ جيب كل الضرائب مرة واحدة
+                    var taxIds = taxGroups.Select(g => g.Key).ToList();
+                    var taxes = await _unitOfWork.TableRepository<TbTax>()
+                        .GetAsync(t => taxIds.Contains(t.Id));
+
+                    foreach (var taxGroup in taxGroups)
                     {
-                        JournalEntryId = result.Id,
-                        AccountId = settings.OutputVATAccountId.Value,
-                        Debit = salesReturn.TotalTax,
-                        Credit = 0,
-                        Notes = "Output VAT Reversal"
-                    });
+                        var tax = taxes.FirstOrDefault(t => t.Id == taxGroup.Key);
+                        if (tax == null) continue;
+
+                        decimal taxTotal = taxGroup.Sum(i => i.TaxAmount);
+
+                        lines.Add(new TbJournalEntryLine
+                        {
+                            JournalEntryId = result.Id,
+                            AccountId = tax.AccountId,
+                            Debit = taxTotal,   // ✅ Debit عشان عكس
+                            Credit = 0,
+                            Notes = $"Output VAT Reversal - {tax.NameEn} ({tax.Rate}%)"
+                        });
+                    }
                 }
 
                 // 5️⃣ Credit: Accounts Receivable (تقليل رصيد العميل)
@@ -447,7 +485,7 @@ namespace BL.Services.Accounting.JournalEntry
                     OrganizationId = voucher.OrganizationId,
                     ReferenceId = voucher.Id,
                     ReferenceType = JournalReferenceType.CustomerPayment,
-                    EntryDate = voucher.PaymentDate,
+                    EntryDateUtc = voucher.PaymentDate,
                     ReferenceCode = await _journalEntryService.GenerateNextReferenceCodeAsync(),
                     Description = $"Customer Payment {voucher.ReferenceCode}"
                 };
@@ -550,7 +588,7 @@ namespace BL.Services.Accounting.JournalEntry
                     OrganizationId = voucher.OrganizationId,
                     ReferenceId = voucher.Id,
                     ReferenceType = JournalReferenceType.CustomerRefund,
-                    EntryDate = voucher.PaymentDate,
+                    EntryDateUtc = voucher.PaymentDate,
                     ReferenceCode = await _journalEntryService.GenerateNextReferenceCodeAsync(),
                     Description = $"Customer Refund {voucher.ReferenceCode}"
                 };

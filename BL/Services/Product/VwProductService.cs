@@ -132,10 +132,10 @@ namespace BL.Services.Product
                 baseFilter = baseFilter.And(x => x.UnitId == searchModel.UnitId.Value);
             }
 
-            if (searchModel.ShowLowStock.HasValue)
-            {
-                baseFilter = baseFilter.And(x => x.TotalAvailableQuantity <= x.ReorderPoint && x.ProductType == ProductType.InventoryProduct);
-            }
+            //if (searchModel.LowStockOnly.HasValue)
+            //{
+            //    baseFilter = baseFilter.And(x => x.TotalAvailableQuantity <= x.ReorderPoint && x.ProductType == ProductType.InventoryProduct);
+            //}
 
             // Filter used for the current page (optionally constrained by IsService)
             Expression<Func<VwProduct, bool>> pageFilter = baseFilter;

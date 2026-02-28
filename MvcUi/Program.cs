@@ -23,6 +23,12 @@ using BL.Contracts.Services.Product;
 using BL.Contracts.Services.Purchase.PurchaseInvoice;
 using BL.Contracts.Services.Purchase.PurchaseOrder;
 using BL.Contracts.Services.Purchase.PurchaseReturn;
+using BL.Contracts.Services.Reports.Financial.ProfitAndLoss;
+using BL.Contracts.Services.Reports.Operational.Customer;
+using BL.Contracts.Services.Reports.Operational.Purchase;
+using BL.Contracts.Services.Reports.Operational.Sales;
+using BL.Contracts.Services.Reports.Operational.Stock;
+using BL.Contracts.Services.Reports.Operational.Supplier;
 using BL.Contracts.Services.Sales.SalesInvoice;
 using BL.Contracts.Services.Sales.SalesQuote;
 using BL.Contracts.Services.Sales.SalesReturn;
@@ -62,6 +68,12 @@ using BL.Services.Product;
 using BL.Services.Purchase.PurchaseInvoice;
 using BL.Services.Purchase.PurchaseOrder;
 using BL.Services.Purchase.PurchaseReturn;
+using BL.Services.Reports.Financial.ProfitAndLoss;
+using BL.Services.Reports.Operational.Customer;
+using BL.Services.Reports.Operational.Purchase;
+using BL.Services.Reports.Operational.Sales;
+using BL.Services.Reports.Operational.Stock;
+using BL.Services.Reports.Operational.Supplier;
 using BL.Services.Sales.SalesInvoice;
 using BL.Services.Sales.SalesQuote;
 using BL.Services.Sales.SalesReturn;
@@ -84,6 +96,7 @@ using DAL.Sass.Context;
 using DAL.Sass.CurrentOrganization;
 using DAL.Sass.CurrentUser;
 using DAL.UnitOfWork;
+using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
 using Domains.Identity;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -187,6 +200,9 @@ builder.Services.AddAutoMapper(typeof(MappingProfile).Assembly);
 // Register Serilog logger
 builder.Services.AddSingleton<Serilog.ILogger>(Log.Logger);
 
+//  Register TimeZoneService as Singleton (???? ??? Cache)
+builder.Services.AddScoped<ITimeZoneService, TimeZoneService>();
+
 // Register repositories
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped(typeof(ITableRepository<>), typeof(TableRepository<>));
@@ -208,6 +224,7 @@ builder.Services.AddScoped<IUnitService, UnitService>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IVwProductService, VwProductService>();
+builder.Services.AddScoped<ISpGetProductService, SpGetProductService>();
 
 //CMS
 builder.Services.AddScoped<ISmsService, SmsService>();
@@ -375,6 +392,20 @@ builder.Services.AddScoped<IOrganizationPermissionService, OrganizationPermissio
 
 builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
 builder.Services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
+
+
+//Operational Reports
+builder.Services.AddScoped<IStockReportService, StockReportService>();
+builder.Services.AddScoped<ISalesReportService, SalesReportService>();
+builder.Services.AddScoped<IPurchaseReportService, PurchaseReportService>();
+builder.Services.AddScoped<ICustomerReportService, CustomerReportService>();
+builder.Services.AddScoped<ISupplierReportService, SupplierReportService>();
+
+
+
+//Financial Reports
+builder.Services.AddScoped<IProfitAndLossStatementReportService, ProfitAndLossStatementReportService>();
+
 
 
 var app = builder.Build();

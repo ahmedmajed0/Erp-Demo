@@ -9,10 +9,7 @@ namespace Common.Enumerations.Tax
 {
     public enum TaxType
     {
-        None = 0,
-        Standard = 1,      // Regular VAT
-        Reduced = 2,       // Reduced rate
-        Zero = 3,          // 0% but taxable
-        Exempt = 4         // Not taxable
+        Sales = 1,
+        Purchases = 2,      
     }
 }
