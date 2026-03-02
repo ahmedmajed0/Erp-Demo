@@ -1,0 +1,431 @@
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --gradient-4: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .bs-page {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .bs-page * {
+            box-sizing: border-box;
+        }
+
+        .bs-page i,
+        .bs-page .fa,
+        .bs-page .fa-solid,
+        .bs-page .fa-regular,
+        .bs-page .fa-brands {
+            font-family: "Font Awesome 6 Free";
+        }
+
+        .bs-page .fa-brands {
+            font-family: "Font Awesome 6 Brands";
+        }
+
+        .balance-sheet-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        .header-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 300px;
+            height: 100%;
+            background: var(--gradient-1);
+            opacity: 0.1;
+            transform: skewX(-20deg);
+        }
+
+        .company-info {
+            position: relative;
+            z-index: 1;
+        }
+
+        .company-name {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .company-logo {
+            width: 60px;
+            height: 60px;
+            background: var(--gradient-1);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+
+        .report-details {
+            display: flex;
+            gap: 30px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .detail-item i { color: var(--secondary-color); }
+
+        .balance-filters {
+            display: flex;
+            align-items: end;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .balance-filters label {
+            font-size: 13px;
+            color: #6b7280;
+            font-weight: 600;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .balance-filters .form-control {
+            min-width: 200px;
+        }
+
+        .balance-actions {
+            display: flex;
+            align-items: center;
+        }
+
+        .main-balance-sheet {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .balance-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .balance-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .balance-title i { color: var(--secondary-color); }
+
+        .balance-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%);
+            border-radius: 50px;
+            color: var(--success-color);
+            font-weight: 600;
+        }
+
+        .balance-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .balance-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .balance-table th:first-child { border-top-right-radius: 10px; }
+        .balance-table th:last-child { border-top-left-radius: 10px; }
+
+        .balance-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #f0f0f0;
+            vertical-align: middle;
+        }
+
+        .account-row { transition: all 0.3s ease; }
+        .account-row:hover { background-color: #f8f9fa; }
+
+        .account-code {
+            display: inline-block;
+            padding: 5px 10px;
+            background: #f0f0f0;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #7f8c8d;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .account-name {
+            font-weight: 500;
+            color: var(--dark-color);
+            margin-right: 10px;
+        }
+
+        .account-amount {
+            font-weight: 600;
+            font-size: 16px;
+            color: var(--dark-color);
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .account-amount.negative { color: var(--danger-color); }
+
+        .subtotal-row { background: #f8f9fa; font-weight: 600; }
+
+        .subtotal-row td {
+            padding: 15px;
+            border-top: 2px solid #dee2e6;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .total-row {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .total-row td {
+            padding: 20px 15px;
+            border-top: 3px solid var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+        }
+
+        .charts-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chart-title i { color: var(--secondary-color); }
+
+        .chart-wrapper {
+            height: 300px;
+            position: relative;
+        }
+
+        .footer-section {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(255,255,255,0.75);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        @@media (max-width: 768px) {
+            .company-name { font-size: 24px; }
+            .charts-section { grid-template-columns: 1fr; }
+            .balance-table { font-size: 14px; }
+            .account-amount { font-size: 14px; }
+        }
+
+        @@media print {
+            .balance-actions, .balance-filters { display: none !important; }
+            .chart-container { break-inside: avoid; }
+        }
+    </style>
+}
+
+<div class="container-xxl flex-grow-1 container-p-y bs-page" dir="rtl" lang="ar">
+    <div class="loading-overlay" id="bsLoadingOverlay">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <div class="balance-sheet-container">
+        <div class="header-section">
+            <div class="company-info">
+                <div class="company-name">
+                    <div class="company-logo">
+                        <i class="fa-solid fa-balance-scale"></i>
+                    </div>
+                    الميزانية العمومية
+                </div>
+                <div class="report-details">
+                    <div class="detail-item">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        <span>تاريخ الإصدار: <span id="bsIssueDate">-</span></span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fa-solid fa-calendar-check"></i>
+                        <span>حتى تاريخ: <span id="bsAsOfLabel">-</span></span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fa-solid fa-coins"></i>
+                        <span>العملة: جنيه مصري</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-balance-sheet">
+            <div class="balance-header">
+                <div class="balance-title">
+                    <i class="fa-solid fa-table"></i>
+                    تفاصيل الميزانية العمومية
+                </div>
+                <div class="balance-filters">
+                    <div>
+                        <label for="bsAsOfDate">حتى تاريخ</label>
+                        <input type="date" class="form-control form-control-sm" id="bsAsOfDate" />
+                    </div>
+                    <div>
+                        <label style="visibility:hidden;">.</label>
+                        <button class="btn btn-primary btn-sm fw-bold" type="button" id="bsApply">
+                            <i class="fa-solid fa-arrows-rotate me-1"></i> عرض التقرير
+                        </button>
+                    </div>
+                </div>
+                <div class="balance-actions">
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fa-solid fa-ellipsis-vertical"></i>
+                        </button>
+                        <ul class="dropdown-menu" id="bsExportButtons"></ul>
+                    </div>
+                </div>
+                <div class="balance-status" id="bsBalanceStatus">
+                    <i class="fa-solid fa-circle-check"></i>
+                    الميزانية متوازنة
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="balance-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">الأصول</th>
+                            <th style="width: 25%;">القيمة</th>
+                            <th style="width: 25%;">الخصوم وحقوق الملكية</th>
+                            <th style="width: 25%;">القيمة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bsTableBody">
+                        <tr>
+                            <td colspan="4" class="text-muted text-center" style="padding: 18px;">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="charts-section">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <div class="chart-title"><i class="fa-solid fa-chart-pie"></i> توزيع الأصول</div>
+                </div>
+                <div class="chart-wrapper"><canvas id="assetsChart"></canvas></div>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-header">
+                    <div class="chart-title"><i class="fa-solid fa-chart-column"></i> هيكل التمويل</div>
+                </div>
+                <div class="chart-wrapper"><canvas id="structureChart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="footer-section">
+            <p>© 2026 - تم إعداد هذا التقرير بواسطة النظام المحاسبي المتقدم</p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="~/Pages/Reports/Financial/BalanceSheet.js" asp-append-version="true"></script>
+}

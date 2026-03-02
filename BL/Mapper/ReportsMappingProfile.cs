@@ -1,5 +1,7 @@
 ﻿using Domains.Entities.Organization;
+using Domains.Procedures.Reports.Financial.BalanceSheet;
 using Domains.Procedures.Reports.Financial.ProfitAndLoss;
+using Domains.Procedures.Reports.Financial.TrialBalance;
 using Domains.Procedures.Reports.Operational.Customer;
 using Domains.Procedures.Reports.Operational.Purchase;
 using Domains.Procedures.Reports.Operational.Sales;
@@ -8,7 +10,9 @@ using Domains.Procedures.Reports.Operational.Supplier;
 using Domains.Views.Organization;
 using Domains.Views.Reports.Operational.Stock;
 using Shared.DTOs.Organization;
+using Shared.DTOs.Reports.Financial.BalanceSheet;
 using Shared.DTOs.Reports.Financial.ProfitAndLoss;
+using Shared.DTOs.Reports.Financial.TrialBalance;
 using Shared.DTOs.Reports.Operational.Customer;
 using Shared.DTOs.Reports.Operational.Purchase;
 using Shared.DTOs.Reports.Operational.Sales;
@@ -57,6 +61,8 @@ namespace BL.Mapper
 
             //ProfitAndLoss
             CreateMap<SpProfitAndLossStatement, SpProfitAndLossStatementDto>().ReverseMap();
+            CreateMap<SpTrialBalance, SpTrialBalanceDto>().ReverseMap();
+            CreateMap<SpBalanceSheet, SpBalanceSheetDto>().ReverseMap();
 
             #endregion
 

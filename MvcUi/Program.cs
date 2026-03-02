@@ -23,7 +23,9 @@ using BL.Contracts.Services.Product;
 using BL.Contracts.Services.Purchase.PurchaseInvoice;
 using BL.Contracts.Services.Purchase.PurchaseOrder;
 using BL.Contracts.Services.Purchase.PurchaseReturn;
+using BL.Contracts.Services.Reports.Financial.BalanceSheet;
 using BL.Contracts.Services.Reports.Financial.ProfitAndLoss;
+using BL.Contracts.Services.Reports.Financial.TrialBalance;
 using BL.Contracts.Services.Reports.Operational.Customer;
 using BL.Contracts.Services.Reports.Operational.Purchase;
 using BL.Contracts.Services.Reports.Operational.Sales;
@@ -68,7 +70,9 @@ using BL.Services.Product;
 using BL.Services.Purchase.PurchaseInvoice;
 using BL.Services.Purchase.PurchaseOrder;
 using BL.Services.Purchase.PurchaseReturn;
+using BL.Services.Reports.Financial.BalanceSheet;
 using BL.Services.Reports.Financial.ProfitAndLoss;
+using BL.Services.Reports.Financial.TrialBalance;
 using BL.Services.Reports.Operational.Customer;
 using BL.Services.Reports.Operational.Purchase;
 using BL.Services.Reports.Operational.Sales;
@@ -405,6 +409,8 @@ builder.Services.AddScoped<ISupplierReportService, SupplierReportService>();
 
 //Financial Reports
 builder.Services.AddScoped<IProfitAndLossStatementReportService, ProfitAndLossStatementReportService>();
+builder.Services.AddScoped<IBalanceSheetService, BalanceSheetService>();
+builder.Services.AddScoped<ITrialBalanceService, TrialBalanceService>();
 
 
 

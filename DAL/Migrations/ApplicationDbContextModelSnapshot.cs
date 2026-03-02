@@ -4048,15 +4048,58 @@ namespace DAL.Migrations
                     b.ToView("SpGetProducts", (string)null);
                 });
 
+            modelBuilder.Entity("Domains.Procedures.Reports.Financial.BalanceSheet.SpBalanceSheet", b =>
+                {
+                    b.Property<int>("AccountCategory")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("AccountType")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Balance")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<bool>("IsPostingAccount")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("NameAr")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("NameEn")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<Guid?>("ParentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("SpBalanceSheets", (string)null);
+                });
+
             modelBuilder.Entity("Domains.Procedures.Reports.Financial.ProfitAndLoss.SpProfitAndLossStatement", b =>
                 {
                     b.Property<decimal>("CostOfRevenue")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Depreciation")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("GrossProfit")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("NetProfit")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("NetRevenue")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("OperatingExpenses")
@@ -4071,13 +4114,19 @@ namespace DAL.Migrations
                     b.Property<decimal>("OtherIncome")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<decimal>("OutputTax")
-                        .HasColumnType("decimal(18,2)");
-
                     b.Property<decimal>("ProfitBeforeTax")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("Revenue")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("SalesReturns")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TaxExpense")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TotalOperatingExpenses")
                         .HasColumnType("decimal(18,2)");
 
                     b.ToTable((string)null);

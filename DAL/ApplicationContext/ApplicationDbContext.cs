@@ -32,7 +32,9 @@ using Domains.Identity;
 using Domains.Procedures.Customer;
 using Domains.Procedures.Inventory;
 using Domains.Procedures.Product;
+using Domains.Procedures.Reports.Financial.BalanceSheet;
 using Domains.Procedures.Reports.Financial.ProfitAndLoss;
+using Domains.Procedures.Reports.Financial.TrialBalance;
 using Domains.Procedures.Reports.Operational.Customer;
 using Domains.Procedures.Reports.Operational.Purchase;
 using Domains.Procedures.Reports.Operational.Sales;
@@ -187,6 +189,8 @@ namespace DAL.ApplicationContext
         public virtual DbSet<SpSupplierBalanceReport> SpSupplierBalanceReports { get; set; }
         public virtual DbSet<SpSupplierBalanceReportKpi> SpSupplierBalanceReportKpis { get; set; }
         public virtual DbSet<SpProfitAndLossStatement> SpProfitAndLossStatements { get; set; }
+        public virtual DbSet<SpBalanceSheet> SpBalanceSheets { get; set; }
+        public virtual DbSet<SpTrialBalance> SpTrialBalances { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -1165,6 +1169,8 @@ namespace DAL.ApplicationContext
             modelBuilder.Entity<SpSupplierBalanceReport>().HasNoKey().ToView("SpSupplierBalanceReports");
             modelBuilder.Entity<SpSupplierBalanceReportKpi>().HasNoKey().ToView("SpSupplierBalanceReportKpis");
             modelBuilder.Entity<SpProfitAndLossStatement>().HasNoKey().ToView("SpProfitAndLossStatements");
+            modelBuilder.Entity<SpBalanceSheet>().HasNoKey().ToView("SpBalanceSheets");
+            modelBuilder.Entity<SpTrialBalance>().HasNoKey().ToView("SpTrialBalances");
             
         }
 
