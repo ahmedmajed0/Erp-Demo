@@ -2,6 +2,7 @@
 using BL.Contracts.Services.Client;
 using BL.Contracts.Services.Organization;
 using BL.Contracts.Services.Unit;
+using BL.Extensions;
 using BL.Services.Base;
 using DAL.Contracts.Repositories;
 using Domains.Entities.Unit;
@@ -41,35 +42,32 @@ namespace BL.Services.Unit
         {
             if (criteriaModel == null)
                 throw new ArgumentNullException(nameof(criteriaModel));
-
             if (criteriaModel.PageNumber < 1)
                 throw new ArgumentOutOfRangeException(nameof(criteriaModel.PageNumber), ValidationResources.PageNumberGreaterThanZero);
-
             if (criteriaModel.PageSize < 1 || criteriaModel.PageSize > 100)
                 throw new ArgumentOutOfRangeException(nameof(criteriaModel.PageSize), ValidationResources.PageSizeRange);
 
-            // Base filter for active entities
             Expression<Func<TbUnit, bool>> filter = x => x.IsDeleted == false;
 
-            // Apply search term if provided
             if (!string.IsNullOrWhiteSpace(criteriaModel.SearchTerm))
             {
-                string searchTerm = criteriaModel.SearchTerm.Trim().ToLower();
-                filter = x => x.IsDeleted == false && (x.TitleAr != null && x.TitleAr.ToLower().Contains(searchTerm) ||
-                              x.TitleEn != null && x.TitleEn.ToLower().Contains(searchTerm));
+                var term = criteriaModel.SearchTerm.Trim().ToLower();
+                filter = filter.And(x =>
+                    (x.NameAr != null && x.NameAr.ToLower().Contains(term)) ||
+                    (x.NameEn != null && x.NameEn.ToLower().Contains(term)));
             }
 
-            var categories = await _baseRepository.GetPageAsync(
+            var result = await _baseRepository.GetPageAsync(
                 criteriaModel.PageNumber,
                 criteriaModel.PageSize,
                 filter,
                 orderBy: i => i.OrderByDescending(q => q.CreatedDateUtc));
 
-            var unitsDtos = _mapper.MapList<TbUnit, UnitDto>(categories.Items);
-            // Pass all required parameters to constructor
+            var unitsDtos = _mapper.MapList<TbUnit, UnitDto>(result.Items);
+
             return new PaginatedDataModel<UnitDto>(
                 unitsDtos,
-                categories.TotalRecords,
+                result.TotalRecords,
                 criteriaModel.PageNumber,
                 criteriaModel.PageSize);
         }

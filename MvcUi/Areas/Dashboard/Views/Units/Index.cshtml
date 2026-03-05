@@ -21,37 +21,62 @@
             background-image: none !important;
         }
 
+        #unitsTable thead th .dt-column-order {
+            display: none !important;
+        }
+
+        #unitsTable thead th .dt-column-title {
+            display: inline-block;
+        }
+
             table.dataTable thead .sorting:after,
             table.dataTable thead .sorting_asc:after,
             table.dataTable thead .sorting_desc:after {
-                position: absolute;
-                top: 50%;
-                right: 8px;
-                transform: translateY(-50%);
-                display: block;
+                display: none !important;
+                content: none !important;
+            }
+
+            #unitsTable thead th.sorting .dt-column-title:before,
+            #unitsTable thead th.sorting_asc .dt-column-title:before,
+            #unitsTable thead th.sorting_desc .dt-column-title:before {
+                display: inline-block;
+                margin-inline-end: 6px;
                 font-family: "Font Awesome 6 Free";
                 font-weight: 900;
                 font-size: 12px;
                 color: #adb5bd;
                 content: "\f0dc"; /* fa-sort */
-                opacity: 0.8;
+                opacity: 1;
+                transition: color 0.15s ease-in-out, transform 0.05s ease-in-out;
             }
 
-            table.dataTable thead .sorting:hover:after {
-                opacity: 1;
+            #unitsTable thead th.sorting:hover .dt-column-title:before,
+            #unitsTable thead th.sorting_asc:hover .dt-column-title:before,
+            #unitsTable thead th.sorting_desc:hover .dt-column-title:before {
                 color: #6f42c1;
             }
 
-            table.dataTable thead .sorting_asc:after {
-                content: "\f0de" !important; /* fa-sort-up */
-                color: #0d6efd !important;
-                opacity: 1 !important;
+            #unitsTable thead th.sorting:active .dt-column-title:before,
+            #unitsTable thead th.sorting_asc:active .dt-column-title:before,
+            #unitsTable thead th.sorting_desc:active .dt-column-title:before {
+                color: #4a148c;
+                transform: translateY(1px);
             }
 
+            table.dataTable thead .sorting_asc:after,
             table.dataTable thead .sorting_desc:after {
+                display: none !important;
+                content: none !important;
+            }
+
+            #unitsTable thead th.sorting_asc .dt-column-title:before {
+                content: "\f0de" !important; /* fa-sort-up */
+                color: #0d6efd !important;
+            }
+
+            #unitsTable thead th.sorting_desc .dt-column-title:before {
                 content: "\f0dd" !important; /* fa-sort-down */
                 color: #0d6efd !important;
-                opacity: 1 !important;
             }
 
         /* Ensure actions column doesn't show sorting icons */
@@ -65,10 +90,11 @@
         }
 
         /* Fix padding for sortable columns */
-        #categoriesTable thead th.sorting,
-        #categoriesTable thead th.sorting_asc,
-        #categoriesTable thead th.sorting_desc {
-            padding-right: 35px !important;
+        #unitsTable thead th.sorting,
+        #unitsTable thead th.sorting_asc,
+        #unitsTable thead th.sorting_desc {
+            padding-inline-end: 0.75rem !important;
+            background-image: none !important;
         }
 
         /* Override any conflicting DataTables default styles */
@@ -79,30 +105,237 @@
         .dataTables_wrapper .dataTables_paginate {
             display: none !important;
         }
+
+        .card {
+            border: none;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            border-radius: 0.5rem;
+        }
+
+/*         .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 0.5rem 0.5rem 0 0 !important;
+        } */
+
+        .card-header {
+            background: linear-gradient(135deg, #6a1b9a 0%, #4a148c 100%);
+            color: white;
+            border-radius: 0.5rem 0.5rem 0 0 !important;
+        }
+
+        .card-title{
+            font-size: 1.3rem;
+            font-weight: bold
+        }
+
+        .filter-section {
+            background: #f8f9fa;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .units-table-wrapper {
+            overflow: visible !important;
+        }
+
+        .units-table-wrapper .dropdown-menu {
+            z-index: 2000;
+            min-width: 10rem;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.12);
+        }
+
+        .units-table-wrapper .dropdown-toggle {
+            color: #6f42c1;
+            border-color: rgba(111, 66, 193, 0.45);
+        }
+
+        .units-table-wrapper .dropdown-toggle:hover {
+            color: #6f42c1;
+            background-color: rgba(111, 66, 193, 0.10);
+            border-color: rgba(111, 66, 193, 0.70);
+        }
+
+        .units-table-wrapper .dropdown-toggle:focus,
+        .units-table-wrapper .dropdown-toggle:active {
+            color: #6f42c1;
+            background-color: rgba(111, 66, 193, 0.14);
+            border-color: rgba(111, 66, 193, 0.85);
+            box-shadow: 0 0 0 0.2rem rgba(111, 66, 193, 0.18);
+        }
+
+        .units-table-wrapper .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .units-table-wrapper .dropdown-item:hover {
+            background-color: rgba(111, 66, 193, 0.10);
+        }
+
+        .units-table-wrapper .dropdown-item.text-danger:hover {
+            background-color: rgba(220, 53, 69, 0.08);
+        }
+
+        .btn-solid-green {
+            background-color: #4caf50;
+            color: white;
+        }
+
+
+
+
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            border-radius: 0.5rem;
+        }
+
+        .table-purple thead {
+            background-color: #f3f0ff;
+        }
+
+            .table-purple thead th {
+                font-weight: bolder;
+                font-size: 14px;
+                color: #5a4a78;
+                border-top: none;
+                border-bottom: 3px solid #e0d8f7;
+                vertical-align: middle;
+                padding: 1rem 0.75rem;
+            }
+
+        .breadcrumb-section {
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+
+
+
+  
+
+        /* ========== النمط البسيط ========== */
+        .breadcrumb-simple {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .breadcrumb-item-simple {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .breadcrumb-link-simple {
+            color: #777;
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+            .breadcrumb-link-simple:hover {
+                background: #f0f0f0;
+                color: #333;
+            }
+
+            .breadcrumb-link-simple.active {
+/*                 background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); */
+                color: black;
+                font-weight: bolder;
+            }
+
+        .breadcrumb-separator-simple {
+            color: #ccc;
+            margin: 0 5px;
+        }
+
+
+
     </style>
 
 }
 
 <div class="container-xxl flex-grow-1 container-p-y">
-    <div class="card">
+
+    <!-- النمط البسيط -->
+    <div class="breadcrumb-section">
+        <nav class="breadcrumb-simple">
+            <div class="breadcrumb-item-simple">
+                <a href="#" class="breadcrumb-link-simple">
+                    <i class="fas fa-home"></i>
+                    @ErpResources.Dashboard
+                </a>
+            </div>
+
+            <span class="breadcrumb-separator-simple">/</span>
+
+
+
+            <div class="breadcrumb-item-simple">
+                <span class="breadcrumb-link-simple active">
+                    <i class="fas fa-ruler-combined"></i>
+                   @ErpResources.Units
+                </span>
+            </div>
+        </nav>
+    </div>
+
+    <div class="card position-relative">
         <div class="card-header d-flex justify-content-between align-items-center">
-            <h5 class="card-title mb-0">@GeneralResources.Units</h5>
+            <h5 class="card-title mb-0 text-white">
+                @ErpResources.Units
+            </h5>
+            <div class="d-flex gap-2">
+                <div class="btn-group">
+                    <button type="button" class="btn btn-outline-light dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-download me-1"></i>@GeneralResources.Export
+                    </button>
+                    <ul class="dropdown-menu" id="exportButtons">
+                        <!-- DataTables buttons will be inserted here -->
+                    </ul>
+                </div>
+
+                <button type="button" class="btn btn-success btn-solid-green" data-bs-toggle="modal" data-bs-target="#addNewUnitModal">
+                    <i class="fas fa-plus-circle me-1"></i> @ActionsResources.AddNew
+                </button>
+            </div>
         </div>
-        <hr />
 
         <div class="card-body">
-            <div class="row">
-                <div class="col-6">
-                    <form id="searchForm" class="d-flex justify-content-start align-items-center mb-4">
-                        <div class="input-group input-group-merge" style="width:35%; margin-left:30px">
-                            <input type="text" id="searchInput" class="form-control" placeholder="@ActionsResources.Search" />
-                            <button type="submit" class="btn btn-danger d-flex align-items-center justify-content-center border-0 rounded-end">
-                                <i class="fas fa-search text-white m-0"></i>
+            <div class="filter-section">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <form id="searchForm" class="d-flex gap-2">
+                            <input type="text" id="searchInput" class="form-control" placeholder="@ErpResources.Unit" autocomplete="off" />
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search me-1"></i>@ActionsResources.Search
                             </button>
-                        </div>
+                        </form>
+                    </div>
 
-                        <div class="d-flex align-items-center gap-2">
-                            <label class="col-form-label">@GeneralResources.Show:</label>
+                    <div class="col-md-6 text-end">
+                        <div class="d-flex align-items-center justify-content-end">
+                            <label class="me-2 mb-0">@GeneralResources.Show:</label>
                             <select id="pageSizeSelect" class="form-select form-select-sm" style="width: 80px;">
                                 <option value="10">10</option>
                                 <option value="25">25</option>
@@ -110,23 +343,6 @@
                                 <option value="100">100</option>
                             </select>
                         </div>
-                    </form>
-                </div>
-
-                <div class="col-6 text-end">
-                    <div class="d-flex justify-content-end">
-                        <div class="dropdown">
-                            <button class="btn btn-info dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fas fa-download me-1"></i>@GeneralResources.Export
-                            </button>
-                            <ul class="dropdown-menu" aria-labelledby="exportDropdown" id="exportButtons">
-                                <!-- DataTables buttons will be inserted here -->
-                            </ul>
-                        </div>
-                        <button type="button" style="color: #fff; margin:0px 10px 0px; background-color: #13bd8a;"
-                                class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addNewUnitModal">
-                            <i class="fas fa-plus me-1"></i>@ActionsResources.Add
-                        </button>
                     </div>
                 </div>
             </div>
@@ -188,12 +404,19 @@
             </div>
 
             <!-- Table -->
-            <div class="table-responsive card-datatable">
-                <table id="unitsTable" class="table table-bordered">
-                    <thead class="table-light">
+            <div class="table-responsive position-relative units-table-wrapper">
+                <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+
+                <table id="unitsTable" class="table table-purple">
+                    <thead>
                         <tr>
-                            <th class="sorting" style="width: 40%;">@FormResources.Name</th>
-                            <th class="no-sort" style="width: 20%;">@FormResources.Actions</th>
+                            <th class="text-center no-sort" style="width: 10%;">#</th>
+                            <th class="text-center sorting" style="width: 40%;">@FormResources.Name</th>
+                            <th class="text-center no-sort" style="width: 20%;">@FormResources.Actions</th>
                         </tr>
                     </thead>
                     <tbody id="dataTableBody" class="table-border-bottom-0"></tbody>
@@ -218,6 +441,13 @@
 
 
 @section Scripts {
+
+
+    <script src="~/Dashboard/assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js"></script>
+    <script src="~/Dashboard/assets/js/modal-add-new-cc.js"></script>
+
+    <script src="~/pages/base/genericpagination.js"></script>
+
     <script>
         // Initialize resource strings
         var resources = {
@@ -225,9 +455,8 @@
             editTitle: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.EditCategory))',
             SaveBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Save))'
         };
+
     </script>
 
-    <script src="~/Dashboard/assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js"></script>
-    <script src="~/Dashboard/assets/js/modal-add-new-cc.js"></script>
     <script src="~/Pages/Units/Units.js"></script>
 }

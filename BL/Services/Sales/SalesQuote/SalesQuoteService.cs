@@ -546,7 +546,7 @@ namespace BL.Services.Sales.SalesQuote
                 //Fill snapshot of unit name
                 if (units.TryGetValue(item.UnitId, out var unit))
                 {
-                    item.UnitOfMeasure = unit.TitleAr;  // Snapshot
+                    item.UnitOfMeasure = unit.NameAr;  // Snapshot
                 }
 
 

@@ -14,8 +14,8 @@ namespace Domains.Entities.Unit
 {
     public class TbUnit : BaseEntity, IOrganizationScoped
     {
-        public string TitleAr { get; set; } = null!;
-        public string TitleEn { get; set; } = null!;
+        public string NameAr { get; set; } = null!;
+        public string NameEn { get; set; } = null!;
         public Guid OrganizationId { get; set; }
 
         // Relationships

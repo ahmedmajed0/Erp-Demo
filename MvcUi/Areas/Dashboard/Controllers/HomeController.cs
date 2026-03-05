@@ -27,5 +27,11 @@ namespace MvcUi.Areas.Client.Controllers
             var org = await _organizationService.FindByIdAsync(CurrentOrganizationId);
             return View(org);
         }
+
+        public IActionResult Error()
+        {
+            return View();
+        }
+        
     }
 }

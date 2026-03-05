@@ -154,7 +154,7 @@
 
             $tableBody.append(`
                 <tr>
-                    <td><strong>${tax.title}</strong></td>
+                    <td><strong>${tax.name}</strong></td>
                     <td class="text-center"><span class="badge bg-info">${tax.rate}%</span></td>
                     <td>${actionColumn}</td>
                 </tr>

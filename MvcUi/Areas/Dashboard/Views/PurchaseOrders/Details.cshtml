@@ -367,7 +367,7 @@
                                                     <option value="">@ErpResources.SelectTax</option>
                                                     @foreach (var t in Model.Taxes)
                                                     {
-                                                        <option value="@t.Id">@t.Title (@t.Rate%)</option>
+                                                        <option value="@t.Id">@t.Name (@t.Rate%)</option>
                                                     }
                                                 </select>
                                                 <label class="form-label">@ErpResources.Tax</label>
@@ -522,7 +522,7 @@
                                                                     @foreach (var t in Model.Taxes)
                                                                     {
                                                                         <option value="@t.Id" data-rate="@t.Rate" selected="@(Model.PurchaseOrder.Items[i].TaxId == t.Id)">
-                                                                            @t.Title (@t.Rate%)
+                                                                            @t.Name (@t.Rate%)
                                                                         </option>
                                                                     }
                                                                 </select>
@@ -639,7 +639,7 @@
                                                         <option value="">@ErpResources.SelectTax</option>
                                                         @foreach (var t in Model.Taxes)
                                                         {
-                                                            <option value="@t.Id" data-rate="@t.Rate">@t.Title (@t.Rate%)</option>
+                                                            <option value="@t.Id" data-rate="@t.Rate">@t.Name (@t.Rate%)</option>
                                                         }
                                                     </select>
 

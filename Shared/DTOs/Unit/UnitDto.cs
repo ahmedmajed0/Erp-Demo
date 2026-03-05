@@ -3,6 +3,7 @@ using Resources.Enumerations;
 using Shared.DTOs.Base;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -11,10 +12,15 @@ namespace Shared.DTOs.Unit
 {
     public class UnitDto : BaseDto
     {
-        public string TitleAr { get; set; } = null!;
-        public string TitleEn { get; set; } = null!;
-        public Guid OrganizationId { get; set; }
-        public string Title
-        => ResourceManager.CurrentLanguage == Language.Arabic ? TitleAr : TitleEn;
+        [Required(ErrorMessageResourceName = "FieldRequired", ErrorMessageResourceType = typeof(ValidationResources))]
+        [MinLength(1, ErrorMessageResourceName = "MinLengthError", ErrorMessageResourceType = typeof(ValidationResources))]
+        [MaxLength(50, ErrorMessageResourceName = "OutOfMaxLength", ErrorMessageResourceType = typeof(ValidationResources))]
+        public string NameAr { get; set; } = null!;
+        [Required(ErrorMessageResourceName = "FieldRequired", ErrorMessageResourceType = typeof(ValidationResources))]
+        [MinLength(1, ErrorMessageResourceName = "MinLengthError", ErrorMessageResourceType = typeof(ValidationResources))]
+        [MaxLength(50, ErrorMessageResourceName = "OutOfMaxLength", ErrorMessageResourceType = typeof(ValidationResources))]
+        public string NameEn { get; set; } = null!;
+        public string Name
+        => ResourceManager.CurrentLanguage == Language.Arabic ? NameAr : NameEn;
     }
 }

@@ -393,4 +393,7 @@
   <data name="AddNewField" xml:space="preserve">
     <value>Add a New Field</value>
   </data>
+  <data name="AddNew" xml:space="preserve">
+    <value>Add New</value>
+  </data>
 </root>

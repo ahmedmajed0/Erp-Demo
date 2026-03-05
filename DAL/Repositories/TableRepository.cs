@@ -99,14 +99,14 @@ namespace DAL.Repositories
             {
                 IQueryable<T> query = DbSet.AsNoTracking();
 
+                //Apply Organization Filter
+                query = ApplyOrganizationFilter(query);
+
                 // Apply the filter if it exists
                 if (filter != null)
                 {
                     query = query.Where(filter);
                 }
-
-                //Apply Organization Filter
-                query = ApplyOrganizationFilter(query);
 
                 // Apply ordering if provided
                 if (orderBy != null)
