@@ -6,7 +6,7 @@ using Common.Enumerations.Accounting;
 using Common.Extensions;
 using DAL.Contracts.UnitOfWork;
 using Domains.Entities.Accounting.ChartOfAccount;
-using Domains.Entities.Accounting.OrganizationAccSetting;
+using Domains.Entities.Organization;
 using Resources;
 using Serilog;
 using Shared.DTOs.Accounting.ChartOfAccount;
@@ -57,6 +57,19 @@ namespace BL.Services.Accounting.ChartOfAccount
             try
             {
                 var entities = (await _unitOfWork.TableRepository<TbChartOfAccount>().GetAsync(x => x.AccountStatus == AccountStatus.Active)).OrderBy(a => a.CreatedDateUtc);
+                return _mapper.MapList<TbChartOfAccount, ChartOfAccountDto>(entities);
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, ErpResources.ChartOfAccounts);
+                throw new Exception(string.Format(ValidationResources.GetEntitiesError, ErpResources.ChartOfAccounts), ex);
+            }
+        }
+        public async Task<IEnumerable<ChartOfAccountDto>> GetTaxesAccountsAsync()
+        {
+            try
+            {
+                var entities = await _unitOfWork.TableRepository<TbChartOfAccount>().GetAsync(x => x.AccountStatus == AccountStatus.Active && (x.AccountType == AccountType.OutputTax || x.AccountType == AccountType.InputTax));
                 return _mapper.MapList<TbChartOfAccount, ChartOfAccountDto>(entities);
             }
             catch (Exception ex)
@@ -330,7 +343,6 @@ namespace BL.Services.Accounting.ChartOfAccount
                     Id = Guid.NewGuid(),
                     OrganizationId = organizationId,
                     CashAccountId = cashAccount.Id,
-                    BankAccountId = null, // Optional - يمكن تعيينه لاحقاً
                     InventoryAccountId = inventoryAccount.Id,
                     AccountsReceivableId = receivablesAccount.Id,
                     AccountsPayableId = payablesAccount.Id,
@@ -338,8 +350,6 @@ namespace BL.Services.Accounting.ChartOfAccount
                     COGSAccountId = cogsAccount.Id,
                     ExpensesAccountId = expensesAccount.Id,
                     AutoPostJournalEntries = true, // Default: auto-post enabled
-                    AllowNegativeCustomerBalance = true, // Default: allow negative CustomerBalance
-                    AllowNegativeSupplierBalance = true // Default:  allow negative SupplierBalance
                 };
 
                 var result = await _unitOfWork.TableRepository<TbOrganizationAccountingSetting>().SaveAsync(settings);

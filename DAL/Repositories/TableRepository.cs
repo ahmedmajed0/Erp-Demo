@@ -70,12 +70,14 @@ namespace DAL.Repositories
         {
             try
             {
-                IQueryable<T> query = DbSet.AsNoTracking().Where(e => e.IsDeleted == false);
+                IQueryable<T> query = DbSet.AsNoTracking();
+
+                query = ApplyOrganizationFilter(query);
+
+                query = query.Where(e => e.IsDeleted == false);
 
                 if (predicate != null)
                     query = query.Where(predicate);
-
-                query = ApplyOrganizationFilter(query);
 
                 return await query.ToListAsync();
             }

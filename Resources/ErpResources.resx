@@ -241,13 +241,13 @@
     <value>إضافة منشأة</value>
   </data>
   <data name="CategoryNameAr" xml:space="preserve">
-    <value>اسم الفئة (عربي)</value>
+    <value>اسم التصنيف (عربي)</value>
   </data>
   <data name="AddNewCategory" xml:space="preserve">
-    <value>إضافة فئة جديدة</value>
+    <value>إضافة تصنيف جديد</value>
   </data>
   <data name="CategoryNameEn" xml:space="preserve">
-    <value> اسم الفئة (بالإنجليزية)</value>
+    <value> اسم التصنيف (بالإنجليزية)</value>
   </data>
   <data name="EditCategory" xml:space="preserve">
     <value>تعديل الفئة</value>
@@ -512,7 +512,7 @@
     <value>جارٍ التحميل</value>
   </data>
   <data name="Category" xml:space="preserve">
-    <value>المجموعة</value>
+    <value>التصنيف</value>
   </data>
   <data name="AvailableStock" xml:space="preserve">
     <value>الكمية المتوفرة بالمخزون</value>
@@ -1753,5 +1753,101 @@
   </data>
   <data name="OffBalanceSheet" xml:space="preserve">
     <value>تسويات الميزان</value>
+  </data>
+  <data name="NoUnitsFound" xml:space="preserve">
+    <value>لا توجد وحدات قياس</value>
+  </data>
+  <data name="NoRecordsFound" xml:space="preserve">
+    <value>لا توجد سجلات</value>
+  </data>
+  <data name="AdjustSearchOrFilter" xml:space="preserve">
+    <value>حاول تعديل البحث أو الفلتر</value>
+  </data>
+  <data name="CategoriesEmptyTitle" xml:space="preserve">
+    <value>لا توجد تصنيفات</value>
+  </data>
+  <data name="PaymentTermsEmptyTitle" xml:space="preserve">
+    <value>لا توجد شروط دفع</value>
+  </data>
+  <data name="TaxTypeSales" xml:space="preserve">
+    <value>مبيعات</value>
+  </data>
+  <data name="TaxTypePurchases" xml:space="preserve">
+    <value>مشتريات</value>
+  </data>
+  <data name="TaxAccountingDescription" xml:space="preserve">
+    <value>يقوم النظام تلقائيًا بتسجيل قيمة هذه الضريبة في الحساب المحاسبي المناسب عند إنشاء القيود.</value>
+  </data>
+  <data name="TaxAccountingDefaultNote" xml:space="preserve">
+    <value>عند ترك هذا الخيار غير مفعّل، سيستخدم النظام الحساب الافتراضي للضريبة تلقائيًا.</value>
+  </data>
+  <data name="AllowCustomTaxAccount" xml:space="preserve">
+    <value>السماح بتحديد حساب محاسبي مخصص للضريبة</value>
+  </data>
+  <data name="TaxAccountingProcessing" xml:space="preserve">
+    <value>المعالجة المحاسبية</value>
+  </data>
+  <data name="SelectTaxAccount" xml:space="preserve">
+    <value>اختر الحساب المحاسبي للضريبة</value>
+  </data>
+  <data name="SaveAccountingSettingsError" xml:space="preserve">
+    <value>حدث خطأ أثناء حفظ إعدادات المحاسبة الخاصة بالمنشأة.</value>
+  </data>
+  <data name="AccountingSettings" xml:space="preserve">
+    <value>إعدادات المحاسبة</value>
+  </data>
+  <data name="AutoPostJournalEntries" xml:space="preserve">
+    <value>الترحيل التلقائي للقيود</value>
+  </data>
+  <data name="AutoPostJournalEntriesDescription" xml:space="preserve">
+    <value>عند تفعيل هذا الخيار سيقوم النظام بترحيل القيود المحاسبية تلقائيًا عند إنشاء العمليات المالية.</value>
+  </data>
+  <data name="SalesAccounts" xml:space="preserve">
+    <value>حسابات المبيعات</value>
+  </data>
+  <data name="SalesRevenueAccount" xml:space="preserve">
+    <value>حساب إيرادات المبيعات</value>
+  </data>
+  <data name="SalesReturnAccount" xml:space="preserve">
+    <value>حساب مرتجعات المبيعات</value>
+  </data>
+  <data name="AccountsReceivable" xml:space="preserve">
+    <value>حساب العملاء (الذمم المدينة)</value>
+  </data>
+  <data name="PurchasesAccounts" xml:space="preserve">
+    <value>حسابات المشتريات</value>
+  </data>
+  <data name="AccountsPayable" xml:space="preserve">
+    <value>حساب الموردين (الذمم الدائنة)</value>
+  </data>
+  <data name="InventoryAccount" xml:space="preserve">
+    <value>حساب المخزون</value>
+  </data>
+  <data name="COGSAccount" xml:space="preserve">
+    <value>حساب تكلفة البضاعة المباعة</value>
+  </data>
+  <data name="VATAccounts" xml:space="preserve">
+    <value>حسابات ضريبة القيمة المضافة</value>
+  </data>
+  <data name="InputVATAccount" xml:space="preserve">
+    <value>ضريبة القيمة المضافة على المشتريات</value>
+  </data>
+  <data name="OutputVATAccount" xml:space="preserve">
+    <value>ضريبة القيمة المضافة على المبيعات</value>
+  </data>
+  <data name="OtherAccounts" xml:space="preserve">
+    <value>حسابات أخرى</value>
+  </data>
+  <data name="CashAccount" xml:space="preserve">
+    <value>حساب الكاش</value>
+  </data>
+  <data name="ExpensesAccount" xml:space="preserve">
+    <value>حساب المصروفات</value>
+  </data>
+  <data name="SalesSettings" xml:space="preserve">
+    <value>إعدادات المبيعات</value>
+  </data>
+  <data name="PurchaseSettings" xml:space="preserve">
+    <value>إعدادات المشتريات</value>
   </data>
 </root>

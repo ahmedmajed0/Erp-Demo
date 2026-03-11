@@ -110,8 +110,8 @@ namespace Ui.Areas.Dashboard.ApisControllers.Tax
                         Message = NotifiAndAlertsResources.InvalidInputAlert
                     });
 
-                var success = await _taxService.SaveAsync(dto);
-                if (!success)
+                var result = await _taxService.SaveAsync(dto);
+                if (!result.Success)
                     return BadRequest(new ResponseModel<string>
                     {
                         Success = false,

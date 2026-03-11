@@ -1,7 +1,6 @@
 ﻿using Common.Enumerations.Organization;
 using Domains.Entities.Accounting.ChartOfAccount;
 using Domains.Entities.Accounting.JournalEntry;
-using Domains.Entities.Accounting.OrganizationAccSetting;
 using Domains.Entities.Base;
 using Domains.Entities.Category;
 using Domains.Entities.Customer;

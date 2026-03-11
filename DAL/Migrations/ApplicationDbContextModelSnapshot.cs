@@ -222,108 +222,6 @@ namespace DAL.Migrations
                     b.ToTable("TbJournalEntryLines");
                 });
 
-            modelBuilder.Entity("Domains.Entities.Accounting.OrganizationAccSetting.TbOrganizationAccountingSetting", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier")
-                        .HasDefaultValueSql("NEWID()");
-
-                    b.Property<Guid>("AccountsPayableId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("AccountsReceivableId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<bool>("AllowNegativeCustomerBalance")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("AllowNegativeSupplierBalance")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("AutoPostJournalEntries")
-                        .HasColumnType("bit");
-
-                    b.Property<Guid?>("BankAccountId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("COGSAccountId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("CashAccountId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("CreatedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("CreatedDateUtc")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime2(2)")
-                        .HasDefaultValueSql("GETUTCDATE()");
-
-                    b.Property<Guid>("ExpensesAccountId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("InputVATAccountId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("InventoryAccountId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<bool>("IsDeleted")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bit")
-                        .HasDefaultValue(false);
-
-                    b.Property<Guid>("OpeningBalanceAccountId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("OrganizationId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("OutputVATAccountId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("SalesReturnAccountId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("SalesRevenueAccountId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("UpdatedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime?>("UpdatedDateUtc")
-                        .HasColumnType("datetime2(2)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AccountsPayableId");
-
-                    b.HasIndex("AccountsReceivableId");
-
-                    b.HasIndex("BankAccountId");
-
-                    b.HasIndex("COGSAccountId");
-
-                    b.HasIndex("CashAccountId");
-
-                    b.HasIndex("ExpensesAccountId");
-
-                    b.HasIndex("InputVATAccountId");
-
-                    b.HasIndex("InventoryAccountId");
-
-                    b.HasIndex("OrganizationId")
-                        .IsUnique();
-
-                    b.HasIndex("OutputVATAccountId");
-
-                    b.HasIndex("SalesRevenueAccountId");
-
-                    b.ToTable("TbOrganizationAccountingSettings");
-                });
-
             modelBuilder.Entity("Domains.Entities.Attachment.TbAttachment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -403,18 +301,18 @@ namespace DAL.Migrations
                         .HasColumnType("bit")
                         .HasDefaultValue(false);
 
-                    b.Property<Guid?>("OrganizationId")
+                    b.Property<string>("NameAr")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("NameEn")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<Guid>("OrganizationId")
                         .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("TitleAr")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<string>("TitleEn")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
 
                     b.Property<Guid?>("UpdatedBy")
                         .HasColumnType("uniqueidentifier");
@@ -1233,6 +1131,97 @@ namespace DAL.Migrations
                     b.ToTable("TbOrganizations");
                 });
 
+            modelBuilder.Entity("Domains.Entities.Organization.TbOrganizationAccountingSetting", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
+
+                    b.Property<Guid>("AccountsPayableId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AccountsReceivableId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("AutoPostJournalEntries")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("COGSAccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CashAccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedDateUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(2)")
+                        .HasDefaultValueSql("GETUTCDATE()");
+
+                    b.Property<Guid>("ExpensesAccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("InputVATAccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("InventoryAccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<Guid>("OpeningBalanceAccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("OutputVATAccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("SalesReturnAccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("SalesRevenueAccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedDateUtc")
+                        .HasColumnType("datetime2(2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountsPayableId");
+
+                    b.HasIndex("AccountsReceivableId");
+
+                    b.HasIndex("COGSAccountId");
+
+                    b.HasIndex("CashAccountId");
+
+                    b.HasIndex("ExpensesAccountId");
+
+                    b.HasIndex("InputVATAccountId");
+
+                    b.HasIndex("InventoryAccountId");
+
+                    b.HasIndex("OrganizationId")
+                        .IsUnique();
+
+                    b.HasIndex("OutputVATAccountId");
+
+                    b.HasIndex("SalesRevenueAccountId");
+
+                    b.ToTable("TbOrganizationAccountingSettings");
+                });
+
             modelBuilder.Entity("Domains.Entities.Organization.TbOrganizationCurrency", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1617,9 +1606,6 @@ namespace DAL.Migrations
 
                     b.Property<int>("DueAfterDays")
                         .HasColumnType("int");
-
-                    b.Property<bool>("IsDefault")
-                        .HasColumnType("bit");
 
                     b.Property<bool>("IsDeleted")
                         .ValueGeneratedOnAdd()
@@ -3254,6 +3240,9 @@ namespace DAL.Migrations
 
                     b.Property<Guid>("AccountId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("AllowAccountOverride")
+                        .HasColumnType("bit");
 
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uniqueidentifier");
@@ -6838,100 +6827,13 @@ namespace DAL.Migrations
                     b.Navigation("Supplier");
                 });
 
-            modelBuilder.Entity("Domains.Entities.Accounting.OrganizationAccSetting.TbOrganizationAccountingSetting", b =>
-                {
-                    b.HasOne("Domains.Entities.Accounting.ChartOfAccount.TbChartOfAccount", "AccountsPayable")
-                        .WithMany()
-                        .HasForeignKey("AccountsPayableId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Domains.Entities.Accounting.ChartOfAccount.TbChartOfAccount", "AccountsReceivable")
-                        .WithMany()
-                        .HasForeignKey("AccountsReceivableId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Domains.Entities.Accounting.ChartOfAccount.TbChartOfAccount", "BankAccount")
-                        .WithMany()
-                        .HasForeignKey("BankAccountId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("Domains.Entities.Accounting.ChartOfAccount.TbChartOfAccount", "COGSAccount")
-                        .WithMany()
-                        .HasForeignKey("COGSAccountId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Domains.Entities.Accounting.ChartOfAccount.TbChartOfAccount", "CashAccount")
-                        .WithMany()
-                        .HasForeignKey("CashAccountId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Domains.Entities.Accounting.ChartOfAccount.TbChartOfAccount", "ExpensesAccount")
-                        .WithMany()
-                        .HasForeignKey("ExpensesAccountId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Domains.Entities.Accounting.ChartOfAccount.TbChartOfAccount", "InputVATAccount")
-                        .WithMany()
-                        .HasForeignKey("InputVATAccountId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("Domains.Entities.Accounting.ChartOfAccount.TbChartOfAccount", "InventoryAccount")
-                        .WithMany()
-                        .HasForeignKey("InventoryAccountId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Domains.Entities.Organization.TbOrganization", "Organization")
-                        .WithOne("OrganizationAccountingSetting")
-                        .HasForeignKey("Domains.Entities.Accounting.OrganizationAccSetting.TbOrganizationAccountingSetting", "OrganizationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Domains.Entities.Accounting.ChartOfAccount.TbChartOfAccount", "OutputVATAccount")
-                        .WithMany()
-                        .HasForeignKey("OutputVATAccountId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("Domains.Entities.Accounting.ChartOfAccount.TbChartOfAccount", "SalesRevenueAccount")
-                        .WithMany()
-                        .HasForeignKey("SalesRevenueAccountId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("AccountsPayable");
-
-                    b.Navigation("AccountsReceivable");
-
-                    b.Navigation("BankAccount");
-
-                    b.Navigation("COGSAccount");
-
-                    b.Navigation("CashAccount");
-
-                    b.Navigation("ExpensesAccount");
-
-                    b.Navigation("InputVATAccount");
-
-                    b.Navigation("InventoryAccount");
-
-                    b.Navigation("Organization");
-
-                    b.Navigation("OutputVATAccount");
-
-                    b.Navigation("SalesRevenueAccount");
-                });
-
             modelBuilder.Entity("Domains.Entities.Category.TbCategory", b =>
                 {
                     b.HasOne("Domains.Entities.Organization.TbOrganization", "Orgainzation")
                         .WithMany("Categories")
                         .HasForeignKey("OrganizationId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("Orgainzation");
                 });
@@ -7182,6 +7084,89 @@ namespace DAL.Migrations
                     b.Navigation("OrganizationSector");
 
                     b.Navigation("OrganizationSize");
+                });
+
+            modelBuilder.Entity("Domains.Entities.Organization.TbOrganizationAccountingSetting", b =>
+                {
+                    b.HasOne("Domains.Entities.Accounting.ChartOfAccount.TbChartOfAccount", "AccountsPayable")
+                        .WithMany()
+                        .HasForeignKey("AccountsPayableId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domains.Entities.Accounting.ChartOfAccount.TbChartOfAccount", "AccountsReceivable")
+                        .WithMany()
+                        .HasForeignKey("AccountsReceivableId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domains.Entities.Accounting.ChartOfAccount.TbChartOfAccount", "COGSAccount")
+                        .WithMany()
+                        .HasForeignKey("COGSAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domains.Entities.Accounting.ChartOfAccount.TbChartOfAccount", "CashAccount")
+                        .WithMany()
+                        .HasForeignKey("CashAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domains.Entities.Accounting.ChartOfAccount.TbChartOfAccount", "ExpensesAccount")
+                        .WithMany()
+                        .HasForeignKey("ExpensesAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domains.Entities.Accounting.ChartOfAccount.TbChartOfAccount", "InputVATAccount")
+                        .WithMany()
+                        .HasForeignKey("InputVATAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domains.Entities.Accounting.ChartOfAccount.TbChartOfAccount", "InventoryAccount")
+                        .WithMany()
+                        .HasForeignKey("InventoryAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domains.Entities.Organization.TbOrganization", "Organization")
+                        .WithOne("OrganizationAccountingSetting")
+                        .HasForeignKey("Domains.Entities.Organization.TbOrganizationAccountingSetting", "OrganizationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domains.Entities.Accounting.ChartOfAccount.TbChartOfAccount", "OutputVATAccount")
+                        .WithMany()
+                        .HasForeignKey("OutputVATAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domains.Entities.Accounting.ChartOfAccount.TbChartOfAccount", "SalesRevenueAccount")
+                        .WithMany()
+                        .HasForeignKey("SalesRevenueAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AccountsPayable");
+
+                    b.Navigation("AccountsReceivable");
+
+                    b.Navigation("COGSAccount");
+
+                    b.Navigation("CashAccount");
+
+                    b.Navigation("ExpensesAccount");
+
+                    b.Navigation("InputVATAccount");
+
+                    b.Navigation("InventoryAccount");
+
+                    b.Navigation("Organization");
+
+                    b.Navigation("OutputVATAccount");
+
+                    b.Navigation("SalesRevenueAccount");
                 });
 
             modelBuilder.Entity("Domains.Entities.Organization.TbOrganizationCurrency", b =>

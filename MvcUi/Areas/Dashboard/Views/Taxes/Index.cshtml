@@ -1,71 +1,30 @@
 ﻿@section Styles {
 
-    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css" />
-    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css" />
-    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css" />
-
-    <!-- BoxIcons (for bx bx-search) -->
-    <!-- OR Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-
-    <link href="~/pages/datatable/css/customdatatable.css" rel="stylesheet" />
-
-    <style>
-        .card {
-            border: none;
-            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
-            border-radius: 0.5rem;
-        }
-
-        .card-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border-radius: 0.5rem 0.5rem 0 0 !important;
-        }
-
-            .card-header .btn-header-action {
-                border-color: rgba(255, 255, 255, 0.65);
-                color: #fff;
-                background-color: transparent;
-            }
-
-                .card-header .btn-header-action:hover,
-                .card-header .btn-header-action:focus {
-                    color: #fff;
-                    background-color: rgba(255, 255, 255, 0.16);
-                    border-color: rgba(255, 255, 255, 0.85);
-                }
-
-            .card-header .btn-header-action:focus {
-                box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.25);
-            }
-
-        .filter-section {
-            background: #f8f9fa;
-            border-radius: 0.5rem;
-            padding: 1rem;
-            margin-bottom: 1rem;
-        }
-
-        .loading-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(255, 255, 255, 0.8);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            border-radius: 0.5rem;
-        }
-    </style>
-
+    @await Html.PartialAsync("_DataTableStyles")
+    <link href="~/dashboard/assets/vendor/css/shared.css" rel="stylesheet" />
 }
 
 <div class="container-xxl flex-grow-1 container-p-y">
+    <div class="breadcrumb-section">
+        <nav class="breadcrumb-simple">
+            <div class="breadcrumb-item-simple">
+                <a href="#" class="breadcrumb-link-simple">
+                    <i class="fas fa-gear"></i>
+                    @GeneralResources.Settings
+                </a>
+            </div>
+
+            <span class="breadcrumb-separator-simple">/</span>
+
+            <div class="breadcrumb-item-simple">
+                <span class="breadcrumb-link-simple active">
+                    <i class="fas fa-percentage"></i>
+                    @GeneralResources.Taxes
+                </span>
+            </div>
+        </nav>
+    </div>
+
     <div class="card position-relative">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="card-title mb-0 text-white">
@@ -73,34 +32,34 @@
             </h5>
 
             <div class="d-flex gap-2">
-                <div class="dropdown">
-                    <button class="btn btn-outline-light btn-header-action dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                <div class="btn-group">
+                    <button type="button" class="btn btn-outline-light dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-download me-1"></i>@GeneralResources.Export
                     </button>
-                    <ul class="dropdown-menu" aria-labelledby="exportDropdown" id="exportButtons"></ul>
+                    <ul class="dropdown-menu" id="exportButtons">
+                        <!-- DataTables buttons will be inserted here -->
+                    </ul>
                 </div>
 
-                <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addNewTaxModal">
-                    <i class="fas fa-plus me-1"></i>@ActionsResources.Add
-                </button>
+                <a href="~/Dashboard/Taxes/Create" class="btn btn-success btn-solid-green">
+                    <i class="fas fa-plus-circle me-1"></i> @ActionsResources.AddNew
+                </a>
             </div>
         </div>
 
         <div class="card-body">
             <div class="filter-section">
                 <div class="row g-3">
-                    <div class="col-md-8">
-                        <form id="searchForm" class="d-flex justify-content-start align-items-center">
-                            <div class="input-group input-group-merge" style="max-width: 380px;">
-                                <input type="text" id="searchInput" class="form-control" placeholder="@ActionsResources.Search" />
-                                <button type="submit" class="btn btn-danger d-flex align-items-center justify-content-center border-0 rounded-end">
-                                    <i class="fas fa-search text-white m-0"></i>
-                                </button>
-                            </div>
+                    <div class="col-md-6">
+                        <form id="searchForm" class="d-flex gap-2">
+                            <input type="text" id="searchInput" class="form-control" placeholder="@GeneralResources.Taxes" autocomplete="off" />
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search me-1"></i>@ActionsResources.Search
+                            </button>
                         </form>
                     </div>
 
-                    <div class="col-md-4 text-end">
+                    <div class="col-md-6 text-end">
                         <div class="d-flex align-items-center justify-content-end">
                             <label class="me-2 mb-0">@GeneralResources.Show:</label>
                             <select id="pageSizeSelect" class="form-select form-select-sm" style="width: 80px;">
@@ -108,112 +67,30 @@
                                 <option value="25">25</option>
                                 <option value="50">50</option>
                                 <option value="100">100</option>
+                                <option value="500">500</option>
                             </select>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Add New Tax Modal -->
-            <div class="modal fade" id="addNewTaxModal" tabindex="-1" aria-hidden="true"
-                 data-add-title="@ErpResources.AddNewTax"
-                 data-edit-title="@ErpResources.EditTax">
-                <div class="modal-dialog modal-dialog-centered1 modal-simple modal-add-new-cc">
-                    <div class="modal-content">
-                        <div class="modal-body p-0">
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            <div class="text-center mb-6">
-                                <h4 class="mb-2">@ErpResources.AddNewTax</h4>
-                            </div>
-                            <form id="addNewTaxForm" class="row g-5">
-                                <input type="hidden" id="taxId" name="taxId" />
-                                <div class="col-12 form-control-validation">
-                                    <div class="input-group input-group-merge">
-                                        <div class="form-floating form-floating-outline">
-                                            <input id="taxNameAr"
-                                                   name="taxNameAr"
-                                                   class="form-control"
-                                                   type="text"
-                                                   placeholder="@ErpResources.TaxNameAr"
-                                                   required />
-                                            <label for="taxNameAr">@FormResources.ArabicTitle</label>
-                                        </div>
-                                    </div>
-                                    <div class="invalid-feedback">@ValidationResources.FieldRequired</div>
-                                </div>
-                                <div class="col-12 form-control-validation">
-                                    <div class="input-group input-group-merge">
-                                        <div class="form-floating form-floating-outline">
-                                            <input id="taxNameEn"
-                                                   name="taxNameEn"
-                                                   class="form-control"
-                                                   type="text"
-                                                   placeholder="@ErpResources.TaxNameEn"
-                                                   required />
-                                            <label for="taxNameEn">@FormResources.EnglishTitle</label>
-                                        </div>
-                                    </div>
-                                    <div class="invalid-feedback">@ValidationResources.FieldRequired</div>
-                                </div>
-                                <div class="col-12 form-control-validation">
-                                    <div class="input-group input-group-merge">
-                                        <div class="form-floating form-floating-outline">
-                                            <input id="taxRate"
-                                                   name="taxRate"
-                                                   class="form-control"
-                                                   type="number"
-                                                   step="0.01"
-                                                   min="0"
-                                                   max="100"
-                                                   placeholder="@ErpResources.TaxRate"
-                                                   required />
-                                            <label for="taxRate">@ErpResources.TaxRate</label>
-                                        </div>
-                                    </div>
-                                    <div class="invalid-feedback">@ValidationResources.FieldRequired</div>
-                                </div>
-                                <div class="col-12 text-center">
-                                    <button type="submit" class="btn btn-primary me-3">@ActionsResources.Save</button>
-                                    <button type="button"
-                                            class="btn btn-outline-secondary btn-reset"
-                                            data-bs-dismiss="modal"
-                                            aria-label="Close">
-                                        @ActionsResources.Cancel
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Table -->
-            <div class="row mb-3">
-                <div class="col-12">
-                    <div class="alert alert-info py-2 mb-0 d-flex justify-content-between align-items-center">
-                        <div>
-                            <i class="fas fa-info-circle me-2"></i>
-                            <span>@GeneralResources.Show <span id="resultsSummary">@ErpResources.Loading...</span> @GeneralResources.Taxes</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="table-responsive card-datatable position-relative">
-                <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+            <div class="table-responsive position-relative gp-table-wrapper">
+                <div id="loadingOverlay" class="loading-overlay" style="display: none;">
                     <div class="spinner-border text-primary" role="status">
-                        <span class="visually-hidden">@ErpResources.Loading...</span>
+                        <span class="visually-hidden">Loading...</span>
                     </div>
                 </div>
-                <table id="taxesTable" class="table table-bordered">
-                    <thead class="table-light">
+
+                <table id="taxesTable" class="table table-purple table-responsive">
+                    <thead>
                         <tr>
-                            <th class="sorting" style="width: 35%;">@FormResources.Name</th>
-                            <th class="sorting" style="width: 25%;">@ErpResources.TaxRate</th>
-                            <th class="no-sort" style="width: 20%;">@FormResources.Actions</th>
+                            <th class="text-center no-sort">#</th>
+                            <th class="text-center">@FormResources.Name</th>
+                            <th class="text-center">@ErpResources.TaxRate</th>
+                            <th class="text-center no-sort">@FormResources.Actions</th>
                         </tr>
                     </thead>
-                    <tbody id="dataTableBody" class="table-border-bottom-0"></tbody>
+                    <tbody id="dataTableBody"></tbody>
                 </table>
             </div>
         </div>
@@ -233,18 +110,21 @@
     </div>
 </div>
 
-
 @section Scripts {
     <script>
         // Initialize resource strings
         var resources = {
             addTitle: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.AddNewTax))',
             editTitle: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.EditTax))',
-            SaveBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Save))'
+            SaveBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Save))',
+            editBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Edit))',
+            deleteBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Delete))',
+            adjustSearchOrFilter: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.AdjustSearchOrFilter))',
+            noRecordsFound: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.NoRecordsFound))'
         };
     </script>
 
     <script src="~/Dashboard/assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js"></script>
-    <script src="~/Dashboard/assets/js/modal-add-new-cc.js"></script>
-    <script src="~/Pages/Taxes/Taxes.js" asp-append-version="true"></script>
+    <script src="~/pages/base/genericpagination.js"></script>
+    <script src="~/Pages/Tax/Index.js" asp-append-version="true"></script>
 }

@@ -23,6 +23,7 @@ namespace Shared.DTOs.Tax
         public TaxType Type { get; set; }
         [Required(ErrorMessageResourceName = "FieldRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         public Guid AccountId { get; set; }
+        public bool AllowAccountOverride { get; set; }
         public string Name
         => ResourceManager.CurrentLanguage == Language.Arabic ? NameAr : NameEn;
     }

@@ -11,11 +11,11 @@ using System.Threading.Tasks;
 
 namespace Domains.Entities.Category
 {
-    public class TbCategory : BaseEntity 
+    public class TbCategory : BaseEntity , IOrganizationScoped
     {
-        public string TitleAr { get; set; } = null!;
-        public string TitleEn { get; set; } = null!;
-        public Guid? OrganizationId { get; set; }
+        public string NameAr { get; set; } = null!;
+        public string NameEn { get; set; } = null!;
+        public Guid OrganizationId { get; set; }
 
         // Relationships
         public virtual TbOrganization? Orgainzation { get; set; }

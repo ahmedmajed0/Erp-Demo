@@ -8,7 +8,7 @@ using Shared.GeneralModels.PaginationModels;
 using Shared.GeneralModels.SearchCriteriaModels;
 using Ui.Areas.Client.Controllers.Base;
 
-namespace Ui.Areas.Dashboard.ApisControllers.Product
+namespace Ui.Areas.Dashboard.ApisControllers.Category
 {
     [Route("api/[controller]")]
     [ApiController]
@@ -95,7 +95,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Product
         }
 
         /// <summary>
-        /// Adds or updates a gift.
+        /// Adds or updates a category.
         /// </summary>
         [HttpPost("save")]
         [Authorize]

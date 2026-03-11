@@ -6,8 +6,8 @@ using Common.Enumerations.CustomerPaymentVoucher;
 using Common.Enumerations.Product;
 using DAL.Contracts.UnitOfWork;
 using Domains.Entities.Accounting.JournalEntry;
-using Domains.Entities.Accounting.OrganizationAccSetting;
 using Domains.Entities.CustomerPaymentVoucher;
+using Domains.Entities.Organization;
 using Domains.Entities.Sales.SalesInvoice;
 using Domains.Entities.Sales.SalesReturn;
 using Domains.Entities.Tax;
@@ -451,30 +451,6 @@ namespace BL.Services.Accounting.JournalEntry
                 if (settings == null)
                     return OperationResult.FailureResult("Accounting settings not configured");
 
-
-                //  أولاً تحقق من رصيد العميل لو AllowNegativeCustomerBalance = false
-                if (!settings.AllowNegativeCustomerBalance)
-                {
-                    var customerBalance = await _customerBalanceService.GetCustomerBalanceAsync(voucher.CustomerId);
-                    if (customerBalance == null)
-                        return OperationResult.FailureResult("Customer balance not found");
-
-                    if (customerBalance.Balance >= 0)
-                    {
-                        return OperationResult.FailureResult(
-                            $"Cannot record payment. Customer balance is {customerBalance.Balance} (no outstanding debt)"
-                        );
-                    }
-
-                    decimal creditBalance = Math.Abs(customerBalance.Balance);
-                    if (voucher.TotalAmount > creditBalance)
-                    {
-                        return OperationResult.FailureResult(
-                            $"Payment amount ({voucher.TotalAmount}) exceeds customer outstanding balance ({creditBalance})"
-                        );
-                    }
-                }
-
                 #endregion
 
                 if (!settings.AutoPostJournalEntries)
@@ -557,27 +533,6 @@ namespace BL.Services.Accounting.JournalEntry
                 if (settings == null)
                     return OperationResult.FailureResult("Accounting settings not configured");
 
-                // ✅ تحقق من الرصيد فقط إذا AllowNegativeCustomerBalance = false
-                if (!settings.AllowNegativeCustomerBalance)
-                {
-                    var customerBalance = await _customerBalanceService.GetCustomerBalanceAsync(voucher.CustomerId);
-
-                    if (customerBalance == null)
-                        return OperationResult.FailureResult("Customer balance not found");
-
-                    // العميل له فلوس عندك؟ (رصيد سلبي)
-                    if (customerBalance.Balance >= 0)
-                        return OperationResult.FailureResult(
-                            $"Cannot refund to customer. Customer balance is {customerBalance.Balance} " +
-                            "(customer owes you money or has zero balance)"
-                        );
-
-                    decimal creditBalance = Math.Abs(customerBalance.Balance);  // -3000 → 3000
-                    if (voucher.TotalAmount > creditBalance)
-                        return OperationResult.FailureResult(
-                            $"Refund amount ({voucher.TotalAmount}) exceeds customer credit balance ({creditBalance})"
-                        );
-                }
                 #endregion
 
                 if (!settings.AutoPostJournalEntries)

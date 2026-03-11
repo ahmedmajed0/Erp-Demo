@@ -2,6 +2,7 @@
 using BL.Contracts.Services.Category;
 using BL.Contracts.Services.Client;
 using BL.Contracts.Services.Organization;
+using BL.Extensions;
 using BL.Services.Base;
 using DAL.Contracts.Repositories;
 using Domains.Entities.Category;
@@ -18,8 +19,6 @@ namespace BL.Services.Category
     {
         private readonly ILogger _logger;
         private readonly IBaseMapper _mapper;
-        private readonly IClientService _clientService;
-        private readonly IOrganizationService _organizationService;
         private readonly ITableRepository<TbCategory> _baseRepository;
 
 
@@ -33,47 +32,54 @@ namespace BL.Services.Category
         {
             _logger = logger;
             _mapper = mapper;
-            _clientService = clientService;
             _baseRepository = baseRepository;
-            _organizationService = organizationService;
         }
 
 
         public async Task<PaginatedDataModel<CategoryDto>> GetPageAsync(BaseSearchCriteriaModel criteriaModel)
         {
-            if (criteriaModel == null)
-                throw new ArgumentNullException(nameof(criteriaModel));
-
-            if (criteriaModel.PageNumber < 1)
-                throw new ArgumentOutOfRangeException(nameof(criteriaModel.PageNumber), ValidationResources.PageNumberGreaterThanZero);
-
-            if (criteriaModel.PageSize < 1 || criteriaModel.PageSize > 100)
-                throw new ArgumentOutOfRangeException(nameof(criteriaModel.PageSize), ValidationResources.PageSizeRange);
-
-            // Base filter for active entities
-            Expression<Func<TbCategory, bool>> filter = x => x.IsDeleted == false;
-
-            // Apply search term if provided
-            if (!string.IsNullOrWhiteSpace(criteriaModel.SearchTerm))
+            try
             {
-                string searchTerm = criteriaModel.SearchTerm.Trim().ToLower();
-                filter = x => x.IsDeleted == false && (x.TitleAr != null && x.TitleAr.ToLower().Contains(searchTerm) ||
-                              x.TitleEn != null && x.TitleEn.ToLower().Contains(searchTerm));
+                if (criteriaModel == null)
+                    throw new ArgumentNullException(nameof(criteriaModel));
+
+                if (criteriaModel.PageNumber < 1)
+                    throw new ArgumentOutOfRangeException(nameof(criteriaModel.PageNumber), ValidationResources.PageNumberGreaterThanZero);
+
+                if (criteriaModel.PageSize < 1 || criteriaModel.PageSize > 100)
+                    throw new ArgumentOutOfRangeException(nameof(criteriaModel.PageSize), ValidationResources.PageSizeRange);
+
+                // Base filter for active entities
+                Expression<Func<TbCategory, bool>> filter = x => x.IsDeleted == false;
+
+                // Apply search term if provided
+                if (!string.IsNullOrWhiteSpace(criteriaModel.SearchTerm))
+                {
+                    var term = criteriaModel.SearchTerm.Trim().ToLower();
+                    filter = filter.And(x =>
+                        (x.NameAr != null && x.NameAr.ToLower().Contains(term)) ||
+                        (x.NameEn != null && x.NameEn.ToLower().Contains(term)));
+                }
+
+                var categories = await _baseRepository.GetPageAsync(
+                    criteriaModel.PageNumber,
+                    criteriaModel.PageSize,
+                    filter,
+                    orderBy: i => i.OrderByDescending(q => q.CreatedDateUtc));
+
+                var categoriesDtos = _mapper.MapList<TbCategory, CategoryDto>(categories.Items);
+                // Pass all required parameters to constructor
+                return new PaginatedDataModel<CategoryDto>(
+                    categoriesDtos,
+                    categories.TotalRecords,
+                    criteriaModel.PageNumber,
+                    criteriaModel.PageSize);
             }
-
-            var categories = await _baseRepository.GetPageAsync(
-                criteriaModel.PageNumber,
-                criteriaModel.PageSize,
-                filter,
-                orderBy: i => i.OrderByDescending(q => q.CreatedDateUtc));
-
-            var categoriesDtos = _mapper.MapList<TbCategory, CategoryDto>(categories.Items);
-            // Pass all required parameters to constructor
-            return new PaginatedDataModel<CategoryDto>(
-                categoriesDtos,
-                categories.TotalRecords,
-                criteriaModel.PageNumber,
-                criteriaModel.PageSize);
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "An error occurred while getting paginated Categories.");
+                throw;
+            }
         }
     }
 }

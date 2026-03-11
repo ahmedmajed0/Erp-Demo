@@ -28,6 +28,8 @@ class GenericPagination {
             // Text
             noDataMessage: config.noDataMessage || 'No records found',
             noDataSubtext: config.noDataSubtext || 'Try adjusting your search or filter',
+            noDataIcon: config.noDataIcon || 'fas fa-inbox',
+            noDataAction: config.noDataAction || null, // { label: 'Add New', icon: 'fas fa-plus', onClick: fn }
             // Callback
             renderRow: config.renderRow,      // fn(item, index, rowNumber) → HTML string
         };
@@ -65,6 +67,11 @@ class GenericPagination {
                 this.currentState.pageNumber = p;
                 this._loadData(this.currentState);
             }
+        });
+
+        // No-data action button
+        $(document).on('click', '.gp-nodata-action', () => {
+            this.config.noDataAction?.onClick?.();
         });
 
         // Sorting
@@ -238,16 +245,28 @@ class GenericPagination {
         $tbody.empty();
 
         if (!items?.length) {
+
+            // لو في بحث → متعرضش الزرار
+            const isSearching = $(this.config.searchInputId).val().trim() !== '';
+
             $tbody.append(`
-                <tr>
-                    <td colspan="100" class="text-center py-3">
-                        <div class="d-flex flex-column align-items-center">
-                            <i class="bx bx-search-alt fs-1 text-muted mb-2"></i>
-                            <h5 class="text-muted">${this.config.noDataMessage}</h5>
-                            <p class="text-muted mb-0">${this.config.noDataSubtext}</p>
-                        </div>
-                    </td>
-                </tr>`);
+    <tr>
+        <td colspan="100" class="text-center py-3">
+            <div class="d-flex flex-column align-items-center">
+                <i class="${isSearching ? 'fas fa-search' : this.config.noDataIcon} text-muted" style="font-size: 5rem; opacity: 0.6; padding: 10px"></i>
+                <h5 class="text-muted">${this.config.noDataMessage}</h5>
+                ${isSearching
+                    ? `<p class="text-muted mb-0" style="font-size: 0.875rem; opacity: 0.7;">${this.config.noDataSubtext}</p>`
+                    : (this.config.noDataAction
+                        ? `<button type="button" class="btn btn-primary btn-sm mt-3 gp-nodata-action">
+                       <i class="${this.config.noDataAction.icon || 'fas fa-plus'} me-1"></i>
+                       ${this.config.noDataAction.label || 'Add New'}
+                      </button>`
+                     : '') }
+
+            </div>
+        </td>
+    </tr>`);
             return;
         }
 

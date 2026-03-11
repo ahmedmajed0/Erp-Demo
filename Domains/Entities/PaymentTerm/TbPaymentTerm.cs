@@ -16,7 +16,5 @@ namespace Domains.Entities.PaymentTerm
         public string NameEn { get; set; } = null!;
         public int DueAfterDays { get; set; }
         public string? Description { get; set; }
-        public bool IsDefault { get; set; }
-
     }
 }

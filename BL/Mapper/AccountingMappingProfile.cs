@@ -1,10 +1,12 @@
 ﻿using Domains.Entities.Accounting.ChartOfAccount;
 using Domains.Entities.Accounting.JournalEntry;
+using Domains.Entities.Organization;
 using Domains.Entities.Sales.SalesReturn;
 using Domains.Views.Accounting.ChartOfAccount;
 using Domains.Views.Accounting.JournalEntry;
 using Shared.DTOs.Accounting.ChartOfAccount;
 using Shared.DTOs.Accounting.JournalEntry;
+using Shared.DTOs.Organization;
 using Shared.DTOs.Sales.SalesReturn;
 
 namespace BL.Mapper
@@ -28,6 +30,7 @@ namespace BL.Mapper
 
             CreateMap<TbJournalEntryLine, JournalEntryLineDto>().ReverseMap();
             CreateMap<VwJournalEntry, VwJournalEntryDto>().ReverseMap();
+            CreateMap<TbOrganizationAccountingSetting, OrganizationAccountingSettingDto>().ReverseMap();
         }
     }
 }

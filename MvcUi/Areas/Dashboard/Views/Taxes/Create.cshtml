@@ -1,0 +1,176 @@
+@using Shared.DTOs.Tax
+@using Common.Enumerations.Tax
+@using System
+
+@section Styles {
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/select2/select2.css" />
+    <link href="~/dashboard/assets/vendor/css/shared.css" rel="stylesheet" />
+}
+
+@model TaxFormDto
+
+<div class="container-xxl flex-grow-1 container-p-y">
+    <div class="breadcrumb-section">
+        <nav class="breadcrumb-simple">
+            <div class="breadcrumb-item-simple">
+                <a href="#" class="breadcrumb-link-simple">
+                    <i class="fas fa-gear"></i>
+                    @GeneralResources.Settings
+                </a>
+            </div>
+
+            <span class="breadcrumb-separator-simple">/</span>
+
+            <div class="breadcrumb-item-simple">
+                <a href="~/Dashboard/Taxes/Index" class="breadcrumb-link-simple">
+                    <i class="fas fa-percentage"></i>
+                    @GeneralResources.Taxes
+                </a>
+            </div>
+
+            <span class="breadcrumb-separator-simple">/</span>
+
+            <div class="breadcrumb-item-simple">
+                <span class="breadcrumb-link-simple active">
+                    <i class="fas fa-pen-to-square"></i>
+                    @(Model.Tax.Id == Guid.Empty ? ErpResources.AddNewTax : ErpResources.EditTax)
+                </span>
+            </div>
+        </nav>
+    </div>
+
+    <div class="card position-relative">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0 text-white">
+                <i class="fas fa-pen-to-square me-2"></i>@(Model.Tax.Id == Guid.Empty ? ErpResources.AddNewTax : ErpResources.EditTax)
+            </h5>
+        </div>
+
+        <div class="card-body mt-lg-10">
+            <form method="post" asp-controller="Taxes" asp-action="Save" class="row g-4">
+                <input type="hidden" asp-for="Tax.Id" />
+
+                <div class="col-12 col-lg-8">
+                    <div class="row g-4">
+                        <div class="col-12 col-md-6">
+                            <div class="form-floating form-floating-outline">
+                                <input asp-for="Tax.NameAr" class="form-control" />
+                                <label asp-for="Tax.NameAr">@ErpResources.TaxNameAr</label>
+                            </div>
+                            <span asp-validation-for="Tax.NameAr" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <div class="form-floating form-floating-outline">
+                                <input asp-for="Tax.NameEn" class="form-control" />
+                                <label asp-for="Tax.NameEn">@ErpResources.TaxNameEn</label>
+                            </div>
+                            <span asp-validation-for="Tax.NameEn" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <div class="form-floating form-floating-outline">
+                                <input asp-for="Tax.Rate" type="number" step="0.01" min="0" max="100" class="form-control" />
+                                <label asp-for="Tax.Rate">@ErpResources.TaxRate</label>
+                            </div>
+                            <span asp-validation-for="Tax.Rate" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <div class="form-floating form-floating-outline">
+                                <select asp-for="Tax.Type" class="form-select selectpicker w-100" id="selectpickerBasic" data-style="btn-default">
+                                    <option value="">@GeneralResources.Select</option>
+                                    <option value="@((int)TaxType.Sales)">@ErpResources.TaxTypeSales</option>
+                                    <option value="@((int)TaxType.Purchases)">@ErpResources.TaxTypePurchases</option>
+                                </select>
+                                <label asp-for="Tax.Type">@ErpResources.Type</label>
+                            </div>
+                            <span asp-validation-for="Tax.Type" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-4" id="taxAccountingPanel">
+                    <div class="info-panel">
+                        <div class="info-panel-title">@ErpResources.TaxAccountingProcessing</div>
+                        <div class="info-panel-subtitle">
+                            @ErpResources.TaxAccountingDescription
+                        </div>
+
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" asp-for="Tax.AllowAccountOverride" id="allowAccountOverride" />
+                            <label class="form-check-label text-white" for="allowAccountOverride">@ErpResources.AllowCustomTaxAccount</label>
+                        </div>
+
+                        <div id="accountOverrideFields" class="mt-2" style="display: @(Model.Tax.AllowAccountOverride ? "block" : "none")">
+                            <div class="form-floating form-floating-outline">
+                                <select asp-for="Tax.AccountId" class="form-select" id="taxAccountId" style="width: 100%" disabled="@(!Model.Tax.AllowAccountOverride)">
+                                    <option value="">@ErpResources.SelectTaxAccount</option>
+                                    @foreach (var acc in Model.TaxesAccounts)
+                                    {
+                                        <option value="@acc.Id">@acc.Code - @acc.Name</option>
+                                    }
+                                </select>
+                            </div>
+                            <span asp-validation-for="Tax.AccountId" class="text-warning small"></span>
+                        </div>
+
+                        <div class="small" style="opacity: 0.9; line-height: 1.5;">
+                            @ErpResources.TaxAccountingDefaultNote
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 d-flex justify-content-start gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        @ActionsResources.Save
+                    </button>
+                    <a href="~/Dashboard/Taxes/Index" class="btn btn-outline-secondary">
+                        @ActionsResources.Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/Dashboard/assets/vendor/libs/select2/select2.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            const $select = $('#taxAccountId');
+            if (!$select.length) return;
+
+            if ($.fn.select2) {
+                $select.select2({
+                    width: '100%',
+                    dropdownParent: $('#taxAccountingPanel')
+                });
+            }
+
+            function toggleAccountOverride() {
+                const allow = $('#allowAccountOverride').is(':checked');
+                const $wrap = $('#accountOverrideFields');
+
+                if (allow) {
+                    $wrap.show();
+                    $select.prop('disabled', false);
+                    if ($.fn.select2 && !$select.hasClass('select2-hidden-accessible')) {
+                        $select.select2({ width: '100%', dropdownParent: $('#taxAccountingPanel') });
+                    }
+                } else {
+                    if ($.fn.select2 && $select.hasClass('select2-hidden-accessible')) {
+                        $select.select2('close');
+                    }
+                    $select.prop('disabled', true);
+                    $wrap.hide();
+                }
+            }
+
+            $('#allowAccountOverride').on('change', toggleAccountOverride);
+            toggleAccountOverride();
+        });
+    </script>
+}

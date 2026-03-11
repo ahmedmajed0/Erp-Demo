@@ -12,40 +12,48 @@ $(document).ready(() => {
         reportTitle: 'Units Report',
         exportFilename: 'Units',
         printLabel: 'طباعة',
-        noDataMessage: 'No units found',
-        noDataSubtext: 'Try adjusting your search or filter',
+        noDataMessage: resources.noUnitsFound,
+        noDataSubtext: resources.adjustSearchOrFilter,
+        noDataIcon: 'fas fa-box',
+        noDataAction: {
+            label: resources.addTitle,
+            icon: 'fas fa-plus-circle',
+            onClick() {
+                $('#addNewUnitModal').modal('show');
+            }
+        },
 
         renderRow(unit, index, rowNumber) {
             const id = unit.id || unit.Id || '';
             const name = unit.Name || unit.name || unit.nameAr || unit.NameAr || unit.nameEn || unit.NameEn || '—';
             return `
-                        <tr>
-                            <td class="text-center">${rowNumber}</td>
-                            <td class="text-center"><strong>${name}</strong></td>
-                            <td>
-                                <div class="d-flex justify-content-center">
-                                    <div class="btn-group">
-                                        <button type="button"
-                                                class="btn btn-sm btn-outline-primary dropdown-toggle"
-                                                data-bs-toggle="dropdown" data-bs-boundary="viewport">
-                                            <i class="fa-solid fa-ellipsis-vertical"></i>
+                <tr>
+                    <td class="text-center">${rowNumber}</td>
+                    <td class="text-center"><strong>${name}</strong></td>
+                    <td>
+                        <div class="d-flex justify-content-center">
+                            <div class="btn-group">
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-primary dropdown-toggle"
+                                        data-bs-toggle="dropdown" data-bs-boundary="viewport">
+                                    <i class="fa-solid fa-ellipsis-vertical"></i>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li>
+                                        <button type="button" class="dropdown-item" data-action="edit" data-id="${id}">
+                                            <i class="fa-solid fa-pen-to-square"></i> ${resources.editBtn}
                                         </button>
-                                        <ul class="dropdown-menu">
-                                            <li>
-                                                <button type="button" class="dropdown-item" data-action="edit" data-id="${id}">
-                                                    <i class="fa-solid fa-pen-to-square"></i> تعديل
-                                                </button>
-                                            </li>
-                                            <li>
-                                                <button type="button" class="dropdown-item text-danger" data-action="delete" data-id="${id}">
-                                                    <i class="fa-solid fa-trash"></i> حذف
-                                                </button>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </td>
-                        </tr>`;
+                                    </li>
+                                    <li>
+                                        <button type="button" class="dropdown-item text-danger" data-action="delete" data-id="${id}">
+                                            <i class="fa-solid fa-trash"></i> ${resources.deleteBtn}
+                                        </button>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </td>
+                </tr>`;
         }
     });
 
@@ -68,7 +76,14 @@ $(document).ready(() => {
                     alert.Error2(res.message || 'Failed to load data');
                 }
             })
-            .fail(() => alert.Error2('Failed to load data'))
+            .fail((xhr) => {
+                try {
+                    const res = JSON.parse(xhr.responseText);
+                    alert.Error2(res.message || 'Failed to load data');
+                } catch {
+                    alert.Error2('Failed to load data');
+                }
+            })
             .always(() => $btn.prop('disabled', false));
     });
 
@@ -90,7 +105,14 @@ $(document).ready(() => {
                     if (res.success) { alert.Success2(res.message); window.unitsPagination.reload(); }
                     else { alert.Error2(res.message || 'Failed to delete'); }
                 },
-                error: () => alert.Error2('Failed to delete'),
+                error: (xhr) => {
+                    try {
+                        const res = JSON.parse(xhr.responseText);
+                        alert.Error2(res.message || 'Failed to delete');
+                    } catch {
+                        alert.Error2('Failed to delete');
+                    }
+                },
                 complete: () => $btn.prop('disabled', false).html(orig)
             });
         });
@@ -111,8 +133,8 @@ $(document).ready(() => {
             contentType: 'application/json',
             data: JSON.stringify({
                 id: $('#unitId').val() || undefined,
-                nameAr: $('#unitNameAr').val().trim(),
-                nameEn: $('#unitNameEn').val().trim()
+                nameAr: $('#unitNameAr').val().trim() || null,
+                nameEn: $('#unitNameEn').val().trim() || null
             }),
             success: (res) => {
                 if (res.success) {
@@ -124,8 +146,25 @@ $(document).ready(() => {
                     $btn.prop('disabled', false).removeClass('disabled').html(orig);
                 }
             },
-            error: () => {
-                alert.Error2('Failed to save');
+            error: (xhr) => {
+                try {
+                    const res = JSON.parse(xhr.responseText);
+                    // لو فيه errors من الـ validation
+                    if (res.errors) {
+                        Object.entries(res.errors).forEach(([field, messages]) => {
+                            const fieldId = 'unit' + field; // NameAr → unitNameAr
+                            $(`#${fieldId}`)
+                                .addClass('is-invalid')
+                                .closest('.form-floating')
+                                .siblings('.invalid-feedback')
+                                .text(messages[0]);
+                        });
+                    } else {
+                        alert.Error2(res.message || 'Failed to save');
+                    }
+                } catch {
+                    alert.Error2('Failed to save');
+                }
                 $btn.prop('disabled', false).removeClass('disabled').html(orig);
             }
         });
@@ -145,7 +184,9 @@ $(document).ready(() => {
         $('#unitNameAr').val('');
         $('#unitNameEn').val('');
         $('#addNewUnitForm')[0].classList.remove('was-validated');
-        $('#unitNameAr, #unitNameEn').removeClass('is-invalid');
+        $('#unitNameAr, #unitNameEn')
+            .removeClass('is-invalid')
+            .next('.invalid-feedback').text('');
         $('#addNewUnitForm button[type="submit"]')
             .prop('disabled', false).removeClass('disabled')
             .html(resources.SaveBtn);

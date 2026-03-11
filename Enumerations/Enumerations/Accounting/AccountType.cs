@@ -43,7 +43,5 @@ namespace Common.Enumerations.Accounting
         // Taxes
         OutputTax = 21,   // ضريبة المبيعات
         InputTax = 22    // ضريبة المشتريات
-
-
     }
 }

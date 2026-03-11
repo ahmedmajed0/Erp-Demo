@@ -1,0 +1,326 @@
+﻿/* DataTables sorting icons with Font Awesome */
+table.dataTable thead .sorting,
+table.dataTable thead .sorting_asc,
+table.dataTable thead .sorting_desc,
+table.dataTable thead .sorting_asc_disabled,
+table.dataTable thead .sorting_desc_disabled {
+    cursor: pointer;
+    position: relative;
+    outline: none;
+    background-image: none !important;
+}
+
+.table-purple thead th .dt-column-order {
+    display: none !important;
+}
+
+.table-purple thead th .dt-column-title {
+    display: inline-block;
+}
+
+table.dataTable thead .sorting:after,
+table.dataTable thead .sorting_asc:after,
+table.dataTable thead .sorting_desc:after {
+    display: none !important;
+    content: none !important;
+}
+
+.table-purple thead th.sorting .dt-column-title:before,
+.table-purple thead th.sorting_asc .dt-column-title:before,
+.table-purple thead th.sorting_desc .dt-column-title:before {
+    display: inline-block;
+    margin-inline-end: 6px;
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    font-size: 12px;
+    color: #adb5bd;
+    content: "\f0dc"; /* fa-sort */
+    opacity: 1;
+    transition: color 0.15s ease-in-out, transform 0.05s ease-in-out;
+}
+
+.table-purple thead th.sorting:hover .dt-column-title:before,
+.table-purple thead th.sorting_asc:hover .dt-column-title:before,
+.table-purple thead th.sorting_desc:hover .dt-column-title:before {
+    color: #6f42c1;
+}
+
+.table-purple thead th.sorting:active .dt-column-title:before,
+.table-purple thead th.sorting_asc:active .dt-column-title:before,
+.table-purple thead th.sorting_desc:active .dt-column-title:before {
+    color: #4a148c;
+    transform: translateY(1px);
+}
+
+table.dataTable thead .sorting_asc:after,
+table.dataTable thead .sorting_desc:after {
+    display: none !important;
+    content: none !important;
+}
+
+.table-purple thead th.sorting_asc .dt-column-title:before {
+    content: "\f0de" !important; /* fa-sort-up */
+    color: #0d6efd !important;
+}
+
+.table-purple thead th.sorting_desc .dt-column-title:before {
+    content: "\f0dd" !important; /* fa-sort-down */
+    color: #0d6efd !important;
+}
+
+/* Ensure actions column doesn't show sorting icons */
+table.dataTable thead .no-sort:after,
+table.dataTable thead th:last-child:after {
+    display: none !important;
+}
+
+table.dataTable thead .no-sort {
+    cursor: default !important;
+}
+
+/* Fix padding for sortable columns */
+.table-purple thead th.sorting,
+.table-purple thead th.sorting_asc,
+.table-purple thead th.sorting_desc {
+    padding-inline-end: 0.75rem !important;
+    background-image: none !important;
+}
+
+/* Override any conflicting DataTables default styles */
+.dataTables_wrapper .dataTables_length,
+.dataTables_wrapper .dataTables_filter,
+.dataTables_wrapper .dataTables_info,
+.dataTables_wrapper .dataTables_processing,
+.dataTables_wrapper .dataTables_paginate {
+    display: none !important;
+}
+
+.card {
+    border: none;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    border-radius: 0.5rem;
+}
+
+.card-header {
+    background: linear-gradient(135deg, #6a1b9a 0%, #4a148c 100%);
+    color: white;
+    border-radius: 0.5rem 0.5rem 0 0 !important;
+}
+
+.card-title {
+    font-size: 1.3rem;
+    font-weight: bold
+}
+
+.filter-section {
+    background: #f8f9fa;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.gp-table-wrapper {
+    overflow: visible !important;
+}
+
+    .gp-table-wrapper .dropdown-menu {
+        z-index: 2000;
+        min-width: 10rem;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.12);
+    }
+
+    .gp-table-wrapper .dropdown-toggle {
+        color: #6f42c1;
+        border-color: rgba(111, 66, 193, 0.45);
+    }
+
+        .gp-table-wrapper .dropdown-toggle:hover {
+            color: #6f42c1;
+            background-color: rgba(111, 66, 193, 0.10);
+            border-color: rgba(111, 66, 193, 0.70);
+        }
+
+        .gp-table-wrapper .dropdown-toggle:focus,
+        .gp-table-wrapper .dropdown-toggle:active {
+            color: #6f42c1;
+            background-color: rgba(111, 66, 193, 0.14);
+            border-color: rgba(111, 66, 193, 0.85);
+            box-shadow: 0 0 0 0.2rem rgba(111, 66, 193, 0.18);
+        }
+
+    .gp-table-wrapper .dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .gp-table-wrapper .dropdown-item:hover {
+            background-color: rgba(111, 66, 193, 0.10);
+        }
+
+        .gp-table-wrapper .dropdown-item.text-danger:hover {
+            background-color: rgba(220, 53, 69, 0.08);
+        }
+
+.btn-solid-green {
+    background-color: #4caf50;
+    color: white;
+}
+
+.btn-outline-light:hover {
+    background: #fff;
+    color: black
+}
+
+
+
+
+.loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    border-radius: 0.5rem;
+}
+
+.table-purple thead {
+    background-color: #f3f0ff;
+}
+
+    .table-purple thead th {
+        font-weight: bolder;
+        font-size: 14px;
+        color: #5a4a78;
+        border-top: none;
+        border-bottom: 3px solid #e0d8f7;
+        vertical-align: middle;
+        padding: 1rem 0.75rem;
+    }
+
+.breadcrumb-section {
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+
+
+
+
+
+/* ========== النمط البسيط ========== */
+.breadcrumb-simple {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.breadcrumb-item-simple {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.breadcrumb-link-simple {
+    color: #777;
+    text-decoration: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+    .breadcrumb-link-simple:hover {
+        background: #f0f0f0;
+        color: #333;
+    }
+
+    .breadcrumb-link-simple.active {
+        /*                 background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); */
+        color: black;
+        font-weight: bolder;
+    }
+
+.breadcrumb-separator-simple {
+    color: #ccc;
+    margin: 0 5px;
+}
+
+/* ========== Info Panel ========== */
+.info-panel {
+    background: linear-gradient(135deg, #6a1b9a 0%, #4a148c 100%);
+    border-radius: 0.75rem;
+    padding: 1.25rem 1.5rem;
+    color: #fff;
+    height: fit-content;
+}
+
+    .info-panel .info-panel-title {
+        font-weight: 700;
+        font-size: 1rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .info-panel .info-panel-subtitle {
+        font-size: 0.875rem;
+        opacity: 0.9;
+        margin-bottom: 1.5rem;
+        line-height: 1.7;
+    }
+
+    .info-panel .select2-container--default .select2-selection--single {
+        border-radius: 0.375rem;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        background: #fff;
+    }
+
+    .info-panel .form-floating.form-floating-outline .form-select,
+    .info-panel .form-floating.form-floating-outline .form-control {
+        background: #fff;
+        color: #111827;
+        border-color: rgba(0, 0, 0, 0.12);
+    }
+
+/* ========== Group Card ========== */
+.group-card {
+    background: #fff;
+    border: 1px solid #e9ecef;
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    height: 100%;
+}
+
+.group-card-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #6f42c1;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #f3f0ff;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+    .group-card-title i {
+        font-size: 1rem;
+    }
+
+/* ========== Shared Toggle ========== */
+.form-check-input:checked {
+    background-color: #4caf50;
+    border-color: #4caf50;
+}

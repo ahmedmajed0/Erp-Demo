@@ -105,10 +105,10 @@ namespace DAL.Repositories
             {
                 IQueryable<T> query = DbSet.AsNoTracking();
 
+                query = ApplyOrganizationFilter(query);
+
                 if (predicate != null)
                     query = query.Where(predicate);
-
-                query = ApplyOrganizationFilter(query);
 
                 return await query.ToListAsync();
             }
@@ -239,10 +239,10 @@ namespace DAL.Repositories
             {
                 IQueryable<T> query = DbSet;
 
+                query = ApplyOrganizationFilter(query); // Apply Organization Filter
+
                 if (predicate != null)
                     query = query.Where(predicate);
-
-                query = ApplyOrganizationFilter(query); // Apply Organization Filter
 
                 return await query.FirstOrDefaultAsync();
             }
@@ -262,10 +262,10 @@ namespace DAL.Repositories
             {
                 IQueryable<T> query = DbSet.AsNoTracking();
 
+                query = ApplyOrganizationFilter(query); // Apply Organization Filter
+
                 if (predicate != null)
                     query = query.Where(predicate);
-
-                query = ApplyOrganizationFilter(query); // Apply Organization Filter
 
                 return await query.FirstOrDefaultAsync();
             }

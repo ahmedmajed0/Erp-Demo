@@ -1,278 +1,6 @@
 ﻿@section Styles {
-
-    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css" />
-    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css" />
-    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css" />
-    <!-- BoxIcons (for bx bx-search) -->
-    <!-- OR Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-
-    <style>
-        /* DataTables sorting icons with Font Awesome */
-        table.dataTable thead .sorting,
-        table.dataTable thead .sorting_asc,
-        table.dataTable thead .sorting_desc,
-        table.dataTable thead .sorting_asc_disabled,
-        table.dataTable thead .sorting_desc_disabled {
-            cursor: pointer;
-            position: relative;
-            outline: none;
-            background-image: none !important;
-        }
-
-        #unitsTable thead th .dt-column-order {
-            display: none !important;
-        }
-
-        #unitsTable thead th .dt-column-title {
-            display: inline-block;
-        }
-
-            table.dataTable thead .sorting:after,
-            table.dataTable thead .sorting_asc:after,
-            table.dataTable thead .sorting_desc:after {
-                display: none !important;
-                content: none !important;
-            }
-
-            #unitsTable thead th.sorting .dt-column-title:before,
-            #unitsTable thead th.sorting_asc .dt-column-title:before,
-            #unitsTable thead th.sorting_desc .dt-column-title:before {
-                display: inline-block;
-                margin-inline-end: 6px;
-                font-family: "Font Awesome 6 Free";
-                font-weight: 900;
-                font-size: 12px;
-                color: #adb5bd;
-                content: "\f0dc"; /* fa-sort */
-                opacity: 1;
-                transition: color 0.15s ease-in-out, transform 0.05s ease-in-out;
-            }
-
-            #unitsTable thead th.sorting:hover .dt-column-title:before,
-            #unitsTable thead th.sorting_asc:hover .dt-column-title:before,
-            #unitsTable thead th.sorting_desc:hover .dt-column-title:before {
-                color: #6f42c1;
-            }
-
-            #unitsTable thead th.sorting:active .dt-column-title:before,
-            #unitsTable thead th.sorting_asc:active .dt-column-title:before,
-            #unitsTable thead th.sorting_desc:active .dt-column-title:before {
-                color: #4a148c;
-                transform: translateY(1px);
-            }
-
-            table.dataTable thead .sorting_asc:after,
-            table.dataTable thead .sorting_desc:after {
-                display: none !important;
-                content: none !important;
-            }
-
-            #unitsTable thead th.sorting_asc .dt-column-title:before {
-                content: "\f0de" !important; /* fa-sort-up */
-                color: #0d6efd !important;
-            }
-
-            #unitsTable thead th.sorting_desc .dt-column-title:before {
-                content: "\f0dd" !important; /* fa-sort-down */
-                color: #0d6efd !important;
-            }
-
-        /* Ensure actions column doesn't show sorting icons */
-        table.dataTable thead .no-sort:after,
-        table.dataTable thead th:last-child:after {
-            display: none !important;
-        }
-
-        table.dataTable thead .no-sort {
-            cursor: default !important;
-        }
-
-        /* Fix padding for sortable columns */
-        #unitsTable thead th.sorting,
-        #unitsTable thead th.sorting_asc,
-        #unitsTable thead th.sorting_desc {
-            padding-inline-end: 0.75rem !important;
-            background-image: none !important;
-        }
-
-        /* Override any conflicting DataTables default styles */
-        .dataTables_wrapper .dataTables_length,
-        .dataTables_wrapper .dataTables_filter,
-        .dataTables_wrapper .dataTables_info,
-        .dataTables_wrapper .dataTables_processing,
-        .dataTables_wrapper .dataTables_paginate {
-            display: none !important;
-        }
-
-        .card {
-            border: none;
-            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
-            border-radius: 0.5rem;
-        }
-
-/*         .card-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border-radius: 0.5rem 0.5rem 0 0 !important;
-        } */
-
-        .card-header {
-            background: linear-gradient(135deg, #6a1b9a 0%, #4a148c 100%);
-            color: white;
-            border-radius: 0.5rem 0.5rem 0 0 !important;
-        }
-
-        .card-title{
-            font-size: 1.3rem;
-            font-weight: bold
-        }
-
-        .filter-section {
-            background: #f8f9fa;
-            border-radius: 0.5rem;
-            padding: 1rem;
-            margin-bottom: 1rem;
-        }
-
-        .units-table-wrapper {
-            overflow: visible !important;
-        }
-
-        .units-table-wrapper .dropdown-menu {
-            z-index: 2000;
-            min-width: 10rem;
-            border: 1px solid rgba(0, 0, 0, 0.08);
-            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.12);
-        }
-
-        .units-table-wrapper .dropdown-toggle {
-            color: #6f42c1;
-            border-color: rgba(111, 66, 193, 0.45);
-        }
-
-        .units-table-wrapper .dropdown-toggle:hover {
-            color: #6f42c1;
-            background-color: rgba(111, 66, 193, 0.10);
-            border-color: rgba(111, 66, 193, 0.70);
-        }
-
-        .units-table-wrapper .dropdown-toggle:focus,
-        .units-table-wrapper .dropdown-toggle:active {
-            color: #6f42c1;
-            background-color: rgba(111, 66, 193, 0.14);
-            border-color: rgba(111, 66, 193, 0.85);
-            box-shadow: 0 0 0 0.2rem rgba(111, 66, 193, 0.18);
-        }
-
-        .units-table-wrapper .dropdown-item {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .units-table-wrapper .dropdown-item:hover {
-            background-color: rgba(111, 66, 193, 0.10);
-        }
-
-        .units-table-wrapper .dropdown-item.text-danger:hover {
-            background-color: rgba(220, 53, 69, 0.08);
-        }
-
-        .btn-solid-green {
-            background-color: #4caf50;
-            color: white;
-        }
-
-
-
-
-        .loading-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(255, 255, 255, 0.8);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            border-radius: 0.5rem;
-        }
-
-        .table-purple thead {
-            background-color: #f3f0ff;
-        }
-
-            .table-purple thead th {
-                font-weight: bolder;
-                font-size: 14px;
-                color: #5a4a78;
-                border-top: none;
-                border-bottom: 3px solid #e0d8f7;
-                vertical-align: middle;
-                padding: 1rem 0.75rem;
-            }
-
-        .breadcrumb-section {
-            border-radius: 10px;
-            padding: 10px;
-            margin-bottom: 10px;
-        }
-
-
-
-
-  
-
-        /* ========== النمط البسيط ========== */
-        .breadcrumb-simple {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            flex-wrap: wrap;
-        }
-
-        .breadcrumb-item-simple {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .breadcrumb-link-simple {
-            color: #777;
-            text-decoration: none;
-            padding: 8px 12px;
-            border-radius: 6px;
-            font-size: 0.95rem;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-            .breadcrumb-link-simple:hover {
-                background: #f0f0f0;
-                color: #333;
-            }
-
-            .breadcrumb-link-simple.active {
-/*                 background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); */
-                color: black;
-                font-weight: bolder;
-            }
-
-        .breadcrumb-separator-simple {
-            color: #ccc;
-            margin: 0 5px;
-        }
-
-
-
-    </style>
-
+    @await Html.PartialAsync("_DataTableStyles")
+    <link href="~/dashboard/assets/vendor/css/shared.css" rel="stylesheet" />
 }
 
 <div class="container-xxl flex-grow-1 container-p-y">
@@ -282,8 +10,8 @@
         <nav class="breadcrumb-simple">
             <div class="breadcrumb-item-simple">
                 <a href="#" class="breadcrumb-link-simple">
-                    <i class="fas fa-home"></i>
-                    @ErpResources.Dashboard
+                    <i class="fas fa-gear"></i>
+                    @GeneralResources.Settings
                 </a>
             </div>
 
@@ -303,7 +31,7 @@
     <div class="card position-relative">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="card-title mb-0 text-white">
-                @ErpResources.Units
+                <i class="fas fa-ruler-combined me-2"></i>@ErpResources.Units
             </h5>
             <div class="d-flex gap-2">
                 <div class="btn-group">
@@ -341,6 +69,7 @@
                                 <option value="25">25</option>
                                 <option value="50">50</option>
                                 <option value="100">100</option>
+                                <option value="500">500</option>
                             </select>
                         </div>
                     </div>
@@ -366,10 +95,9 @@
                                             <input id="unitNameAr"
                                                    name="unitNameAr"
                                                    class="form-control"
-                                                   type="text"
-                                                   placeholder="@ErpResources.UnitNameAr"
-                                                   required />
-                                            <label for="unitNameAr">@FormResources.ArabicTitle</label>
+                                                   type="text"                                           
+                                                    />
+                                            <label for="unitNameAr">@ErpResources.UnitNameAr</label>
                                         </div>
                                     </div>
                                     <div class="invalid-feedback">@ValidationResources.FieldRequired</div>
@@ -381,9 +109,8 @@
                                                    name="unitNameEn"
                                                    class="form-control"
                                                    type="text"
-                                                   placeholder="@ErpResources.UnitNameEn"
-                                                   required />
-                                            <label for="unitNameEn">@FormResources.EnglishTitle</label>
+                                                    />
+                                            <label for="unitNameEn">@ErpResources.UnitNameEn</label>
                                         </div>
                                     </div>
                                     <div class="invalid-feedback">@ValidationResources.FieldRequired</div>
@@ -404,14 +131,14 @@
             </div>
 
             <!-- Table -->
-            <div class="table-responsive position-relative units-table-wrapper">
+            <div class="table-responsive position-relative gp-table-wrapper">
                 <div class="loading-overlay" id="loadingOverlay" style="display: none;">
                     <div class="spinner-border text-primary" role="status">
                         <span class="visually-hidden">Loading...</span>
                     </div>
                 </div>
 
-                <table id="unitsTable" class="table table-purple">
+                <table id="unitsTable" class="table table-purple table-responsive">
                     <thead>
                         <tr>
                             <th class="text-center no-sort" style="width: 10%;">#</th>
@@ -441,22 +168,23 @@
 
 
 @section Scripts {
-
-
     <script src="~/Dashboard/assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js"></script>
     <script src="~/Dashboard/assets/js/modal-add-new-cc.js"></script>
-
     <script src="~/pages/base/genericpagination.js"></script>
 
     <script>
         // Initialize resource strings
         var resources = {
-            addTitle: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.AddNewCategory))',
-            editTitle: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.EditCategory))',
-            SaveBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Save))'
+            addTitle: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.AddNewUnit))',
+            editTitle: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.EditUnit))',
+            SaveBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Save))',
+            editBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Edit))',
+            deleteBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Delete))',
+            adjustSearchOrFilter: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.AdjustSearchOrFilter))',
+            noUnitsFound: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.NoUnitsFound))',
         };
 
     </script>
 
-    <script src="~/Pages/Units/Units.js"></script>
+    <script src="~/Pages/Unit/Index.js"></script>
 }

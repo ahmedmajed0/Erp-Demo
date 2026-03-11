@@ -1,7 +1,6 @@
 ﻿using Domains.Entities;
 using Domains.Entities.Accounting.ChartOfAccount;
 using Domains.Entities.Accounting.JournalEntry;
-using Domains.Entities.Accounting.OrganizationAccSetting;
 using Domains.Entities.Attachment;
 using Domains.Entities.Base;
 using Domains.Entities.Category;
@@ -302,11 +301,6 @@ namespace DAL.ApplicationContext
                 entity.HasOne(s => s.CashAccount)
                        .WithMany()
                        .HasForeignKey(s => s.CashAccountId)
-                       .OnDelete(DeleteBehavior.Restrict);
-
-                entity.HasOne(s => s.BankAccount)
-                       .WithMany()
-                       .HasForeignKey(s => s.BankAccountId)
                        .OnDelete(DeleteBehavior.Restrict);
 
                 entity.HasOne(s => s.InventoryAccount)

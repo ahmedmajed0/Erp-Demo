@@ -8,7 +8,7 @@ using Shared.GeneralModels.PaginationModels;
 using Shared.GeneralModels.SearchCriteriaModels;
 using Ui.Areas.Client.Controllers.Base;
 
-namespace Ui.Areas.Dashboard.ApisControllers.Product
+namespace Ui.Areas.Dashboard.ApisControllers.Unit
 {
 
     [Route("api/[controller]")]

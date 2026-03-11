@@ -1754,4 +1754,102 @@ Negative number (-): The supplier owes you.</value>
   <data name="OffBalanceSheet" xml:space="preserve">
     <value>Off-Balance Sheet</value>
   </data>
+  <data name="NoUnitsFound" xml:space="preserve">
+    <value>No units found</value>
+  </data>
+  <data name="NoRecordsFound" xml:space="preserve">
+    <value>No records found</value>
+  </data>
+  <data name="AdjustSearchOrFilter" xml:space="preserve">
+    <value>Try adjusting your search or filter</value>
+  </data>
+  <data name="CategoriesEmptyTitle" xml:space="preserve">
+    <value>No categories found</value>
+  </data>
+  <data name="PaymentTermsEmptyTitle" xml:space="preserve">
+    <value>No payment terms found</value>
+  </data>
+  <data name="TaxTypeSales" xml:space="preserve">
+    <value>Sales</value>
+  </data>
+  <data name="TaxTypePurchases" xml:space="preserve">
+    <value>Purchases</value>
+  </data>
+  <data name="TaxAccountingDescription" xml:space="preserve">
+    <value>The system automatically records this tax in the appropriate accounting account when creating journal entries.
+In most cases, you do not need to change this setting.
+If you want to use a different account, you can enable the option below.</value>
+  </data>
+  <data name="TaxAccountingDefaultNote" xml:space="preserve">
+    <value>If this option is not enabled, the system will automatically use the default tax account.</value>
+  </data>
+  <data name="AllowCustomTaxAccount" xml:space="preserve">
+    <value>Allow selecting a custom tax account</value>
+  </data>
+  <data name="TaxAccountingProcessing" xml:space="preserve">
+    <value>Accounting Treatment</value>
+  </data>
+  <data name="SelectTaxAccount" xml:space="preserve">
+    <value>Select the tax account</value>
+  </data>
+  <data name="SaveAccountingSettingsError" xml:space="preserve">
+    <value>An error occurred while saving the organization's accounting settings.</value>
+  </data>
+  <data name="AccountingSettings" xml:space="preserve">
+    <value>Accounting Settings</value>
+  </data>
+  <data name="AutoPostJournalEntries" xml:space="preserve">
+    <value>Auto Post Journal Entries</value>
+  </data>
+  <data name="AutoPostJournalEntriesDescription" xml:space="preserve">
+    <value>When enabled, the system will automatically post journal entries when financial transactions are created.</value>
+  </data>
+  <data name="SalesAccounts" xml:space="preserve">
+    <value>Sales Accounts</value>
+  </data>
+  <data name="SalesRevenueAccount" xml:space="preserve">
+    <value>Sales Revenue Account</value>
+  </data>
+  <data name="SalesReturnAccount" xml:space="preserve">
+    <value>Sales Return Account</value>
+  </data>
+  <data name="AccountsReceivable" xml:space="preserve">
+    <value>Accounts Receivable</value>
+  </data>
+  <data name="PurchasesAccounts" xml:space="preserve">
+    <value>Purchases Accounts</value>
+  </data>
+  <data name="AccountsPayable" xml:space="preserve">
+    <value>Accounts Payable</value>
+  </data>
+  <data name="InventoryAccount" xml:space="preserve">
+    <value>Inventory Account</value>
+  </data>
+  <data name="COGSAccount" xml:space="preserve">
+    <value>Cost of Goods Sold Account</value>
+  </data>
+  <data name="VATAccounts" xml:space="preserve">
+    <value>VAT Accounts</value>
+  </data>
+  <data name="InputVATAccount" xml:space="preserve">
+    <value>Input VAT Account</value>
+  </data>
+  <data name="OutputVATAccount" xml:space="preserve">
+    <value>Output VAT Account</value>
+  </data>
+  <data name="OtherAccounts" xml:space="preserve">
+    <value>Other Accounts</value>
+  </data>
+  <data name="CashAccount" xml:space="preserve">
+    <value>Cash Account</value>
+  </data>
+  <data name="ExpensesAccount" xml:space="preserve">
+    <value>Expenses Account</value>
+  </data>
+  <data name="SalesSettings" xml:space="preserve">
+    <value>Sales Settings</value>
+  </data>
+  <data name="PurchaseSettings" xml:space="preserve">
+    <value>Purchase Settings</value>
+  </data>
 </root>

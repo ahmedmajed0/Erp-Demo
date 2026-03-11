@@ -54,6 +54,39 @@ namespace Ui.Areas.Dashboard.ApisControllers.Accounting.ChartOfAccount
         }
 
 
+        /// <summary>
+        /// Retrieves a accounts 
+        /// </summary>
+        [HttpGet("get-taxes-accounts")]
+        [Authorize]
+        public async Task<IActionResult> GetTaxesAccountsAsync()
+        {
+            try
+            {
+
+
+                var accounts = await _chartOfAccountService.GetTaxesAccountsAsync();
+                if (accounts == null || !accounts.Any())
+                    return NotFound(new ResponseModel<string>
+                    {
+                        Success = false,
+                        Message = NotifiAndAlertsResources.NoDataFound
+                    });
+
+                return Ok(new ResponseModel<IEnumerable<ChartOfAccountDto>>
+                {
+                    Success = true,
+                    Message = GetResource<NotifiAndAlertsResources>(nameof(NotifiAndAlertsResources.DataRetrieved)),
+                    Data = accounts
+                });
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
+        }
+
+
         // New API endpoint to get next account code
         [HttpGet("next-code")]
         public async Task<IActionResult> GetNextAccountCode([FromQuery] Guid? parentId)

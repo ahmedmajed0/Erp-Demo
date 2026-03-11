@@ -1,145 +1,76 @@
-﻿@section Styles{
-
-    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css" />
-    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css" />
-    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css" />
-    <!-- BoxIcons (for bx bx-search) -->
-    <!-- OR Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-
-    <style>
-        /* DataTables sorting icons with Font Awesome */
-        table.dataTable thead .sorting,
-        table.dataTable thead .sorting_asc,
-        table.dataTable thead .sorting_desc,
-        table.dataTable thead .sorting_asc_disabled,
-        table.dataTable thead .sorting_desc_disabled {
-            cursor: pointer;
-            position: relative;
-            outline: none;
-            background-image: none !important;
-        }
-
-            table.dataTable thead .sorting:after,
-            table.dataTable thead .sorting_asc:after,
-            table.dataTable thead .sorting_desc:after {
-                position: absolute;
-                top: 50%;
-                right: 8px;
-                transform: translateY(-50%);
-                display: block;
-                font-family: "Font Awesome 6 Free";
-                font-weight: 900;
-                font-size: 12px;
-                color: #adb5bd;
-                content: "\f0dc"; /* fa-sort */
-                opacity: 0.8;
-            }
-
-            table.dataTable thead .sorting:hover:after {
-                opacity: 1;
-                color: #6f42c1;
-            }
-
-            table.dataTable thead .sorting_asc:after {
-                content: "\f0de" !important; /* fa-sort-up */
-                color: #0d6efd !important;
-                opacity: 1 !important;
-            }
-
-            table.dataTable thead .sorting_desc:after {
-                content: "\f0dd" !important; /* fa-sort-down */
-                color: #0d6efd !important;
-                opacity: 1 !important;
-            }
-
-        /* Ensure actions column doesn't show sorting icons */
-        table.dataTable thead .no-sort:after,
-        table.dataTable thead th:last-child:after {
-            display: none !important;
-        }
-
-        table.dataTable thead .no-sort {
-            cursor: default !important;
-        }
-
-        /* Fix padding for sortable columns */
-        #categoriesTable thead th.sorting,
-        #categoriesTable thead th.sorting_asc,
-        #categoriesTable thead th.sorting_desc {
-            padding-right: 35px !important;
-        }
-
-        /* Override any conflicting DataTables default styles */
-        .dataTables_wrapper .dataTables_length,
-        .dataTables_wrapper .dataTables_filter,
-        .dataTables_wrapper .dataTables_info,
-        .dataTables_wrapper .dataTables_processing,
-        .dataTables_wrapper .dataTables_paginate {
-            display: none !important;
-        }
-    </style>
-
+﻿@section Styles {
+    @await Html.PartialAsync("_DataTableStyles")
+    <link href="~/dashboard/assets/vendor/css/shared.css" rel="stylesheet" />
 }
 
 <div class="container-xxl flex-grow-1 container-p-y">
-    <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h5 class="card-title mb-0">@GeneralResources.Categories</h5>
+    <div class="breadcrumb-section">
+        <nav class="breadcrumb-simple">
+            <div class="breadcrumb-item-simple">
+                <a href="#" class="breadcrumb-link-simple">
+                    <i class="fas fa-gear"></i>
+                    @GeneralResources.Settings
+                </a>
+            </div>
 
+            <span class="breadcrumb-separator-simple">/</span>
+
+            <div class="breadcrumb-item-simple">
+                <span class="breadcrumb-link-simple active">
+                    <i class="fas fa-layer-group"></i>
+                    @ErpResources.Categories
+                </span>
+            </div>
+        </nav>
+    </div>
+
+    <div class="card position-relative">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0 text-white">
+                <i class="fas fa-layer-group me-2"></i>@ErpResources.Categories
+            </h5>
+
+            <div class="d-flex gap-2">
+                <div class="btn-group">
+                    <button type="button" class="btn btn-outline-light dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-download me-1"></i>@GeneralResources.Export
+                    </button>
+                    <ul class="dropdown-menu" id="exportButtons">
+                        <!-- DataTables buttons will be inserted here -->
+                    </ul>
+                </div>
+
+                <button type="button" class="btn btn-success btn-solid-green" data-bs-toggle="modal" data-bs-target="#addNewCCModal">
+                    <i class="fas fa-plus-circle me-1"></i> @ActionsResources.AddNew
+                </button>
+            </div>
         </div>
-        <hr />
 
         <div class="card-body">
-            <!-- Search and Filter Bar -->
-            <!-- Search and Filter Bar -->
-
-            <div class="row">
-                <!-- Search Form (Left side) -->
-                <div class="col-6">
-                    <form id="searchForm" class="d-flex justify-content-start align-items-center mb-4">
-                        <div class="input-group input-group-merge " style="width:35%; margin-left:30px">
-                            <input type="text" id="searchInput" class="form-control" placeholder="بحث" />
-                            <button type="submit" class="btn btn-danger d-flex align-items-center justify-content-center border-0 rounded-end">
-                                <i class="fas fa-search text-white m-0"></i>
+            <div class="filter-section">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <form id="searchForm" class="d-flex gap-2">
+                            <input type="text" id="searchInput" class="form-control" placeholder="@ErpResources.Category" autocomplete="off" />
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search me-1"></i>@ActionsResources.Search
                             </button>
-                        </div>
+                        </form>
+                    </div>
 
-                        <div class="d-flex align-items-center gap-2 ">
-                            <label class="col-form-label">@GeneralResources.Show:</label>
+                    <div class="col-md-6 text-end">
+                        <div class="d-flex align-items-center justify-content-end">
+                            <label class="me-2 mb-0">@GeneralResources.Show:</label>
                             <select id="pageSizeSelect" class="form-select form-select-sm" style="width: 80px;">
                                 <option value="10">10</option>
                                 <option value="25">25</option>
                                 <option value="50">50</option>
                                 <option value="100">100</option>
+                                <option value="500">500</option>
                             </select>
                         </div>
-                    </form>
-                </div>
-
-                <!-- Add Button (Right side) -->
-                <div class="col-6 text-end ">
-                    <div class="d-flex justify-content-end">
-                        <div class="dropdown">
-                            <button class="btn btn-info dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fas fa-download me-1"></i>@GeneralResources.Export
-                            </button>
-                            <ul class="dropdown-menu" aria-labelledby="exportDropdown" id="exportButtons">
-                                <!-- DataTables buttons will be inserted here -->
-                            </ul>
-                        </div>
-                        <button type="button" style="    color: #fff; margin:0px 10px 0px; background-color: #13bd8a;"
-                                class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addNewCCModal">
-                            <i class="fas fa-plus me-1"></i>@ActionsResources.Add
-                        </button>
-
                     </div>
-
-
-
                 </div>
-
             </div>
 
             <!-- Add New Category Modal -->
@@ -161,10 +92,8 @@
                                             <input id="categoryNameAr"
                                                    name="categoryNameAr"
                                                    class="form-control"
-                                                   type="text"
-                                                   placeholder="@ErpResources.CategoryNameAr"
-                                                   required />
-                                            <label for="categoryNameAr">@FormResources.ArabicTitle</label>
+                                                   type="text" />
+                                            <label for="categoryNameAr">@ErpResources.CategoryNameAr</label>
                                         </div>
                                     </div>
                                     <div class="invalid-feedback">@ValidationResources.FieldRequired</div>
@@ -175,10 +104,8 @@
                                             <input id="categoryNameEn"
                                                    name="categoryNameEn"
                                                    class="form-control"
-                                                   type="text"
-                                                   placeholder="@ErpResources.CategoryNameEn"
-                                                   required />
-                                            <label for="categoryNameEn">@FormResources.EnglishTitle</label>
+                                                   type="text" />
+                                            <label for="categoryNameEn">@ErpResources.CategoryNameEn</label>
                                         </div>
                                     </div>
                                     <div class="invalid-feedback">@ValidationResources.FieldRequired</div>
@@ -198,13 +125,19 @@
                 </div>
             </div>
 
-            <!-- Table -->
-            <div class="table-responsive card-datatable">
-                <table id="categoriesTable" class=" table table-bordered">
-                    <thead class="table-light">
+            <div class="table-responsive position-relative gp-table-wrapper">
+                <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+
+                <table id="categoriesTable" class="table table-purple table-responsive">
+                    <thead>
                         <tr>
-                            <th class="sorting" style="width: 40%;">@FormResources.Name</th>
-                            <th class="no-sort" style="width: 20%;">@FormResources.Actions</th>
+                            <th class="text-center no-sort" style="width: 10%;">#</th>
+                            <th class="text-center sorting" style="width: 40%;">@FormResources.Name</th>
+                            <th class="text-center no-sort" style="width: 20%;">@FormResources.Actions</th>
                         </tr>
                     </thead>
                     <tbody id="dataTableBody" class="table-border-bottom-0"></tbody>
@@ -234,11 +167,18 @@
         var resources = {
             addTitle: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.AddNewCategory))',
             editTitle: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.EditCategory))',
-            SaveBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Save))'
+            SaveBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Save))',
+            editBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Edit))',
+            deleteBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Delete))',
+            adjustSearchOrFilter: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.AdjustSearchOrFilter))',
+            categoriesEmptyTitle: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.CategoriesEmptyTitle))',
+            categories: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.Categories))',
+            noRecordsFound: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.NoRecordsFound))'
         };
     </script>
 
     <script src="~/Dashboard/assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js"></script>
     <script src="~/Dashboard/assets/js/modal-add-new-cc.js"></script>
-    <script src="~/Pages/Categories/Categories.js"></script>
+    <script src="~/pages/base/genericpagination.js"></script>
+    <script src="~/Pages/Category/Index.js"></script>
 }

@@ -345,6 +345,7 @@ builder.Services.AddScoped<ITaxService, TaxService>();
 builder.Services.AddScoped<IChartOfAccountService, ChartOfAccountService>();
 builder.Services.AddScoped<IOpeningBalanceService, OpeningBalanceService>();
 builder.Services.AddScoped<IVwChartOfAccountService, VwChartOfAccountService>();
+builder.Services.AddScoped<IOrganizationAccountingSettingService, OrganizationAccountingSettingService>();
 
 
 //Inventories

@@ -19,6 +19,7 @@ namespace Domains.Entities.Tax
         public decimal Rate { get; set; }
         public TaxType Type { get; set; }
         public Guid OrganizationId { get; set; }
+        public bool AllowAccountOverride { get; set; }
         public Guid AccountId { get; set; }
 
         // Relationships

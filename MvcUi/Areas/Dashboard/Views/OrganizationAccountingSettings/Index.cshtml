@@ -1,0 +1,284 @@
+﻿@using Shared.DTOs.Organization
+@using Shared.DTOs.Accounting
+
+@model OrganizationAccountingSettingFormDto
+
+@section Styles {
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/select2/select2.css" />
+    <link href="~/dashboard/assets/vendor/css/shared.css" rel="stylesheet" />
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb-section">
+        <nav class="breadcrumb-simple">
+            <div class="breadcrumb-item-simple">
+                <a href="#" class="breadcrumb-link-simple">
+                    <i class="fas fa-gear"></i>
+                    @GeneralResources.Settings
+                </a>
+            </div>
+            <span class="breadcrumb-separator-simple">/</span>
+            <div class="breadcrumb-item-simple">
+                <span class="breadcrumb-link-simple active">
+                    <i class="fas fa-book"></i>
+                    @ErpResources.AccountingSettings
+                </span>
+            </div>
+        </nav>
+    </div>
+
+    <div class="card position-relative">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0 text-white">
+                <i class="fas fa-book me-2"></i>@ErpResources.AccountingSettings
+            </h5>
+        </div>
+
+        <div class="card-body mt-3">
+            <form method="post" asp-controller="OrganizationAccountingSettings" asp-action="Save" class="row g-4">
+
+                <!-- Left: Account Groups -->
+                <div class="col-12 col-lg-8">
+                    <div class="row g-4">
+
+                        <!-- Group 1: Sales -->
+                        <div class="col-6">
+                            <div class="group-card">
+                                <div class="group-card-title">
+                                    <i class="fas fa-arrow-trend-up"></i>
+                                    @ErpResources.SalesAccounts
+                                </div>
+                                <div class="row g-3">
+                                    <div class="col-12 col-md-12 pt-2">
+                                        <div class="form-floating form-floating-outline">
+                                            <select asp-for="Setting.SalesRevenueAccountId" class="form-select account-select" id="salesRevenueAccountId">
+                                                <option value="">@GeneralResources.Select</option>
+                                                @foreach (var acc in Model.IncomeAccounts)
+                                                {
+                                                    <option value="@acc.Id">@acc.Code - @acc.Name</option>
+                                                }
+                                            </select>
+                                            <label>@ErpResources.SalesRevenueAccount</label>
+                                        </div>
+                                        <span asp-validation-for="Setting.SalesRevenueAccountId" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-12 col-md-12 pt-2">
+                                        <div class="form-floating form-floating-outline">
+                                            <select asp-for="Setting.SalesReturnAccountId" class="form-select account-select" id="salesReturnAccountId">
+                                                <option value="">@GeneralResources.Select</option>
+                                                @foreach (var acc in Model.SalesReturnAccounts)
+                                                {
+                                                    <option value="@acc.Id">@acc.Code - @acc.Name</option>
+                                                }
+                                            </select>
+                                            <label>@ErpResources.SalesReturnAccount</label>
+                                        </div>
+                                        <span asp-validation-for="Setting.SalesReturnAccountId" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-12 col-md-12 pt-2">
+                                        <div class="form-floating form-floating-outline">
+                                            <select asp-for="Setting.AccountsReceivableId" class="form-select account-select" id="accountsReceivableId">
+                                                <option value="">@GeneralResources.Select</option>
+                                                @foreach (var acc in Model.ReceivableAccounts)
+                                                {
+                                                    <option value="@acc.Id">@acc.Code - @acc.Name</option>
+                                                }
+                                            </select>
+                                            <label>@ErpResources.AccountsReceivable</label>
+                                        </div>
+                                        <span asp-validation-for="Setting.AccountsReceivableId" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Group 2: Purchases -->
+                        <div class="col-6">
+                            <div class="group-card">
+                                <div class="group-card-title">
+                                    <i class="fas fa-arrow-trend-down"></i>
+                                    @ErpResources.PurchasesAccounts
+                                </div>
+                                <div class="row g-3">
+                                    <div class="col-12 col-md-12 pt-2">
+                                        <div class="form-floating form-floating-outline">
+                                            <select asp-for="Setting.AccountsPayableId" class="form-select account-select" id="accountsPayableId">
+                                                <option value="">@GeneralResources.Select</option>
+                                                @foreach (var acc in Model.PayableAccounts)
+                                                {
+                                                    <option value="@acc.Id">@acc.Code - @acc.Name</option>
+                                                }
+                                            </select>
+                                            <label>@ErpResources.AccountsPayable</label>
+                                        </div>
+                                        <span asp-validation-for="Setting.AccountsPayableId" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-12 col-md-12 pt-2">
+                                        <div class="form-floating form-floating-outline">
+                                            <select asp-for="Setting.InventoryAccountId" class="form-select account-select" id="inventoryAccountId">
+                                                <option value="">@GeneralResources.Select</option>
+                                                @foreach (var acc in Model.InventoryAccounts)
+                                                {
+                                                    <option value="@acc.Id">@acc.Code - @acc.Name</option>
+                                                }
+                                            </select>
+                                            <label>@ErpResources.InventoryAccount</label>
+                                        </div>
+                                        <span asp-validation-for="Setting.InventoryAccountId" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-12 col-md-12 pt-2">
+                                        <div class="form-floating form-floating-outline">
+                                            <select asp-for="Setting.COGSAccountId" class="form-select account-select" id="cogsAccountId">
+                                                <option value="">@GeneralResources.Select</option>
+                                                @foreach (var acc in Model.COGSAccounts)
+                                                {
+                                                    <option value="@acc.Id">@acc.Code - @acc.Name</option>
+                                                }
+                                            </select>
+                                            <label>@ErpResources.COGSAccount</label>
+                                        </div>
+                                        <span asp-validation-for="Setting.COGSAccountId" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Group 3: VAT -->
+                        <div class="col-6">
+                            <div class="group-card">
+                                <div class="group-card-title">
+                                    <i class="fas fa-percentage"></i>
+                                    @ErpResources.VATAccounts
+                                </div>
+                                <div class="row g-3">
+                                    <div class="col-12 col-md-12 pt-2">
+                                        <div class="form-floating form-floating-outline">
+                                            <select asp-for="Setting.InputVATAccountId" class="form-select account-select" id="inputVATAccountId">
+                                                <option value="">@GeneralResources.Select</option>
+                                                @foreach (var acc in Model.InputVATAccounts)
+                                                {
+                                                    <option value="@acc.Id">@acc.Code - @acc.Name</option>
+                                                }
+                                            </select>
+                                            <label>@ErpResources.InputVATAccount</label>
+                                        </div>
+                                        <span asp-validation-for="Setting.InputVATAccountId" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-12 col-md-12 pt-2">
+                                        <div class="form-floating form-floating-outline">
+                                            <select asp-for="Setting.OutputVATAccountId" class="form-select account-select" id="outputVATAccountId">
+                                                <option value="">@GeneralResources.Select</option>
+                                                @foreach (var acc in Model.OutputVATAccounts)
+                                                {
+                                                    <option value="@acc.Id">@acc.Code - @acc.Name</option>
+                                                }
+                                            </select>
+                                            <label>@ErpResources.OutputVATAccount</label>
+                                        </div>
+                                        <span asp-validation-for="Setting.OutputVATAccountId" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Group 4: Other -->
+                        <div class="col-6">
+                            <div class="group-card">
+                                <div class="group-card-title">
+                                    <i class="fas fa-wallet"></i>
+                                    @ErpResources.OtherAccounts
+                                </div>
+                                <div class="row g-3">
+                                    <div class="col-12 col-md-12 pt-2">
+                                        <div class="form-floating form-floating-outline">
+                                            <select asp-for="Setting.CashAccountId" class="form-select account-select" id="cashAccountId">
+                                                <option value="">@GeneralResources.Select</option>
+                                                @foreach (var acc in Model.CashAccounts)
+                                                {
+                                                    <option value="@acc.Id">@acc.Code - @acc.Name</option>
+                                                }
+                                            </select>
+                                            <label>@ErpResources.CashAccount</label>
+                                        </div>
+                                        <span asp-validation-for="Setting.CashAccountId" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-12 col-md-12 pt-2">
+                                        <div class="form-floating form-floating-outline">
+                                            <select asp-for="Setting.ExpensesAccountId" class="form-select account-select" id="expensesAccountId">
+                                                <option value="">@GeneralResources.Select</option>
+                                                @foreach (var acc in Model.ExpenseAccounts)
+                                                {
+                                                    <option value="@acc.Id">@acc.Code - @acc.Name</option>
+                                                }
+                                            </select>
+                                            <label>@ErpResources.ExpensesAccount</label>
+                                        </div>
+                                        <span asp-validation-for="Setting.ExpensesAccountId" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-12 col-md-12 pt-2">
+                                        <div class="form-floating form-floating-outline">
+                                            <select asp-for="Setting.OpeningBalanceAccountId" class="form-select account-select" id="openingBalanceAccountId">
+                                                <option value="">@GeneralResources.Select</option>
+                                                @foreach (var acc in Model.EquityAccounts)
+                                                {
+                                                    <option value="@acc.Id">@acc.Code - @acc.Name</option>
+                                                }
+                                            </select>
+                                            <label>@ErpResources.OpeningBalanceAccount</label>
+                                        </div>
+                                        <span asp-validation-for="Setting.OpeningBalanceAccountId" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Right: Auto Post Panel -->
+                <div class="col-12 col-lg-4">
+                    <div class="info-panel" style="position: sticky; top: 1rem;">
+                        <div class="info-panel-title">@ErpResources.AutoPostJournalEntries</div>
+                        <div class="info-panel-subtitle">
+                            @ErpResources.AutoPostJournalEntriesDescription
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox"
+                                   asp-for="Setting.AutoPostJournalEntries"
+                                   id="autoPostJournalEntries"
+                                   style="width: 2.5rem; height: 1.3rem;" />
+                            <label class="form-check-label text-white ms-2" for="autoPostJournalEntries">
+                                @ErpResources.AutoPostJournalEntries
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="col-12 d-flex justify-content-start gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        @ActionsResources.Save
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/Dashboard/assets/vendor/libs/select2/select2.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('.account-select').each(function () {
+                $(this).select2({
+                    width: '100%',
+                    dropdownParent: $(this).closest('.group-card, .card-body')
+                });
+            });
+        });
+    </script>
+}

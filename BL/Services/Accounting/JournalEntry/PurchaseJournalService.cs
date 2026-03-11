@@ -6,7 +6,7 @@ using Common.Enumerations.Payment;
 using Common.Enumerations.Product;
 using DAL.Contracts.UnitOfWork;
 using Domains.Entities.Accounting.JournalEntry;
-using Domains.Entities.Accounting.OrganizationAccSetting;
+using Domains.Entities.Organization;
 using Domains.Entities.Purchase.PurchaseInvoice;
 using Domains.Entities.Purchase.PurchaseReturn;
 using Domains.Entities.SupplierPaymentVoucher;
@@ -466,24 +466,8 @@ namespace BL.Services.Accounting.JournalEntry
                 if (settings == null)
                     return OperationResult.FailureResult("Accounting settings not configured");
 
-                if (!settings.AllowNegativeSupplierBalance)
-                {
-                    var supplierBalance = await _supplierBalanceService.GetSupplierBalanceAsync(voucher.SupplierId);
-
-                    if (supplierBalance == null)
-                        return OperationResult.FailureResult("Supplier balance not found");
-
-                    if (supplierBalance.Balance <= 0)
-                        return OperationResult.FailureResult($"Supplier has no credit balance. Current balance: {supplierBalance.Balance}");
-
-                    if (voucher.TotalAmount > supplierBalance.Balance)
-                        return OperationResult.FailureResult($"Refund amount exceeds supplier balance ({supplierBalance.Balance})");
-                }
-
                 if (!settings.AutoPostJournalEntries)
                     return OperationResult.SuccessResult();
-
-
 
                 await _unitOfWork.BeginTransactionAsync(); //  i opened the transaction after validations
 

@@ -1,8 +1,13 @@
 ﻿using BL.Contracts.Services.Tax;
+using BL.Contracts.Services.Accounting.ChartOfAccount;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Tax;
 using Ui.Areas.Client.Controllers.Base;
+
+using System;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Ui.Areas.Dashboard.Controllers.Tax
 {
@@ -10,27 +15,27 @@ namespace Ui.Areas.Dashboard.Controllers.Tax
     public class TaxesController : DashboardController
     {
         private readonly ITaxService _taxService;
+        private readonly IChartOfAccountService _chartOfAccountService;
         public TaxesController(
             ITaxService taxService,
+            IChartOfAccountService chartOfAccountService,
             Serilog.ILogger logger)
             : base(logger)
         {
             _taxService = taxService;
+            _chartOfAccountService = chartOfAccountService;
         }
         public IActionResult Index()
         {
             return View();
         }
 
-        public async Task<IActionResult> Details(Guid? id)
+        public async Task<IActionResult> Create()
         {
             try
             {
-                TaxDto dto = new TaxDto();
-                if (id == null)
-                    return View(dto);
-
-                dto = await _taxService.FindByIdAsync(id ?? Guid.Empty);
+                var dto = new TaxFormDto();
+                dto.TaxesAccounts = (await _chartOfAccountService.GetTaxesAccountsAsync()).ToList();
                 return View(dto);
             }
             catch (Exception ex)
@@ -39,41 +44,46 @@ namespace Ui.Areas.Dashboard.Controllers.Tax
             }
         }
 
-        public async Task<IActionResult> DeleteAsync(Guid id)
+        public async Task<IActionResult> Edit(Guid id)
         {
             try
             {
-                var result = await _taxService.DeleteAsync(id);
-                if (result)
-                    TempData["SuccessMessage"] = NotifiAndAlertsResources.DeletedSuccessfully;
-                else
-                    TempData["ErrorMessage"] = NotifiAndAlertsResources.DeleteFailed;
+                var dto = new TaxFormDto();
+                dto.TaxesAccounts = (await _chartOfAccountService.GetTaxesAccountsAsync()).ToList();
+                dto.Tax = await _taxService.FindByIdAsync(id);
+                return View(nameof(Create), dto);
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = NotifiAndAlertsResources.DeleteFailed;
+                return HandleException(ex);
             }
-
-            return RedirectToAction("Index");
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Save(TaxDto dto)
+        public async Task<IActionResult> Save(TaxFormDto dto)
         {
+
+            if (dto.Tax != null && !dto.Tax.AllowAccountOverride)
+            {
+                ModelState.Remove("Tax.AccountId");
+                dto.Tax.AccountId = Guid.Empty;
+            }
+
             if (!ModelState.IsValid)
             {
                 TempData["ErrorMessage"] = ValidationResources.ValidationError;
-                return View(nameof(Details), dto);
+                dto.TaxesAccounts = (await _chartOfAccountService.GetTaxesAccountsAsync()).ToList();
+                return View(nameof(Create), dto);
             }
 
             try
             {
-                var result = await _taxService.SaveAsync(dto);
-                if (result)
+                var result = await _taxService.SaveAsync(dto.Tax);
+                if (result.Success)
                 {
                     TempData["SuccessMessage"] = NotifiAndAlertsResources.SavedSuccessfully;
-                    return Redirect("~/Dashboard/Units/Index");
+                    return RedirectToAction(nameof(Index));
                 }
                 else
                     TempData["ErrorMessage"] = NotifiAndAlertsResources.SaveFailed;
@@ -83,7 +93,8 @@ namespace Ui.Areas.Dashboard.Controllers.Tax
                 TempData["ErrorMessage"] = NotifiAndAlertsResources.SaveFailed;
             }
 
-            return View(nameof(Details), dto);
+            dto.TaxesAccounts = (await _chartOfAccountService.GetTaxesAccountsAsync()).ToList();
+            return View(nameof(Create), dto);
         }
     }
 }
