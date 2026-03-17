@@ -2,7 +2,7 @@
 using Common.Enumerations.CommonEntities;
 using Domains.Entities.Accounting.JournalEntry;
 using Domains.Entities.Supplier;
-using Shared.DTOs.Supplier;
+using Shared.DTOs.Supplier.Balance;
 using Shared.GeneralModels.ResultModels;
 
 namespace BL.Contracts.Services.Supplier

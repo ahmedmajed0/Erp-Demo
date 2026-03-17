@@ -12,7 +12,7 @@ using Domains.Entities.Supplier;
 using Microsoft.Data.SqlClient;
 using Resources;
 using Serilog;
-using Shared.DTOs.Supplier;
+using Shared.DTOs.Supplier.Balance;
 using Shared.GeneralModels.ResultModels;
 
 namespace BL.Services.Supplier

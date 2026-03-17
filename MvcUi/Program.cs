@@ -253,9 +253,6 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 //Supplier
 builder.Services.AddScoped<ISupplierService, SupplierService>();
 builder.Services.AddScoped<ISupplierBalanceService, SupplierBalanceService>();
-builder.Services.AddScoped<ISupplierStatementService, SupplierStatementService>();
-builder.Services.AddScoped<IVwSupplierWithBalanceService, VwSupplierWithBalanceService>();
-builder.Services.AddScoped<ISpSupplierFinancialSummaryService, SpSupplierFinancialSummaryService>();
 
 //Customer
 builder.Services.AddScoped<ICustomerService, CustomerService>();

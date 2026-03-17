@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Shared.DTOs.Supplier
+﻿namespace Shared.DTOs.Supplier.Procedures
 {
     /// <summary>
     /// Financial summary for a supplier from SpSupplierFinancialSummaryDto

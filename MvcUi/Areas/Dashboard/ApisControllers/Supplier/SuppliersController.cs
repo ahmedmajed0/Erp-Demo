@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Supplier;
-using Shared.DTOs.Supplier.SearchDto;
 using Shared.GeneralModels;
 using Shared.GeneralModels.PaginationModels;
 using Ui.Areas.Client.Controllers.Base;
@@ -11,6 +10,8 @@ using Ui.Areas.Client.Controllers.Base;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using Shared.DTOs.Supplier.Views;
+using Shared.DTOs.Supplier.Search;
 
 namespace Ui.Areas.Dashboard.ApisControllers.Supplier
 {
@@ -19,15 +20,12 @@ namespace Ui.Areas.Dashboard.ApisControllers.Supplier
     public class SuppliersController : DashboardController
     {
         private readonly ISupplierService _supplierService;
-        private readonly IVwSupplierWithBalanceService _vwSupplierWithBalanceService;
         public SuppliersController(
             ISupplierService supplierService,
-            Serilog.ILogger logger,
-            IVwSupplierWithBalanceService vwSupplierWithBalanceService)
+            Serilog.ILogger logger)
             : base(logger)
         {
             _supplierService = supplierService;
-            _vwSupplierWithBalanceService = vwSupplierWithBalanceService;
         }
 
         /// <summary>
@@ -52,7 +50,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Supplier
                 }
 
 
-                var result = await _vwSupplierWithBalanceService.GetPageAsync(criteria);
+                var result = await _supplierService.GetPageAsync(criteria);
 
                 if (result == null || !result.Items.Any())
                 {

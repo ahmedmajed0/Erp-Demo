@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Category;
-using Shared.DTOs.Supplier;
+using Shared.DTOs.Supplier.Balance;
 using Shared.GeneralModels;
 using Ui.Areas.Client.Controllers.Base;
 

@@ -1,9 +1,6 @@
-﻿using BL.Contracts.Services.Customer;
-using BL.Contracts.Services.Supplier;
-using BL.Services.Customer;
+﻿using BL.Contracts.Services.Supplier;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
-using Shared.DTOs.Customer;
 using Shared.DTOs.Supplier;
 using Ui.Areas.Client.Controllers.Base;
 
@@ -13,15 +10,12 @@ namespace Ui.Areas.Dashboard.Controllers.Supplier
     public class SuppliersController : DashboardController
     {
         private readonly ISupplierService _supplierService;
-        private readonly ISupplierStatementService _supplierStatementService;
         public SuppliersController(
             ISupplierService supplierService,
-            Serilog.ILogger logger,
-            ISupplierStatementService supplierStatementService)
+            Serilog.ILogger logger)
             : base(logger)
         {
             _supplierService = supplierService;
-            _supplierStatementService = supplierStatementService;
         }
 
         public IActionResult Index()
@@ -59,7 +53,11 @@ namespace Ui.Areas.Dashboard.Controllers.Supplier
         {
             try
             {
-                var dto = await _supplierStatementService.GetSupplierStatementAsync(id);
+                var dto = new SupplierStatementDto
+                {
+                    Supplier = await _supplierService.GetSupplierWithBalanceByIdAsync(id),
+                    FinancialSummary = await _supplierService.GetFinancialSummaryAsync(id)
+                };
                 return View(dto);
             }
             catch (Exception ex)

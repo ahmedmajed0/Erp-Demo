@@ -30,8 +30,17 @@ namespace BL.Services.ReferenceCodeSequence
                     .FindAsync(x => x.Type == type);
 
                 if (counter == null)
-                    throw new InvalidOperationException(
-                        $"No counter configured for type '{type}'.");
+                {
+                    counter = new TbReferenceCodeSequence
+                    {
+                        Type = type,
+                        Prefix = prefix,
+                        LastNumber = 0
+                    };
+                    await _unitOfWork
+                        .TableRepository<TbReferenceCodeSequence>()
+                        .CreateAsync(counter);
+                }
 
                 counter.LastNumber += 1;
 

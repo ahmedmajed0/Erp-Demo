@@ -1,9 +1,5 @@
-﻿using Shared.DTOs.Customer;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Shared.DTOs.Supplier.Procedures;
+using Shared.DTOs.Supplier.Views;
 
 namespace Shared.DTOs.Supplier
 {

@@ -16,6 +16,9 @@ using Shared.DTOs.Purchase.PurchaseReturn;
 using Shared.DTOs.Sales.SalesInvoice;
 using Shared.DTOs.Sales.SalesReturn;
 using Shared.DTOs.Supplier;
+using Shared.DTOs.Supplier.Balance;
+using Shared.DTOs.Supplier.Procedures;
+using Shared.DTOs.Supplier.Views;
 
 namespace BL.Mapper
 {

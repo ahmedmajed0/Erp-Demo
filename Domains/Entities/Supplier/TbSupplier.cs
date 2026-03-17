@@ -1,7 +1,6 @@
 ﻿using Domains.Contracts;
 using Domains.Entities.Accounting.JournalEntry;
 using Domains.Entities.Base;
-using Domains.Entities.CommonEntities;
 using Domains.Entities.Organization;
 using Domains.Entities.Purchase.PurchaseInvoice;
 using Domains.Entities.Purchase.PurchaseOrder;
