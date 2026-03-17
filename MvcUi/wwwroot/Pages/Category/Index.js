@@ -120,6 +120,17 @@
         });
     });
 
+    $('#clearFiltersBtn').on('click', function () {
+        $('#searchInput').val('');
+
+        if (window.categoriesPagination?.currentState) {
+            window.categoriesPagination.currentState.searchTerm = '';
+            window.categoriesPagination.currentState.pageNumber = 1;
+        }
+
+        window.categoriesPagination?.reload?.();
+    });
+
     $('#addNewCCForm').on('submit', function (e) {
         e.preventDefault();
 

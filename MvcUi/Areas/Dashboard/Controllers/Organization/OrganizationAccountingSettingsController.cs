@@ -3,11 +3,7 @@ using BL.Contracts.Services.Organization;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Organization;
-using System;
-using System.Linq;
-using System.Threading.Tasks;
 using Ui.Areas.Client.Controllers.Base;
-using Ui.Areas.Dashboard.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.Controllers.Organization
 {

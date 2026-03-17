@@ -376,9 +376,6 @@ namespace DAL.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
-                    b.Property<Guid?>("SupplierId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<Guid?>("UpdatedBy")
                         .HasColumnType("uniqueidentifier");
 
@@ -388,8 +385,6 @@ namespace DAL.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CustomerId");
-
-                    b.HasIndex("SupplierId");
 
                     b.ToTable("TbAddresses");
                 });
@@ -463,8 +458,6 @@ namespace DAL.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ReferenceId");
-
                     b.ToTable("TbBankAccounts");
                 });
 
@@ -506,9 +499,6 @@ namespace DAL.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
-                    b.Property<Guid?>("SupplierId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<Guid?>("UpdatedBy")
                         .HasColumnType("uniqueidentifier");
 
@@ -523,8 +513,6 @@ namespace DAL.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CustomerId");
-
-                    b.HasIndex("SupplierId");
 
                     b.ToTable("TbContactInfo");
                 });
@@ -2327,6 +2315,54 @@ namespace DAL.Migrations
                     b.ToTable("TbPurchaseReturnUsages");
                 });
 
+            modelBuilder.Entity("Domains.Entities.ReferenceCodeSequence.TbReferenceCodeSequence", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedDateUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(2)")
+                        .HasDefaultValueSql("GETUTCDATE()");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("LastNumber")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Prefix")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedDateUtc")
+                        .HasColumnType("datetime2(2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizationId", "Type")
+                        .IsUnique();
+
+                    b.ToTable("TbReferenceCodeSequences");
+                });
+
             modelBuilder.Entity("Domains.Entities.Sales.SalesInvoice.TbSalesInvoice", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3062,7 +3098,8 @@ namespace DAL.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("OrganizationId");
+                    b.HasIndex("OrganizationId", "IsDeleted", "CreatedDateUtc")
+                        .HasDatabaseName("IX_TbSuppliers_Org_IsDeleted_CreatedDate");
 
                     b.ToTable("TbSuppliers");
                 });
@@ -5331,7 +5368,7 @@ namespace DAL.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
-                    b.Property<DateTime>("DueDate")
+                    b.Property<DateTime>("DueDateUtc")
                         .HasColumnType("datetime2");
 
                     b.Property<Guid>("Id")
@@ -5340,7 +5377,7 @@ namespace DAL.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<DateTime>("IssueDate")
+                    b.Property<DateTime>("IssueDateUtc")
                         .HasColumnType("datetime2");
 
                     b.Property<decimal>("NetTotal")
@@ -5371,7 +5408,6 @@ namespace DAL.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("SupplierEmail")
-                        .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
@@ -5384,7 +5420,6 @@ namespace DAL.Migrations
                         .HasColumnType("nvarchar(150)");
 
                     b.Property<string>("SupplierPhone")
-                        .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
@@ -5393,7 +5428,7 @@ namespace DAL.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
-                    b.Property<DateTime>("SupplyDate")
+                    b.Property<DateTime>("SupplyDateUtc")
                         .HasColumnType("datetime2");
 
                     b.Property<decimal>("TotalDiscount")
@@ -6845,25 +6880,7 @@ namespace DAL.Migrations
                         .HasForeignKey("CustomerId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("Domains.Entities.Supplier.TbSupplier", "Supplier")
-                        .WithMany("SupplierAddresses")
-                        .HasForeignKey("SupplierId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.Navigation("Customer");
-
-                    b.Navigation("Supplier");
-                });
-
-            modelBuilder.Entity("Domains.Entities.CommonEntities.TbBankAccount", b =>
-                {
-                    b.HasOne("Domains.Entities.Supplier.TbSupplier", "Supplier")
-                        .WithMany("SupplierBankAccounts")
-                        .HasForeignKey("ReferenceId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Supplier");
                 });
 
             modelBuilder.Entity("Domains.Entities.CommonEntities.TbContactInfo", b =>
@@ -6873,14 +6890,7 @@ namespace DAL.Migrations
                         .HasForeignKey("CustomerId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("Domains.Entities.Supplier.TbSupplier", "Supplier")
-                        .WithMany("SupplierContactInfos")
-                        .HasForeignKey("SupplierId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.Navigation("Customer");
-
-                    b.Navigation("Supplier");
                 });
 
             modelBuilder.Entity("Domains.Entities.Customer.TbCustomer", b =>
@@ -7480,6 +7490,17 @@ namespace DAL.Migrations
                     b.Navigation("PurchaseReturn");
                 });
 
+            modelBuilder.Entity("Domains.Entities.ReferenceCodeSequence.TbReferenceCodeSequence", b =>
+                {
+                    b.HasOne("Domains.Entities.Organization.TbOrganization", "Organization")
+                        .WithMany("ReferenceCodeSequences")
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Organization");
+                });
+
             modelBuilder.Entity("Domains.Entities.Sales.SalesInvoice.TbSalesInvoice", b =>
                 {
                     b.HasOne("Domains.Entities.Customer.TbCustomer", "Customer")
@@ -8041,6 +8062,8 @@ namespace DAL.Migrations
 
                     b.Navigation("PurchaseReturns");
 
+                    b.Navigation("ReferenceCodeSequences");
+
                     b.Navigation("SalesInvoices");
 
                     b.Navigation("SalesQuotes");
@@ -8164,13 +8187,7 @@ namespace DAL.Migrations
 
                     b.Navigation("PurchaseReturns");
 
-                    b.Navigation("SupplierAddresses");
-
                     b.Navigation("SupplierBalances");
-
-                    b.Navigation("SupplierBankAccounts");
-
-                    b.Navigation("SupplierContactInfos");
 
                     b.Navigation("SupplierJournalEntryLines");
 

@@ -15,7 +15,6 @@ namespace Domains.Entities.CommonEntities
 {
     public class TbContactInfo : BaseEntity
     {
-        public Guid? SupplierId { get; set; }
         public Guid? CustomerId { get; set; }
 
         /// <summary>
@@ -43,7 +42,6 @@ namespace Domains.Entities.CommonEntities
         public string? Notes { get; set; }
 
         // Relations
-        public virtual TbSupplier? Supplier { get; set; }
         public virtual TbCustomer? Customer { get; set; }
 
     }

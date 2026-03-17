@@ -149,7 +149,6 @@ $(document).ready(() => {
             error: (xhr) => {
                 try {
                     const res = JSON.parse(xhr.responseText);
-                    // لو فيه errors من الـ validation
                     if (res.errors) {
                         Object.entries(res.errors).forEach(([field, messages]) => {
                             const fieldId = 'unit' + field; // NameAr → unitNameAr
@@ -168,6 +167,17 @@ $(document).ready(() => {
                 $btn.prop('disabled', false).removeClass('disabled').html(orig);
             }
         });
+    });
+
+    $('#clearFiltersBtn').on('click', function () {
+        $('#searchInput').val('');
+
+        if (window.unitsPagination?.currentState) {
+            window.unitsPagination.currentState.searchTerm = '';
+            window.unitsPagination.currentState.pageNumber = 1;
+        }
+
+        window.unitsPagination?.reload?.();
     });
 
     // ── Helpers ───────────────────────────────────────────────

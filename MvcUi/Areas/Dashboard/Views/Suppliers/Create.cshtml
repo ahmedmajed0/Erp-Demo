@@ -1,186 +1,68 @@
-﻿@using Shared.DTOs.Supplier
-@section Styles {
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <style>
-        .field-header {
-            background-color: #f8f9fa;
-            padding: 10px;
-            border-radius: 5px;
-            margin-bottom: 10px;
-        }
-
-        .field-row {
-            border: 1px solid #e9ecef;
-            padding: 10px;
-            margin-bottom: 10px;
-            border-radius: 5px;
-            background-color: #fff;
-        }
-
-            .field-row:hover {
-                background-color: #f8f9fa;
-            }
-
-        .btn-sm {
-            padding: 0.25rem 0.5rem;
-            font-size: 0.875rem;
-        }
-
-        .is-invalid {
-            border-color: #dc3545 !important;
-        }
-
-        .alert {
-            margin-bottom: 1rem;
-        }
-
-        .form-select.is-invalid {
-            border-color: #dc3545;
-            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath d='m5.8 3.6.4.4.4-.4M5.8 8.4l.4-.4.4.4'/%3e%3c/svg%3e");
-            background-repeat: no-repeat;
-            background-position: right .75rem center;
-            background-size: 16px 12px;
-        }
-
-        #contactsContainer,
-        #addressesContainer,
-        #bankAccountsContainer {
-            max-height: 500px;
-            overflow-y: auto;
-            border: 1px solid #e9ecef;
-            border-radius: 5px;
-            padding: 15px;
-        }
-
-        .section-divider {
-            border-top: 2px solid #e9ecef;
-            margin: 2rem 0 1.5rem 0;
-            padding-top: 1.5rem;
-        }
-
-        .section-title {
-            color: #495057;
-            font-weight: 600;
-            font-size: 1.1rem;
-            margin-bottom: 1rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .required-asterisk {
-            color: #dc3545;
-        }
-
-        .form-section {
-            margin-bottom: 2rem;
-        }
-
-            .form-section:last-child {
-                margin-bottom: 0;
-            }
-        .sticky-actions {
-            position: sticky;
-            bottom: 0;
-            z-index: 5;
-            background: #fff;
-            border-top: 1px solid #e9ecef;
-            padding-top: 12px;
-            padding-bottom: 12px;
-        }
-
-        .supplier-info-card {
-            background: #fff;
-            border-radius: 12px;
-            padding: 24px;
-            border: 1px solid #e9ecef;
-            height: 100%;
-        }
-
-        .supplier-type-card {
-            border: 2px solid #e9ecef;
-            border-radius: 12px;
-            padding: 24px;
-            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
-            transition: all .3s ease;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-        .supplier-type-toggle-wrapper {
-            text-align: center;
-        }
-
-        .toggle-icon {
-            font-size: 3rem;
-            margin-bottom: 1rem;
-            color: #6c757d;
-            transition: all 0.3s ease;
-        }
-
-        .toggle-description {
-            font-size: 0.9rem;
-            color: #6c757d;
-            margin-bottom: 1.5rem;
-            min-height: 40px;
-        }
-
-        .card-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border-radius: 0.5rem 0.5rem 0 0 !important;
-        }
-    </style>
+﻿@section Styles {
+    <link href="~/dashboard/assets/vendor/css/shared.css" rel="stylesheet" />
 }
 
-@model SupplierFormDto
+@model SupplierDto
 
 <!-- Content -->
 <div class="container-xxl flex-grow-1 container-p-y">
+    <div class="breadcrumb-section">
+        <nav class="breadcrumb-simple">
+            <div class="breadcrumb-item-simple">
+                <a href="#" class="breadcrumb-link-simple">
+                    <i class="fas fa-shopping-cart"></i>
+                    @ErpResources.Purchases
+                </a>
+            </div>
+
+            <span class="breadcrumb-separator-simple">/</span>
+
+            <div class="breadcrumb-item-simple">
+                <a href="~/Dashboard/Suppliers/Index" class="breadcrumb-link-simple">
+                    <i class="fas fa-truck"></i>
+                    @ErpResources.Suppliers
+                </a>
+            </div>
+
+            <span class="breadcrumb-separator-simple">/</span>
+
+            <div class="breadcrumb-item-simple">
+                <span class="breadcrumb-link-simple active">
+                    <i class="fas fa-pen-to-square"></i>
+                    @ErpResources.CreateNewSupplierAccount
+                </span>
+            </div>
+        </nav>
+    </div>
+
     <div class="row">
         <div class="col-12">
-            <div class="card">
+            <div class="card position-relative">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="card-title mb-0 text-white">
-                        <i class="fas fa-truck me-2"></i>@ErpResources.CreateNewSupplierAccount
+                        @if(Model.Id == Guid.Empty)
+                        {
+                            <i class="fas fa-user-plus me-2"></i>
+                            @ErpResources.CreateNewSupplierAccount
+                        }
+                        else
+                        {
+                            <i class="fas fa-pen-to-square me-2"></i>
+                            @ErpResources.EditSupplier
+                        }
+
+
                     </h5>
                 </div>
 
-                <div class="card-body">
+                <div class="card-body mt-lg-10">
                     <form id="supplierForm" role="form" method="post" asp-controller="Suppliers"
                          asp-action="Save" class="row g-4">
 
                         <!-- Hidden fields -->
-                        <input type="hidden" asp-for="Supplier.Id" />
-                        <input type="hidden" asp-for="Supplier.ReferenceCode" />
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="ReferenceCode" />
 
-                        <!-- Tabs Header -->
- @*                        <div class="col-12">
-                            <ul class="nav nav-tabs" id="supplierTabs" role="tablist">
-                                <li class="nav-item" role="presentation">
-                                    <button class="nav-link active" id="tab-supplier-info" data-bs-toggle="tab" data-bs-target="#pane-supplier-info" type="button" role="tab" aria-controls="pane-supplier-info" aria-selected="true">
-                                        <i class="fas fa-info-circle me-1"></i> @ErpResources.SupplierInformation
-                                    </button>
-                                </li>
-                                <li class="nav-item" role="presentation">
-                                    <button class="nav-link" id="tab-contacts" data-bs-toggle="tab" data-bs-target="#pane-contacts" type="button" role="tab" aria-controls="pane-contacts" aria-selected="false">
-                                        <i class="fas fa-phone me-1"></i> @ErpResources.ContactInformation
-                                    </button>
-                                </li>
-                                <li class="nav-item" role="presentation">
-                                    <button class="nav-link" id="tab-addresses" data-bs-toggle="tab" data-bs-target="#pane-addresses" type="button" role="tab" aria-controls="pane-addresses" aria-selected="false">
-                                        <i class="fas fa-map-marker-alt me-1"></i> @ErpResources.Addresses
-                                    </button>
-                                </li>
-                                <li class="nav-item" role="presentation">
-                                    <button class="nav-link" id="tab-bankaccounts" data-bs-toggle="tab" data-bs-target="#pane-bankaccounts" type="button" role="tab" aria-controls="pane-bankaccounts" aria-selected="false">
-                                        <i class="fas fa-university me-1"></i> @ErpResources.BankAccounts
-                                    </button>
-                                </li>
-                            </ul>
-                        </div> *@
 
                         <div class="col-12 tab-content mt-3" id="supplierTabsContent">
                             <!-- SECTION 1: Supplier Information -->
@@ -189,421 +71,96 @@
 
                                     <!-- Main Layout Row -->
                                     <div class="row g-4">
-                                        <!-- Right Column: Supplier Data (col-7) -->
-                                        <div class="col-lg-7">
-                                            <div class="supplier-info-card">
-                                                <h6 class="section-title mb-4">
-                                                    <i class="fas fa-info-circle"></i>
-                                                    @ErpResources.SupplierInformation
-                                                </h6>
-
-                                                <div class="row g-3">
-                                                    <!-- Supplier Name -->
-                                                    <div class="col-12">
-                                                        <div class="form-floating form-floating-outline">
-                                                            <input asp-for="Supplier.Name" class="form-control" />
-                                                            <label for="Supplier_Name">@ErpResources.SupplierName <span class="required-asterisk">*</span></label>
-                                                        </div>
-                                                        <span asp-validation-for="Supplier.Name" class="text-danger small"></span>
+                                        <!-- Right Column: Supplier Data (col-8) -->
+                                        <div class="col-lg-8">
+                                            <div class="row g-4">
+                                                <!-- Supplier Name -->
+                                                <div class="col-12 col-md-6">
+                                                    <div class="form-floating form-floating-outline">
+                                                        <input asp-for="Name" class="form-control" />
+                                                        <label for="Supplier_Name">@ErpResources.SupplierName <span class="text-danger">*</span></label>
                                                     </div>
+                                                    <span asp-validation-for="Name" class="text-danger small"></span>
+                                                </div>
 
-                                                    <!-- Phone & Email -->
-                                                    <div class="col-md-6 p-1">
-                                                        <div class="form-floating form-floating-outline">
-                                                            <input asp-for="Supplier.Phone" class="form-control" />
-                                                            <label for="Supplier_Phone">@FormResources.PhoneNumber</label>
-                                                        </div>
+                                                <div class="col-12 col-md-6">
+                                                    <div class="form-floating form-floating-outline">
+                                                        <input asp-for="Phone" class="form-control" />
+                                                        <label for="Supplier_Phone">@FormResources.PhoneNumber</label>
                                                     </div>
+                                                </div>
 
-                                                    <div class="col-md-6 p-1">
-                                                        <div class="form-floating form-floating-outline">
-                                                            <input asp-for="Supplier.Email" type="email" class="form-control" />
-                                                            <label for="Supplier_Email">@FormResources.Email</label>
-                                                        </div>
+                                                <div class="col-12 col-md-6">
+                                                    <div class="form-floating form-floating-outline">
+                                                        <input asp-for="Email" type="email" class="form-control" />
+                                                        <label for="Supplier_Email">@FormResources.Email</label>
                                                     </div>
+                                                </div>
 
-                                                    <!-- Opening Balance -->
-                                                    <div class="col-12">
-                                                        <div class="form-floating form-floating-outline">
-                                                            <input asp-for="Supplier.OpeningBalance" type="number" step="0.01" class="form-control" placeholder="@ErpResources.OpeningBalance" />
-                                                            <label for="Supplier_OpeningBalance">@ErpResources.OpeningBalance</label>
-                                                        </div>
-                                                        <div class="form-text mt-2">
-                                                            <i class="fas fa-info-circle me-1"></i>
-                                                            <span>@ErpResources.SupplierOpeningBalanceDescription</span>
-                                                        </div>
+                                                <div class="col-12 col-md-6">
+                                                    <div class="form-floating form-floating-outline">
+                                                        <input asp-for="WebsiteURL" type="url" class="form-control" />
+                                                        <label for="Supplier_WebsiteURL">@ErpResources.WebsiteURL</label>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-12 col-md-6">
+                                                    <div class="form-floating form-floating-outline">
+                                                        <input asp-for="BusinessName" class="form-control" />
+                                                        <label for="Supplier_BusinessName">@ErpResources.BusinessName</label>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-12 col-md-6">
+                                                    <div class="form-floating form-floating-outline">
+                                                        <input asp-for="VATNumber" class="form-control" />
+                                                        <label for="Supplier_VATNumber">@ErpResources.VATNumber</label>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
 
-                                        <!-- Left Column: Supplier Type Info (col-5) -->
-                                        <div class="col-lg-5">
-                                            <div class="supplier-type-card">
-                                                <div class="supplier-type-toggle-wrapper">
-                                                    <div class="toggle-icon">
-                                                        <i class="fas fa-truck"></i>
+                                        <!-- Left Column: Opening Balance Info -->
+                                        <div class="col-lg-4">
+                                            <div class="info-panel">
+                                                <div class="info-panel-title">الرصيد الافتتاحي</div>
+
+                                                @if (Model.Id == Guid.Empty)
+                                                {
+                                                    <div class="form-floating form-floating-outline mb-3">
+                                                        <input asp-for="OpeningBalance" type="number" step="0.01" class="form-control" placeholder="@ErpResources.OpeningBalance" />
                                                     </div>
 
-                                                    <h6 class="mb-3 fw-semibold">
-                                                        @ErpResources.SupplierAccountType
-                                                    </h6>
+                                                    <div class="small text-white" style="opacity: 0.95; line-height: 1.7;">
+                                                        <div class="mb-2">@ErpResources.SupplierOpeningBalanceDescription</div>
 
-                                                    <p class="toggle-description">
-                                                        @ErpResources.SupplierInformation
-                                                    </p>
+                                                        <div class="mb-1">@ErpResources.SupplierOpeningBalancePositive</div>
+                                                        <div class="mb-3">@ErpResources.SupplierOpeningBalanceNegative</div>
 
-                                                    <div class="alert alert-info">
-                                                        <i class="fas fa-info-circle me-2"></i>
-                                                        <strong>@ErpResources.BusinessName:</strong> @ErpResources.BusinessName
+                                                        <div class="fw-semibold mb-1">@ErpResources.Example</div>
+                                                        <div class="mb-1">@ErpResources.SupplierOpeningBalanceExamplePositive</div>
+                                                        <div class="mb-0">@ErpResources.SupplierOpeningBalanceExampleNegative</div>
                                                     </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+                                                }
+                                                else
+                                                {
 
-                                    <!-- Business Information Section -->
-                                    <div class="section-divider mt-4">
-                                        <h6 class="section-title">
-                                            <i class="fas fa-building"></i>
-                                            @ErpResources.BusinessInformation
-                                        </h6>
-                                    </div>
-
-                                    <div class="row g-3">
-                                        <!-- Business Name -->
-                                        <div class="col-md-6 p-1">
-                                            <div class="form-floating form-floating-outline">
-                                                <input asp-for="Supplier.BusinessName" class="form-control" />
-                                                <label for="Supplier_BusinessName">@ErpResources.BusinessName</label>
-                                            </div>
-                                        </div>
-
-                                        <!-- VAT Number -->
-                                        <div class="col-md-6 p-1">
-                                            <div class="form-floating form-floating-outline">
-                                                <input asp-for="Supplier.VATNumber" class="form-control" />
-                                                <label for="Supplier_VATNumber">@ErpResources.VATNumber</label>
-                                            </div>
-                                        </div>
-
-                                        <!-- Website URL -->
-                                        <div class="col-md-6">
-                                            <div class="form-floating form-floating-outline">
-                                                <input asp-for="Supplier.WebsiteURL" type="url" class="form-control" />
-                                                <label for="Supplier_WebsiteURL">@ErpResources.WebsiteURL</label>
-                                            </div>
-                                        </div>
-
-                                        <!-- Additional Business Info -->
-                                        <div class="col-md-6">
-                                            <div class="alert alert-info mb-0 h-100 d-flex align-items-center">
-                                                <div>
-                                                    <i class="fas fa-lightbulb me-2"></i>
-                                                    <strong>@ErpResources.Supplier:</strong> @ErpResources.SupplierInformation
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- SECTION 2: Contact Information -->
-                            <div class="tab-pane fade" id="pane-contacts" role="tabpanel" aria-labelledby="tab-contacts">
-                        <div class="col-12 form-section section-divider" id="contactsSection">
-                            <div class="card border-0 shadow-sm">
-                                <div class="card-header bg-light mb-3">
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <h6 class="section-title mb-0">
-                                            <i class="fas fa-phone"></i>
-                                            @ErpResources.ContactInformation
-                                        </h6>
-                                        <button type="button" class="btn btn-success btn-sm" id="addContactBtn">
-                                            <i class="fas fa-plus"></i> @ErpResources.AddContact
-                                        </button>
-                                    </div>
-                                </div>
-                                <div class="card-body">
-                                    <div id="contactsContainer">
-                                        <!-- Header Row -->
-                                        <div class="row field-header mb-2">
-                                            <div class="col-md-3"><strong>@ErpResources.ContactPersonName</strong></div>
-                                            <div class="col-md-2"><strong>@ErpResources.ContactPersonTitle</strong></div>
-                                            <div class="col-md-2"><strong>@ErpResources.Value</strong></div>
-                                            <div class="col-md-2"><strong>@ErpResources.IsDefault</strong></div>
-                                            <div class="col-md-3"><strong>@FormResources.Notes</strong></div>
-                                        </div>
-
-                                        <!-- Existing Contacts -->
-                                        @if (Model.Contacts != null && Model.Contacts.Any())
-                                        {
-                                            @for (int i = 0; i < Model.Contacts.Count(); i++)
-                                            {
-                                                <div class="row field-row mb-2" data-index="@i">
-                                                    <input asp-for="Contacts[@i].Id" type="hidden" />
-                                                    <input asp-for="Contacts[@i].SupplierId" type="hidden" />
-                                                    <div class="col-md-2">
-                                                        <input asp-for="Contacts[@i].ContactPersonName" class="form-control" placeholder="@ErpResources.ContactPersonName" />
+                                                    <div class="form-floating form-floating-outline mb-3">
+                                                        <input asp-for="OpeningBalance" type="number" step="0.01" class="form-control" placeholder="@ErpResources.OpeningBalance" disabled />
                                                     </div>
-                                                    <div class="col-md-2">
-                                                        <input asp-for="Contacts[@i].ContactPersonTitle" class="form-control" placeholder="@ErpResources.ContactPersonTitle" />
-                                                    </div>
-                                                    <div class="col-md-2">
-                                                        <input asp-for="Contacts[@i].Value" class="form-control" placeholder="@ErpResources.Value" />
-                                                        <span asp-validation-for="Contacts[@i].Value" class="text-danger small"></span>
-                                                    </div>
-                                                    <div class="col-md-2">
-                                                        <div class="form-check mt-2">
-                                                            <input asp-for="Contacts[@i].IsDefault" class="form-check-input" type="checkbox" />
+                                                }
+                                            </div>
+                                            <!-- Opening Balance Notice -->
+                                            <div class="card mt-3 border-warning bg-warning bg-opacity-10">
+                                                <div class="card-body py-2">
+                                                    <div class="d-flex gap-2 align-items-start">
+                                                        <i class="fas fa-info-circle text-warning mt-1"></i>
+                                                        <div class="small text-muted" style="line-height: 1.6;">
+                                                            @Html.Raw(ErpResources.SupplierOpeningBalanceLocked)
                                                         </div>
                                                     </div>
-                                                    <div class="col-md-2">
-                                                        <input asp-for="Contacts[@i].Notes" class="form-control" placeholder="@FormResources.Notes" />
-                                                    </div>
-                                                    <div class="col-md-1">
-                                                        <button type="button" class="btn btn-sm btn-danger remove-contact-btn">
-                                                            <i class="fas fa-trash"></i>
-                                                        </button>
-                                                    </div>
                                                 </div>
-                                            }
-                                        }
-                                    </div>
-
-                                    <!-- Template for new contact (hidden) -->
-                                    <div id="contactTemplate" class="row field-row mb-2" style="display: none;">
-                                        <input data-name="Contacts[INDEX].Id" type="hidden" value="00000000-0000-0000-0000-000000000000" />
-                                                <input data-name="Contacts[INDEX].SupplierId" type="hidden" value="00000000-0000-0000-0000-000000000000" />
-                                        <div class="col-md-2">
-                                            <input data-name="Contacts[INDEX].ContactPersonName" class="form-control" placeholder="@ErpResources.ContactPersonName" />
-                                        </div>
-                                        <div class="col-md-2">
-                                            <input data-name="Contacts[INDEX].ContactPersonTitle" class="form-control" placeholder="@ErpResources.ContactPersonTitle" />
-                                        </div>
-                                        <div class="col-md-2">
-                                            <input data-name="Contacts[INDEX].Value" class="form-control" placeholder="@ErpResources.Value" />
-                                        </div>
-                                        <div class="col-md-2">
-                                            <div class="form-check mt-2">
-                                                <input data-name="Contacts[INDEX].IsDefault" type="hidden" value="false" />
-                                                <input data-name="Contacts[INDEX].IsDefault" class="form-check-input" type="checkbox" value="true" />
                                             </div>
-                                        </div>
-                                        <div class="col-md-2">
-                                            <input data-name="Contacts[INDEX].Notes" class="form-control" placeholder="@FormResources.Notes" />
-                                        </div>
-                                        <div class="col-md-1">
-                                            <button type="button" class="btn btn-sm btn-danger remove-contact-btn">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            </div>
-
-                            <!-- SECTION 3: Addresses -->
-                            <div class="tab-pane fade" id="pane-addresses" role="tabpanel" aria-labelledby="tab-addresses">
-                        <div class="col-12 form-section section-divider" id="addressesSection">
-                            <div class="card border-0 shadow-sm">
-                                <div class="card-header bg-light mb-3">
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <h6 class="section-title mb-0">
-                                            <i class="fas fa-map-marker-alt"></i>
-                                            @ErpResources.Addresses
-                                        </h6>
-                                        <button type="button" class="btn btn-success btn-sm" id="addAddressBtn">
-                                            <i class="fas fa-plus"></i> @ErpResources.AddAddress
-                                        </button>
-                                    </div>
-                                </div>
-                                <div class="card-body">
-                                    <div id="addressesContainer">
-                                        <!-- Header Row -->
-                                        <div class="row field-header mb-2">
-                                            <div class="col-md-3"><strong>@ErpResources.StreetName</strong></div>
-                                            <div class="col-md-2"><strong>@FormResources.City</strong></div>
-                                            <div class="col-md-2"><strong>@ErpResources.District</strong></div>
-                                            <div class="col-md-2"><strong>@ErpResources.PostalCode</strong></div>
-                                            <div class="col-md-2"><strong>@ErpResources.BuildingNumber</strong></div>
-                                            <div class="col-md-1"><strong>@ErpResources.IsDefault</strong></div>
-                                        </div>
-
-                                        <!-- Existing Addresses -->
-                                        @if (Model.Addreses != null && Model.Addreses.Any())
-                                        {
-                                            @for (int i = 0; i < Model.Addreses.Count(); i++)
-                                            {
-                                                <div class="row field-row mb-2" data-index="@i">
-                                                    <input asp-for="Addreses[@i].Id" type="hidden" />
-                                                    <input asp-for="Addreses[@i].SupplierId" type="hidden" />
-                                                    <div class="col-md-2">
-                                                        <input asp-for="Addreses[@i].StreetName" class="form-control" placeholder="@ErpResources.StreetName" />
-                                                        <span asp-validation-for="Addreses[@i].StreetName" class="text-danger small"></span>
-                                                    </div>
-                                                    <div class="col-md-2">
-                                                        <input asp-for="Addreses[@i].City" class="form-control" placeholder="@FormResources.City" />
-                                                        <span asp-validation-for="Addreses[@i].City" class="text-danger small"></span>
-                                                    </div>
-                                                    <div class="col-md-2">
-                                                        <input asp-for="Addreses[@i].District" class="form-control" placeholder="@ErpResources.District" />
-                                                    </div>
-                                                    <div class="col-md-2">
-                                                        <input asp-for="Addreses[@i].PostalCode" class="form-control" placeholder="@ErpResources.PostalCode" />
-                                                    </div>
-                                                    <div class="col-md-2">
-                                                        <input asp-for="Addreses[@i].BuildingNumber" class="form-control" placeholder="@ErpResources.BuildingNumber" />
-                                                    </div>
-                                                    <div class="col-md-1">
-                                                        <div class="form-check mt-2">
-                                                            <input asp-for="Addreses[@i].IsDefault" class="form-check-input" type="checkbox" value="true" />
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-md-1">
-                                                        <button type="button" class="btn btn-sm btn-danger remove-address-btn">
-                                                            <i class="fas fa-trash"></i>
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            }
-                                        }
-                                    </div>
-
-                                    <!-- Template for new address (hidden) -->
-                                    <div id="addressTemplate" class="row field-row mb-2" style="display: none;">
-                                        <input data-name="Addreses[INDEX].Id" type="hidden" value="00000000-0000-0000-0000-000000000000" />
-                                                <input data-name="Addreses[INDEX].SupplierId" type="hidden" value="00000000-0000-0000-0000-000000000000" />
-                                        <div class="col-md-2">
-                                            <input data-name="Addreses[INDEX].StreetName" class="form-control" placeholder="@ErpResources.StreetName" />
-                                        </div>
-                                        <div class="col-md-2">
-                                            <input data-name="Addreses[INDEX].City" class="form-control" placeholder="@FormResources.City" />
-                                        </div>
-                                        <div class="col-md-2">
-                                            <input data-name="Addreses[INDEX].District" class="form-control" placeholder="@ErpResources.District" />
-                                        </div>
-                                        <div class="col-md-2">
-                                            <input data-name="Addreses[INDEX].PostalCode" class="form-control" placeholder="@ErpResources.PostalCode" />
-                                        </div>
-                                        <div class="col-md-2">
-                                            <input data-name="Addreses[INDEX].BuildingNumber" class="form-control" placeholder="@ErpResources.BuildingNumber" />
-                                        </div>
-                                        <div class="col-md-1">
-                                            <div class="form-check mt-2">
-                                                <input data-name="Addreses[INDEX].IsDefault" type="hidden" value="false" />
-                                                <input data-name="Addreses[INDEX].IsDefault" class="form-check-input" type="checkbox" value="true" />
-                                            </div>
-                                        </div>
-                                        <div class="col-md-1">
-                                            <button type="button" class="btn btn-sm btn-danger remove-address-btn">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            </div>
-
-                            <!-- SECTION 4: Bank Accounts -->
-                            <div class="tab-pane fade" id="pane-bankaccounts" role="tabpanel" aria-labelledby="tab-bankaccounts">
-                        <div class="col-12 form-section section-divider" id="bankAccountsSection">
-                            <div class="card border-0 shadow-sm">
-                                <div class="card-header bg-light mb-3">
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <h6 class="section-title mb-0">
-                                            <i class="fas fa-university"></i>
-                                            @ErpResources.BankAccounts
-                                        </h6>
-                                        <button type="button" class="btn btn-success btn-sm" id="addBankAccountBtn">
-                                            <i class="fas fa-plus"></i> @ErpResources.AddBankAccount
-                                        </button>
-                                    </div>
-                                </div>
-                                <div class="card-body">
-                                    <div id="bankAccountsContainer">
-                                        <!-- Header Row -->
-                                        <div class="row field-header mb-2">
-                                            <div class="col-md-2"><strong>@ErpResources.BankName</strong></div>
-                                            <div class="col-md-2"><strong>@ErpResources.AccountName</strong></div>
-                                            <div class="col-md-2"><strong>@ErpResources.AccountNumber</strong></div>
-                                            <div class="col-md-2"><strong>@ErpResources.IBAN</strong></div>
-                                            <div class="col-md-2"><strong>@ErpResources.SWIFT</strong></div>
-                                            <div class="col-md-1"><strong>@ErpResources.IsDefault</strong></div>
-                                        </div>
-
-                                        <!-- Existing Bank Accounts -->
-                                        @if (Model.BankAccounts != null && Model.BankAccounts.Any())
-                                        {
-                                            @for (int i = 0; i < Model.BankAccounts.Count(); i++)
-                                            {
-                                                <div class="row field-row mb-2" data-index="@i">
-                                                    <input asp-for="BankAccounts[@i].Id" type="hidden" />
-                                                    <input asp-for="BankAccounts[@i].ReferenceId" type="hidden" />
-                                                    <input asp-for="BankAccounts[@i].ReferenceType" type="hidden" />
-                                                    <div class="col-md-2">
-                                                        <input asp-for="BankAccounts[@i].BankName" class="form-control" placeholder="@ErpResources.BankName" />
-                                                        <span asp-validation-for="BankAccounts[@i].BankName" class="text-danger small"></span>
-                                                    </div>
-                                                    <div class="col-md-2">
-                                                        <input asp-for="BankAccounts[@i].AccountName" class="form-control" placeholder="@ErpResources.AccountName" />
-                                                        <span asp-validation-for="BankAccounts[@i].AccountName" class="text-danger small"></span>
-                                                    </div>
-                                                    <div class="col-md-2">
-                                                        <input asp-for="BankAccounts[@i].AccountNumber" class="form-control" placeholder="@ErpResources.AccountNumber" />
-                                                        <span asp-validation-for="BankAccounts[@i].AccountNumber" class="text-danger small"></span>
-                                                    </div>
-                                                    <div class="col-md-2">
-                                                        <input asp-for="BankAccounts[@i].IBAN" class="form-control" placeholder="@ErpResources.IBAN" />
-                                                        <span asp-validation-for="BankAccounts[@i].IBAN" class="text-danger small"></span>
-                                                    </div>
-                                                    <div class="col-md-2">
-                                                        <input asp-for="BankAccounts[@i].SWIFT" class="form-control" placeholder="@ErpResources.SWIFT" />
-                                                    </div>
-                                                    <div class="col-md-1">
-                                                        <div class="form-check mt-2">
-                                                            <input asp-for="BankAccounts[@i].IsDefault" class="form-check-input" type="checkbox" value="true" />
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-md-1">
-                                                        <button type="button" class="btn btn-sm btn-danger remove-bank-account-btn">
-                                                            <i class="fas fa-trash"></i>
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            }
-                                        }
-                                    </div>
-
-                                    <!-- Template for new bank account (hidden) -->
-                                    <div id="bankAccountTemplate" class="row field-row mb-2" style="display: none;">
-                                        <input data-name="BankAccounts[INDEX].Id" type="hidden" value="00000000-0000-0000-0000-000000000000" />
-                                        <input data-name="BankAccounts[INDEX].ReferenceId" type="hidden" value="00000000-0000-0000-0000-000000000000" />
-                                        <input data-name="BankAccounts[INDEX].ReferenceType" type="hidden" value="1" />
-                                        <div class="col-md-2">
-                                            <input data-name="BankAccounts[INDEX].BankName" class="form-control" placeholder="@ErpResources.BankName" />
-                                        </div>
-                                        <div class="col-md-2">
-                                            <input data-name="BankAccounts[INDEX].AccountName" class="form-control" placeholder="@ErpResources.AccountName" />
-                                        </div>
-                                        <div class="col-md-2">
-                                            <input data-name="BankAccounts[INDEX].AccountNumber" class="form-control" placeholder="@ErpResources.AccountNumber" />
-                                        </div>
-                                        <div class="col-md-2">
-                                            <input data-name="BankAccounts[INDEX].IBAN" class="form-control" placeholder="@ErpResources.IBAN" />
-                                        </div>
-                                        <div class="col-md-2">
-                                            <input data-name="BankAccounts[INDEX].SWIFT" class="form-control" placeholder="@ErpResources.SWIFT" />
-                                        </div>
-                                        <div class="col-md-1">
-                                            <div class="form-check mt-2">
-                                                <input data-name="BankAccounts[INDEX].IsDefault" type="hidden" value="false" />
-                                                <input data-name="BankAccounts[INDEX].IsDefault" class="form-check-input" type="checkbox" value="true" />
-                                            </div>
-                                        </div>
-                                        <div class="col-md-1">
-                                            <button type="button" class="btn btn-sm btn-danger remove-bank-account-btn">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
                                         </div>
                                     </div>
                                 </div>
@@ -612,17 +169,18 @@
 
                         <!-- Form Actions -->
                         <div class="col-12 form-control-validation section-divider sticky-actions">
-                            <div class="d-flex gap-2 justify-content-end">
-                                <button type="submit" class="btn btn-primary px-4">
-                                    <i class="fas fa-save"></i> @ActionsResources.SaveChanges
+                            <div class="d-flex gap-2 justify-content-start">
+                                <button type="submit" class="btn btn-primary">
+                                    @ActionsResources.Save
                                 </button>
-                                <a href="@Url.Action("Index", "Suppliers")" class="btn btn-outline-secondary px-4">
-                                    <i class="fas fa-times me-2"></i>@ActionsResources.Cancel
+                                <a href="@Url.Action("Index", "Suppliers")" class="btn btn-outline-secondary">
+                                    @ActionsResources.Cancel
                                 </a>
                             </div>
                         </div>
 
                     </form>
+
                 </div>
             </div>
         </div>
@@ -631,17 +189,4 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script src="~/app/shared/alerts.js"></script>
-    <script>
-        window.supplierConfig = {
-            initialContactCount: @(Model.Contacts?.Count() ?? 0),
-            initialAddressCount: @(Model.Addreses?.Count() ?? 0),
-            initialBankAccountCount: @(Model.BankAccounts?.Count() ?? 0),
-            resources: {
-                deleteConfirmation: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(NotifiAndAlertsResources.DeleteConfirmation))',
-                completeRequiredFields: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.CompleteRequiredFields))'
-            }
-        };
-    </script>
-    <script src="~/Pages/Suppliers/Create.js"></script>
 }

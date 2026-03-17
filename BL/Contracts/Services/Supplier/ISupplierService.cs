@@ -7,8 +7,7 @@ namespace BL.Contracts.Services.Supplier
 {
     public interface ISupplierService : IBaseService<TbSupplier, SupplierDto>
     {
-        Task<OperationResult> SaveAsync(SupplierFormDto dto);
-        Task<SupplierFormDto> FindWithDetailsAsync(Guid id);
-        //Task<OperationResult> UpdateAsync(SupplierFormDto dto);
+        new Task<SupplierDto> FindByIdAsync(Guid id);
+        new Task<OperationResult> SaveAsync(SupplierDto dto);
     }
 }

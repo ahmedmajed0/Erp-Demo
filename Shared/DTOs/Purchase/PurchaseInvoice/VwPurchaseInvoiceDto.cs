@@ -38,8 +38,8 @@ namespace Shared.DTOs.Purchase.PurchaseInvoice
         // Supplier Info
         public Guid SupplierId { get; set; }
         public string SupplierName { get; set; } = null!;
-        public string SupplierPhone { get; set; } = null!;
-        public string SupplierEmail { get; set; } = null!;
+        public string? SupplierPhone { get; set; }
+        public string? SupplierEmail { get; set; } 
         public string SupplierReferenceCode { get; set; } = null!;
     }
 }

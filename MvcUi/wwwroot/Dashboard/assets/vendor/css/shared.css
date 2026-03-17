@@ -119,11 +119,21 @@ table.dataTable thead .no-sort {
     margin-bottom: 1rem;
 }
 
-.gp-table-wrapper {
+/*.gp-table-wrapper {
     overflow: visible !important;
+}*/
+
+.gp-table-wrapper {
+    overflow-x: auto;
+
 }
 
+/*    .gp-table-wrapper .dropdown-menu {
+        position: fixed !important;
+    }*/
+
     .gp-table-wrapper .dropdown-menu {
+        position: absolute !important;
         z-index: 2000;
         min-width: 10rem;
         border: 1px solid rgba(0, 0, 0, 0.08);
@@ -324,3 +334,102 @@ table.dataTable thead .no-sort {
     background-color: #4caf50;
     border-color: #4caf50;
 }
+
+/* Export button active state for tab content */
+.tab-content .card-header .btn-group .btn.btn-outline-light.dropdown-toggle:focus,
+.tab-content .card-header .btn-group .btn.btn-outline-light.dropdown-toggle:active,
+.tab-content .card-header .btn-group.show .btn.btn-outline-light.dropdown-toggle {
+    background-color: #fff;
+    color: #000;
+    border-color: rgba(255, 255, 255, 0.9);
+}
+
+.tab-content .card-header .btn-group.show .btn.btn-outline-light.dropdown-toggle i {
+    color: #000;
+}
+
+ .metrics-container {
+     display: grid;
+     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+     gap: 15px;
+     margin-bottom: 20px;
+ }
+ 
+ .metric-card {
+     background-color: white;
+     border-radius: 10px;
+     padding: 15px;
+     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+     position: relative;
+     overflow: hidden;
+ }
+ 
+ .metric-card::before {
+     content: '';
+     position: absolute;
+     top: 0;
+     left: 0;
+     width: 5px;
+     height: 100%;
+     background-color: #4361ee;
+ }
+ 
+ .metric-card.success::before { background-color: #06ffa5; }
+ .metric-card.danger::before { background-color: #ff006e; }
+ .metric-card.warning::before { background-color: #ffbe0b; }
+ .metric-card.info::before { background-color: #00b4d8; }
+ 
+ .metric-header {
+     display: flex;
+     justify-content: space-between;
+     align-items: flex-start;
+     margin-bottom: 0;
+ }
+ 
+ .metric-icon {
+     width: 45px;
+     height: 45px;
+     border-radius: 10px;
+     display: flex;
+     justify-content: center;
+     align-items: center;
+     font-size: 20px;
+     color: white;
+ }
+ 
+ .metric-icon.primary { background-color: #4361ee; }
+ .metric-icon.success { background-color: #06ffa5; }
+ .metric-icon.danger { background-color: #ff006e; }
+ .metric-icon.warning { background-color: #ffbe0b; }
+ .metric-icon.info { background-color: #00b4d8; }
+ 
+ .metric-title {
+     font-size: 14px;
+     color: #6c757d;
+     margin-bottom: 5px;
+ }
+ 
+ .metric-value {
+     font-size: 24px;
+     font-weight: 700;
+     color: #212529;
+ }
+ 
+ @media (max-width: 768px) {
+     .metrics-container { grid-template-columns: 1fr; }
+ }
+
+/* Export button active state for non-tab pages (like Index) */
+.card-header .btn-group .btn.btn-outline-light.dropdown-toggle:focus,
+.card-header .btn-group .btn.btn-outline-light.dropdown-toggle:active,
+.card-header .btn-group.show .btn.btn-outline-light.dropdown-toggle {
+    background-color: #fff;
+    color: #000;
+    border-color: rgba(255, 255, 255, 0.9);
+}
+
+.card-header .btn-group.show .btn.btn-outline-light.dropdown-toggle i {
+    color: #000;
+}
+
+

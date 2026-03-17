@@ -1,4 +1,192 @@
 // Supplier Purchase Invoices Tab Class
+
+function buildPaginationHtml(pageNumber, totalPages) {
+    if (!totalPages || totalPages <= 1) return '';
+
+    const maxVisiblePages = 5;
+    let startPage = Math.max(1, pageNumber - Math.floor(maxVisiblePages / 2));
+    let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+
+    if (endPage - startPage + 1 < maxVisiblePages) {
+        startPage = Math.max(1, endPage - maxVisiblePages + 1);
+    }
+
+    const prevDisabled = pageNumber <= 1 ? 'disabled' : '';
+    const nextDisabled = pageNumber >= totalPages ? 'disabled' : '';
+
+    let html = '';
+    html += `
+        <li class="page-item prev ${prevDisabled}">
+            <a class="page-link" href="javascript:void(0);" data-page="${pageNumber - 1}"
+               ${prevDisabled ? 'tabindex="-1" aria-disabled="true"' : ''}>
+                <i class="icon-base ri ri-skip-back-mini-line scaleX-n1-rtl icon-22px"></i>
+            </a>
+        </li>
+    `;
+
+    if (startPage > 1) {
+        html += `
+            <li class="page-item">
+                <a class="page-link" href="javascript:void(0);" data-page="1">1</a>
+            </li>
+        `;
+        if (startPage > 2) {
+            html += `
+                <li class="page-item disabled">
+                    <a class="page-link" href="javascript:void(0);">...</a>
+                </li>
+            `;
+        }
+    }
+
+    for (let i = startPage; i <= endPage; i++) {
+        const active = i === pageNumber ? 'active' : '';
+        html += `
+            <li class="page-item ${active}">
+                <a class="page-link" href="javascript:void(0);" data-page="${i}">${i}</a>
+            </li>
+        `;
+    }
+
+    if (endPage < totalPages) {
+        if (endPage < totalPages - 1) {
+            html += `
+                <li class="page-item disabled">
+                    <a class="page-link" href="javascript:void(0);">...</a>
+                </li>
+            `;
+        }
+        html += `
+            <li class="page-item">
+                <a class="page-link" href="javascript:void(0);" data-page="${totalPages}">${totalPages}</a>
+            </li>
+        `;
+    }
+
+    html += `
+        <li class="page-item next ${nextDisabled}">
+            <a class="page-link" href="javascript:void(0);" data-page="${pageNumber + 1}"
+               ${nextDisabled ? 'tabindex="-1" aria-disabled="true"' : ''}>
+                <i class="icon-base ri ri-skip-forward-mini-line scaleX-n1-rtl icon-22px"></i>
+            </a>
+        </li>
+    `;
+
+    return html;
+}
+
+function updatePaginationCounters(selectors, data, fallbackPageSize) {
+    const pageNumber = data.PageNumber || data.pageNumber || 1;
+    const pageSize = data.PageSize || data.pageSize || fallbackPageSize || 10;
+    const totalRecords = data.TotalRecords || data.totalRecords || 0;
+
+    const startItem = totalRecords === 0 ? 0 : ((pageNumber - 1) * pageSize) + 1;
+    const endItem = Math.min(pageNumber * pageSize, totalRecords);
+
+    $(selectors.startItem).text(startItem);
+    $(selectors.endItem).text(endItem);
+    $(selectors.totalRecords).text(Number(totalRecords).toLocaleString());
+    if (selectors.pageSizeSelect) {
+        $(selectors.pageSizeSelect).val(pageSize);
+    }
+}
+
+function renderPaginationList(paginationListSelector, data) {
+    const pageNumber = data.PageNumber || data.pageNumber || 1;
+    const totalPages = data.TotalPages || data.totalPages || 0;
+    $(paginationListSelector).empty().append(buildPaginationHtml(pageNumber, totalPages));
+}
+
+function wireExportMenu(dataTableApi, exportMenuSelector, printLabel) {
+    const $menu = $(exportMenuSelector);
+    $menu.empty()
+        .append(`<li><button type="button" class="dropdown-item" data-export="print">
+                    <i class="fa-solid fa-print me-2"></i>${printLabel || 'طباعة'}</button></li>`)
+        .append('<li><hr class="dropdown-divider"></li>')
+        .append(`<li><button type="button" class="dropdown-item" data-export="excel">
+                    <i class="fa-solid fa-file-excel me-2"></i>Excel</button></li>`)
+        .append(`<li><button type="button" class="dropdown-item" data-export="csv">
+                    <i class="fa-solid fa-file-csv me-2"></i>CSV</button></li>`);
+
+    $menu.off('click', 'button[data-export]').on('click', 'button[data-export]', function () {
+        const type = $(this).data('export');
+        if (type === 'print') dataTableApi.button(2).trigger();
+        if (type === 'excel') dataTableApi.button(0).trigger();
+        if (type === 'csv') dataTableApi.button(1).trigger();
+    });
+}
+
+function createTableSorter(config) {
+    const state = { column: null, direction: 'asc' };
+    const tableId = config.tableId;
+    const tbodySelector = config.tbodySelector;
+
+    function applySortClasses() {
+        $(`#${tableId} thead th`).each((i, th) => {
+            const $th = $(th);
+            if ($th.hasClass('no-sort')) return;
+            $th.removeClass('sorting_asc sorting_desc').addClass('sorting');
+            if (state.column !== null && i === state.column) {
+                $th.removeClass('sorting').addClass(state.direction === 'asc' ? 'sorting_asc' : 'sorting_desc');
+            }
+        });
+    }
+
+    function sortTableBody() {
+        if (state.column === null) return;
+        const $tbody = $(tbodySelector);
+        const $rows = $tbody.find('tr').not(':has(td[colspan])').toArray();
+        if (!$rows.length) return;
+
+        const col = state.column;
+        const dir = state.direction;
+        $rows.sort((a, b) => {
+            const aT = $(a).find('td').eq(col).text().trim().toLowerCase();
+            const bT = $(b).find('td').eq(col).text().trim().toLowerCase();
+            if (aT < bT) return dir === 'asc' ? -1 : 1;
+            if (aT > bT) return dir === 'asc' ? 1 : -1;
+            return 0;
+        });
+        $tbody.append($rows);
+    }
+
+    function apply() {
+        applySortClasses();
+        sortTableBody();
+    }
+
+    // Namespaced handler so each table is isolated
+    $(document).off(
+        `click.supplierViewSort_${tableId}`,
+        `#${tableId} thead th.sorting, #${tableId} thead th.sorting_asc, #${tableId} thead th.sorting_desc`
+    );
+
+    $(document).on(
+        `click.supplierViewSort_${tableId}`,
+        `#${tableId} thead th.sorting, #${tableId} thead th.sorting_asc, #${tableId} thead th.sorting_desc`,
+        (e) => {
+            const $th = $(e.currentTarget);
+            if ($th.hasClass('no-sort')) return;
+            const col = $th.index();
+            if (state.column === col) {
+                state.direction = state.direction === 'asc' ? 'desc' : 'asc';
+            } else {
+                state.column = col;
+                state.direction = 'asc';
+            }
+            apply();
+        }
+    );
+
+    // Ensure initial classes are correct
+    applySortClasses();
+
+    return {
+        state,
+        apply
+    };
+}
+
 class SupplierPurchaseInvoicesPagination {
     constructor() {
         this.currentState = {
@@ -13,6 +201,7 @@ class SupplierPurchaseInvoicesPagination {
         };
 
         this.dataTable = null;
+        this.tableSorter = null;
         this.init();
     }
 
@@ -57,7 +246,7 @@ class SupplierPurchaseInvoicesPagination {
             paging: false,
             searching: false,
             info: false,
-            ordering: true,
+            ordering: false,
             processing: false,
             serverSide: false,
             retrieve: true,
@@ -91,6 +280,20 @@ class SupplierPurchaseInvoicesPagination {
                     }
                 },
                 {
+                    extend: 'csvHtml5',
+                    text: '<i class="fas fa-file-csv me-2"></i>CSV',
+                    className: 'dropdown-item',
+                    title: 'Supplier Purchase Invoices Report',
+                    bom: true,
+                    filename: function () {
+                        const date = new Date().toISOString().split('T')[0];
+                        return `SupplierPurchaseInvoices_${date}`;
+                    },
+                    exportOptions: {
+                        columns: ':not(:last-child)'
+                    }
+                },
+                {
                     extend: 'print',
                     text: '<i class="fas fa-print me-2"></i>Print',
                     className: 'dropdown-item',
@@ -99,30 +302,46 @@ class SupplierPurchaseInvoicesPagination {
                         columns: ':not(:last-child)'
                     },
                     customize: function (win) {
-                        $(win.document.body).css('font-size', '12pt');
-                        $(win.document.body).find('table').addClass('compact').css('font-size', 'inherit');
-                        $(win.document.body).prepend(
-                            '<div style="text-align: right; margin-bottom: 20px; font-size: 10pt; color: #666;">' +
-                            'Printed on: ' + new Date().toLocaleDateString() +
-                            '</div>'
-                        );
+                        const $b = $(win.document.body);
+                        $b.css({
+                            'font-size': '12pt',
+                            background: '#fff',
+                            '-webkit-print-color-adjust': 'exact',
+                            'print-color-adjust': 'exact'
+                        });
+
+                        const $t = $b.find('table');
+                        $t.css({
+                            'font-size': 'inherit',
+                            width: '100%',
+                            'border-collapse': 'collapse'
+                        });
+                        $t.find('th,td').css({
+                            border: '1px solid #dee2e6',
+                            padding: '8px 10px',
+                            'vertical-align': 'middle'
+                        });
+                        $t.find('thead th').css({
+                            'background-color': '#4a148c',
+                            color: '#fff',
+                            'border-color': '#3a106d'
+                        });
+                        $t.find('tbody tr:nth-child(even) td').css('background-color', '#faf8ff');
+
+                        $b.prepend(`<div style="text-align:right;margin-bottom:20px;font-size:10pt;color:#666;">Printed on: ${new Date().toLocaleDateString()}</div>`);
                     }
                 }
             ],
             initComplete: function () {
-                $('.dt-buttons button').each(function () {
-                    const $button = $(this);
-                    const $listItem = $('<li></li>');
-
-                    $button.removeClass('btn btn-outline-success btn-sm btn-outline-primary btn-sm')
-                        .addClass('dropdown-item');
-
-                    $listItem.append($button);
-                    $('#purchaseInvoicesExportButtons').append($listItem);
-                });
-
+                const api = this.api();
+                wireExportMenu(api, '#purchaseInvoicesExportButtons', 'طباعة');
                 $('.dt-buttons').hide();
             }
+        });
+
+        this.tableSorter = createTableSorter({
+            tableId: 'purchaseInvoicesTable',
+            tbodySelector: '#purchaseInvoicesTableBody'
         });
     }
 
@@ -307,8 +526,7 @@ class SupplierPurchaseInvoicesPagination {
                 <td colspan="7" class="text-center py-4">
                     <div class="d-flex flex-column align-items-center text-muted">
                         <i class="bx bx-search-alt fs-1 mb-2"></i>
-                        <h5>No supplier purchase invoices found</h5>
-                        <p class="mb-0">Try adjusting your search or filter</p>
+                        <h5>${resources.noSupplierPurchaseInvoicesFound}</h5>
                     </div>
                 </td>
             </tr>
@@ -380,6 +598,9 @@ class SupplierPurchaseInvoicesPagination {
         });
 
         this.initializeTooltips();
+
+        // Re-apply last selected sort (if any) after data redraw
+        this.tableSorter?.apply?.();
     }
 
     getStatusText(status) {
@@ -396,100 +617,21 @@ class SupplierPurchaseInvoicesPagination {
     }
 
     updateCounters(data) {
-        const pageNumber = data.PageNumber || data.pageNumber || 1;
-        const pageSize = data.PageSize || data.pageSize || 10;
-        const totalRecords = data.TotalRecords || data.totalRecords || 0;
-
-        const startItem = totalRecords === 0 ? 0 : ((pageNumber - 1) * pageSize) + 1;
-        const endItem = Math.min(pageNumber * pageSize, totalRecords);
-
-        $('#purchaseInvoicesStartItem').text(startItem);
-        $('#purchaseInvoicesEndItem').text(endItem);
-        $('#purchaseInvoicesTotalRecords').text(totalRecords.toLocaleString());
-        $('#purchaseInvoicesPageSizeSelect').val(pageSize);
+        updatePaginationCounters(
+            {
+                startItem: '#purchaseInvoicesStartItem',
+                endItem: '#purchaseInvoicesEndItem',
+                totalRecords: '#purchaseInvoicesTotalRecords',
+                pageSizeSelect: '#purchaseInvoicesPageSizeSelect'
+            },
+            data,
+            this.currentState.pageSize
+        );
     }
 
     renderPagination(data) {
-        const $paginationList = $('#purchaseInvoicesPaginationList');
-        $paginationList.empty();
-
-        if (!data) {
-            return;
-        }
-
-        const pageNumber = data.PageNumber || data.pageNumber || 1;
-        const totalPages = data.TotalPages || data.totalPages || 0;
-
-        if (totalPages <= 1) {
-            return;
-        }
-
-        const prevDisabled = pageNumber <= 1 ? 'disabled' : '';
-        $paginationList.append(`
-            <li class="page-item prev ${prevDisabled}">
-                <a class="page-link" href="javascript:void(0);" data-page="${pageNumber - 1}"
-                   ${prevDisabled ? 'tabindex="-1" aria-disabled="true"' : ''}>
-                    <i class="icon-base ri ri-skip-back-mini-line scaleX-n1-rtl icon-22px"></i>
-                </a>
-            </li>
-        `);
-
-        const maxVisiblePages = 5;
-        let startPage = Math.max(1, pageNumber - Math.floor(maxVisiblePages / 2));
-        let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
-
-        if (endPage - startPage + 1 < maxVisiblePages) {
-            startPage = Math.max(1, endPage - maxVisiblePages + 1);
-        }
-
-        if (startPage > 1) {
-            $paginationList.append(`
-                <li class="page-item">
-                    <a class="page-link" href="javascript:void(0);" data-page="1">1</a>
-                </li>
-            `);
-            if (startPage > 2) {
-                $paginationList.append(`
-                    <li class="page-item disabled">
-                        <a class="page-link" href="javascript:void(0);">...</a>
-                    </li>
-                `);
-            }
-        }
-
-        for (let i = startPage; i <= endPage; i++) {
-            const active = i === pageNumber ? 'active' : '';
-            $paginationList.append(`
-                <li class="page-item ${active}">
-                    <a class="page-link" href="javascript:void(0);" data-page="${i}">${i}</a>
-                </li>
-            `);
-        }
-
-        if (endPage < totalPages) {
-            if (endPage < totalPages - 1) {
-                $paginationList.append(`
-                    <li class="page-item disabled">
-                        <a class="page-link" href="javascript:void(0);">...</a>
-                    </li>
-                `);
-            }
-            $paginationList.append(`
-                <li class="page-item">
-                    <a class="page-link" href="javascript:void(0);" data-page="${totalPages}">${totalPages}</a>
-                </li>
-            `);
-        }
-
-        const nextDisabled = pageNumber >= totalPages ? 'disabled' : '';
-        $paginationList.append(`
-            <li class="page-item next ${nextDisabled}">
-                <a class="page-link" href="javascript:void(0);" data-page="${pageNumber + 1}"
-                   ${nextDisabled ? 'tabindex="-1" aria-disabled="true"' : ''}>
-                    <i class="icon-base ri ri-skip-forward-mini-line scaleX-n1-rtl icon-22px"></i>
-                </a>
-            </li>
-        `);
+        if (!data) return;
+        renderPaginationList('#purchaseInvoicesPaginationList', data);
     }
 }
 
@@ -581,7 +723,7 @@ class SupplierPurchaseReturnsPagination {
             paging: false,
             searching: false,
             info: false,
-            ordering: true,
+            ordering: false,
             processing: false,
             serverSide: false,
             retrieve: true,
@@ -615,6 +757,20 @@ class SupplierPurchaseReturnsPagination {
                     }
                 },
                 {
+                    extend: 'csvHtml5',
+                    text: '<i class="fas fa-file-csv me-2"></i>CSV',
+                    className: 'dropdown-item',
+                    title: 'Supplier Purchase Returns Report',
+                    bom: true,
+                    filename: function () {
+                        const date = new Date().toISOString().split('T')[0];
+                        return `SupplierPurchaseReturns_${date}`;
+                    },
+                    exportOptions: {
+                        columns: ':not(:last-child)'
+                    }
+                },
+                {
                     extend: 'print',
                     text: '<i class="fas fa-print me-2"></i>Print',
                     className: 'dropdown-item',
@@ -623,30 +779,46 @@ class SupplierPurchaseReturnsPagination {
                         columns: ':not(:last-child)'
                     },
                     customize: function (win) {
-                        $(win.document.body).css('font-size', '12pt');
-                        $(win.document.body).find('table').addClass('compact').css('font-size', 'inherit');
-                        $(win.document.body).prepend(
-                            '<div style="text-align: right; margin-bottom: 20px; font-size: 10pt; color: #666;">' +
-                            'Printed on: ' + new Date().toLocaleDateString() +
-                            '</div>'
-                        );
+                        const $b = $(win.document.body);
+                        $b.css({
+                            'font-size': '12pt',
+                            background: '#fff',
+                            '-webkit-print-color-adjust': 'exact',
+                            'print-color-adjust': 'exact'
+                        });
+
+                        const $t = $b.find('table');
+                        $t.css({
+                            'font-size': 'inherit',
+                            width: '100%',
+                            'border-collapse': 'collapse'
+                        });
+                        $t.find('th,td').css({
+                            border: '1px solid #dee2e6',
+                            padding: '8px 10px',
+                            'vertical-align': 'middle'
+                        });
+                        $t.find('thead th').css({
+                            'background-color': '#4a148c',
+                            color: '#fff',
+                            'border-color': '#3a106d'
+                        });
+                        $t.find('tbody tr:nth-child(even) td').css('background-color', '#faf8ff');
+
+                        $b.prepend(`<div style="text-align:right;margin-bottom:20px;font-size:10pt;color:#666;">Printed on: ${new Date().toLocaleDateString()}</div>`);
                     }
                 }
             ],
             initComplete: function () {
-                $('.dt-buttons button').each(function () {
-                    const $button = $(this);
-                    const $listItem = $('<li></li>');
-
-                    $button.removeClass('btn btn-outline-success btn-sm btn-outline-primary btn-sm')
-                        .addClass('dropdown-item');
-
-                    $listItem.append($button);
-                    $('#purchaseReturnsExportButtons').append($listItem);
-                });
-
+                const api = this.api();
+                wireExportMenu(api, '#purchaseReturnsExportButtons', 'طباعة');
                 $('.dt-buttons').hide();
             }
+        });
+
+        this.tableSorter = createTableSorter({
+            tableId: 'purchaseReturnsTable',
+            tbodySelector: '#purchaseReturnsTableBody'
         });
     }
 
@@ -824,8 +996,7 @@ class SupplierPurchaseReturnsPagination {
                 <td colspan="5" class="text-center py-4">
                     <div class="d-flex flex-column align-items-center text-muted">
                         <i class="bx bx-search-alt fs-1 mb-2"></i>
-                        <h5>No supplier purchase returns found</h5>
-                        <p class="mb-0">Try adjusting your search or filter</p>
+                        <h5>${resources.noSupplierPurchaseReturnsFound}</h5>
                     </div>
                 </td>
             </tr>
@@ -905,100 +1076,21 @@ class SupplierPurchaseReturnsPagination {
     }
 
     updateCounters(data) {
-        const pageNumber = data.PageNumber || data.pageNumber || 1;
-        const pageSize = data.PageSize || data.pageSize || 10;
-        const totalRecords = data.TotalRecords || data.totalRecords || 0;
-
-        const startItem = totalRecords === 0 ? 0 : ((pageNumber - 1) * pageSize) + 1;
-        const endItem = Math.min(pageNumber * pageSize, totalRecords);
-
-        $('#purchaseReturnsStartItem').text(startItem);
-        $('#purchaseReturnsEndItem').text(endItem);
-        $('#purchaseReturnsTotalRecords').text(totalRecords.toLocaleString());
-        $('#purchaseReturnsPageSizeSelect').val(pageSize);
+        updatePaginationCounters(
+            {
+                startItem: '#purchaseReturnsStartItem',
+                endItem: '#purchaseReturnsEndItem',
+                totalRecords: '#purchaseReturnsTotalRecords',
+                pageSizeSelect: '#purchaseReturnsPageSizeSelect'
+            },
+            data,
+            this.currentState.pageSize
+        );
     }
 
     renderPagination(data) {
-        const $paginationList = $('#purchaseReturnsPaginationList');
-        $paginationList.empty();
-
-        if (!data) {
-            return;
-        }
-
-        const pageNumber = data.PageNumber || data.pageNumber || 1;
-        const totalPages = data.TotalPages || data.totalPages || 0;
-
-        if (totalPages <= 1) {
-            return;
-        }
-
-        const prevDisabled = pageNumber <= 1 ? 'disabled' : '';
-        $paginationList.append(`
-            <li class="page-item prev ${prevDisabled}">
-                <a class="page-link" href="javascript:void(0);" data-page="${pageNumber - 1}"
-                   ${prevDisabled ? 'tabindex="-1" aria-disabled="true"' : ''}>
-                    <i class="icon-base ri ri-skip-back-mini-line scaleX-n1-rtl icon-22px"></i>
-                </a>
-            </li>
-        `);
-
-        const maxVisiblePages = 5;
-        let startPage = Math.max(1, pageNumber - Math.floor(maxVisiblePages / 2));
-        let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
-
-        if (endPage - startPage + 1 < maxVisiblePages) {
-            startPage = Math.max(1, endPage - maxVisiblePages + 1);
-        }
-
-        if (startPage > 1) {
-            $paginationList.append(`
-                <li class="page-item">
-                    <a class="page-link" href="javascript:void(0);" data-page="1">1</a>
-                </li>
-            `);
-            if (startPage > 2) {
-                $paginationList.append(`
-                    <li class="page-item disabled">
-                        <a class="page-link" href="javascript:void(0);">...</a>
-                    </li>
-                `);
-            }
-        }
-
-        for (let i = startPage; i <= endPage; i++) {
-            const active = i === pageNumber ? 'active' : '';
-            $paginationList.append(`
-                <li class="page-item ${active}">
-                    <a class="page-link" href="javascript:void(0);" data-page="${i}">${i}</a>
-                </li>
-            `);
-        }
-
-        if (endPage < totalPages) {
-            if (endPage < totalPages - 1) {
-                $paginationList.append(`
-                    <li class="page-item disabled">
-                        <a class="page-link" href="javascript:void(0);">...</a>
-                    </li>
-                `);
-            }
-            $paginationList.append(`
-                <li class="page-item">
-                    <a class="page-link" href="javascript:void(0);" data-page="${totalPages}">${totalPages}</a>
-                </li>
-            `);
-        }
-
-        const nextDisabled = pageNumber >= totalPages ? 'disabled' : '';
-        $paginationList.append(`
-            <li class="page-item next ${nextDisabled}">
-                <a class="page-link" href="javascript:void(0);" data-page="${pageNumber + 1}"
-                   ${nextDisabled ? 'tabindex="-1" aria-disabled="true"' : ''}>
-                    <i class="icon-base ri ri-skip-forward-mini-line scaleX-n1-rtl icon-22px"></i>
-                </a>
-            </li>
-        `);
+        if (!data) return;
+        renderPaginationList('#purchaseReturnsPaginationList', data);
     }
 }
 
@@ -1060,7 +1152,7 @@ class SupplierPaymentVouchersPagination {
             paging: false,
             searching: false,
             info: false,
-            ordering: true,
+            ordering: false,
             processing: false,
             serverSide: false,
             retrieve: true,
@@ -1094,6 +1186,20 @@ class SupplierPaymentVouchersPagination {
                     }
                 },
                 {
+                    extend: 'csvHtml5',
+                    text: '<i class="fas fa-file-csv me-2"></i>CSV',
+                    className: 'dropdown-item',
+                    title: 'Supplier Payment Vouchers Report',
+                    bom: true,
+                    filename: function () {
+                        const date = new Date().toISOString().split('T')[0];
+                        return `SupplierPaymentVouchers_${date}`;
+                    },
+                    exportOptions: {
+                        columns: ':not(:last-child)'
+                    }
+                },
+                {
                     extend: 'print',
                     text: '<i class="fas fa-print me-2"></i>Print',
                     className: 'dropdown-item',
@@ -1102,30 +1208,46 @@ class SupplierPaymentVouchersPagination {
                         columns: ':not(:last-child)'
                     },
                     customize: function (win) {
-                        $(win.document.body).css('font-size', '12pt');
-                        $(win.document.body).find('table').addClass('compact').css('font-size', 'inherit');
-                        $(win.document.body).prepend(
-                            '<div style="text-align: right; margin-bottom: 20px; font-size: 10pt; color: #666;">' +
-                            'Printed on: ' + new Date().toLocaleDateString() +
-                            '</div>'
-                        );
+                        const $b = $(win.document.body);
+                        $b.css({
+                            'font-size': '12pt',
+                            background: '#fff',
+                            '-webkit-print-color-adjust': 'exact',
+                            'print-color-adjust': 'exact'
+                        });
+
+                        const $t = $b.find('table');
+                        $t.css({
+                            'font-size': 'inherit',
+                            width: '100%',
+                            'border-collapse': 'collapse'
+                        });
+                        $t.find('th,td').css({
+                            border: '1px solid #dee2e6',
+                            padding: '8px 10px',
+                            'vertical-align': 'middle'
+                        });
+                        $t.find('thead th').css({
+                            'background-color': '#4a148c',
+                            color: '#fff',
+                            'border-color': '#3a106d'
+                        });
+                        $t.find('tbody tr:nth-child(even) td').css('background-color', '#faf8ff');
+
+                        $b.prepend(`<div style="text-align:right;margin-bottom:20px;font-size:10pt;color:#666;">Printed on: ${new Date().toLocaleDateString()}</div>`);
                     }
                 }
             ],
             initComplete: function () {
-                $('.dt-buttons button').each(function () {
-                    const $button = $(this);
-                    const $listItem = $('<li></li>');
-
-                    $button.removeClass('btn btn-outline-success btn-sm btn-outline-primary btn-sm')
-                        .addClass('dropdown-item');
-
-                    $listItem.append($button);
-                    $('#supplierVouchersExportButtons').append($listItem);
-                });
-
+                const api = this.api();
+                wireExportMenu(api, '#supplierVouchersExportButtons', 'طباعة');
                 $('.dt-buttons').hide();
             }
+        });
+
+        this.tableSorter = createTableSorter({
+            tableId: 'supplierVouchersTable',
+            tbodySelector: '#supplierVouchersTableBody'
         });
     }
 
@@ -1294,8 +1416,7 @@ class SupplierPaymentVouchersPagination {
                 <td colspan="5" class="text-center py-4">
                     <div class="d-flex flex-column align-items-center text-muted">
                         <i class="bx bx-search-alt fs-1 mb-2"></i>
-                        <h5>No supplier payment vouchers found</h5>
-                        <p class="mb-0">Try adjusting your search or filter</p>
+                        <h5>${resources.noSupplierPaymentVouchersFound}</h5>
                     </div>
                 </td>
             </tr>
@@ -1351,100 +1472,21 @@ class SupplierPaymentVouchersPagination {
     }
 
     updateCounters(data) {
-        const pageNumber = data.PageNumber || data.pageNumber || 1;
-        const pageSize = data.PageSize || data.pageSize || 10;
-        const totalRecords = data.TotalRecords || data.totalRecords || 0;
-
-        const startItem = totalRecords === 0 ? 0 : ((pageNumber - 1) * pageSize) + 1;
-        const endItem = Math.min(pageNumber * pageSize, totalRecords);
-
-        $('#supplierVouchersStartItem').text(startItem);
-        $('#supplierVouchersEndItem').text(endItem);
-        $('#supplierVouchersTotalRecords').text(totalRecords.toLocaleString());
-        $('#supplierVouchersPageSizeSelect').val(pageSize);
+        updatePaginationCounters(
+            {
+                startItem: '#supplierVouchersStartItem',
+                endItem: '#supplierVouchersEndItem',
+                totalRecords: '#supplierVouchersTotalRecords',
+                pageSizeSelect: '#supplierVouchersPageSizeSelect'
+            },
+            data,
+            this.currentState.pageSize
+        );
     }
 
     renderPagination(data) {
-        const $paginationList = $('#supplierVouchersPaginationList');
-        $paginationList.empty();
-
-        if (!data) {
-            return;
-        }
-
-        const pageNumber = data.PageNumber || data.pageNumber || 1;
-        const totalPages = data.TotalPages || data.totalPages || 0;
-
-        if (totalPages <= 1) {
-            return;
-        }
-
-        const prevDisabled = pageNumber <= 1 ? 'disabled' : '';
-        $paginationList.append(`
-            <li class="page-item prev ${prevDisabled}">
-                <a class="page-link" href="javascript:void(0);" data-page="${pageNumber - 1}"
-                   ${prevDisabled ? 'tabindex="-1" aria-disabled="true"' : ''}>
-                    <i class="icon-base ri ri-skip-back-mini-line scaleX-n1-rtl icon-22px"></i>
-                </a>
-            </li>
-        `);
-
-        const maxVisiblePages = 5;
-        let startPage = Math.max(1, pageNumber - Math.floor(maxVisiblePages / 2));
-        let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
-
-        if (endPage - startPage + 1 < maxVisiblePages) {
-            startPage = Math.max(1, endPage - maxVisiblePages + 1);
-        }
-
-        if (startPage > 1) {
-            $paginationList.append(`
-                <li class="page-item">
-                    <a class="page-link" href="javascript:void(0);" data-page="1">1</a>
-                </li>
-            `);
-            if (startPage > 2) {
-                $paginationList.append(`
-                    <li class="page-item disabled">
-                        <a class="page-link" href="javascript:void(0);">...</a>
-                    </li>
-                `);
-            }
-        }
-
-        for (let i = startPage; i <= endPage; i++) {
-            const active = i === pageNumber ? 'active' : '';
-            $paginationList.append(`
-                <li class="page-item ${active}">
-                    <a class="page-link" href="javascript:void(0);" data-page="${i}">${i}</a>
-                </li>
-            `);
-        }
-
-        if (endPage < totalPages) {
-            if (endPage < totalPages - 1) {
-                $paginationList.append(`
-                    <li class="page-item disabled">
-                        <a class="page-link" href="javascript:void(0);">...</a>
-                    </li>
-                `);
-            }
-            $paginationList.append(`
-                <li class="page-item">
-                    <a class="page-link" href="javascript:void(0);" data-page="${totalPages}">${totalPages}</a>
-                </li>
-            `);
-        }
-
-        const nextDisabled = pageNumber >= totalPages ? 'disabled' : '';
-        $paginationList.append(`
-            <li class="page-item next ${nextDisabled}">
-                <a class="page-link" href="javascript:void(0);" data-page="${pageNumber + 1}"
-                   ${nextDisabled ? 'tabindex="-1" aria-disabled="true"' : ''}>
-                    <i class="icon-base ri ri-skip-forward-mini-line scaleX-n1-rtl icon-22px"></i>
-                </a>
-            </li>
-        `);
+        if (!data) return;
+        renderPaginationList('#supplierVouchersPaginationList', data);
     }
 
     async deleteSupplierVoucher(id) {
@@ -1580,8 +1622,79 @@ $(document).ready(() => {
         e.stopPropagation();
         const id = $(this).data('id');
         console.log('Delete button clicked, ID:', id);
+
         if (id && supplierPaymentVouchersPagination) {
             supplierPaymentVouchersPagination.deleteSupplierVoucher(id);
         }
+    });
+
+    // Adjust balance functionality
+    const currentBalance = window.CURRENT_BALANCE || 0;
+
+    const getSignedAdjustmentAmount = (rawValue) => {
+        const raw = (rawValue ?? '').toString().trim();
+        const amount = parseFloat(raw);
+        if (isNaN(amount) || amount === 0) return 0;
+        return amount;
+    };
+
+    $('#adjustmentAmount').on('input', function () {
+        const rawValue = $(this).val();
+        const signedAmount = getSignedAdjustmentAmount(rawValue);
+        if (signedAmount === 0) {
+            $('#expectedResult').hide();
+            return;
+        }
+
+        const newBalance = currentBalance + signedAmount;
+        $('#expectedBalance').text(newBalance.toFixed(2));
+        $('#expectedResult').show();
+    });
+
+    $('#adjustBalanceModal').on('hidden.bs.modal', function () {
+        $('#adjustmentAmount').val('');
+        $('#expectedResult').hide();
+        $('#adjustmentAmountError').hide();
+    });
+
+    $('#confirmAdjustBalance').on('click', function () {
+        const rawValue = $('#adjustmentAmount').val();
+        const signedAmount = getSignedAdjustmentAmount(rawValue);
+
+        if (signedAmount === 0) {
+            $('#adjustmentAmountError').text(resources.enterPositiveAmount).show();
+            return;
+        }
+
+        $('#adjustmentAmountError').hide();
+        $('#confirmAdjustBalance').prop('disabled', true)
+            .html(`<i class="fas fa-spinner fa-spin me-1"></i>${resources.savingInProgress}`);
+
+        $.ajax({
+            url: '/api/SupplierBalances/adjust-balance',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                supplierId: window.SUPPLIER_ID,
+                amount: signedAmount
+            }),
+            success: (response) => {
+                if (response?.success) {
+                    $('#adjustBalanceModal').modal('hide');
+                    alert.Success2?.(response.message);
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    alert.Error2?.(response.message);
+                }
+            },
+            error: (xhr) => {
+                const msg = xhr?.responseJSON?.message || resources.unexpectedError;
+                alert.Error2?.(msg);
+            },
+            complete: () => {
+                $('#confirmAdjustBalance').prop('disabled', false)
+                    .html(`<i class="fas fa-save me-1"></i>${resources.saveBtn}`);
+            }
+        });
     });
 });

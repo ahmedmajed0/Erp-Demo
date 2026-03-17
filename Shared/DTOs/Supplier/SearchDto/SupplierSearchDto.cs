@@ -9,5 +9,7 @@ namespace Shared.DTOs.Supplier.SearchDto
 {
     public class SupplierSearchDto : BaseSearchCriteriaModel
     {
+        public string? Name { get; set; } = "";
+        public string? ReferenceCode { get; set; } = "";
     }
 }

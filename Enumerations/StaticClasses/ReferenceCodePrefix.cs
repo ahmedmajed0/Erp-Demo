@@ -20,6 +20,7 @@ namespace Common.StaticClasses
         public const string SalesReturn = "SR";
         public const string Customer = "CUS";
         public const string SalesQuote = "SQ";
+        public const string Supplier = "SUP";
 
         public const string Separator = "-";
     }

@@ -87,4 +87,15 @@
             });
         });
     });
+
+    $('#clearFiltersBtn').on('click', function () {
+        $('#searchInput').val('');
+
+        if (window.taxesPagination?.currentState) {
+            window.taxesPagination.currentState.searchTerm = '';
+            window.taxesPagination.currentState.pageNumber = 1;
+        }
+
+        window.taxesPagination?.reload?.();
+    });
 });

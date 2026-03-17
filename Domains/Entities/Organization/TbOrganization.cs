@@ -10,6 +10,7 @@ using Domains.Entities.Product;
 using Domains.Entities.Purchase.PurchaseInvoice;
 using Domains.Entities.Purchase.PurchaseOrder;
 using Domains.Entities.Purchase.PurchaseReturn;
+using Domains.Entities.ReferenceCodeSequence;
 using Domains.Entities.Sales.SalesInvoice;
 using Domains.Entities.Sales.SalesQuote;
 using Domains.Entities.Sales.SalesReturn;
@@ -20,11 +21,6 @@ using Domains.Entities.Unit;
 using Domains.Entities.Warehouse;
 using Domains.Entities.Warehouse.WarehouseTransfer;
 using Domains.Identity;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Domains.Entities.Organization
 {
@@ -78,5 +74,6 @@ namespace Domains.Entities.Organization
         public virtual ICollection<TbOrganizationRole> OrganizationRoles { get; set; } = new HashSet<TbOrganizationRole>();
         public virtual ICollection<TbOrganizationUser> OrganizationUsers { get; set; } = new HashSet<TbOrganizationUser>();
         public virtual ICollection<TbOrganizationUserRole> OrganizationUserRoles { get; set; } = new HashSet<TbOrganizationUserRole>();
+        public virtual ICollection<TbReferenceCodeSequence> ReferenceCodeSequences { get; set; } = new HashSet<TbReferenceCodeSequence>();
     }
 }

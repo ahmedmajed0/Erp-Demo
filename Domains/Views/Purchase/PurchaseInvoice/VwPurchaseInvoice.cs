@@ -15,9 +15,9 @@ namespace Domains.Views.Purchase.PurchaseInvoice
         public Guid OrganizationId { get; set; }
         public Guid WarehouseId { get; set; }
         public DocumentStatus Status { get; set; }
-        public DateTime IssueDate { get; set; }
-        public DateTime DueDate { get; set; }
-        public DateTime SupplyDate { get; set; }
+        public DateTime IssueDateUtc { get; set; }
+        public DateTime DueDateUtc { get; set; }
+        public DateTime SupplyDateUtc { get; set; }
         public string ReferenceCode { get; set; } = null!;
         public string? Description { get; set; }
         public string? Notes { get; set; }
@@ -34,8 +34,8 @@ namespace Domains.Views.Purchase.PurchaseInvoice
         // Supplier Info
         public Guid SupplierId { get; set; }
         public string SupplierName { get; set; } = null!;
-        public string SupplierPhone { get; set; } = null!;
-        public string SupplierEmail { get; set; } = null!;
+        public string? SupplierPhone { get; set; }
+        public string? SupplierEmail { get; set; } 
         public string SupplierReferenceCode { get; set; } = null!;
 
     }

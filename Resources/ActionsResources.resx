@@ -396,4 +396,7 @@
   <data name="AddNew" xml:space="preserve">
     <value>إضافة جديد</value>
   </data>
+  <data name="ClearAll" xml:space="preserve">
+    <value>مسح الكل</value>
+  </data>
 </root>

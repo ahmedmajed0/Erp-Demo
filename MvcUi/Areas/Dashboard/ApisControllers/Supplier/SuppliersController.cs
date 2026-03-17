@@ -8,6 +8,10 @@ using Shared.GeneralModels;
 using Shared.GeneralModels.PaginationModels;
 using Ui.Areas.Client.Controllers.Base;
 
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+
 namespace Ui.Areas.Dashboard.ApisControllers.Supplier
 {
     [Route("api/[controller]")]
@@ -39,6 +43,14 @@ namespace Ui.Areas.Dashboard.ApisControllers.Supplier
                 criteria.PageNumber = criteria.PageNumber < 1 ? 1 : criteria.PageNumber;
                 criteria.PageSize = criteria.PageSize < 1 || criteria.PageSize > 100 ? 10 : criteria.PageSize;
 
+                if (!string.IsNullOrWhiteSpace(criteria.SearchTerm))
+                {
+                    if (string.IsNullOrWhiteSpace(criteria.Name))
+                        criteria.Name = criteria.SearchTerm;
+                    if (string.IsNullOrWhiteSpace(criteria.ReferenceCode))
+                        criteria.ReferenceCode = criteria.SearchTerm;
+                }
+
 
                 var result = await _vwSupplierWithBalanceService.GetPageAsync(criteria);
 
@@ -57,6 +69,41 @@ namespace Ui.Areas.Dashboard.ApisControllers.Supplier
                     Success = true,
                     Message = NotifiAndAlertsResources.DataRetrieved,
                     Data = result
+                });
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
+        }
+
+        /// <summary>
+        /// Deletes a Supplier by ID.
+        /// </summary>
+        [HttpPost("delete")]
+        public async Task<IActionResult> Delete([FromBody] Guid id)
+        {
+            try
+            {
+                if (id == Guid.Empty)
+                    return BadRequest(new ResponseModel<string>
+                    {
+                        Success = false,
+                        Message = NotifiAndAlertsResources.InvalidInputAlert
+                    });
+
+                var success = await _supplierService.DeleteAsync(id);
+                if (!success)
+                    return BadRequest(new ResponseModel<string>
+                    {
+                        Success = false,
+                        Message = NotifiAndAlertsResources.DeleteFailed
+                    });
+
+                return Ok(new ResponseModel<string>
+                {
+                    Success = true,
+                    Message = NotifiAndAlertsResources.DeletedSuccessfully
                 });
             }
             catch (Exception ex)

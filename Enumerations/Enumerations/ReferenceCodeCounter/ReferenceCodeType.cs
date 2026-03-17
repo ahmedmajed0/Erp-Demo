@@ -1,0 +1,15 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Common.Enumerations.ReferenceCodeCounter
+{
+    public enum ReferenceCodeType
+    {
+        Supplier = 1,
+        Customer = 2,
+        JournalEntry = 3,
+    }
+}

@@ -17,6 +17,7 @@ using Domains.Entities.Product;
 using Domains.Entities.Purchase.PurchaseInvoice;
 using Domains.Entities.Purchase.PurchaseOrder;
 using Domains.Entities.Purchase.PurchaseReturn;
+using Domains.Entities.ReferenceCodeSequence;
 using Domains.Entities.Sales.SalesInvoice;
 using Domains.Entities.Sales.SalesQuote;
 using Domains.Entities.Sales.SalesReturn;
@@ -118,6 +119,7 @@ namespace DAL.ApplicationContext
         public virtual DbSet<TbSupplierPaymentVoucherItem> TbSupplierPaymentVoucherItems { get; set; }
         public virtual DbSet<TbCustomerBalance> TbCustomerBalances { get; set; }
         public virtual DbSet<TbSupplierBalance> TbSupplierBalances { get; set; }
+        public virtual DbSet<TbReferenceCodeSequence> TbReferenceCodeSequences { get; set; }
 
         //Sales
         public virtual DbSet<TbCustomer> TbCustomers { get; set; }
@@ -248,6 +250,17 @@ namespace DAL.ApplicationContext
                       .HasForeignKey(uc => uc.OrganizationId);
 
             });
+
+            modelBuilder.Entity<TbReferenceCodeSequence>(entity =>
+            {
+                entity.HasOne(a => a.Organization)
+                      .WithMany(a => a.ReferenceCodeSequences)
+                      .HasForeignKey(uc => uc.OrganizationId);
+
+                entity.HasIndex(a => new { a.OrganizationId, a.Type })
+                     .IsUnique();
+            });
+            
 
             modelBuilder.Entity<TbOrganizationUser>(entity =>
             {
@@ -478,11 +491,6 @@ namespace DAL.ApplicationContext
             modelBuilder.Entity<TbContactInfo>(entity =>
             {
 
-                entity.HasOne(a => a.Supplier)
-                      .WithMany(a => a.SupplierContactInfos)
-                      .HasForeignKey(uc => uc.SupplierId)
-                      .OnDelete(DeleteBehavior.Restrict);
-
                 entity.HasOne(a => a.Customer)
                       .WithMany(a => a.CustomerContactInfos)
                       .HasForeignKey(uc => uc.CustomerId)
@@ -491,11 +499,6 @@ namespace DAL.ApplicationContext
 
             modelBuilder.Entity<TbAddress>(entity =>
             {
-
-                entity.HasOne(a => a.Supplier)
-                      .WithMany(a => a.SupplierAddresses)
-                      .HasForeignKey(uc => uc.SupplierId)
-                      .OnDelete(DeleteBehavior.Restrict);
 
                 entity.HasOne(a => a.Customer)
                       .WithMany(a => a.CustomerAddresses)
@@ -827,22 +830,15 @@ namespace DAL.ApplicationContext
             });
 
 
-            modelBuilder.Entity<TbBankAccount>(entity =>
-            {
-
-                entity.HasOne(a => a.Supplier)
-                      .WithMany(a => a.SupplierBankAccounts)
-                      .HasForeignKey(uc => uc.ReferenceId);
-
-            });
-
-
             modelBuilder.Entity<TbSupplier>(entity =>
             {
 
                 entity.HasOne(a => a.Organization)
                       .WithMany(a => a.Suppliers)
                       .HasForeignKey(uc => uc.OrganizationId);
+
+                entity.HasIndex(p => new { p.OrganizationId, p.IsDeleted, p.CreatedDateUtc })
+                      .HasDatabaseName("IX_TbSuppliers_Org_IsDeleted_CreatedDate");
 
             });
 

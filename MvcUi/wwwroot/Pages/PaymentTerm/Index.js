@@ -122,6 +122,17 @@ $(document).ready(() => {
         });
     });
 
+    $('#clearFiltersBtn').on('click', function () {
+        $('#searchInput').val('');
+
+        if (window.paymentTermsPagination?.currentState) {
+            window.paymentTermsPagination.currentState.searchTerm = '';
+            window.paymentTermsPagination.currentState.pageNumber = 1;
+        }
+
+        window.paymentTermsPagination?.reload?.();
+    });
+
     $('#addNewPaymentTermForm').on('submit', function (e) {
         e.preventDefault();
 

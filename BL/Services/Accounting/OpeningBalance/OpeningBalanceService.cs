@@ -1,10 +1,12 @@
-﻿using BL.Contracts.IMapper;
+﻿using BL.Contracts.GeneralService.DateTimeSettings;
+using BL.Contracts.IMapper;
 using BL.Contracts.Services.Accounting.JournalEntry;
 using BL.Contracts.Services.Accounting.OpeningBalance;
 using BL.Contracts.Services.Customer;
 using BL.Contracts.Services.Inventory;
 using BL.Contracts.Services.Supplier;
 using Common.Enumerations.Accounting;
+using DAL.Contracts.Sass.Context;
 using DAL.Contracts.UnitOfWork;
 using Domains.Entities.Accounting.ChartOfAccount;
 using Domains.Entities.Accounting.JournalEntry;
@@ -32,8 +34,10 @@ namespace BL.Services.Accounting.OpeningBalance
         private readonly ICustomerBalanceService _customerBalanceService;
         private readonly ISupplierBalanceService _supplierBalanceService;
         private readonly IJournalEntryService _journalEntryService;
+        private readonly ITimeZoneService _timeZoneService; //
+        private readonly IRequestContextService _requestContext; // 
 
-        
+
         public OpeningBalanceService(
             ILogger logger,
             IBaseMapper mapper,
@@ -41,7 +45,9 @@ namespace BL.Services.Accounting.OpeningBalance
             IInventoryTransactionService inventoryTransactionService,
             ICustomerBalanceService customerBalanceService,
             ISupplierBalanceService supplierBalanceService,
-            IJournalEntryService journalEntryService)
+            IJournalEntryService journalEntryService,
+            ITimeZoneService timeZoneService,
+            IRequestContextService requestContext)
         {
             _logger = logger;
             _mapper = mapper;
@@ -50,6 +56,8 @@ namespace BL.Services.Accounting.OpeningBalance
             _customerBalanceService = customerBalanceService;
             _supplierBalanceService = supplierBalanceService;
             _journalEntryService = journalEntryService;
+            _timeZoneService = timeZoneService;
+            _requestContext = requestContext;
         }
 
         public async Task<OperationResult> AddCustomersOpeningBalancesEntryAsync(CustomerOpeningBalancesRequestDto dto)
@@ -82,11 +90,13 @@ namespace BL.Services.Accounting.OpeningBalance
 
                 await _unitOfWork.BeginTransactionAsync();
 
+                var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+
                 // ===== إنشاء الـ Journal Entry =====
                 var journalEntry = new TbJournalEntry
                 {
                     ReferenceCode = await _journalEntryService.GenerateNextReferenceCodeAsync(),
-                    EntryDateUtc = dto.TransactionDate,
+                    EntryDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.TransactionDate, orgTimeZone),
                     Description = dto.Description,
                     ReferenceType = JournalReferenceType.OpeningBalance,
                     CreatedDateUtc = DateTime.UtcNow
@@ -243,12 +253,14 @@ namespace BL.Services.Accounting.OpeningBalance
 
                 await _unitOfWork.BeginTransactionAsync();
 
+                var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+
                 // ===== Create Journal Entry =====
                 var journalEntry = new TbJournalEntry
                 {
                     ReferenceCode = await _journalEntryService.GenerateNextReferenceCodeAsync(),
-                    EntryDateUtc = dto.TransactionDate,
-                    Description = dto.Description,
+                    EntryDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.TransactionDate, orgTimeZone),
+                    Description = dto.Description ?? "Supplier Opening Balance",
                     CreatedDateUtc = DateTime.UtcNow
                 };
 
@@ -392,11 +404,13 @@ namespace BL.Services.Accounting.OpeningBalance
 
                 await _unitOfWork.BeginTransactionAsync();
 
+                var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+
                 // ===== إنشاء الـ Journal Entry =====
                 var journalEntry = new TbJournalEntry
                 {
                     ReferenceCode = await _journalEntryService.GenerateNextReferenceCodeAsync(),
-                    EntryDateUtc = dto.TransactionDate,
+                    EntryDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.TransactionDate, orgTimeZone),
                     Description = dto.Description,
                     CreatedDateUtc = DateTime.UtcNow
                 };
@@ -503,11 +517,13 @@ namespace BL.Services.Accounting.OpeningBalance
 
                 await _unitOfWork.BeginTransactionAsync();
 
+                var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+
                 // ===== إنشاء الـ Journal Entry =====
                 var journalEntry = new TbJournalEntry
                 {
                     ReferenceCode = await _journalEntryService.GenerateNextReferenceCodeAsync(),
-                    EntryDateUtc = dto.TransactionDate,
+                    EntryDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.TransactionDate, orgTimeZone),
                     Description = dto.Description,
                     ReferenceType = JournalReferenceType.OpeningBalance,
                 };

@@ -1580,8 +1580,7 @@ Negative number (-): You owe the customer.</value>
     <value>Supplier Account Type</value>
   </data>
   <data name="SupplierOpeningBalanceDescription" xml:space="preserve">
-    <value>Positive number: You owe the supplier.
-Negative number (-): The supplier owes you.</value>
+    <value>Enter the balance between you and the supplier when starting to use the system.</value>
   </data>
   <data name="CreateNewProduct" xml:space="preserve">
     <value>Create New Product</value>
@@ -1851,5 +1850,92 @@ If you want to use a different account, you can enable the option below.</value>
   </data>
   <data name="PurchaseSettings" xml:space="preserve">
     <value>Purchase Settings</value>
+  </data>
+  <data name="SuppliersEmptyTitle" xml:space="preserve">
+    <value>No suppliers found</value>
+  </data>
+  <data name="AddNewSupplier" xml:space="preserve">
+    <value>Add New Supplier</value>
+  </data>
+  <data name="SupplierOpeningBalancePositive" xml:space="preserve">
+    <value>Positive number: This means you owe this amount to the supplier.</value>
+  </data>
+  <data name="SupplierOpeningBalanceNegative" xml:space="preserve">
+    <value>Negative number (-): This means the supplier owes you this amount.</value>
+  </data>
+  <data name="Example" xml:space="preserve">
+    <value>Example:</value>
+  </data>
+  <data name="SupplierOpeningBalanceExamplePositive" xml:space="preserve">
+    <value>1000 → You owe 1000 to the supplier</value>
+  </data>
+  <data name="SupplierOpeningBalanceExampleNegative" xml:space="preserve">
+    <value>-500 → The supplier owes you 500</value>
+  </data>
+  <data name="SupplierOpeningBalanceLocked" xml:space="preserve">
+    <value>&lt;strong&gt;Note:&lt;/strong&gt; The opening balance is used as the starting point for the supplier's balance when creating a new supplier. After creation, it cannot be changed directly. Any subsequent adjustments can be made to the &lt;strong&gt;total (cumulative) balance&lt;/strong&gt; of the supplier easily using the "Adjust Balance" button from the &lt;strong&gt;Supplier Details page&lt;/strong&gt;.</value>
+  </data>
+  <data name="NoSupplierPurchaseInvoicesFound" xml:space="preserve">
+    <value>No purchase invoices found</value>
+  </data>
+  <data name="NoSupplierPurchaseReturnsFound" xml:space="preserve">
+    <value>No purchase returns found</value>
+  </data>
+  <data name="NoSupplierPaymentVouchersFound" xml:space="preserve">
+    <value>No vouchers for this supplier</value>
+  </data>
+  <data name="EnterPositiveAmount" xml:space="preserve">
+    <value>Please enter a positive amount and select the adjustment type</value>
+  </data>
+  <data name="SavingInProgress" xml:space="preserve">
+    <value>Saving...</value>
+  </data>
+  <data name="AdjustBalance" xml:space="preserve">
+    <value>Adjust Balance</value>
+  </data>
+  <data name="AdjustmentType" xml:space="preserve">
+    <value>Adjustment Type</value>
+  </data>
+  <data name="PositiveOrNegative" xml:space="preserve">
+    <value>Positive to add, negative to deduct</value>
+  </data>
+  <data name="EnterAmountInstruction" xml:space="preserve">
+    <value>Enter a positive number to increase the supplier's balance, or a negative number to decrease it</value>
+  </data>
+  <data name="BalanceAfterUpdate" xml:space="preserve">
+    <value>Balance after adjustment</value>
+  </data>
+  <data name="SupplierDetails" xml:space="preserve">
+    <value>Supplier Details</value>
+  </data>
+  <data name="EditSupplier" xml:space="preserve">
+    <value>Edit Supplier</value>
+  </data>
+  <data name="VisitSupplierWebsite" xml:space="preserve">
+    <value>Visit Supplier Website</value>
+  </data>
+  <data name="InvoicesCount" xml:space="preserve">
+    <value>Invoices Count</value>
+  </data>
+  <data name="SupplierAlreadyHasOpeningBalance" xml:space="preserve">
+    <value>Cannot add an opening balance because the supplier already has an opening balance.</value>
+  </data>
+  <data name="AccountingSettingsNotConfigured" xml:space="preserve">
+    <value>Accounting settings not configured</value>
+  </data>
+  <data name="SupplierNotFound" xml:space="preserve">
+    <value>Supplier not found</value>
+  </data>
+  <data name="SupplierBalanceAdjustment" xml:space="preserve">
+    <value>Balance adjustment for supplier</value>
+  </data>
+  <data name="BalanceAdjustmentCounterEntry" xml:space="preserve">
+    <value>Balance adjustment counter entry</value>
+  </data>
+  <data name="UnbalancedJournalEntry" xml:space="preserve">
+    <value>Unbalanced journal entry</value>
+  </data>
+  <data name="AmountMustBeGreaterThanZero" xml:space="preserve">
+    <value>Amount must be greater than zero</value>
   </data>
 </root>

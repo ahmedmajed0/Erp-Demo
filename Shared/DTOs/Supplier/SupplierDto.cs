@@ -12,6 +12,9 @@ namespace Shared.DTOs.Supplier
 {
     public class SupplierDto : BaseDto
     {
+        [Required(ErrorMessageResourceName = "FieldRequired", ErrorMessageResourceType = typeof(ValidationResources))]
+        [MinLength(1, ErrorMessageResourceName = "MinLengthError", ErrorMessageResourceType = typeof(ValidationResources))]
+        [MaxLength(100, ErrorMessageResourceName = "OutOfMaxLength", ErrorMessageResourceType = typeof(ValidationResources))]
         public string Name { get; set; } = null!;
         public string? Phone { get; set; }
         public string? Email { get; set; }

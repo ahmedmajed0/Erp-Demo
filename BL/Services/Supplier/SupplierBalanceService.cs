@@ -1,12 +1,16 @@
 ﻿using BL.Contracts.IMapper;
+using BL.Contracts.Services.ReferenceCodeSequence;
 using BL.Contracts.Services.Supplier;
 using BL.Services.Base;
+using Common.Enumerations.ReferenceCodeCounter;
 using DAL.Contracts.Sass.Context;
 using DAL.Contracts.UnitOfWork;
 using DAL.Exceptions;
 using Domains.Entities.Accounting.JournalEntry;
+using Domains.Entities.Organization;
 using Domains.Entities.Supplier;
 using Microsoft.Data.SqlClient;
+using Resources;
 using Serilog;
 using Shared.DTOs.Supplier;
 using Shared.GeneralModels.ResultModels;
@@ -19,34 +23,36 @@ namespace BL.Services.Supplier
         private readonly IBaseMapper _mapper;
         private readonly ILogger _logger;
         private readonly IRequestContextService _requestContext;
+        private readonly IReferenceCodeSequenceService _referenceCodeSequenceService;
 
         public SupplierBalanceService(
             IUnitOfWork unitOfWork,
             IBaseMapper mapper,
             ILogger logger,
-            IRequestContextService requestContext)
+            IRequestContextService requestContext,
+            IReferenceCodeSequenceService referenceCodeSequenceService)
            : base(unitOfWork.TableRepository<TbSupplierBalance>(), mapper)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _logger = logger;
             _requestContext = requestContext;
+            _referenceCodeSequenceService = referenceCodeSequenceService;
         }
 
         public async Task<OperationResult> CreateInitialBalanceRecordAsync(Guid supplierId, decimal openingBalance = 0)
         {
             try
             {
-                // ✅ Validation - تحقق إن المورد مش عنده رصيد خالص
+                // Validation - Verify that the supplier has no balance at all.
                 var existing = await _unitOfWork.TableRepository<TbSupplierBalance>()
                     .FindAsync(b => b.SupplierId == supplierId
                                               && b.OrganizationId == _requestContext.OrganizationId);
 
                 if (existing != null)
-                    throw new InvalidOperationException(
-                        $"المورد لديه رصيد افتتاحي بالفعل");
+                    return OperationResult.FailureResult(ErpResources.SupplierAlreadyHasOpeningBalance);
 
-                // AP Logic (عكس العميل)
+
                 decimal debit = openingBalance < 0 ? Math.Abs(openingBalance) : 0;
                 decimal credit = openingBalance > 0 ? openingBalance : 0;
 
@@ -61,9 +67,7 @@ namespace BL.Services.Supplier
                 };
 
                 await _unitOfWork.TableRepository<TbSupplierBalance>().CreateAsync(supplierBalance);
-                await _unitOfWork.CommitAsync();
 
-                _logger.Information($"Supplier balance created successfully. SupplierId: {supplierId}");
 
                 return OperationResult.SuccessResult();
             }
@@ -83,12 +87,12 @@ namespace BL.Services.Supplier
             try
             {
                 var updateSql = @"
-            UPDATE TbSupplierBalances WITH (UPDLOCK, ROWLOCK)
-            SET 
-                DebitTotal = DebitTotal + @Debit,
-                CreditTotal = CreditTotal + @Credit,
-                Balance = Balance + (@Debit - @Credit)
-            WHERE SupplierId = @SupplierId and OrganizationId = @OrganizationId;";
+                        UPDATE TbSupplierBalances WITH (UPDLOCK, ROWLOCK)
+                        SET 
+                            DebitTotal = DebitTotal + @Debit,
+                            CreditTotal = CreditTotal + @Credit,
+                            Balance = Balance + (@Credit - @Debit)
+                        WHERE SupplierId = @SupplierId and OrganizationId = @OrganizationId;";
 
                 var affectedRows = await _unitOfWork.TableRepository<TbSupplierBalance>()
                     .ExecuteSqlRawAsync(updateSql,
@@ -113,6 +117,97 @@ namespace BL.Services.Supplier
             {
                 _logger.Error("Error while updating Supplier balances", ex);
                 throw;
+            }
+        }
+
+        public async Task<OperationResult> AdjustSupplierBalanceAsync(AdjustSupplierBalanceDto dto)
+        {
+            try
+            {
+                if (dto.Amount == 0)
+                    return OperationResult.FailureResult(ErpResources.AmountMustBeGreaterThanZero);
+
+                var settings = (await _unitOfWork
+                    .TableRepository<TbOrganizationAccountingSetting>()
+                    .GetAllAsync())
+                    .FirstOrDefault();
+
+                if (settings == null)
+                    return OperationResult.FailureResult(ErpResources.AccountingSettingsNotConfigured);
+
+                var supplier = await _unitOfWork
+                    .TableRepository<TbSupplier>()
+                    .FindAsyncNoTracking(a => a.Id == dto.SupplierId);
+
+                if (supplier == null)
+                    return OperationResult.FailureResult(ErpResources.SupplierNotFound);
+
+
+                await _unitOfWork.BeginTransactionAsync();
+
+                // ===== Create Journal Entry =====
+                var journalEntry = new TbJournalEntry
+                {
+                    ReferenceCode = await _referenceCodeSequenceService.GenerateAsync(ReferenceCodeType.JournalEntry),
+                    EntryDateUtc = DateTime.UtcNow,
+                    Description = $"{ErpResources.SupplierBalanceAdjustment} {supplier.Name}",
+                    CreatedDateUtc = DateTime.UtcNow
+                };
+
+                await _unitOfWork.TableRepository<TbJournalEntry>().CreateAsync(journalEntry);
+
+                var amount = dto.Amount;
+                decimal apDebit = amount < 0 ? Math.Abs(amount) : 0;
+                decimal apCredit = amount > 0 ? amount : 0;
+
+                var lines = new List<TbJournalEntryLine>
+                {
+                    new TbJournalEntryLine
+                    {
+                        JournalEntryId = journalEntry.Id,
+                        AccountId      = settings.AccountsPayableId,
+                        SupplierId     = dto.SupplierId,
+                        Debit          = apDebit,
+                        Credit         = apCredit,
+                        Notes          = $"{ErpResources.SupplierBalanceAdjustment} {supplier.Name}"
+                    },
+                    new TbJournalEntryLine
+                    {
+                        JournalEntryId = journalEntry.Id,
+                        AccountId      = settings.OpeningBalanceAccountId,
+                        Debit          = apCredit,
+                        Credit         = apDebit,
+                        Notes          = $"{ErpResources.BalanceAdjustmentCounterEntry}"
+                    }
+                };
+
+                // ===== Validate Balance =====
+                var debitSum = lines.Sum(l => l.Debit);
+                var creditSum = lines.Sum(l => l.Credit);
+
+                if (debitSum != creditSum)
+                    return OperationResult.FailureResult($"{ErpResources.UnbalancedJournalEntry}. {ErpResources.Debit}={debitSum}, {ErpResources.Credit}={creditSum}");
+
+                await _unitOfWork.TableRepository<TbJournalEntryLine>().AddRangeAsync(lines);
+
+                // ===== Update Supplier Balance =====
+                foreach (var line in lines.Where(l => l.SupplierId == dto.SupplierId))
+                {
+                    var balanceResult = await UpdateSupplierBalanceAsync(line);
+                    if (!balanceResult.Success)
+                        throw new InvalidOperationException(
+                            $"Failed to update balance for supplier {dto.SupplierId}");
+                }
+
+                await _unitOfWork.CommitAsync();
+
+                return OperationResult.SuccessResult();
+            }
+            catch (Exception ex)
+            {
+                _unitOfWork.Rollback();
+                _logger.Error("Error adjusting supplier balance", ex);
+                return OperationResult.FailureResult(NotifiAndAlertsResources.General_UnexpectedError);
             }
         }
 

@@ -11,6 +11,7 @@ class GenericPagination {
             tbodyId: config.tbodyId || 'dataTableBody',
             // API
             apiBase: config.apiBase,
+            extraQueryParams: config.extraQueryParams || null, // object OR () => object
             // Export
             reportTitle: config.reportTitle || 'Report',
             exportFilename: config.exportFilename || 'Export',
@@ -29,6 +30,7 @@ class GenericPagination {
             noDataMessage: config.noDataMessage || 'No records found',
             noDataSubtext: config.noDataSubtext || 'Try adjusting your search or filter',
             noDataIcon: config.noDataIcon || 'fas fa-inbox',
+            isSearchingFn: config.isSearchingFn || null,
             noDataAction: config.noDataAction || null, // { label: 'Add New', icon: 'fas fa-plus', onClick: fn }
             // Callback
             renderRow: config.renderRow,      // fn(item, index, rowNumber) → HTML string
@@ -198,9 +200,19 @@ class GenericPagination {
     _loadData(state) {
         $(this.config.loadingId).show();
 
+        const extraParams =
+            typeof this.config.extraQueryParams === 'function'
+                ? (this.config.extraQueryParams() || {})
+                : (this.config.extraQueryParams || {});
+
         $.ajax({
             url: `${this.config.apiBase}/search`, type: 'GET',
-            data: { pageNumber: state.pageNumber, pageSize: state.pageSize, searchTerm: state.searchTerm },
+            data: {
+                pageNumber: state.pageNumber,
+                pageSize: state.pageSize,
+                searchTerm: state.searchTerm,
+                ...extraParams
+            },
             success: (response) => {
                 let actualData = {}, items = [];
 
@@ -247,7 +259,9 @@ class GenericPagination {
         if (!items?.length) {
 
             // لو في بحث → متعرضش الزرار
-            const isSearching = $(this.config.searchInputId).val().trim() !== '';
+            const isSearching = this.config.isSearchingFn
+                ? this.config.isSearchingFn()
+                : $(this.config.searchInputId).val().trim() !== '';
 
             $tbody.append(`
     <tr>

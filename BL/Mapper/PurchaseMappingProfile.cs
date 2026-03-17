@@ -8,6 +8,7 @@ using Domains.Procedures.Supplier;
 using Domains.Views.Purchase.PurchaseInvoice;
 using Domains.Views.Purchase.PurchaseOrder;
 using Domains.Views.Purchase.PurchaseReturn;
+using Domains.Views.Sales.SalesInvoice;
 using Domains.Views.Supplier;
 using Shared.DTOs.Purchase.PurchaseInvoice;
 using Shared.DTOs.Purchase.PurchaseOrder;
@@ -43,7 +44,11 @@ namespace BL.Mapper
                 .ForMember(dest => dest.SupplyDateUtc, opt => opt.MapFrom(src => src.SupplyDate));
 
 
-            CreateMap<VwPurchaseInvoice, VwPurchaseInvoiceDto>().ReverseMap();
+            CreateMap<VwPurchaseInvoice, VwPurchaseInvoiceDto>()
+                .ForMember(dest => dest.IssueDate, opt => opt.MapFrom(src => src.IssueDateUtc))
+                .ForMember(dest => dest.DueDate, opt => opt.MapFrom(src => src.DueDateUtc))
+                .ForMember(dest => dest.SupplyDate, opt => opt.MapFrom(src => src.SupplyDateUtc));
+
             CreateMap<VwPurchaseInvoiceDetail, VwPurchaseInvoiceDetailDto>().ReverseMap();
 
             CreateMap<PurchaseInvoiceItemDto, TbPurchaseInvoiceItem>().ReverseMap();

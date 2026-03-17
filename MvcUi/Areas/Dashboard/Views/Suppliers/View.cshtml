@@ -1,295 +1,101 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
-}
-
-@using Common.Enumerations.Payment
-@using Common.Enumerations.Purchase.PurchaseInvoice
-@using Common.StaticClasses
-@model Shared.DTOs.Supplier.SupplierStatementDto
+﻿@model SupplierStatementDto
 
 @section Styles {
-    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css" />
-    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css" />
-    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-buttons-bs5/buttons-bootstrap5.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    @await Html.PartialAsync("_DataTableStyles")
     <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/flatpickr/flatpickr.css" />
+    <link href="~/dashboard/assets/vendor/css/shared.css" rel="stylesheet" />
 
-    <style>
-        table.dataTable thead .sorting,
-        table.dataTable thead .sorting_asc,
-        table.dataTable thead .sorting_desc,
-        table.dataTable thead .sorting_asc_disabled,
-        table.dataTable thead .sorting_desc_disabled {
-            cursor: pointer;
-            position: relative;
-            background-image: none !important;
-        }
-
-            table.dataTable thead .sorting:after,
-            table.dataTable thead .sorting_asc:after,
-            table.dataTable thead .sorting_desc:after {
-                position: absolute;
-                top: 50%;
-                right: 8px;
-                transform: translateY(-50%);
-                display: block;
-                font-family: "Font Awesome 6 Free";
-                font-weight: 900;
-                font-size: 12px;
-                color: #adb5bd;
-                content: "\f0dc";
-                opacity: 0.8;
-            }
-
-            table.dataTable thead .sorting:hover:after {
-                opacity: 1;
-                color: #6f42c1;
-            }
-
-            table.dataTable thead .sorting_asc:after {
-                content: "\f0de" !important;
-                color: #0d6efd !important;
-                opacity: 1 !important;
-            }
-
-            table.dataTable thead .sorting_desc:after {
-                content: "\f0dd" !important;
-                color: #0d6efd !important;
-                opacity: 1 !important;
-            }
-
-        table.dataTable thead .no-sort:after {
-            display: none !important;
-        }
-
-        table.dataTable thead .no-sort {
-            cursor: default !important;
-        }
-
-        #purchaseInvoicesTable thead th.sorting,
-        #purchaseInvoicesTable thead th.sorting_asc,
-        #purchaseInvoicesTable thead th.sorting_desc {
-            padding-right: 35px !important;
-        }
-
-        .card {
-            border: none;
-            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
-            border-radius: 0.5rem;
-        }
-
-        .card-header {
-            background: #f8f9fa;
-            color: #333;
-            border-bottom: 1px solid #e9ecef;
-            border-radius: 0.5rem 0.5rem 0 0 !important;
-        }
-
-        .purple-card-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border-bottom: 1px solid #e9ecef;
-            border-radius: 0.5rem 0.5rem 0 0 !important;
-        }
-
-        .financial-card {
-            border-left: 4px solid #6f42c1;
-            transition: transform 0.2s;
-        }
-
-        .financial-card:hover {
-            transform: translateY(-2px);
-        }
-
-        .balance-positive {
-            border-left-color: #28a745;
-        }
-
-        .balance-negative {
-            border-left-color: #dc3545;
-        }
-
-        .balance-zero {
-            border-left-color: #6c757d;
-        }
-
-        .widget-card {
-            border: 1px solid #e9ecef;
-            border-radius: 0.5rem;
-            padding: 1rem;
-            transition: transform 0.2s;
-        }
-
-        .widget-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.1);
-        }
-
-        .widget-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 0.5rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.25rem;
-            color: white;
-        }
-
-        .widget-icon.primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        }
-
-        .widget-icon.success {
-            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-        }
-
-        .widget-icon.warning {
-            background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
-        }
-
-        .widget-icon.danger {
-            background: linear-gradient(135deg, #dc3545 0%, #e83e8c 100%);
-        }
-
-        .loading-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(255, 255, 255, 0.8);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            border-radius: 0.5rem;
-        }
-
-        .filter-section {
-            background: #f8f9fa;
-            border-radius: 0.5rem;
-            padding: 1rem;
-            margin-bottom: 1rem;
-        }
-
-        .tab-content {
-            padding-top: 1rem;
-        }
-
-        .supplier-info-card {
-            border-left: 4px solid #6f42c1;
-        }
-
-        .balance-badge {
-            padding: 0.5rem 1rem;
-            border-radius: 2rem;
-            font-weight: 600;
-            font-size: 0.875rem;
-        }
-
-        .balance-badge.credit {
-            background-color: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-
-        .balance-badge.debit {
-            background-color: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-        }
-
-        .balance-badge.zero {
-            background-color: #e2e3e5;
-            color: #383d41;
-            border: 1px solid #d6d8db;
-        }
-    </style>
 }
 
 <div class="container-xxl flex-grow-1 container-p-y">
+
+    <div class="breadcrumb-section">
+        <nav class="breadcrumb-simple">
+            <div class="breadcrumb-item-simple">
+                <a href="#" class="breadcrumb-link-simple">
+                    <i class="fas fa-shopping-cart"></i>
+                    @ErpResources.Purchases
+                </a>
+            </div>
+
+            <span class="breadcrumb-separator-simple">/</span>
+
+            <div class="breadcrumb-item-simple">
+                <a href="~/Dashboard/Suppliers/Index" class="breadcrumb-link-simple">
+                    <i class="fas fa-truck"></i>
+                    @ErpResources.Suppliers
+                </a>
+            </div>
+
+            <span class="breadcrumb-separator-simple">/</span>
+
+            <div class="breadcrumb-item-simple">
+                <span class="breadcrumb-link-simple active">
+                    <i class="fas fa-pen-to-square"></i>
+                    @ErpResources.SupplierDetails
+                </span>
+            </div>
+        </nav>
+    </div>
+
     <!-- Supplier Financial Summary Cards -->
+    <div class="card mb-6">
+        <div class="card-header  d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0 text-white">
+                <i class="fas fa-truck me-2"></i>@ErpResources.SupplierDetails
+            </h5>
+        </div>
+    </div>
     <div class="row mb-4">
-        <div class="card mb-6">
-            <div class="col-12">
-                <div class="card-header purple-card-header d-flex justify-content-between align-items-center">
-                    <h5 class="card-title mb-0 text-white">
-                        <i class="fas fa-truck me-2"></i>@ErpResources.SupplierInformation
-                    </h5>
-                </div>
-                <div class="card-widget-separator-wrapper">
-                    <div class="card-body card-widget-separator">
-                        <div class="row gy-4 gy-sm-1">
-                            <div class="col-sm-6 col-lg-3">
-                                <div class="d-flex justify-content-between align-items-start card-widget-1 border-end pb-4 pb-sm-0">
-                                    <div>
-                                        <p class="mb-1">@ErpResources.TotalInvoices</p>
-                                        <h4 class="mb-1">@(Model?.FinancialSummary?.InvoicesCount.ToString() ?? "0")</h4>
-                                        <p class="mb-0">
-                                            <span class="me-2">@(Model?.FinancialSummary?.TotalInvoicesAmount.ToString("N2") ?? "0.00") total</span>
-                                        </p>
-                                    </div>
-                                    <div class="avatar me-sm-6">
-                                        <span class="avatar-initial rounded bg-label-primary text-heading">
-                                            <i class="fas fa-file-invoice-dollar icon-24px"></i>
-                                        </span>
-                                    </div>
-                                </div>
-                                <hr class="d-none d-sm-block d-lg-none me-6">
+
+
+        <div class="card-widget-separator-wrapper">
+            <div class="card-body card-widget-separator">
+                <div class="metrics-container">
+                    <div class="metric-card info">
+                        <div class="metric-header">
+                            <div>
+                                <div class="metric-title">@ErpResources.InvoicesCount</div>
+                                <div class="metric-value">@(Model?.FinancialSummary?.InvoicesCount.ToString() ?? "0")</div>
                             </div>
-                            <div class="col-sm-6 col-lg-3">
-                                <div class="d-flex justify-content-between align-items-start card-widget-2 border-end pb-4 pb-sm-0">
-                                    <div>
-                                        <p class="mb-1">@ErpResources.TotalInvoicesAmount</p>
-                                        <h4 class="mb-1">@(Model?.FinancialSummary?.TotalInvoicesAmount.ToString("N2") ?? "0.00")</h4>
-                                        <p class="mb-0">
-                                            <span class="me-2">@ErpResources.TotalInvoices</span>
-                                        </p>
-                                    </div>
-                                    <div class="avatar me-lg-6">
-                                        <span class="avatar-initial rounded bg-label-success text-heading">
-                                            <i class="fas fa-dollar-sign icon-24px"></i>
-                                        </span>
-                                    </div>
-                                </div>
-                                <hr class="d-none d-sm-block d-lg-none">
+                            <div class="metric-icon info">
+                                <i class="fas fa-file-invoice-dollar"></i>
                             </div>
-                            <div class="col-sm-6 col-lg-3">
-                                <div class="d-flex justify-content-between align-items-start border-end pb-4 pb-sm-0 card-widget-3">
-                                    <div>
-                                        <p class="mb-1">@ErpResources.OutstandingAmount</p>
-                                        <h4 class="mb-1">@(Model?.FinancialSummary?.TotalOutstandingAmount.ToString("N2") ?? "0.00")</h4>
-                                        <p class="mb-0">@ErpResources.OutstandingAmount</p>
-                                    </div>
-                                    <div class="avatar me-sm-6">
-                                        <span class="avatar-initial rounded bg-label-warning text-heading">
-                                            <i class="fas fa-clock icon-24px"></i>
-                                        </span>
-                                    </div>
-                                </div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card success">
+                        <div class="metric-header">
+                            <div>
+                                <div class="metric-title">@ErpResources.TotalInvoicesAmount</div>
+                                <div class="metric-value">@(Model?.FinancialSummary?.TotalInvoicesAmount.ToString("N2") ?? "0.00")</div>
                             </div>
-                            <div class="col-sm-6 col-lg-3">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <p class="mb-1">@ErpResources.OverdueAmount</p>
-                                        <h4 class="mb-1">@(Model?.FinancialSummary?.TotalOverdueAmount.ToString("N2") ?? "0.00")</h4>
-                                        <p class="mb-0">
-                                            <span class="me-2">@ErpResources.Overdue</span>
-                                            @if (decimal.Parse(Model?.FinancialSummary?.TotalOverdueAmount.ToString() ?? "0") > 0)
-                                            {
-                                                <span class="badge rounded-pill bg-label-danger">@ErpResources.Overdue</span>
-                                            }
-                                        </p>
-                                    </div>
-                                    <div class="avatar">
-                                        <span class="avatar-initial rounded bg-label-danger text-heading">
-                                            <i class="fas fa-exclamation-triangle icon-24px"></i>
-                                        </span>
-                                    </div>
-                                </div>
+                            <div class="metric-icon success">
+                                <i class="fas fa-dollar-sign"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card warning">
+                        <div class="metric-header">
+                            <div>
+                                <div class="metric-title">@ErpResources.OutstandingAmount</div>
+                                <div class="metric-value">@(Model?.FinancialSummary?.TotalOutstandingAmount.ToString("N2") ?? "0.00")</div>
+                            </div>
+                            <div class="metric-icon warning">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card danger">
+                        <div class="metric-header">
+                            <div>
+                                <div class="metric-title">@ErpResources.OverdueAmount</div>
+                                <div class="metric-value">@(Model?.FinancialSummary?.TotalOverdueAmount.ToString("N2") ?? "0.00")</div>
+                            </div>
+                            <div class="metric-icon danger">
+                                <i class="fas fa-exclamation-triangle"></i>
                             </div>
                         </div>
                     </div>
@@ -301,87 +107,83 @@
     <div class="row">
         <!-- Supplier Information Card -->
         <div class="col-xl-4 col-lg-5 col-md-5 order-1 order-md-0">
-            <div class="card mb-6">
-                <div class="card-body pt-12">
-                    <div class="user-avatar-section">
-                        <div class="d-flex align-items-center flex-column">
-                            <img class="img-fluid rounded mb-4" src="~/Dashboard/assets/img/avatars/10.png" height="120" width="120" alt="User avatar" />
-                            <div class="user-info text-center">
-                                <h5>@(Model?.Supplier?.Name ?? "N/A")</h5>
-                                <span class="badge bg-label-info rounded-pill">@ErpResources.Supplier</span>
-                            </div>
+            <div class="card mb-4 shadow-sm">
+                <div class="card-body p-4">
+
+                    <!-- Balance -->
+                    <div class="d-flex align-items-center justify-content-between rounded-3 p-3 mb-4"
+                         style="background-color: @(Model?.Supplier?.Balance > 0 ? "#2e7d32" : Model?.Supplier?.Balance < 0 ? "#c62828" : "#546e7a");">
+                        <div>
+                            <div class="text-white fw-semibold mb-1">@ErpResources.CurrentBalance</div>
+                            <h4 class="mb-0 text-white">
+                                @(Model?.Supplier?.Balance.ToString("N2") ?? "0.00")
+                            </h4>
+                            <small class="text-white" style="opacity:0.85;">
+                                @(Model?.Supplier?.Balance > 0 ? ErpResources.CreditBalanceFriendly
+                                                                : Model?.Supplier?.Balance < 0 ? ErpResources.DebitBalanceFriendly
+                                                                : ErpResources.ZeroBalanceFriendly)
+                            </small>
                         </div>
-                    </div>
-                    
-                    <div class="d-flex justify-content-center flex-wrap my-6 gap-0 gap-md-3 gap-lg-4">
-                        <div class="d-flex align-items-center gap-4 p-3 rounded border @(Model?.Supplier?.Balance > 0 ? "border-success bg-success-subtle" : Model?.Supplier?.Balance < 0 ? "border-danger bg-danger-subtle" : "border-secondary bg-secondary-subtle")">
-                            <div class="avatar">
-                                <div class="avatar-initial @(Model?.Supplier?.Balance > 0 ? "bg-success" : Model?.Supplier?.Balance < 0 ? "bg-danger" : "bg-secondary") rounded">
-                                    <i class="fas fa-wallet icon-24px"></i>
-                                </div>
-                            </div>
-                            <div class="text-center">
-                                <h6 class="mb-1 text-muted">@ErpResources.CurrentBalance</h6>
-                                <h4 class="mb-0 @(Model?.Supplier?.Balance > 0 ? "text-success" : Model?.Supplier?.Balance < 0 ? "text-danger" : "text-secondary")">
-                                    @(Model?.Supplier?.Balance.ToString("N2") ?? "0.00")
-                                </h4>
-                                <small class="@(Model?.Supplier?.Balance > 0 ? "text-success" : Model?.Supplier?.Balance < 0 ? "text-danger" : "text-secondary")">
-                                    @(Model?.Supplier?.Balance > 0 ? @ErpResources.CreditBalanceFriendly : Model?.Supplier?.Balance < 0 ? @ErpResources.DebitBalanceFriendly : @ErpResources.ZeroBalanceFriendly)
-                                </small>
-                            </div>
-                        </div>
+                        <i class="fas fa-wallet fa-2x text-white" style="opacity:0.4;"></i>
                     </div>
 
-                    <h5 class="pb-4 border-bottom mb-4">@ErpResources.Details</h5>
-                    <div class="info-container">
-                        <ul class="list-unstyled mb-6">
-                            <li class="mb-2">
-                                <span class="h6">@ErpResources.ReferenceCode:</span>
-                                <span>@(Model?.Supplier?.ReferenceCode ?? "N/A")</span>
+                    <!-- Details -->
+                    <h6 class="text-uppercase text-muted small fw-bold mb-3 pb-2 border-bottom">
+                        <i class="fas fa-info-circle me-1"></i>@ErpResources.Details
+                    </h6>
+                    <ul class="list-unstyled mb-4">
+                        <li class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                            <span class="text-muted small">@ErpResources.SupplierName</span>
+                            <span class="fw-semibold small">@(Model?.Supplier?.Name ?? "—")</span>
+                        </li>
+                        <li class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                            <span class="text-muted small">@ErpResources.ReferenceCode</span>
+                            <span class="fw-semibold small">@(Model?.Supplier?.ReferenceCode ?? "—")</span>
+                        </li>
+                        <li class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                            <span class="text-muted small">@ErpResources.Phone</span>
+                            <span class="fw-semibold small">@(Model?.Supplier?.Phone ?? "—")</span>
+                        </li>
+                        <li class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                            <span class="text-muted small">@ErpResources.Email</span>
+                            <span class="fw-semibold small">@(Model?.Supplier?.Email ?? "—")</span>
+                        </li>
+                        @if (!string.IsNullOrEmpty(Model?.Supplier?.BusinessName))
+                        {
+                            <li class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                <span class="text-muted small">@ErpResources.BusinessName</span>
+                                <span class="fw-semibold small">@Model.Supplier.BusinessName</span>
                             </li>
-                            <li class="mb-2">
-                                <span class="h6">@ErpResources.Email:</span>
-                                <span>@(Model?.Supplier?.Email ?? "N/A")</span>
+                        }
+                        @if (!string.IsNullOrEmpty(Model?.Supplier?.VATNumber))
+                        {
+                            <li class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                <span class="text-muted small">@ErpResources.VATNumber</span>
+                                <span class="fw-semibold small">@Model.Supplier.VATNumber</span>
                             </li>
-                            <li class="mb-2">
-                                <span class="h6">@ErpResources.Phone:</span>
-                                <span>@(Model?.Supplier?.Phone ?? "N/A")</span>
+                        }
+                        @if (!string.IsNullOrEmpty(Model?.Supplier?.WebsiteURL))
+                        {
+                            <li class="d-flex justify-content-between align-items-center py-2">
+                                <span class="text-muted small">@ErpResources.WebsiteURL</span>
+                                <a href="@Model.Supplier.WebsiteURL" target="_blank" class="small">
+                                    <i class="fas fa-external-link-alt me-1"></i>Visit
+                                </a>
                             </li>
-                            @if (!string.IsNullOrEmpty(Model?.Supplier?.BusinessName))
-                            {
-                                <li class="mb-2">
-                                    <span class="h6">@ErpResources.BusinessName:</span>
-                                    <span>@Model.Supplier.BusinessName</span>
-                                </li>
-                            }
-                            @if (!string.IsNullOrEmpty(Model?.Supplier?.VATNumber))
-                            {
-                                <li class="mb-2">
-                                    <span class="h6">@ErpResources.VATNumber:</span>
-                                    <span>@Model.Supplier.VATNumber</span>
-                                </li>
-                            }
-                            @if (!string.IsNullOrEmpty(Model?.Supplier?.WebsiteURL))
-                            {
-                                <li class="mb-2">
-                                    <span class="h6">@ErpResources.WebsiteURL:</span>
-                                    <span><a href="@Model.Supplier.WebsiteURL" target="_blank">@Model.Supplier.WebsiteURL</a></span>
-                                </li>
-                            }
-                            <li class="mb-2">
-                                <span class="h6">@FormResources.CreationDate:</span>
-                                <span>@(Model?.Supplier?.CreatedDateUtc.ToString("d") ?? "N/A")</span>
-                            </li>
-                        </ul>
-                        <div class="d-flex justify-content-center">
-                            <a href="/Dashboard/Suppliers/Edit/@Model?.Supplier?.Id" class="btn btn-primary me-4">
-                                <i class="fas fa-edit me-1"></i>@ActionsResources.Edit
-                            </a>
-                            <a href="/Dashboard/PurchaseInvoices/Create?supplierId=@Model?.Supplier?.Id" class="btn btn-success">
-                                <i class="fas fa-plus me-1"></i>@ErpResources.NewInvoice
-                            </a>
-                        </div>
+                        }
+                    </ul>
+
+                    <!-- Actions -->
+                    <div class="d-flex gap-2">
+                        <a href="/Dashboard/Suppliers/Edit/@Model?.Supplier?.Id" class="btn btn-primary flex-grow-1">
+                            <i class="fas fa-edit me-1"></i>@ActionsResources.Edit
+                        </a>
+                        <button type="button" class="btn btn-info flex-grow-1"
+                                data-bs-toggle="modal" data-bs-target="#adjustBalanceModal">
+                            <i class="fas fa-pen me-1"></i>@ErpResources.AdjustBalance
+                        </button>
                     </div>
+
                 </div>
             </div>
         </div>
@@ -414,14 +216,14 @@
             <div class="tab-content" id="supplierTabsContent">
             <!-- Purchase Invoices Tab -->
             <div class="tab-pane fade show active" id="purchaseInvoicesTab" role="tabpanel">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="card-title mb-0">
+                <div class="card-header p-3 d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0 text-white">
                         <i class="fas fa-file-invoice me-2"></i>@ErpResources.PurchaseInvoices
                     </h5>
                     <div class="d-flex gap-2">
                         <div class="btn-group">
-                            <button type="button" class="btn btn-outline-secondary btn-header-action dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fas fa-download me-1"></i>@ActionsResources.Export
+                            <button type="button" class="btn btn-outline-light dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-download me-1"></i>@GeneralResources.Export
                             </button>
                             <ul class="dropdown-menu" id="purchaseInvoicesExportButtons"></ul>
                         </div>
@@ -434,22 +236,9 @@
                 <div class="card-body">
                     <div class="filter-section">
                         <div class="row g-3">
-                            <div class="col-md-3">
-                                <select id="purchaseInvoicesStatusFilter" class="form-select">
-                                    <option value="">@ErpResources.AllStatuses</option>
-                                    <option value="@StatusFilterPrefix.PaymentStatusPrefix:@((int)PaymentStatus.Unpaid)">@ErpResources.Unpaid</option>
-                                    <option value="@StatusFilterPrefix.PaymentStatusPrefix:@((int)PaymentStatus.PartiallyPaid)">@ErpResources.PartiallyPaid</option>
-                                    <option value="@StatusFilterPrefix.PaymentStatusPrefix:@((int)PaymentStatus.FullyPaid)">@ErpResources.FullyPaid</option>
-                                    <option value="@StatusFilterPrefix.PaymentStatusPrefix:@((int)PaymentStatus.Overdue)">@ErpResources.Overdue</option>
-
-                                    <option value="@StatusFilterPrefix.PurchaseStatusPrefix:@((int)DocumentStatus.Draft)">@ErpResources.Draft</option>
-                                    <option value="@StatusFilterPrefix.PurchaseStatusPrefix:@((int)DocumentStatus.Approved)">@ErpResources.Approved</option>
-                                    <option value="@StatusFilterPrefix.PurchaseStatusPrefix:@((int)DocumentStatus.Cancelled)">@ErpResources.Cancelled</option>
-                                </select>
-                            </div>
-                            <div class="col-md-3">
-                                <input type="text" id="purchaseInvoicesReferenceCodeFilter" class="form-control" placeholder="@ErpResources.ReferenceCode" autocomplete="off" />
-                            </div>
+                                <div class="col-md-3">
+                                    <input type="text" id="purchaseInvoicesReferenceCodeFilter" class="form-control" placeholder="@ErpResources.ReferenceCode" autocomplete="off" />
+                                </div>
                             <div class="col-md-3">
                                 <div class="input-group">
                                     <span class="input-group-text"><i class="fas fa-calendar"></i></span>
@@ -462,15 +251,28 @@
                                     <input type="text" id="purchaseInvoicesDateToFilter" class="form-control" placeholder="@ErpResources.DateTo" autocomplete="off" />
                                 </div>
                             </div>
+                                <div class="col-md-3">
+                                    <select id="purchaseInvoicesStatusFilter" class="form-select">
+                                        <option value="">@ErpResources.AllStatuses</option>
+                                        <option value="@StatusFilterPrefix.PaymentStatusPrefix:@((int)PaymentStatus.Unpaid)">@ErpResources.Unpaid</option>
+                                        <option value="@StatusFilterPrefix.PaymentStatusPrefix:@((int)PaymentStatus.PartiallyPaid)">@ErpResources.PartiallyPaid</option>
+                                        <option value="@StatusFilterPrefix.PaymentStatusPrefix:@((int)PaymentStatus.FullyPaid)">@ErpResources.FullyPaid</option>
+                                        <option value="@StatusFilterPrefix.PaymentStatusPrefix:@((int)PaymentStatus.Overdue)">@ErpResources.Overdue</option>
+
+                                        <option value="@StatusFilterPrefix.PurchaseStatusPrefix:@((int)DocumentStatus.Draft)">@ErpResources.Draft</option>
+                                        <option value="@StatusFilterPrefix.PurchaseStatusPrefix:@((int)DocumentStatus.Approved)">@ErpResources.Approved</option>
+                                        <option value="@StatusFilterPrefix.PurchaseStatusPrefix:@((int)DocumentStatus.Cancelled)">@ErpResources.Cancelled</option>
+                                    </select>
+                                </div>
                         </div>
                         <div class="row g-3 mt-2">
                             <div class="col-md-8">
                                 <div class="d-flex gap-2 align-items-center">
                                     <button class="btn btn-primary" onclick="handlePurchaseInvoicesSearch()">
-                                        <i class="fas fa-filter me-1"></i>@ActionsResources.Search
+                                        @ActionsResources.Search
                                     </button>
-                                    <button class="btn btn-outline-secondary" onclick="clearPurchaseInvoicesFilters()">
-                                        <i class="fas fa-times me-1"></i>@ActionsResources.Clear
+                                        <button class="btn btn-outline-danger" onclick="clearPurchaseInvoicesFilters()">
+                                       @ActionsResources.ClearAll
                                     </button>
                                 </div>
                             </div>
@@ -494,8 +296,8 @@
                                 <span class="visually-hidden">@ErpResources.Loading...</span>
                             </div>
                         </div>
-                        <table id="purchaseInvoicesTable" class="table table-hover">
-                            <thead class="table-light">
+                            <table id="purchaseInvoicesTable" class="table table-purple table-responsive">
+                            <thead>
                                 <tr>
                                     <th class="text-center sorting">@ErpResources.ReferenceCode</th>
                                     <th class="text-center sorting">@ErpResources.InvoiceDate</th>
@@ -524,12 +326,12 @@
 
             <!-- Purchase Returns Tab -->
             <div class="tab-pane fade" id="purchaseReturnsTab" role="tabpanel">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="card-title mb-0">@ErpResources.PurchaseReturns</h5>
+                    <div class="card-header p-3 d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0 text-white">@ErpResources.PurchaseReturns</h5>
                     <div class="d-flex gap-2">
                         <div class="btn-group">
-                            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fas fa-download me-1"></i>@ActionsResources.Export
+                            <button type="button" class="btn btn-outline-light dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-download me-1"></i>@GeneralResources.Export
                             </button>
                             <ul class="dropdown-menu" id="purchaseReturnsExportButtons"></ul>
                         </div>
@@ -542,17 +344,9 @@
                 <div class="card-body">
                     <div class="filter-section">
                         <div class="row g-3">
-                            <div class="col-md-3">
-                                <select id="purchaseReturnsStatusFilter" class="form-select">
-                                    <option value="">@ErpResources.AllStatuses</option>
-                                    <option value="@StatusFilterPrefix.PurchaseStatusPrefix:@((int)DocumentStatus.Draft)">@ErpResources.Draft</option>
-                                    <option value="@StatusFilterPrefix.PurchaseStatusPrefix:@((int)DocumentStatus.Approved)">@ErpResources.Approved</option>
-                                    <option value="@StatusFilterPrefix.PurchaseStatusPrefix:@((int)DocumentStatus.Cancelled)">@ErpResources.Cancelled</option>
-                                </select>
-                            </div>
-                            <div class="col-md-3">
-                                <input type="text" id="purchaseReturnsReferenceCodeFilter" class="form-control" placeholder="@ErpResources.ReferenceCode" autocomplete="off" />
-                            </div>
+                                <div class="col-md-3">
+                                    <input type="text" id="purchaseReturnsReferenceCodeFilter" class="form-control" placeholder="@ErpResources.ReferenceCode" autocomplete="off" />
+                                </div>
                             <div class="col-md-3">
                                 <div class="input-group">
                                     <span class="input-group-text"><i class="fas fa-calendar"></i></span>
@@ -565,6 +359,14 @@
                                     <input type="text" id="purchaseReturnsDateToFilter" class="form-control" placeholder="@ErpResources.DateTo" autocomplete="off" />
                                 </div>
                             </div>
+                                <div class="col-md-3">
+                                    <select id="purchaseReturnsStatusFilter" class="form-select">
+                                        <option value="">@ErpResources.AllStatuses</option>
+                                        <option value="@StatusFilterPrefix.PurchaseStatusPrefix:@((int)DocumentStatus.Draft)">@ErpResources.Draft</option>
+                                        <option value="@StatusFilterPrefix.PurchaseStatusPrefix:@((int)DocumentStatus.Approved)">@ErpResources.Approved</option>
+                                        <option value="@StatusFilterPrefix.PurchaseStatusPrefix:@((int)DocumentStatus.Cancelled)">@ErpResources.Cancelled</option>
+                                    </select>
+                                </div>
                         </div>
                         <div class="row g-3 mt-2">
                             <div class="col-md-8">
@@ -572,8 +374,8 @@
                                     <button class="btn btn-primary" onclick="handlePurchaseReturnsSearch()">
                                         <i class="fas fa-filter me-1"></i>@ActionsResources.Search
                                     </button>
-                                    <button class="btn btn-outline-secondary" onclick="clearPurchaseReturnsFilters()">
-                                        <i class="fas fa-times me-1"></i>@ActionsResources.Clear
+                                        <button class="btn btn-outline-danger" onclick="clearPurchaseReturnsFilters()">
+                                        @ActionsResources.ClearAll
                                     </button>
                                 </div>
                             </div>
@@ -597,8 +399,8 @@
                                 <span class="visually-hidden">@ErpResources.Loading...</span>
                             </div>
                         </div>
-                        <table id="purchaseReturnsTable" class="table table-hover">
-                            <thead class="table-light">
+                            <table id="purchaseReturnsTable" class="table table-purple table-responsive">
+                            <thead>
                                 <tr>
                                     <th class="text-center sorting">@ErpResources.ReferenceCode</th>
                                     <th class="text-center sorting">@FormResources.Date</th>
@@ -625,12 +427,12 @@
 
             <!-- Supplier Payment Vouchers Tab -->
             <div class="tab-pane fade" id="supplierVouchersTab" role="tabpanel">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="card-title mb-0">@ErpResources.SupplierPaymentVouchers</h5>
+                    <div class="card-header p-3 d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0 text-white">@ErpResources.SupplierPaymentVouchers</h5>
                     <div class="d-flex gap-2">
                         <div class="btn-group">
-                            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fas fa-download me-1"></i>@ActionsResources.Export
+                            <button type="button" class="btn btn-outline-light dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-download me-1"></i>@GeneralResources.Export
                             </button>
                             <ul class="dropdown-menu" id="supplierVouchersExportButtons"></ul>
                         </div>
@@ -647,9 +449,6 @@
                                 <input type="text" id="supplierVouchersReferenceCodeFilter" class="form-control" placeholder="@ErpResources.ReferenceCode" autocomplete="off" />
                             </div>
                             <div class="col-md-3">
-                                <input type="number" id="supplierVouchersMinAmountFilter" class="form-control" placeholder="@ErpResources.MinAmount" />
-                            </div>
-                            <div class="col-md-3">
                                 <div class="input-group">
                                     <span class="input-group-text"><i class="fas fa-calendar"></i></span>
                                     <input type="text" id="supplierVouchersDateFromFilter" class="form-control" placeholder="@ErpResources.DateFrom" autocomplete="off" />
@@ -661,15 +460,18 @@
                                     <input type="text" id="supplierVouchersDateToFilter" class="form-control" placeholder="@ErpResources.DateTo" autocomplete="off" />
                                 </div>
                             </div>
+                                <div class="col-md-3">
+                                    <input type="number" id="supplierVouchersMinAmountFilter" class="form-control" placeholder="@ErpResources.MinAmount" />
+                                </div>
                         </div>
                         <div class="row g-3 mt-2">
                             <div class="col-md-8">
                                 <div class="d-flex gap-2 align-items-center">
                                     <button class="btn btn-primary" onclick="handleSupplierVouchersSearch()">
-                                        <i class="fas fa-filter me-1"></i>@ActionsResources.Search
+                                        @ActionsResources.Search
                                     </button>
-                                    <button class="btn btn-outline-secondary" onclick="clearSupplierVouchersFilters()">
-                                        <i class="fas fa-times me-1"></i>@ActionsResources.Clear
+                                    <button class="btn btn-outline-danger" onclick="clearSupplierVouchersFilters()">
+                                        @ActionsResources.ClearAll
                                     </button>
                                 </div>
                             </div>
@@ -693,8 +495,8 @@
                                 <span class="visually-hidden">@ErpResources.Loading...</span>
                             </div>
                         </div>
-                        <table id="supplierVouchersTable" class="table table-hover">
-                            <thead class="table-light">
+                            <table id="supplierVouchersTable" class="table table-purple table-responsive">
+                            <thead>
                                 <tr>
                                     <th class="text-center sorting">@ErpResources.ReferenceCode</th>
                                     <th class="text-center sorting">@FormResources.Date</th>
@@ -721,6 +523,57 @@
         </div>
     </div>
 </div>
+</div>
+
+<!-- Adjust Balance Modal -->
+<div class="modal fade" id="adjustBalanceModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-pen me-2"></i>@ErpResources.AdjustBalance
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Current Balance -->
+                <div class="rounded-3 p-3 mb-4 text-white"
+                     style="background-color: @(Model?.Supplier?.Balance > 0 ? "#2e7d32" : Model?.Supplier?.Balance < 0 ? "#c62828" : "#546e7a");">
+                    <div class="small mb-1" style="opacity:0.85;"> @ErpResources.CurrentBalance </div>
+                    <h4 class="mb-0 text-white">@(Model?.Supplier?.Balance.ToString("N2") ?? "0.00")</h4>
+                    <small class="text-white" style="opacity:0.85;">
+                        @(Model?.Supplier?.Balance > 0 ? ErpResources.CreditBalanceFriendly
+                                                : Model?.Supplier?.Balance < 0 ? ErpResources.DebitBalanceFriendly
+                                                : ErpResources.ZeroBalanceFriendly)
+                    </small>
+                </div>
+
+                <!-- Amount -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">@FormResources.Amount</label>
+                    <input type="number" id="adjustmentAmount" class="form-control"
+                           placeholder="@ErpResources.PositiveOrNegative" step="0.01" />
+                    <div class="form-text text-muted">
+                        <i class="fas fa-info-circle me-1"></i>
+                        @ErpResources.EnterAmountInstruction
+                    </div>
+                    <div id="adjustmentAmountError" class="text-danger small mt-1" style="display:none;"></div>
+                </div>
+
+                <!-- Expected Result -->
+                <div class="alert alert-info py-2" id="expectedResult" style="display:none;">
+                    <small>@ErpResources.BalanceAfterUpdate: <strong id="expectedBalance"></strong></small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="confirmAdjustBalance">
+                    @ActionsResources.Save
+                </button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@ActionsResources.Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 @section Scripts {
     <script src="~/Dashboard/assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js"></script>
@@ -731,6 +584,20 @@
             purchase: '@StatusFilterPrefix.PurchaseStatusPrefix'
         };
         window.SUPPLIER_ID = '@Model?.Supplier?.Id';
+        window.CURRENT_BALANCE = @(Model?.Supplier?.Balance ?? 0);
+
+
+
+                // Initialize resource strings
+        var resources = {
+            noSupplierPurchaseReturnsFound: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.NoSupplierPurchaseReturnsFound))',
+            noSupplierPurchaseInvoicesFound: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.NoSupplierPurchaseInvoicesFound))',
+            noSupplierPaymentVouchersFound: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.NoSupplierPaymentVouchersFound))',
+            enterPositiveAmount : '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.EnterPositiveAmount))',
+            savingInProgress: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.SavingInProgress))',
+            unexpectedError: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ValidationResources.UnexpectedError))',
+            saveBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Save))',
+        };
     </script>
-    <script src="~/Pages/Suppliers/SupplierView.js" asp-append-version="true"></script>
+    <script src="~/Pages/Supplier/View.js" asp-append-version="true"></script>
 }

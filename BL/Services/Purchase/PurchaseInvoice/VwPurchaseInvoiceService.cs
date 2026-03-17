@@ -1,8 +1,10 @@
-﻿using BL.Contracts.IMapper;
+﻿using BL.Contracts.GeneralService.DateTimeSettings;
+using BL.Contracts.IMapper;
 using BL.Contracts.Services.Attachment;
 using BL.Contracts.Services.Purchase.PurchaseInvoice;
 using BL.Extensions;
 using DAL.Contracts.Repositories;
+using DAL.Contracts.Sass.Context;
 using DAL.Exceptions;
 using Domains.Views.Purchase.PurchaseInvoice;
 using Resources;
@@ -22,6 +24,8 @@ namespace BL.Services.Purchase.PurchaseInvoice
         private readonly IRepository<VwPurchaseInvoiceDetail> _invoiceDetailsRepository;
         private readonly IBaseMapper _mapper;
         private readonly ILogger _logger;
+        private readonly ITimeZoneService _timeZoneService; //
+        private readonly IRequestContextService _requestContext; // 
 
         public VwPurchaseInvoiceService(
             IPurchaseInvoiceItemService purchaseInvoiceItemService,
@@ -29,7 +33,9 @@ namespace BL.Services.Purchase.PurchaseInvoice
             IRepository<VwPurchaseInvoice> baseRepository,
             IRepository<VwPurchaseInvoiceDetail> invoiceDetailsRepository,
             IBaseMapper mapper,
-            ILogger logger)
+            ILogger logger,
+            ITimeZoneService timeZoneService,
+            IRequestContextService requestContext)
         {
             _purchaseInvoiceItemService = purchaseInvoiceItemService;
             _attachmentService = attachmentService;
@@ -37,6 +43,8 @@ namespace BL.Services.Purchase.PurchaseInvoice
             _invoiceDetailsRepository = invoiceDetailsRepository;
             _mapper = mapper;
             _logger = logger;
+            _timeZoneService = timeZoneService;
+            _requestContext = requestContext;
         }
 
         public async Task<PaginatedDataModel<VwPurchaseInvoiceDto>> GetPageAsync(PurchaseSearchDto criteriaModel)
@@ -49,6 +57,10 @@ namespace BL.Services.Purchase.PurchaseInvoice
 
             if (criteriaModel.PageSize < 1 || criteriaModel.PageSize > 100)
                 throw new ArgumentOutOfRangeException(nameof(criteriaModel.PageSize), ValidationResources.PageSizeRange);
+
+
+            // Get Organization TimeZone 
+            var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
 
             var searchModel = criteriaModel as PurchaseSearchDto;
 
@@ -92,14 +104,16 @@ namespace BL.Services.Purchase.PurchaseInvoice
 
                 if (searchModel.StartDate.HasValue)
                 {
-                    var dateFromLocal = searchModel.StartDate.Value.Date;
-                    filter = filter.And(x => x.IssueDate >= dateFromLocal);
+                    var startUtc = TimeZoneInfo.ConvertTimeToUtc(searchModel.StartDate.Value.Date, orgTimeZone);
+                    //var dateFromLocal = searchModel.StartDate.Value.Date;
+                    filter = filter.And(x => x.IssueDateUtc >= startUtc);
                 }
 
                 if (searchModel.EndDate.HasValue)
                 {
-                    var dateToLocal = searchModel.EndDate.Value.Date.AddDays(1).AddTicks(-1);
-                    filter = filter.And(x => x.IssueDate <= dateToLocal);
+                    var endUtc = TimeZoneInfo.ConvertTimeToUtc(searchModel.EndDate.Value.Date.AddDays(1).AddTicks(-1), orgTimeZone);
+                    //var dateToLocal = searchModel.EndDate.Value.Date.AddDays(1).AddTicks(-1);
+                    filter = filter.And(x => x.IssueDateUtc <= endUtc);
                 }
             }
 
@@ -107,9 +121,17 @@ namespace BL.Services.Purchase.PurchaseInvoice
                 criteriaModel.PageNumber,
                 criteriaModel.PageSize,
                 filter,
-                orderBy: q => q.OrderByDescending(x => x.IssueDate));
+                orderBy: q => q.OrderByDescending(x => x.IssueDateUtc));
 
             var dtos = _mapper.MapList<VwPurchaseInvoice, VwPurchaseInvoiceDto>(result.Items);
+
+            //  Transform UTC → Local 
+            foreach (var dto in dtos)
+            {
+                dto.IssueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.IssueDate, orgTimeZone);
+                dto.DueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.DueDate, orgTimeZone);
+                dto.SupplyDate = TimeZoneInfo.ConvertTimeFromUtc(dto.SupplyDate, orgTimeZone);
+            }
 
             return new PaginatedDataModel<VwPurchaseInvoiceDto>(
                 dtos,

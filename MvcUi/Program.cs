@@ -23,6 +23,7 @@ using BL.Contracts.Services.Product;
 using BL.Contracts.Services.Purchase.PurchaseInvoice;
 using BL.Contracts.Services.Purchase.PurchaseOrder;
 using BL.Contracts.Services.Purchase.PurchaseReturn;
+using BL.Contracts.Services.ReferenceCodeSequence;
 using BL.Contracts.Services.Reports.Financial.BalanceSheet;
 using BL.Contracts.Services.Reports.Financial.ProfitAndLoss;
 using BL.Contracts.Services.Reports.Financial.TrialBalance;
@@ -70,6 +71,7 @@ using BL.Services.Product;
 using BL.Services.Purchase.PurchaseInvoice;
 using BL.Services.Purchase.PurchaseOrder;
 using BL.Services.Purchase.PurchaseReturn;
+using BL.Services.ReferenceCodeSequence;
 using BL.Services.Reports.Financial.BalanceSheet;
 using BL.Services.Reports.Financial.ProfitAndLoss;
 using BL.Services.Reports.Financial.TrialBalance;
@@ -328,6 +330,9 @@ builder.Services.AddScoped<IVwCustomerPaymentDetailService, VwCustomerPaymentDet
 builder.Services.AddScoped<ICustomerPaymentVoucherService, CustomerPaymentVoucherService>();
 builder.Services.AddScoped<IVwCustomerPaymentService, VwCustomerPaymentService>();
 
+
+//ReferenceCodeCounter
+builder.Services.AddScoped<IReferenceCodeSequenceService, ReferenceCodeSequenceService>();
 
 //Payment Term
 builder.Services.AddScoped<IPaymentTermService, PaymentTermService>();

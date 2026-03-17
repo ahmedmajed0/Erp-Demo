@@ -52,16 +52,25 @@
         <div class="card-body">
             <div class="filter-section">
                 <div class="row g-3">
-                    <div class="col-md-6">
-                        <form id="searchForm" class="d-flex gap-2">
-                            <input type="text" id="searchInput" class="form-control" placeholder="@ErpResources.Unit" autocomplete="off" />
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-search me-1"></i>@ActionsResources.Search
-                            </button>
+                    <div class="col-md-8">
+                        <form id="searchForm" class="d-flex gap-2 align-items-center">
+                            <div class="col-12 col-md-6">
+                                <input type="text" id="searchInput" class="form-control" placeholder="@ErpResources.Unit" autocomplete="off" />
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+                                    <button type="submit" class="btn btn-primary">
+                                         @ActionsResources.Search
+                                    </button>
+                                    <button type="button" class="btn btn-outline-danger" id="clearFiltersBtn">
+                                        @ActionsResources.ClearAll
+                                    </button>
+                                </div>
+                            </div>
                         </form>
                     </div>
 
-                    <div class="col-md-6 text-end">
+                    <div class="col-md-4 text-end">
                         <div class="d-flex align-items-center justify-content-end">
                             <label class="me-2 mb-0">@GeneralResources.Show:</label>
                             <select id="pageSizeSelect" class="form-select form-select-sm" style="width: 80px;">

@@ -7,11 +7,6 @@ using Domains.Entities.Purchase.PurchaseInvoice;
 using Domains.Entities.Purchase.PurchaseOrder;
 using Domains.Entities.Purchase.PurchaseReturn;
 using Domains.Entities.SupplierPaymentVoucher;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Domains.Entities.Supplier
 {
@@ -28,9 +23,6 @@ namespace Domains.Entities.Supplier
 
         // Relations
         public virtual TbOrganization? Organization { get; set; }
-        public virtual ICollection<TbAddress> SupplierAddresses { get; set; } = new List<TbAddress>();
-        public virtual ICollection<TbContactInfo> SupplierContactInfos { get; set; } = new List<TbContactInfo>();
-        public virtual ICollection<TbBankAccount> SupplierBankAccounts { get; set; } = new List<TbBankAccount>();
         public virtual ICollection<TbPurchaseInvoice> PurchaseInvoices { get; set; } = new HashSet<TbPurchaseInvoice>();
         public virtual ICollection<TbPurchaseOrder> PurchaseOrders { get; set; } = new HashSet<TbPurchaseOrder>();
         public virtual ICollection<TbPurchaseReturn> PurchaseReturns { get; set; } = new HashSet<TbPurchaseReturn>();

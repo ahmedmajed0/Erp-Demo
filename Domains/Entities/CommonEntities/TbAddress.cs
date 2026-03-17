@@ -14,7 +14,6 @@ namespace Domains.Entities.CommonEntities
 {
     public class TbAddress : BaseEntity 
     {
-        public Guid? SupplierId { get; set; }
         public Guid? CustomerId { get; set; }
         public string StreetName { get; set; } = null!;  
         public string City { get; set; } = null!;
@@ -27,7 +26,6 @@ namespace Domains.Entities.CommonEntities
         public bool IsDefault { get; set; }
 
         // Relations
-        public virtual TbSupplier? Supplier { get; set; }
         public virtual TbCustomer? Customer { get; set; }
 
     }

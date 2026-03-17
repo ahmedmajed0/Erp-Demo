@@ -1361,7 +1361,7 @@
     <value>مرتجع المشتريات غير موجود</value>
   </data>
   <data name="Suppliers" xml:space="preserve">
-    <value>الموردون</value>
+    <value>الموردين</value>
   </data>
   <data name="OverdueOnly" xml:space="preserve">
     <value>المتأخر فقط</value>
@@ -1580,8 +1580,7 @@
     <value>نوع حساب المورد</value>
   </data>
   <data name="SupplierOpeningBalanceDescription" xml:space="preserve">
-    <value>رقم موجب: عليك مبلغ للمورد.
-رقم سالب (-): للمورد مبلغ عليك.</value>
+    <value>أدخل المبلغ المستحق بينك وبين المورد عند بدء استخدام النظام.</value>
   </data>
   <data name="CreateNewProduct" xml:space="preserve">
     <value>إضافة منتج جديد</value>
@@ -1849,5 +1848,92 @@
   </data>
   <data name="PurchaseSettings" xml:space="preserve">
     <value>إعدادات المشتريات</value>
+  </data>
+  <data name="SuppliersEmptyTitle" xml:space="preserve">
+    <value>لا يوجد موردين</value>
+  </data>
+  <data name="AddNewSupplier" xml:space="preserve">
+    <value>إضافة مورد جديد</value>
+  </data>
+  <data name="SupplierOpeningBalancePositive" xml:space="preserve">
+    <value>رقم موجب: يعني أنك مدين للمورد بهذا المبلغ.</value>
+  </data>
+  <data name="SupplierOpeningBalanceNegative" xml:space="preserve">
+    <value>رقم سالب (-): يعني أن المورد مدين لك بهذا المبلغ.</value>
+  </data>
+  <data name="Example" xml:space="preserve">
+    <value>مثال:</value>
+  </data>
+  <data name="SupplierOpeningBalanceExamplePositive" xml:space="preserve">
+    <value>1000 → عليك 1000 للمورد</value>
+  </data>
+  <data name="SupplierOpeningBalanceExampleNegative" xml:space="preserve">
+    <value>-500 → المورد مدين لك بـ 500</value>
+  </data>
+  <data name="SupplierOpeningBalanceLocked" xml:space="preserve">
+    <value>&lt;strong&gt;ملاحظة:&lt;/strong&gt; الرصيد الافتتاحي يُستخدم كنقطة بداية لرصيد المورد عند إضافة المورد لأول مرة. بعد إنشاء المورد، لن تتمكن من تغييره مباشرة. أي تعديلات لاحقة يمكن إجراؤها على &lt;strong&gt;الرصيد الإجمالي (الرصيد التراكمي)&lt;/strong&gt; للمورد بسهولة باستخدام زر "تعديل الرصيد" من &lt;strong&gt;صفحة تفاصيل المورد&lt;/strong&gt;.</value>
+  </data>
+  <data name="NoSupplierPurchaseInvoicesFound" xml:space="preserve">
+    <value>لا توجد فواتير شراء</value>
+  </data>
+  <data name="NoSupplierPurchaseReturnsFound" xml:space="preserve">
+    <value>لا توجد مرتجعات شراء</value>
+  </data>
+  <data name="NoSupplierPaymentVouchersFound" xml:space="preserve">
+    <value>لا توجد سندات للمورد</value>
+  </data>
+  <data name="EnterPositiveAmount" xml:space="preserve">
+    <value>يرجى إدخال مبلغ موجب واختيار نوع العملية</value>
+  </data>
+  <data name="SavingInProgress" xml:space="preserve">
+    <value>جاري الحفظ...</value>
+  </data>
+  <data name="AdjustBalance" xml:space="preserve">
+    <value>تعديل الرصيد</value>
+  </data>
+  <data name="AdjustmentType" xml:space="preserve">
+    <value>نوع التعديل</value>
+  </data>
+  <data name="PositiveOrNegative" xml:space="preserve">
+    <value>موجب للإضافة، سالب للخصم</value>
+  </data>
+  <data name="EnterAmountInstruction" xml:space="preserve">
+    <value>أدخل رقم موجب لزيادة رصيد المورد، أو رقم سالب لتخفيضه</value>
+  </data>
+  <data name="BalanceAfterUpdate" xml:space="preserve">
+    <value>الرصيد بعد التعديل</value>
+  </data>
+  <data name="SupplierDetails" xml:space="preserve">
+    <value>تفاصيل المورد</value>
+  </data>
+  <data name="EditSupplier" xml:space="preserve">
+    <value>تعديل بيانات المورد</value>
+  </data>
+  <data name="VisitSupplierWebsite" xml:space="preserve">
+    <value>زيارة موقع المورد</value>
+  </data>
+  <data name="InvoicesCount" xml:space="preserve">
+    <value>عدد الفواتير</value>
+  </data>
+  <data name="SupplierAlreadyHasOpeningBalance" xml:space="preserve">
+    <value>لا يمكن إضافة رصيد افتتاحي، لأن المورد لديه رصيد افتتاحي بالفعل</value>
+  </data>
+  <data name="AccountingSettingsNotConfigured" xml:space="preserve">
+    <value>إعدادات المحاسبة غير مهيأة</value>
+  </data>
+  <data name="SupplierNotFound" xml:space="preserve">
+    <value>المورد غير موجود</value>
+  </data>
+  <data name="SupplierBalanceAdjustment" xml:space="preserve">
+    <value>تعديل رصيد المورد</value>
+  </data>
+  <data name="BalanceAdjustmentCounterEntry" xml:space="preserve">
+    <value>القيد المقابل لتعديل الرصيد</value>
+  </data>
+  <data name="UnbalancedJournalEntry" xml:space="preserve">
+    <value>القيد المحاسبي غير متوازن</value>
+  </data>
+  <data name="AmountMustBeGreaterThanZero" xml:space="preserve">
+    <value>يجب أن يكون المبلغ أكبر من صفر</value>
   </data>
 </root>

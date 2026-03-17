@@ -28,7 +28,5 @@ namespace Domains.Entities.CommonEntities
         public bool IsDefault { get; set; }
 
 
-        // Relations
-        public virtual TbSupplier? Supplier { get; set; }
     }
 }

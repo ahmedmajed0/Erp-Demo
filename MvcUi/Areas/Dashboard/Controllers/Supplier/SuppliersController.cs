@@ -33,7 +33,7 @@ namespace Ui.Areas.Dashboard.Controllers.Supplier
         {
             try
             {
-                SupplierFormDto dto = new SupplierFormDto();
+                SupplierDto dto = new SupplierDto();
                 return View(dto);
             }
             catch (Exception ex)
@@ -46,7 +46,7 @@ namespace Ui.Areas.Dashboard.Controllers.Supplier
         {
             try
             {
-                var dto = await _supplierService.FindWithDetailsAsync(id);
+                var dto = await _supplierService.FindByIdAsync(id);
                 return View(nameof(Create), dto);
             }
             catch (Exception ex)
@@ -70,7 +70,7 @@ namespace Ui.Areas.Dashboard.Controllers.Supplier
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Save(SupplierFormDto dto)
+        public async Task<IActionResult> Save(SupplierDto dto)
         {
             if (!ModelState.IsValid)
             {

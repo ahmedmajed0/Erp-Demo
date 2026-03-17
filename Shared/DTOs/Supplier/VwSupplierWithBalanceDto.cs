@@ -17,9 +17,6 @@ namespace Shared.DTOs.Supplier
         public string? VATNumber { get; set; }
         public string? WebsiteURL { get; set; }
 
-        public DateTime CreatedDateUtc { get; set; }
-        public bool IsDeleted { get; set; }
-
         public decimal Balance { get; set; }
     }
 }
