@@ -1,9 +1,7 @@
 ﻿using BL.Contracts.Services.Base;
 using Domains.Entities.Supplier;
 using Shared.DTOs.Supplier;
-using Shared.DTOs.Supplier.Procedures;
 using Shared.DTOs.Supplier.Search;
-using Shared.DTOs.Supplier.Views;
 using Shared.GeneralModels.PaginationModels;
 using Shared.GeneralModels.ResultModels;
 

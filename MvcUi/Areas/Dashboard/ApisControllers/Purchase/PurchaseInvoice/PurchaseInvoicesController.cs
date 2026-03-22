@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Purchase.PurchaseInvoice;
-using Shared.DTOs.Purchase.SearchDto;
+using Shared.DTOs.Purchase.Search;
 using Shared.GeneralModels;
 using Shared.GeneralModels.PaginationModels;
 using Ui.Areas.Client.Controllers.Base;

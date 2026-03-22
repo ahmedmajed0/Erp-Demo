@@ -2,11 +2,14 @@
 using BL.Contracts.Services.PaymentTerm;
 using BL.Contracts.Services.Product;
 using BL.Contracts.Services.Purchase.PurchaseOrder;
+using BL.Contracts.Services.ReferenceCodeSequence;
 using BL.Contracts.Services.Supplier;
 using BL.Contracts.Services.Tax;
 using BL.Contracts.Services.Warehouse;
 using Common.Enumerations.Purchase.PurchaseOrder;
+using Common.Enumerations.ReferenceCodeCounter;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ViewEngines;
 using Resources;
 using Shared.DTOs.Purchase.PurchaseOrder;
 using Ui.Areas.Client.Controllers.Base;
@@ -16,44 +19,43 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseOrder
     [Area("Dashboard")]
     public class PurchaseOrdersController : DashboardController
     {
-        private readonly IPurchaseOrderService _purchaseOrderService;
-        private readonly IVwPurchaseOrderDetailService _vwPurchaseOrderDetailService;
-        private readonly IPurchaseOrderQueryService _purchaseOrderQueryService;
-        private readonly IWarehouseService _warehouseService;
-        private readonly ISupplierService _supplierService;
-        private readonly IPaymentTermService _paymentTermService;
         private readonly ITaxService _taxService;
+        private readonly IProductService _productService;
+        private readonly ISupplierService _supplierService;
         private readonly IVwProductService _vwProductService;
-        private readonly IOrganizationService _organizationService;
+        private readonly IWarehouseService _warehouseService;
+        private readonly IPaymentTermService _paymentTermService;
+        private readonly IPurchaseOrderService _purchaseOrderService;
+        private readonly IReferenceCodeSequenceService _referenceCodeSequenceService;
+
         public PurchaseOrdersController(
-            IPurchaseOrderService purchaseOrderService,
-            IVwPurchaseOrderDetailService vwPurchaseOrderDetailService,
             Serilog.ILogger logger,
-            IWarehouseService warehouseService,
-            ISupplierService supplierService,
             ITaxService taxService,
-            IPaymentTermService paymentTermService,
+            IProductService productService,
+            ISupplierService supplierService,
             IVwProductService vwProductService,
+            IWarehouseService warehouseService,
+            IPaymentTermService paymentTermService,
             IOrganizationService organizationService,
-            IPurchaseOrderQueryService purchaseOrderQueryService)
+            IPurchaseOrderService purchaseOrderService,
+            IReferenceCodeSequenceService referenceCodeSequenceService)
             : base(logger)
         {
-            _purchaseOrderService = purchaseOrderService;
-            _vwPurchaseOrderDetailService = vwPurchaseOrderDetailService;
-            _warehouseService = warehouseService;
-            _supplierService = supplierService;
             _taxService = taxService;
-            _paymentTermService = paymentTermService;
+            _productService = productService;
+            _supplierService = supplierService;
+            _warehouseService = warehouseService;
             _vwProductService = vwProductService;
-            _organizationService = organizationService;
-            _purchaseOrderQueryService = purchaseOrderQueryService;
+            _paymentTermService = paymentTermService;
+            _purchaseOrderService = purchaseOrderService;
+            _referenceCodeSequenceService = referenceCodeSequenceService;
         }
         public IActionResult Index()
         {
             return View();
         }
 
-        public async Task<IActionResult> Details(Guid? id)
+        public async Task<IActionResult> Create()
         {
             try
             {
@@ -62,24 +64,39 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseOrder
                     Warehouses = await _warehouseService.GetAllAsync(),
                     Suppliers = await _supplierService.GetAllAsync(),
                     Taxes = await _taxService.GetAllAsync(),
-                    Products = await _vwProductService.GetAllAsync(),
+                    Products = await _productService.GetProductsForSelectionAsync(),
+                    PaymentTerms = await _paymentTermService.GetAllAsync(),
+                };
+
+                dto.PurchaseOrder.ReferenceCode = await _referenceCodeSequenceService.GenerateAsync(ReferenceCodeType.PurchaseOrder);
+
+                return View(dto);
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
+        }
+
+        public async Task<IActionResult> Edit(Guid id)
+        {
+            try
+            {
+
+                var dto = new PurchaseOrderFormDto
+                {
+                    Warehouses = await _warehouseService.GetAllAsync(),
+                    Suppliers = await _supplierService.GetAllAsync(),
+                    Taxes = await _taxService.GetAllAsync(),
+                    Products = await _productService.GetProductsForSelectionAsync(),
                     PaymentTerms = await _paymentTermService.GetAllAsync()
                 };
 
+                dto.PurchaseOrder = await _purchaseOrderService.FindByIdAsync(id);
+                // Set DefaultTaxId from the first item's tax (or most common tax)
+                dto.PurchaseOrder.DefaultTaxId = dto.PurchaseOrder.Items.FirstOrDefault()?.TaxId;
 
-                if (id != null)
-                {
-                    dto.PurchaseOrder = await _purchaseOrderService.FindWithDetailsAsync(id.Value);
-                    // Set DefaultTaxId from the first item's tax (or most common tax)
-                    dto.PurchaseOrder.DefaultTaxId = dto.PurchaseOrder.Items.FirstOrDefault(x => x.TaxId.HasValue)?.TaxId;
-                }
-
-                else
-                    dto.PurchaseOrder.ReferenceCode = await _purchaseOrderService.GenerateNextReferenceCodeAsync();
-
-
-
-                return View(dto);
+                return View(nameof(Create), dto);
             }
             catch (Exception ex)
             {
@@ -91,8 +108,7 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseOrder
         {
             try
             {
-                var dto = await _purchaseOrderQueryService.GetPurchaseOrderePreviewAsync(id);
-
+                var dto = await _purchaseOrderService.GetPreviewAsync(id);
                 return View(dto);
             }
             catch (Exception ex)
@@ -100,6 +116,7 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseOrder
                 return HandleException(ex);
             }
         }
+
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -115,12 +132,12 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseOrder
                 dto.Products = await _vwProductService.GetAllAsync();
 
                 TempData["ErrorMessage"] = ValidationResources.ValidationError;
-                return View(nameof(Details), dto);
+                return View(nameof(Create), dto);
             }
 
             try
             {
-                var result = await _purchaseOrderService.PurchaseOrderHandlerAsync(dto.PurchaseOrder, attachments, submitAction);
+                var result = await _purchaseOrderService.SaveAsync(dto.PurchaseOrder, attachments, submitAction);
                 if (result.Success)
                 {
                     TempData["SuccessMessage"] = result.Message ?? NotifiAndAlertsResources.SavedSuccessfully;
@@ -139,9 +156,9 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseOrder
             dto.Suppliers = await _supplierService.GetAllAsync();
             dto.Taxes = await _taxService.GetAllAsync();
             dto.PaymentTerms = await _paymentTermService.GetAllAsync();
-            dto.Products = await _vwProductService.GetAllAsync();
+            dto.Products = await _productService.GetProductsForSelectionAsync();
 
-            return View(nameof(Details), dto);
+            return View(nameof(Create), dto);
         }
     }
 }

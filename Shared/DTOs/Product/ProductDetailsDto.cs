@@ -12,11 +12,11 @@ namespace Shared.DTOs.Product
     {
         public ProductDetailsDto()
         {
-            Product = new VwProductDto();
+            Product = new SpGetProductDto();
             WarehouseInventories = new List<VwWarehouseInventoryDto>();
             InventoryTransactions = new List<VwInventoryTransactionDto>();
         }
-        public VwProductDto Product { get; set; }
+        public SpGetProductDto Product { get; set; }
         public IEnumerable<VwWarehouseInventoryDto> WarehouseInventories { get; set; }
         public IEnumerable<VwInventoryTransactionDto> InventoryTransactions { get; set; }
     }

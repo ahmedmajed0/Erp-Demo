@@ -1,4 +1,4 @@
-﻿namespace Shared.DTOs.Supplier.Views
+﻿namespace Shared.DTOs.Supplier
 {
     public class VwSupplierWithBalanceDto
     {

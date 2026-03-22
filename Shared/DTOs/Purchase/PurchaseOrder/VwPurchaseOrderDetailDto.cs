@@ -1,4 +1,6 @@
 ﻿using Common.Enumerations.Purchase.PurchaseInvoice;
+using Common.Enumerations.Purchase.PurchaseOrder;
+using Common.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,11 +16,11 @@ namespace Shared.DTOs.Purchase.PurchaseOrder
         public Guid WarehouseId { get; set; }
         public string WarehouseNameAr { get; set; } = null!;
         public string WarehouseNameEn { get; set; } = null!;
-        public DocumentStatus Status { get; set; }
+        public PurchaseOrderStatus Status { get; set; }
+        public string StatusText => Status.GetLocalizedName();
         public DateTime IssueDate { get; set; }
         public DateTime DueDate { get; set; }
         public string ReferenceCode { get; set; } = null!;
-        public string? Description { get; set; }
         public string? Notes { get; set; }
 
         public decimal SubTotal { get; set; }
@@ -31,8 +33,9 @@ namespace Shared.DTOs.Purchase.PurchaseOrder
         // Supplier Info
         public Guid SupplierId { get; set; }
         public string SupplierName { get; set; } = null!;
-        public string SupplierPhone { get; set; } = null!;
-        public string SupplierEmail { get; set; } = null!;
+        public string? SupplierPhone { get; set; }
+        public string? SupplierEmail { get; set; }
+        public string? SupplierVATNumber { get; set; }
         public string SupplierReferenceCode { get; set; } = null!;
 
         //Organization Info
@@ -40,6 +43,6 @@ namespace Shared.DTOs.Purchase.PurchaseOrder
         public string? OrganizationDistrict { get; set; }
         public string? CommercialRegistrationNo { get; set; }
         public string? OrganizationVATNumber { get; set; }
-        public string OrganizationImagePath { get; set; } = null!;
+        public string? OrganizationImagePath { get; set; } 
     }
 }

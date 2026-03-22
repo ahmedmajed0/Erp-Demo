@@ -1,4 +1,6 @@
 ﻿using Common.Enumerations.Product;
+using Resources;
+using Resources.Enumerations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,11 +25,15 @@ namespace Shared.DTOs.Product
         public Guid UnitId { get; set; }
         public string? UnitTitleAr { get; set; }
         public string? UnitTitleEn { get; set; }
+        public string? Unit
+        => ResourceManager.CurrentLanguage == Language.Arabic ? UnitTitleAr : UnitTitleEn;
 
         // Category properties
         public Guid CategoryId { get; set; }
         public string? CategoryTitleAr { get; set; }
         public string? CategoryTitleEn { get; set; }
+        public string? Category
+        => ResourceManager.CurrentLanguage == Language.Arabic ? CategoryTitleAr : CategoryTitleEn;
 
         public decimal TotalAvailableQuantity { get; set; }
         public int NumberOfInventories { get; set; }

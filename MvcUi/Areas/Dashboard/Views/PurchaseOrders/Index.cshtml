@@ -1,143 +1,49 @@
 ﻿@section Styles {
-    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css" />
-    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css" />
-    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-buttons-bs5/buttons-bootstrap5.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    @await Html.PartialAsync("_DataTableStyles")
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/select2/select2.css" />
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/bootstrap-select/bootstrap-select.css" />
+    <link href="~/dashboard/assets/vendor/css/shared.css" rel="stylesheet" />
     <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/flatpickr/flatpickr.css" />
-
-    <style>
-        table.dataTable thead .sorting,
-        table.dataTable thead .sorting_asc,
-        table.dataTable thead .sorting_desc,
-        table.dataTable thead .sorting_asc_disabled,
-        table.dataTable thead .sorting_desc_disabled {
-            cursor: pointer;
-            position: relative;
-            background-image: none !important;
-        }
-
-            table.dataTable thead .sorting:after,
-            table.dataTable thead .sorting_asc:after,
-            table.dataTable thead .sorting_desc:after {
-                position: absolute;
-                top: 50%;
-                right: 8px;
-                transform: translateY(-50%);
-                display: block;
-                font-family: "Font Awesome 6 Free";
-                font-weight: 900;
-                font-size: 12px;
-                color: #adb5bd;
-                content: "\f0dc";
-                opacity: 0.8;
-            }
-
-            table.dataTable thead .sorting:hover:after {
-                opacity: 1;
-                color: #6f42c1;
-            }
-
-            table.dataTable thead .sorting_asc:after {
-                content: "\f0de" !important;
-                color: #0d6efd !important;
-                opacity: 1 !important;
-            }
-
-            table.dataTable thead .sorting_desc:after {
-                content: "\f0dd" !important;
-                color: #0d6efd !important;
-                opacity: 1 !important;
-            }
-
-        table.dataTable thead .no-sort:after {
-            display: none !important;
-        }
-
-        table.dataTable thead .no-sort {
-            cursor: default !important;
-        }
-
-        #purchaseOrdersTable thead th.sorting,
-        #purchaseOrdersTable thead th.sorting_asc,
-        #purchaseOrdersTable thead th.sorting_desc {
-            padding-right: 35px !important;
-        }
-
-        .card {
-            border: none;
-            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
-            border-radius: 0.5rem;
-        }
-
-        .card-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border-radius: 0.5rem 0.5rem 0 0 !important;
-        }
-
-        .card-header .btn-header-action {
-            border-color: rgba(255, 255, 255, 0.65);
-            color: #fff;
-            background-color: transparent;
-        }
-
-        .card-header .btn-header-action:hover,
-        .card-header .btn-header-action:focus {
-            color: #fff;
-            background-color: rgba(255, 255, 255, 0.16);
-            border-color: rgba(255, 255, 255, 0.85);
-        }
-
-        .card-header .btn-header-action:active,
-        .card-header .btn-header-action.active,
-        .card-header .show > .btn-header-action.dropdown-toggle {
-            color: #fff;
-            background-color: rgba(255, 255, 255, 0.22);
-            border-color: rgba(255, 255, 255, 0.95);
-        }
-
-        .card-header .btn-header-action:focus {
-            box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.25);
-        }
-
-        .filter-section {
-            background: #f8f9fa;
-            border-radius: 0.5rem;
-            padding: 1rem;
-            margin-bottom: 1rem;
-        }
-
-        .loading-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(255, 255, 255, 0.8);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            border-radius: 0.5rem;
-        }
-    </style>
 }
 
 <div class="container-xxl flex-grow-1 container-p-y">
+    <div class="breadcrumb-section">
+        <nav class="breadcrumb-simple">
+            <div class="breadcrumb-item-simple">
+                <a href="#" class="breadcrumb-link-simple">
+                    <i class="fas fa-shopping-cart"></i>
+                    @ErpResources.Purchases
+                </a>
+
+                <i class="fas fa-chevron-left breadcrumb-arrow"></i>
+            </div>
+
+
+            <div class="breadcrumb-item-simple">
+                <span class="breadcrumb-link-simple active">
+                    <i class="fas fa-clipboard-list"></i>
+                    @ErpResources.PurchaseOrders
+                </span>
+            </div>
+        </nav>
+    </div>
+
     <div class="card position-relative">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="card-title mb-0 text-white">
-                <i class="fas fa-file-invoice-dollar me-2"></i>@ErpResources.PurchaseOrder
+                <i class="fas fa-clipboard-list me-2"></i>@ErpResources.PurchaseOrders
             </h5>
             <div class="d-flex gap-2">
                 <div class="btn-group">
-                    <button type="button" class="btn btn-outline-light btn-header-action dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="fas fa-download me-1"></i>@ActionsResources.Export
+                    <button type="button" class="btn btn-outline-light dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-download me-1"></i>@GeneralResources.Export
                     </button>
-                    <ul class="dropdown-menu" id="exportButtons"></ul>
+                    <ul class="dropdown-menu" id="exportButtons">
+                        <!-- DataTables buttons will be inserted here -->
+                    </ul>
                 </div>
-                <a class="btn btn-success" asp-controller="PurchaseOrders" asp-action="Details">
-                    <i class="fas fa-plus me-1"></i>@ActionsResources.Add
+                <a class="btn btn-success btn-solid-green" asp-controller="PurchaseOrders" asp-action="Create">
+                    <i class="fas fa-plus-circle me-1"></i>@ActionsResources.AddNew
                 </a>
             </div>
         </div>
@@ -145,93 +51,87 @@
         <div class="card-body">
             <div class="filter-section">
                 <div class="row g-3">
-                    <div class="col-md-2">
-                        <select id="supplierFilter" class="form-select">
-                            <option value="">@ErpResources.SelectSupplier</option>
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <select id="warehouseFilter" class="form-select">
-                            <option value="">@ErpResources.Warehouses</option>
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <select id="statusFilter" class="form-select">
-                            <option value="">@ErpResources.AllStatuses</option>
-                            <option value="1">@ErpResources.Draft</option>
-                            <option value="2">@ErpResources.Approved</option>
-                            <option value="3">Invoiced</option>
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <input type="text" id="referenceCodeFilter" class="form-control" placeholder="@ErpResources.ReferenceCode" autocomplete="off" />
-                    </div>
-                    <div class="col-md-2">
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="fas fa-calendar"></i></span>
-                            <input type="text" id="dateFromFilter" class="form-control" placeholder="@ErpResources.DateFrom" autocomplete="off" />
-                        </div>
-                    </div>
-                    <div class="col-md-2 ">
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="fas fa-calendar"></i></span>
-                            <input type="text" id="dateToFilter" class="form-control" placeholder="@ErpResources.DateTo" autocomplete="off" />
-                        </div>
-                    </div>
-                </div>
+                    <div class="col-12">
+                        <form id="searchForm" class="row g-2 align-items-center">
+                            <div class="col-12 col-md-2">
+                                <input type="text" id="referenceCodeFilter" class="form-control" placeholder="@ErpResources.ReferenceCode" autocomplete="off" />
+                            </div>
+                            <div class="col-12 col-md-2">
+                                <select id="supplierFilter" class="  form-select">
+                                    <option value="">@ErpResources.AllSuppliers</option>
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-2">
+                                <select id="warehouseFilter" class="selectpicker w-100" data-style="btn-default">
+                                    <option value="">@ErpResources.AllWarehouses</option>
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-2">
+                                <select id="statusFilter" class="selectpicker w-100" data-style="btn-default">
+                                    <option value="">@ErpResources.AllStatuses</option>
+                                    <option value="1">@ErpResources.Draft</option>
+                                    <option value="2">@ErpResources.Approved</option>
+                                    <option value="3">@ErpResources.Invoiced</option>
+@*                                     <option value="4">@ErpResources.Cancelled</option> *@
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-2">
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-calendar"></i></span>
+                                    <input type="text" id="dateFromFilter" class="form-control" placeholder="@ErpResources.DateFrom" autocomplete="off" />
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-2">
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-calendar"></i></span>
+                                    <input type="text" id="dateToFilter" class="form-control" placeholder="@ErpResources.DateTo" autocomplete="off" />
+                                </div>
+                            </div>
 
-                <div class="row g-3 mt-2">
-                    <div class="col-md-8">
-                        <div class="d-flex gap-2 align-items-center">
-                            <button class="btn btn-primary" onclick="handleSearch()">
-                                <i class="fas fa-filter me-1"></i>@ActionsResources.Search
-                            </button>
-                            <button class="btn btn-outline-secondary" onclick="clearFilters()">
-                                <i class="fas fa-times me-1"></i>@ActionsResources.Clear
-                            </button>
-                        </div>
-                    </div>
-                    <div class="col-md-4 text-end">
-                        <div class="d-flex align-items-center justify-content-end">
-                            <label class="me-2 mb-0">@GeneralResources.Show:</label>
-                            <select id="pageSizeSelect" class="form-select form-select-sm" style="width: 80px;">
-                                <option value="10">10</option>
-                                <option value="25">25</option>
-                                <option value="50">50</option>
-                                <option value="100">100</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                            <div class="col-12 col-md-6">
+                                <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+                                    <button type="submit" class="btn btn-primary">
+                                        @ActionsResources.Search
+                                    </button>
+                                    <button type="button" class="btn btn-outline-danger" id="clearFiltersBtn">
+                                        @ActionsResources.ClearAll
+                                    </button>
+                                </div>
+                            </div>
 
-            <div class="row mb-3">
-                <div class="col-12">
-                    <div class="alert alert-info py-2 mb-0 d-flex justify-content-between align-items-center">
-                        <div>
-                            <i class="fas fa-info-circle me-2"></i>
-                            <span>@GeneralResources.Show <span id="resultsSummary">@ErpResources.Loading...</span> @ErpResources.PurchaseOrder</span>
-                        </div>
+                            <div class="col-12 col-md-6 text-end">
+                                <div class="d-flex align-items-center justify-content-md-end justify-content-start">
+                                    <label class="me-2 mb-0">@GeneralResources.Show:</label>
+                                    <select id="pageSizeSelect" class="form-select form-select-sm" style="width: 80px;">
+                                        <option value="10">10</option>
+                                        <option value="25">25</option>
+                                        <option value="50">50</option>
+                                        <option value="100">100</option>
+                                        <option value="500">500</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </div>
 
-            <div class="table-responsive position-relative">
-                <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+            <div class="table-responsive position-relative gp-table-wrapper">
+                <div id="loadingOverlay" class="loading-overlay" style="display: none;">
                     <div class="spinner-border text-primary" role="status">
                         <span class="visually-hidden">@ErpResources.Loading...</span>
                     </div>
                 </div>
-                <table id="purchaseOrdersTable" class="table table-hover">
-                    <thead class="table-light">
+
+                <table id="purchaseOrdersTable" class="table table-purple table-responsive">
+                    <thead>
                         <tr>
-                            <th class="text-center sorting">@ErpResources.ReferenceCode</th>
-                            <th class="text-center sorting">@ErpResources.IssueDate</th>
-                            <th class="text-center sorting">@ErpResources.DueDate</th>
-                            <th class="text-center sorting">@ErpResources.Supplier</th>
-                            <th class="text-center sorting">@FormResources.Status</th>
-                            <th class="text-center sorting">@ErpResources.NetTotal</th>
-                            <th class="text-center sorting">@FormResources.Notes</th>
+                            <th class="text-center">@ErpResources.ReferenceCode</th>
+                            <th class="text-center">@ErpResources.Supplier</th>
+                            <th class="text-center">@ErpResources.IssueDate</th>
+                            <th class="text-center">@ErpResources.DueDate</th>
+                            <th class="text-center">@ErpResources.NetTotal</th>
+                            <th class="text-center">@FormResources.Status</th>
                             <th class="text-center no-sort">@FormResources.Actions</th>
                         </tr>
                     </thead>
@@ -253,7 +153,33 @@
 </div>
 
 @section Scripts {
+    <script>
+
+
+        var resources = {
+            editBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Edit))',
+            deleteBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Delete))',
+            viewBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Preview))',
+            approveBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.Approve))',
+            convertBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.ConvertToPurchaseInvoice))',
+            noPurchaseOrdersFound: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.NoPurchaseOrdersFound))',
+            purchaseOrdersReport: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.PurchaseOrdersReport))',
+            approveConfirmationTitle: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.ApproveConfirmationTitle))',
+            approveConfirmationMessage: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.ApproveConfirmationMessage))',
+            convertConfirmationTitle  : '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.ConvertConfirmationTitle))',
+            convertConfirmationMessage : '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.ConvertConfirmationMessage))',
+            deleteConfirmationTitle: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.DeleteConfirmationTitle))',
+            deleteConfirmationMessage: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.DeleteConfirmationMessage))',
+            confirmDeleteButton: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.ConfirmDeleteButton))',
+            cancelButton: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Cancel))',
+
+        };
+    </script>
+    <script src="~/Dashboard/assets/vendor/libs/select2/select2.js"></script>
+    <script src="~/Dashboard/assets/vendor/libs/bootstrap-select/bootstrap-select.js"></script>
+    <script src="~/Dashboard/assets/js/forms-selects.js"></script>
     <script src="~/Dashboard/assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js"></script>
     <script src="~/Dashboard/assets/vendor/libs/flatpickr/flatpickr.js"></script>
-    <script src="~/Pages/PurchaseOrders/PurchaseOrders.js"></script>
+    <script src="~/pages/base/genericpagination.js"></script>
+    <script src="~/Pages/PurchaseOrder/Index.js" asp-append-version="true"></script>
 }

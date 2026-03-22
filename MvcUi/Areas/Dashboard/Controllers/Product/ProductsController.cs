@@ -85,7 +85,7 @@ namespace Ui.Areas.Dashboard.Controllers.Product
             try
             {
                 ProductDetailsDto dto = new ProductDetailsDto();
-                dto.Product = await _vwProductService.FindByIdAsync(id);
+                //dto.Product = await _vwProductService.FindByIdAsync(id); wait for refactor to use spGetProduct
                 dto.WarehouseInventories = await _vwWarehouseInventoryService.GetAllAsync(id);
                 //dto.InventoryTransactions = await _vwInventoryTransactionService.GetLast10Async(id, CurrentOrganizationId);
 

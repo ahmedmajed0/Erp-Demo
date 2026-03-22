@@ -232,7 +232,7 @@ namespace BL.Services.Sales.SalesInvoice
             catch (Exception ex)
             {
                 _unitOfWork.Rollback();
-                _logger.Error("Error while subimit InventoryCount", ex);
+                _logger.Error("Error while subimit Sales invoice", ex);
                 return OperationResult.FailureResult(NotifiAndAlertsResources.General_UnexpectedError);
             }
         }
@@ -303,8 +303,6 @@ namespace BL.Services.Sales.SalesInvoice
         {
             try
             {
-                var customer = await _unitOfWork.TableRepository<TbCustomer>().FindByIdAsync(dto.CustomerId);
-
                 //  Calculate totals using reusable method
                 await CalculateItemTotals(dto);
 
@@ -316,6 +314,8 @@ namespace BL.Services.Sales.SalesInvoice
                 salesInvoiceEntity.DueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.DueDate, orgTimeZone);
                 salesInvoiceEntity.SupplyDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.SupplyDate, orgTimeZone);
 
+
+                var customer = await _unitOfWork.TableRepository<TbCustomer>().FindByIdAsync(dto.CustomerId);
 
                 salesInvoiceEntity.ReferenceCode = await GenerateNextReferenceCodeAsync();
                 salesInvoiceEntity.CustomerName = customer.Name; // Snapshot of customer name

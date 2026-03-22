@@ -57,10 +57,10 @@ namespace BL.Services.Product
             }
 
             // Other filters
-            if (searchModel.CategoryId.HasValue)
-            {
-                filter = filter.And(x => x.CategoryId == searchModel.CategoryId.Value);
-            }
+            //if (searchModel.CategoryId.HasValue)
+            //{
+            //    filter = filter.And(x => x.CategoryId == searchModel.CategoryId.Value);
+            //}
 
             if (searchModel.UnitId.HasValue)
             {
@@ -80,8 +80,7 @@ namespace BL.Services.Product
             var products = await _baseRepository.GetPageAsync(
                 searchModel.PageNumber,
                 searchModel.PageSize,
-                filter,
-                orderBy: i => i.OrderByDescending(q => q.CreatedDateUtc));
+                filter);
 
             var productsDtos = _mapper.MapList<VwProduct, VwProductDto>(products.Items);
 
@@ -122,10 +121,10 @@ namespace BL.Services.Product
             }
 
             // Other filters
-            if (searchModel.CategoryId.HasValue)
-            {
-                baseFilter = baseFilter.And(x => x.CategoryId == searchModel.CategoryId.Value);
-            }
+            //if (searchModel.CategoryId.HasValue)
+            //{
+            //    baseFilter = baseFilter.And(x => x.CategoryId == searchModel.CategoryId.Value);
+            //}
 
             if (searchModel.UnitId.HasValue)
             {
@@ -143,8 +142,7 @@ namespace BL.Services.Product
             var products = await _baseRepository.GetPageAsync(
                 searchModel.PageNumber,
                 searchModel.PageSize,
-                pageFilter,
-                orderBy: i => i.OrderByDescending(q => q.CreatedDateUtc));
+                pageFilter);
 
             var productsDtos = _mapper.MapList<VwProduct, VwProductDto>(products.Items);
 

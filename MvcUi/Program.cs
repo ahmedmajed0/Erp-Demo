@@ -199,8 +199,9 @@ builder.Services.AddSession(options =>
 });
 
 // Auto Mapper
-builder.Services.AddAutoMapper(typeof(Program)); // Assuming 'Program' contains AutoMapper profiles
-builder.Services.AddAutoMapper(typeof(MappingProfile).Assembly);
+builder.Services.AddAutoMapper(cfg => cfg.AddMaps(typeof(MappingProfile).Assembly));
+//builder.Services.AddAutoMapper(typeof(Program)); // Assuming 'Program' contains AutoMapper profiles
+//builder.Services.AddAutoMapper(typeof(MappingProfile).Assembly);
 
 
 // Register Serilog logger
@@ -285,10 +286,6 @@ builder.Services.AddScoped<IPurchaseInvoiceQueryService, PurchaseInvoiceQuerySer
 
 //Purchase Order
 builder.Services.AddScoped<IPurchaseOrderService, PurchaseOrderService>();
-builder.Services.AddScoped<IVwPurchaseOrderService, VwPurchaseOrderService>();
-builder.Services.AddScoped<IVwPurchaseOrderDetailService, VwPurchaseOrderDetailService>();
-builder.Services.AddScoped<IPurchaseOrderItemService, PurchaseOrderItemService>();
-builder.Services.AddScoped<IPurchaseOrderQueryService, PurchaseOrderQueryService>();
 
 //Purchase Returns
 builder.Services.AddScoped<IPurchaseReturnService, PurchaseReturnService>();

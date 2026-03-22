@@ -148,7 +148,6 @@ namespace DAL.ApplicationContext
         public virtual DbSet<VwWarehouseTransfer> VwWarehouseTransfers { get; set; }
         public virtual DbSet<VwInventoryProduct> VwInventoryProducts { get; set; }
         public virtual DbSet<VwInventoryCountDetail> VwInventoryCountDetails { get; set; }
-        public virtual DbSet<VwPurchaseOrder> VwPurchaseOrders { get; set; }
         public virtual DbSet<VwPurchaseInvoice> VwPurchaseInvoices { get; set; }
         public virtual DbSet<VwSupplierPaymentDetail> VwSupplierPaymentDetails { get; set; }
         public virtual DbSet<VwSupplierPayment> VwSupplierPayments { get; set; }
@@ -597,7 +596,6 @@ namespace DAL.ApplicationContext
             
             modelBuilder.Entity<TbPurchaseOrder>(entity =>
             {
-
                 entity.HasOne(a => a.Organization)
                       .WithMany(a => a.PurchaseOrders)
                       .HasForeignKey(uc => uc.OrganizationId)
@@ -611,20 +609,19 @@ namespace DAL.ApplicationContext
                 entity.HasOne(a => a.Supplier)
                       .WithMany(a => a.PurchaseOrders)
                       .HasForeignKey(uc => uc.SupplierId)
-                      .OnDelete(DeleteBehavior.Restrict); 
+                      .OnDelete(DeleteBehavior.Restrict);
 
-            });
+                entity.HasIndex(a => new { a.OrganizationId, a.IsDeleted, a.IssueDateUtc });
 
-            
+                entity.HasIndex(a => new { a.OrganizationId, a.ReferenceCode }).IsUnique();
+            });           
 
             modelBuilder.Entity<TbPurchaseReturn>(entity =>
             {
-
                 entity.HasOne(a => a.Organization)
                       .WithMany(a => a.PurchaseReturns)
                       .HasForeignKey(uc => uc.OrganizationId)
                       .OnDelete(DeleteBehavior.Restrict); ;
-
 
                 entity.HasOne(a => a.Warehouse)
                       .WithMany(a => a.PurchaseReturns)
@@ -640,7 +637,6 @@ namespace DAL.ApplicationContext
                       .WithMany(a => a.PurchaseReturns)
                       .HasForeignKey(uc => uc.OriginalInvoiceId)
                       .OnDelete(DeleteBehavior.Restrict); 
-
             });
 
             modelBuilder.Entity<TbSalesReturn>(entity =>
@@ -814,7 +810,7 @@ namespace DAL.ApplicationContext
 
                 entity.HasOne(a => a.PurchaseOrder)
                       .WithMany(a => a.PurchaseOrderItems)
-                      .HasForeignKey(uc => uc.OrderId)
+                      .HasForeignKey(uc => uc.PurchaseOrderId)
                       .OnDelete(DeleteBehavior.Restrict);
 
                 entity.HasOne(a => a.Product)
@@ -826,6 +822,8 @@ namespace DAL.ApplicationContext
                       .WithMany(a => a.PurchaseOrderItems)
                       .HasForeignKey(uc => uc.TaxId)
                       .OnDelete(DeleteBehavior.Restrict);
+
+
 
             });
 
@@ -1119,7 +1117,6 @@ namespace DAL.ApplicationContext
             modelBuilder.Entity<VwInventoryProduct>().HasNoKey().ToView("VwInventoryProducts");
             modelBuilder.Entity<VwInventoryCount>().HasNoKey().ToView("VwInventoryCounts");
             modelBuilder.Entity<VwInventoryCountDetail>().HasNoKey().ToView("VwInventoryCountDetails");
-            modelBuilder.Entity<VwPurchaseOrder>().HasNoKey().ToView("VwPurchaseOrders");
             modelBuilder.Entity<VwPurchaseInvoice>().HasNoKey().ToView("VwPurchaseInvoices");
             modelBuilder.Entity<VwSupplierPaymentDetail>().HasNoKey().ToView("VwSupplierPaymentDetails");
             modelBuilder.Entity<VwSupplierPayment>().HasNoKey().ToView("VwSupplierPayments");

@@ -8,6 +8,7 @@ using DAL.Contracts.UnitOfWork;
 using DocumentFormat.OpenXml.Bibliography;
 using Domains.Entities.Inventory;
 using Domains.Entities.Product;
+using Domains.Views.Product;
 using Resources;
 using Serilog;
 using Shared.DTOs.Accounting.OpeningBalance.Product;
@@ -112,6 +113,21 @@ namespace BL.Services.Product
                 _unitOfWork.Rollback();
                 _logger.Error(ex, ErpResources.Product);
                 throw new Exception(string.Format(ValidationResources.SaveEntityError, ErpResources.Product), ex);
+            }
+        }
+
+
+        public async Task<IEnumerable<VwProductDto>> GetProductsForSelectionAsync()
+        {
+            try
+            {
+                var productsEntities = await _unitOfWork.Repository<VwProduct>().GetAsync(a => a.IsDeleted == false);
+                return _mapper.MapList<VwProduct, VwProductDto>(productsEntities);
+
+            }
+            catch (Exception ex)
+            {
+                throw;
             }
         }
     }

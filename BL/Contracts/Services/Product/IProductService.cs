@@ -9,5 +9,9 @@ namespace BL.Contracts.Services.Product
     {
         Task<OperationResult> CreateAsync(ProductFormDto dto);
         Task<OperationResult> UpdateAsync(ProductFormDto dto);
+
+
+        // View — Dropdown In Invoices
+        Task<IEnumerable<VwProductDto>> GetProductsForSelectionAsync();
     }
 }

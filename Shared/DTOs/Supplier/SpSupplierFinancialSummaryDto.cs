@@ -1,4 +1,4 @@
-﻿namespace Shared.DTOs.Supplier.Procedures
+﻿namespace Shared.DTOs.Supplier
 {
     /// <summary>
     /// Financial summary for a supplier from SpSupplierFinancialSummaryDto

@@ -16,6 +16,23 @@
         });
     },
 
+    GenericConfirmation: function (options, callback) {
+        Swal.fire({
+            title: options.title || "هل انت متأكد؟",
+            text: options.text || "لن تتمكن من الرجوع في هذا القرار!",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: options.confirmButtonColor || "#3085d6",
+            cancelButtonColor: options.cancelButtonColor || "#6c757d",
+            confirmButtonText: options.confirmButtonText || "نعم, احذف",
+            cancelButtonText: options.cancelButtonText || "إلغاء",
+        }).then((result) => {
+            if (result.isConfirmed) {
+                callback(result);
+            }
+        });
+    },
+
     ApproveConfirmation: function (callback) {
         Swal.fire({
             title: "تأكيد الموافقة",
@@ -34,22 +51,6 @@
     },
 
 
-    ApprovePOConfirmation: function (callback) {
-        Swal.fire({
-            title: "تأكيد الموافقة",
-            text: "هل تريد الموافقة علي أمر الشراء؟",
-            icon: "question",
-            showCancelButton: true,
-            confirmButtonColor: "#28a745",
-            cancelButtonColor: "#6c757d",
-            confirmButtonText: "نعم, موافقة ",
-            cancelButtonText: "إلغاء",
-        }).then((result) => {
-            if (result.isConfirmed) {
-                callback(result);
-            }
-        });
-    },
 
     ApproveSalesInvoiceConfirmation: function (callback) {
         Swal.fire({
@@ -85,22 +86,6 @@
         });
     },
 
-    ConvertToInvoiceConfirmation: function (callback) {
-        Swal.fire({
-            title: "تأكيد فوترة أمر الشراء",
-            text: "سيتم تحويل أمر الشراء إلى فاتورة ولا يمكن التراجع عن هذه العملية. هل ترغب في المتابعة؟",
-            icon: "warning",
-            showCancelButton: true,
-            confirmButtonColor: "#0d6efd", // blue
-            cancelButtonColor: "#6c757d",  // gray
-            confirmButtonText: "نعم، متابعة",
-            cancelButtonText: "إلغاء"
-        }).then((result) => {
-            if (result.isConfirmed) {
-                callback(result);
-            }
-        });
-    },
 
     ConvertToSalesInvoiceConfirmation: function (callback) {
         Swal.fire({
@@ -135,6 +120,8 @@
             }
         });
     },
+
+
 
     Success: function (title, text) {
         Swal.fire({

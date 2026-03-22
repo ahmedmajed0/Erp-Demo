@@ -1,0 +1,178 @@
+﻿/* ============================================
+   invoice-print.css
+   Shared styles for invoices, purchase orders,
+   sales quotes, returns & print layout
+   ============================================ */
+
+/* ── Invoice Party Cards (Organization / Supplier / Customer) ── */
+
+.invoice-party-card {
+    border-radius: 10px;
+    padding: 1.25rem;
+}
+
+.invoice-party-card-bordered {
+    padding: 1.25rem;
+    border-right: 2px solid #eeeef3;
+    height: 100%;
+}
+
+.invoice-party-title {
+    font-weight: 800;
+    margin-bottom: 1rem;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.invoice-party-title--primary {
+    color: #7c3aed;
+}
+
+.invoice-party-title--secondary {
+    color: #f97316;
+}
+
+.invoice-party-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.25rem 0;
+}
+
+.invoice-party-row--bordered-purple {
+    border-bottom: 1px dashed #e2d9f3;
+}
+
+.invoice-party-row--bordered-orange {
+    border-bottom: 1px dashed #fde8d0;
+}
+
+.invoice-party-label {
+    color: #6b7280;
+    font-size: 0.82rem;
+}
+
+.invoice-party-value {
+    font-weight: 600;
+    color: #1f2937;
+    font-size: 0.85rem;
+}
+
+/* ── Print Layout ── */
+@media print {
+
+    /* Hide UI elements */
+    .invoice-actions,
+    .breadcrumb-section,
+    .layout-navbar,
+    .layout-menu,
+    .menu,
+    nav,
+    header,
+    .footer,
+    .navbar,
+    .d-print-none {
+        display: none !important;
+        height: 0 !important;
+        min-height: 0 !important;
+    }
+
+    /* Reset spacing */
+    html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    body {
+        padding-top: 0 !important;
+        margin-top: 0 !important;
+    }
+
+    .layout-page,
+    .layout-wrapper,
+    .content-wrapper,
+    .layout-container,
+    .container-xxl,
+    .container-p-y,
+    .flex-grow-1,
+    .invoice-preview {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    @page {
+        margin: 10mm;
+        padding: 0;
+    }
+
+    /* Print container */
+    .invoice-print-container {
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 0 0 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    /* Card */
+    .card {
+        border: 0 !important;
+        box-shadow: none !important;
+    }
+
+    .invoice-preview-header {
+        background: transparent !important;
+    }
+
+    /* Fix Bootstrap columns in print */
+    .col-md-6 {
+        width: 50% !important;
+        flex: 0 0 50% !important;
+        max-width: 50% !important;
+    }
+
+    .col-md-7 {
+        width: 58.33% !important;
+        flex: 0 0 58.33% !important;
+        max-width: 58.33% !important;
+    }
+
+    .col-md-5 {
+        width: 41.67% !important;
+        flex: 0 0 41.67% !important;
+        max-width: 41.67% !important;
+    }
+
+    .pe-md-3 {
+        padding-right: 1rem !important;
+    }
+
+    .ps-md-3 {
+        padding-left: 1rem !important;
+    }
+
+    .row {
+        display: flex !important;
+        flex-wrap: wrap !important;
+    }
+
+    /* Table */
+/*    .table {
+        font-size: 12px;
+    }
+
+        .table th,
+        .table td {
+            padding: 0.35rem 0.5rem !important;
+        }*/
+
+    /* Party cards in print */
+    .invoice-party-row {
+        display: flex !important;
+        justify-content: space-between !important;
+    }
+}

@@ -6,7 +6,7 @@ using Domains.Views.Purchase.PurchaseReturn;
 using Resources;
 using Serilog;
 using Shared.DTOs.Purchase.PurchaseReturn;
-using Shared.DTOs.Purchase.SearchDto;
+using Shared.DTOs.Purchase.Search;
 using Shared.GeneralModels.PaginationModels;
 using System.Linq.Expressions;
 

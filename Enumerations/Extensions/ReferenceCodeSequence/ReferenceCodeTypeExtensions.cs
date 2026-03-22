@@ -9,6 +9,8 @@ namespace Common.Extensions.ReferenceCodeSequence
         {
             { ReferenceCodeType.Supplier,        ReferenceCodePrefixes.Supplier },
             { ReferenceCodeType.JournalEntry, ReferenceCodePrefixes.JournalEntry  },
+            { ReferenceCodeType.PurchaseOrder, ReferenceCodePrefixes.PurchaseOrder  },
+            { ReferenceCodeType.PurchaseInvoice, ReferenceCodePrefixes.PurchaseInvoice  },
             //{ ReferenceType.SalesInvoice,    "SI"  },
         };
 

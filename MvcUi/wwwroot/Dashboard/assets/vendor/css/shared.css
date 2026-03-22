@@ -432,4 +432,52 @@ table.dataTable thead .no-sort {
     color: #000;
 }
 
+.erp-info-card {
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+    overflow: hidden;
+    background: white;
+}
+
+.erp-section-header {
+    background-color: #f8f9fa;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #dee2e6;
+    font-weight: 600;
+}
+
+.erp-info-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.erp-info-label {
+    font-weight: 500;
+    min-width: 120px;
+    color: #6c757d;
+}
+
+.erp-info-value {
+    flex: 1;
+    word-break: break-word;
+}
+.erp-summary-row {
+    padding: 0.75rem 0.60rem;
+}
+
+.erp-net-total {
+    background: linear-gradient(135deg, #eef2ff, #f9fafb);
+    border: 2px solid #6366f1;
+    border-radius: 12px;
+    margin-top: 0.75rem;
+}
+
+.erp-net-total-value {
+    font-weight: 800;
+    font-size: 1.3rem;
+    color: #4f46e5;
+}
+
+
 

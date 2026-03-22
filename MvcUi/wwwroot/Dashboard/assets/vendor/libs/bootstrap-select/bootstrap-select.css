@@ -539,15 +539,18 @@ select.selectpicker {
 
 /* Floating (outline) label position on focus */
 .form-floating.form-floating-bootstrap-select label {
-  block-size: auto !important;
-  font-size: 0.8125rem;
-  inline-size: auto !important;
-  margin-block-start: 0.125rem;
-  margin-inline-start: 0.625rem;
-  opacity: 1;
-  padding-block: 2px;
-  padding-inline: 0.375rem;
-  transform: translateY(-0.8rem) translateX(-2px);
+    block-size: auto !important;
+    /*  font-size: 0.8125rem;*/
+    font-size: 0.90rem;
+    color: rgba(var(--bs-body-color-rgb), 1);
+    font-weight:700;
+    inline-size: auto !important;
+    margin-block-start: 0.125rem;
+    margin-inline-start: 0.625rem;
+    opacity: 1;
+    padding-block: 2px;
+    padding-inline: 0.375rem;
+    transform: translateY(-0.8rem) translateX(-2px);
 }
 .form-floating.form-floating-bootstrap-select label::after {
   position: absolute;

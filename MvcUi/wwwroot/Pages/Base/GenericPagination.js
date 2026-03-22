@@ -51,7 +51,9 @@ class GenericPagination {
 
         $(this.config.searchFormId).on('submit', (e) => {
             e.preventDefault();
-            this.currentState.searchTerm = $(this.config.searchInputId).val().trim();
+            const $searchInput = $(this.config.searchInputId);
+            const rawSearchTerm = $searchInput.length ? $searchInput.val() : '';
+            this.currentState.searchTerm = (rawSearchTerm || '').toString().trim();
             this.currentState.pageNumber = 1;
             this._loadData(this.currentState);
         });
@@ -261,7 +263,11 @@ class GenericPagination {
             // لو في بحث → متعرضش الزرار
             const isSearching = this.config.isSearchingFn
                 ? this.config.isSearchingFn()
-                : $(this.config.searchInputId).val().trim() !== '';
+                : (() => {
+                    const $searchInput = $(this.config.searchInputId);
+                    const rawSearchTerm = $searchInput.length ? $searchInput.val() : '';
+                    return (rawSearchTerm || '').toString().trim() !== '';
+                })();
 
             $tbody.append(`
     <tr>

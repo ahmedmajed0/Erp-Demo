@@ -265,7 +265,7 @@
     <value>Edit Unit</value>
   </data>
   <data name="AddNewTax" xml:space="preserve">
-    <value>Add New Tax</value>
+    <value>Add Tax</value>
   </data>
   <data name="EditTax" xml:space="preserve">
     <value>Edit Tax</value>
@@ -1573,8 +1573,8 @@ Negative number (-): You owe the customer.</value>
   <data name="CustomerAccountType" xml:space="preserve">
     <value>Customer Account Type</value>
   </data>
-  <data name="CreateNewSupplierAccount" xml:space="preserve">
-    <value>Create New Supplier Account</value>
+  <data name="AddSupplier" xml:space="preserve">
+    <value>Add Supplier</value>
   </data>
   <data name="SupplierAccountType" xml:space="preserve">
     <value>Supplier Account Type</value>
@@ -1937,5 +1937,47 @@ If you want to use a different account, you can enable the option below.</value>
   </data>
   <data name="AmountMustBeGreaterThanZero" xml:space="preserve">
     <value>Amount must be greater than zero</value>
+  </data>
+  <data name="NoPurchaseOrdersFound" xml:space="preserve">
+    <value>No purchase orders found</value>
+  </data>
+  <data name="PurchaseOrdersReport" xml:space="preserve">
+    <value>Purchase Orders Report</value>
+  </data>
+  <data name="ConvertToPurchaseInvoice" xml:space="preserve">
+    <value>Convert to Purchase Invoice</value>
+  </data>
+  <data name="DeleteConfirmationTitle" xml:space="preserve">
+    <value>Are you sure?</value>
+  </data>
+  <data name="DeleteConfirmationMessage" xml:space="preserve">
+    <value>You won't be able to undo this action!</value>
+  </data>
+  <data name="ConfirmDeleteButton" xml:space="preserve">
+    <value>Yes, proceed</value>
+  </data>
+  <data name="AddPurchaseOrder" xml:space="preserve">
+    <value>Add Purchase Order</value>
+  </data>
+  <data name="EditPurchaseOrder" xml:space="preserve">
+    <value>Edit Purchase Order</value>
+  </data>
+  <data name="AllSuppliers" xml:space="preserve">
+    <value>All Suppliers</value>
+  </data>
+  <data name="OrganizationInformation" xml:space="preserve">
+    <value>Organization Information</value>
+  </data>
+  <data name="ApproveConfirmationTitle" xml:space="preserve">
+    <value>Approve Confirmation</value>
+  </data>
+  <data name="ApproveConfirmationMessage" xml:space="preserve">
+    <value>Are you sure you want to approve this order?</value>
+  </data>
+  <data name="ConvertConfirmationTitle" xml:space="preserve">
+    <value>Confirm Conversion</value>
+  </data>
+  <data name="ConvertConfirmationMessage" xml:space="preserve">
+    <value>The purchase order will be converted to an invoice and this action cannot be undone. Do you wish to continue?</value>
   </data>
 </root>

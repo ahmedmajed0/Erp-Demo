@@ -1,3 +1,5 @@
+
+const resources = (window.purchaseOrderConfig && window.purchaseOrderConfig.resources) || {};
 class PurchaseOrderForm {
     constructor(config) {
         this.initialItemCount = config.initialItemCount || 0;
@@ -14,6 +16,7 @@ class PurchaseOrderForm {
         this.updateTotals();
         this.initSupplierInfo();
         this.updateDeleteButtonVisibility();
+        this.updateAddButtonVisibility();
     }
 
     setupEventListeners() {
@@ -69,11 +72,11 @@ class PurchaseOrderForm {
         });
 
         // Discount type change -> recalc
-        $(document).on('change', '.erp-item-row .discount-type', function () {
-            const $row = $(this).closest('.erp-item-row');
-            self.updateLine($row);
-            self.updateTotals();
-        });
+        //$(document).on('change', '.erp-item-row .discount-type', function () {
+        //    const $row = $(this).closest('.erp-item-row');
+        //    self.updateLine($row);
+        //    self.updateTotals();
+        //});
 
         // Payment term change -> update due date
         $(document).on('change', '[name="PurchaseOrder.PaymentTermId"]', function () {
@@ -103,7 +106,6 @@ class PurchaseOrderForm {
         const dueAfterDays = parseInt(dueAfterDaysAttr, 10);
         if (isNaN(dueAfterDays)) return;
 
-        // Input type=date expects YYYY-MM-DD
         const base = new Date(issueVal);
         if (isNaN(base.getTime())) return;
         base.setDate(base.getDate() + dueAfterDays);
@@ -114,12 +116,15 @@ class PurchaseOrderForm {
     }
 
     canAddNewRow() {
+        const totalProducts = this.products.length;
+        const selectedCount = $('#poItemsContainer .erp-item-row').length;
+        if (selectedCount >= totalProducts) return false;
+
         const $rows = $('#poItemsContainer .erp-item-row');
         if ($rows.length === 0) return true;
 
         const $lastRow = $rows.last();
 
-        // Prefer the existing validation module defined in Details.cshtml
         if (window.PurchaseOrderItemValidation && typeof window.PurchaseOrderItemValidation.validateRow === 'function') {
             const ok = window.PurchaseOrderItemValidation.validateRow($lastRow, true);
             if (!ok) {
@@ -128,7 +133,6 @@ class PurchaseOrderForm {
             return ok;
         }
 
-        // Fallback: basic checks if validation module isn't available
         const productId = $lastRow.find('select[name$=".ProductId"]').val();
         const qty = this.parseNum($lastRow.find('.quantity').val());
         const price = this.parseNum($lastRow.find('.unit-price').val());
@@ -165,6 +169,7 @@ class PurchaseOrderForm {
             success: function (res) {
                 if (res && res.success && res.data) {
                     const s = res.data;
+                    $('#supCodeText').text(s.referenceCode || s.ReferenceCode || '');
                     $('#supNameText').text(s.name || s.Name || '');
                     $('#supBusinessNameText').text(s.businessName || s.BusinessName || '');
                     $('#supReferenceText').text(s.referenceCode || s.ReferenceCode || '');
@@ -189,8 +194,6 @@ class PurchaseOrderForm {
         $('#supNameText, #supBusinessNameText, #supReferenceText, #supPhoneText, #supEmailText, #supVATText, #supWebsiteText').text('');
     }
 
-    
-
     initExistingRows() {
         const self = this;
         $('#poItemsContainer .erp-item-row').each(function () {
@@ -199,6 +202,7 @@ class PurchaseOrderForm {
             self.applyProductMeta($row);
             self.applyTaxRateFromSelect($row);
             self.updateLine($row);
+            self.initRowPickers($row); 
         });
 
         self.updateDeleteButtonVisibility();
@@ -209,7 +213,6 @@ class PurchaseOrderForm {
         template.attr('id', '').show();
         template.attr('data-index', this.itemIndex);
 
-        // Clean cloned select2 containers if any
         template.find('.select2-container').remove();
         template.find('select.product-select')
             .removeClass('select2-hidden-accessible')
@@ -217,7 +220,6 @@ class PurchaseOrderForm {
             .removeAttr('tabindex')
             .removeAttr('aria-hidden');
 
-        // Replace INDEX with actual index in inputs/names
         template.find('input, select').each((idx, el) => {
             const $el = $(el);
             const name = $el.attr('name');
@@ -229,16 +231,20 @@ class PurchaseOrderForm {
         $('#poItemsContainer').append(template);
         this.itemIndex++;
 
-        // Populate products and init select2
         const $select = template.find('.product-select');
         this.populateProductSelect($select);
         this.applyProductMeta(template);
 
-        // Start with zeroed values
         this.applyTaxRateFromSelect(template);
+
+
         this.updateLine(template);
         this.updateTotals();
+
+        this.initRowPickers(template);
+
         this.updateDeleteButtonVisibility();
+        this.updateAddButtonVisibility();
     }
 
     removeItemRow($btn) {
@@ -248,10 +254,21 @@ class PurchaseOrderForm {
             return;
         }
 
-        $btn.closest('.erp-item-row').remove();
-        this.reindexRows();
-        this.updateTotals();
-        this.updateDeleteButtonVisibility();
+        const self = this;
+        alert.GenericConfirmation({
+            title: resources.deleteConfirmationTitle,
+            text: resources.deleteConfirmationMessage,
+            icon: "warning",
+            confirmButtonColor: "#d33",
+            confirmButtonText: resources.confirmDeleteButton,
+            cancelButtonText: resources.cancelButton
+        }, function () {
+            $btn.closest('.erp-item-row').remove();
+            self.reindexRows();
+            self.updateTotals();
+            self.updateDeleteButtonVisibility();
+            self.updateAddButtonVisibility();
+        });
     }
 
     reindexRows() {
@@ -270,8 +287,6 @@ class PurchaseOrderForm {
             });
         });
         this.itemIndex = $('#poItemsContainer .erp-item-row').length;
-
-        // Ensure model binder uses ONLY these indices (prevents ghost/extra items)
         this.syncItemsIndexInputs();
     }
 
@@ -279,10 +294,8 @@ class PurchaseOrderForm {
         const $form = $('#purchaseOrderForm');
         if ($form.length === 0) return;
 
-        // Remove any previous index inputs
         $form.find('input[name="PurchaseOrder.Items.index"]').remove();
 
-        // Add an index input for each row in order
         $('#poItemsContainer .erp-item-row').each((i) => {
             $('<input>', {
                 type: 'hidden',
@@ -294,27 +307,30 @@ class PurchaseOrderForm {
 
     populateProductSelect($select) {
         const placeholderText = $select.data('placeholder') || $select.find('option:first').text() || '';
-        // preserve current value
         let currentValue = $select.data('selected-product-id') || $select.val();
 
         if ($select.hasClass('select2-hidden-accessible')) {
             currentValue = $select.select2('val') || currentValue || $select.val();
             $select.select2('destroy');
         }
+
         $select.empty();
         $select.append($('<option>', { value: '', text: placeholderText }));
 
         this.products.forEach(p => {
             const pid = p.ProductId || p.productId;
-            const title = p.ProductTitle || p.productTitle || '';
+            const title = p.ProductName || p.productName || p.ProductTitle || p.productTitle || '';
             if (!pid) return;
+
             const $opt = $('<option>', { value: pid, text: title });
+
             const unitId = p.UnitId || p.unitId;
-            const unitTitle = p.UnitTitle || p.unitTitle || p.UnitTitleEn || p.unitTitleEn || p.UnitTitleAr || p.unitTitleAr || '';
+            const unitTitle = p.unitTitle || '';
             const purchasePrice = p.PurchasePrice != null ? p.PurchasePrice : p.purchasePrice;
             if (unitId) $opt.attr('data-unit-id', unitId);
             if (unitTitle) $opt.attr('data-unit-title', unitTitle);
             if (purchasePrice != null) $opt.attr('data-purchase-price', purchasePrice);
+
             $select.append($opt);
         });
 
@@ -326,17 +342,26 @@ class PurchaseOrderForm {
             $select.val('').trigger('change');
         }
         $select.removeData('selected-product-id');
-        // refresh duplicate options across rows
+
         this.updateProductOptionsVisibility();
     }
-
-
 
     applyTaxRateFromSelect($row) {
         const $taxSelect = $row.find('.tax-select');
         const rate = parseFloat($taxSelect.find('option:selected').data('rate'));
         const r = isNaN(rate) ? 0 : rate;
         $row.find('.tax-rate').val(r);
+    }
+
+    initRowPickers($row) {
+        $row.find('.tax-picker').each(function () {
+            const width = $(this).data('width') || '80px';
+            $(this).selectpicker({
+                container: 'body',
+                style: 'btn-default btn-sm',
+                width: width
+            });
+        });
     }
 
     refreshAllProductSelects() {
@@ -355,37 +380,32 @@ class PurchaseOrderForm {
         const qty = this.parseNum($row.find('.quantity').val());
         const price = this.parseNum($row.find('.unit-price').val());
         const discountInput = this.parseNum($row.find('.discount-rate').val());
-        const discountType = String($row.find('.discount-type').val() || '1'); // '1' percentage, '2' fixed
+        const discountType = parseInt($row.find('select.discount-type').val() || '1');
         const taxRate = this.parseNum($row.find('.tax-rate').val());
         const isIncluded = $row.find('.is-tax-included').is(':checked');
 
-        const subTotal = qty * price; // as entered, may include tax if isIncluded
-        const discountAmount = (discountType === '2')
+        const subTotal = qty * price;
+        const discountAmount = (discountType === 2)  // ✅ number مش string
             ? Math.min(subTotal, discountInput)
             : subTotal * (discountInput / 100);
         const grossAfterDiscount = Math.max(0, subTotal - discountAmount);
-        let taxAmount, total;
-        let beforeTax;
+        let taxAmount, total, beforeTax;
+
         if (isIncluded && taxRate > 0) {
-            // Price includes tax; extract tax portion from grossAfterDiscount
             taxAmount = grossAfterDiscount * (taxRate / (100 + taxRate));
             beforeTax = grossAfterDiscount - taxAmount;
-            total = grossAfterDiscount; // already includes tax
+            total = grossAfterDiscount;
         } else {
             taxAmount = grossAfterDiscount * (taxRate / 100);
             beforeTax = grossAfterDiscount;
             total = grossAfterDiscount + taxAmount;
         }
 
-        // Display before-tax total (after discount)
         $row.find('.line-before-tax').val((beforeTax || 0).toFixed(2));
-
         $row.find('.line-subtotal').val(subTotal.toFixed(2));
         $row.find('.line-discount').val(discountAmount.toFixed(2));
         $row.find('.line-tax').val(taxAmount.toFixed(2));
         $row.find('.line-total').val(total.toFixed(2));
-        
-        // Update visible tax amount display
         $row.find('.tax-amount-display').text(taxAmount.toFixed(2));
     }
 
@@ -424,13 +444,11 @@ class PurchaseOrderForm {
         const taxTxt = totalTax.toFixed(2);
         const netTxt = netTotal.toFixed(2);
 
-        // hidden inputs for form post
         $('#poSubTotal').val(subTxt);
         $('#poTotalDiscount').val(disTxt);
         $('#poTotalTax').val(taxTxt);
         $('#poNetTotal').val(netTxt);
 
-        // visible summary text
         $('#poSubTotalText').text(subTxt);
         $('#poTotalDiscountText').text(disTxt);
         $('#poTotalTaxText').text(taxTxt);
@@ -450,7 +468,7 @@ class PurchaseOrderForm {
             $select.find('option').each(function () {
                 const $opt = $(this);
                 const val = $opt.val();
-                if (!val) return; // placeholder
+                if (!val) return;
                 if (val !== currentVal && selectedIds.includes(String(val))) {
                     $opt.prop('disabled', true).hide();
                 } else {
@@ -462,19 +480,19 @@ class PurchaseOrderForm {
 
     updateDeleteButtonVisibility() {
         const $rows = $('#poItemsContainer .erp-item-row');
-
-        // Keep legacy class behavior (CSS hook)
         $rows.toggleClass('hide-delete', $rows.length <= 1);
-
-        // Force button visibility as well (more reliable than CSS if DOM differs)
         const canDelete = $rows.length > 1;
         $('#poItemsContainer .remove-item-btn').toggle(canDelete);
     }
 
+    updateAddButtonVisibility() {
+        const totalProducts = this.products.length;
+        const selectedCount = $('#poItemsContainer .erp-item-row').length;
+        $('#addPoItemBtn').toggle(selectedCount < totalProducts);
+    }
+
     ensureDefaultRow() {
         const $rows = $('#poItemsContainer .erp-item-row');
-        
-        // If no rows exist, add a default empty row
         if ($rows.length === 0) {
             this.addItemRow();
         }
@@ -484,7 +502,6 @@ class PurchaseOrderForm {
 // Default Warehouse Management
 (function () {
     const $doc = $(document);
-    
     // Warehouse removed from purchase order items
 })();
 
@@ -500,10 +517,17 @@ class PurchaseOrderForm {
         if (!taxId) return;
         const $select = $row.find('select.tax-select');
         if ($select.length === 0) return;
-
         const current = $select.val();
         if (!current) {
-            $select.val(taxId).trigger('change');
+            $select.val(taxId);
+
+            // ✅ لو selectpicker استخدم selectpicker val
+            if ($select.data('selectpicker')) {
+                $select.selectpicker('val', taxId);
+            }
+
+            // trigger change عشان الـ tax rate يتحسب
+            $select.trigger('change');
         }
     }
 
@@ -522,19 +546,16 @@ class PurchaseOrderForm {
         const $sel = $tmpl.find('select.tax-select');
         if ($sel.length) {
             $sel.val(defId);
-            // keep template's hidden tax-rate aligned
             const rate = parseFloat($sel.find('option:selected').data('rate'));
             $tmpl.find('.tax-rate').val(isNaN(rate) ? 0 : rate);
         }
     }
 
-    // On default change -> apply to existing rows that are empty and to template
     $doc.on('change', '#defaultTax', function () {
         applyDefaultToExisting();
         applyDefaultToTemplate();
     });
 
-    // Observe newly added rows and apply default
     const container = document.getElementById('poItemsContainer');
     if (container) {
         const observer = new MutationObserver(function (mutations) {
@@ -555,7 +576,6 @@ class PurchaseOrderForm {
         observer.observe(container, { childList: true, subtree: true });
     }
 
-    // Initial apply on page load
     $(function () {
         applyDefaultToExisting();
         applyDefaultToTemplate();
@@ -563,35 +583,31 @@ class PurchaseOrderForm {
 })();
 
 // Tax Select Change Handler - Show/Hide Tax Included Checkbox
-$(document).on("change", ".tax-select", function () {
-    let row = $(this).closest("tr");
-    
-    if ($(this).val()) {
-        // Tax selected → show checkbox
-        row.find(".tax-included-wrapper").removeClass("d-none");
-    } else {
-        // No tax → hide checkbox and uncheck it
-        row.find(".tax-included-wrapper").addClass("d-none");
-        row.find(".is-tax-included").prop("checked", false);
-    }
-});
+//$(document).on("change", ".tax-select", function () {
+//    let row = $(this).closest("tr");
+//    if ($(this).val()) {
+//        row.find(".tax-included-wrapper").removeClass("d-none");
+//    } else {
+//        row.find(".tax-included-wrapper").addClass("d-none");
+//        row.find(".is-tax-included").prop("checked", false);
+//    }
+//});
 
-// Inline Calculation Functions (Alternative calculation logic)
+// Inline Calculation Functions
 (function () {
     const $doc = $(document);
-    
+
     function parseNum(val) {
         const n = parseFloat(val);
         return isNaN(n) ? 0 : n;
     }
-    
+
     function getDiscount(amount, rate, type) {
-        // type: 1 = percentage, 2 = fixed
         if (type == 1) return amount * (rate / 100);
         if (type == 2) return rate;
         return 0;
     }
-    
+
     function setTaxRateFromSelect($row) {
         const $taxSel = $row.find('select.tax-select');
         const $taxRate = $row.find('.tax-rate');
@@ -602,66 +618,37 @@ $(document).on("change", ".tax-select", function () {
         }
         return parseNum(rateAttr);
     }
-    
+
     function recalcRow($row) {
-        const qty = parseNum($row.find('.quantity').val());
-        const uprice = parseNum($row.find('.unit-price').val());
-        const discountRate = parseNum($row.find('.discount-rate').val());
-        const discountType = parseInt($row.find('.discount-type').val() || '1');
-        let taxRate = parseNum($row.find('.tax-rate').val());
-        if (!taxRate) taxRate = setTaxRateFromSelect($row);
-        const isTaxIncluded = $row.find('.is-tax-included').is(':checked');
-        
-        const subtotal = qty * uprice;
-        const discountAmt = Math.min(getDiscount(subtotal, discountRate, discountType), subtotal);
-        const base = Math.max(subtotal - discountAmt, 0);
-        
-        let taxAmt = 0, lineTotal = 0;
-        if (isTaxIncluded) {
-            const denom = 1 + (taxRate / 100);
-            const netBeforeTax = denom > 0 ? base / denom : base;
-            taxAmt = base - netBeforeTax;
-            lineTotal = base; // already includes tax
-        } else {
-            taxAmt = base * (taxRate / 100);
-            lineTotal = base + taxAmt;
+        if (window.purchaseOrderForm) {
+            window.purchaseOrderForm.updateLine($row);
+            window.purchaseOrderForm.updateTotals();
         }
-        
-        // Update visible fields
-        const $taxAmountInput = $row.find('input[name*=".TaxAmount"], input[name$="TaxAmount"]');
-        if ($taxAmountInput.length) $taxAmountInput.val(taxAmt.toFixed(2));
-        const $lineTotal = $row.find('.line-total');
-        if ($lineTotal.length) $lineTotal.val(lineTotal.toFixed(2));
-        
-        // Update hidden helpers if present
-        const $sub = $row.find('.line-subtotal'); if ($sub.length) $sub.val(subtotal.toFixed(2));
-        const $disc = $row.find('.line-discount'); if ($disc.length) $disc.val(discountAmt.toFixed(2));
-        const $ltax = $row.find('.line-tax'); if ($ltax.length) $ltax.val(taxAmt.toFixed(2));
-        
-        // Update visible tax amount display
-        $row.find('.tax-amount-display').text(taxAmt.toFixed(2));
     }
-    
+
     function recalcAll() {
-        $('#poItemsContainer .erp-item-row').each(function () { recalcRow($(this)); });
+        if (window.purchaseOrderForm) {
+            $('#poItemsContainer .erp-item-row').each(function () {
+                window.purchaseOrderForm.updateLine($(this));
+            });
+            window.purchaseOrderForm.updateTotals();
+        }
     }
-    
-    // Bind events
+
     $doc.on('change keyup', '#poItemsContainer .quantity, #poItemsContainer .unit-price, #poItemsContainer .discount-rate', function () {
         recalcRow($(this).closest('.erp-item-row'));
     });
-    
-    $doc.on('change', '#poItemsContainer .discount-type, #poItemsContainer .is-tax-included', function () {
+
+    $doc.on('change', '#poItemsContainer select.discount-type, #poItemsContainer .discount-type, #poItemsContainer .is-tax-included', function () {
         recalcRow($(this).closest('.erp-item-row'));
     });
-    
+
     $doc.on('change', '#poItemsContainer select.tax-select', function () {
         const $row = $(this).closest('.erp-item-row');
         setTaxRateFromSelect($row);
         recalcRow($row);
     });
-    
-    // Recalc when rows added (MutationObserver for calculations)
+
     const container = document.getElementById('poItemsContainer');
     if (container) {
         const observer = new MutationObserver(function (mutations) {
@@ -675,8 +662,7 @@ $(document).on("change", ".tax-select", function () {
         });
         observer.observe(container, { childList: true, subtree: true });
     }
-    
-    // Initial calc
+
     $(function () { recalcAll(); });
 })();
 
@@ -686,24 +672,15 @@ $(document).on("change", ".tax-select", function () {
 (function () {
     'use strict';
 
-    const resources = (window.purchaseOrderConfig && window.purchaseOrderConfig.resources)
-        ? window.purchaseOrderConfig.resources
-        : {};
 
-    // Validation Helper Functions
     const ValidationHelper = {
         showError: function ($element, message) {
-            // Add error class to input
             $element.addClass('input-validation-error');
-
-            // Find or create validation span
             let $span = $element.closest('td').find('.field-validation-error, .field-validation-valid');
             if ($span.length === 0) {
                 $span = $('<span class="text-danger small d-block field-validation-error"></span>');
                 $element.closest('td').append($span);
             }
-
-            // Update span
             $span.removeClass('field-validation-valid')
                 .addClass('field-validation-error')
                 .text(message)
@@ -711,10 +688,7 @@ $(document).on("change", ".tax-select", function () {
         },
 
         clearError: function ($element) {
-            // Remove error class
             $element.removeClass('input-validation-error');
-
-            // Clear validation span
             let $span = $element.closest('td').find('.field-validation-error');
             $span.removeClass('field-validation-error')
                 .addClass('field-validation-valid')
@@ -729,12 +703,10 @@ $(document).on("change", ".tax-select", function () {
         }
     };
 
-    // Validation Rules
     const ItemValidation = {
         validateProduct: function ($row, force) {
             const $productSelect = $row.find('select[name$=".ProductId"]');
             const value = $productSelect.val();
-
             const isEmpty = (!value || ValidationHelper.isEmptyGuid(value));
             if (isEmpty) {
                 if (force) {
@@ -744,7 +716,6 @@ $(document).on("change", ".tax-select", function () {
                 ValidationHelper.clearError($productSelect);
                 return true;
             }
-
             ValidationHelper.clearError($productSelect);
             return true;
         },
@@ -752,7 +723,6 @@ $(document).on("change", ".tax-select", function () {
         validateQuantity: function ($row, force) {
             const $quantityInput = $row.find('.quantity');
             const value = parseFloat($quantityInput.val());
-
             if (!$quantityInput.val() || isNaN(value)) {
                 if (force) {
                     ValidationHelper.showError($quantityInput, resources.fieldRequired || 'Quantity is required');
@@ -761,12 +731,10 @@ $(document).on("change", ".tax-select", function () {
                 ValidationHelper.clearError($quantityInput);
                 return true;
             }
-
             if (value < 1 || value > 99999999999) {
                 ValidationHelper.showError($quantityInput, resources.positiveRange || 'Quantity must be between 1 and 99999999999');
                 return false;
             }
-
             ValidationHelper.clearError($quantityInput);
             return true;
         },
@@ -774,7 +742,6 @@ $(document).on("change", ".tax-select", function () {
         validateUnitPrice: function ($row, force) {
             const $priceInput = $row.find('.unit-price');
             const value = parseFloat($priceInput.val());
-
             if (!$priceInput.val() || isNaN(value)) {
                 if (force) {
                     ValidationHelper.showError($priceInput, resources.fieldRequired || 'Unit price is required');
@@ -783,23 +750,19 @@ $(document).on("change", ".tax-select", function () {
                 ValidationHelper.clearError($priceInput);
                 return true;
             }
-
             if (value < 1 || value > 99999999999) {
                 ValidationHelper.showError($priceInput, resources.positiveRange || 'Unit price must be between 1 and 99999999999');
                 return false;
             }
-
             ValidationHelper.clearError($priceInput);
             return true;
         },
 
         validateRow: function ($row, force) {
             let isValid = true;
-
             isValid = this.validateProduct($row, force) && isValid;
             isValid = this.validateQuantity($row, force) && isValid;
             isValid = this.validateUnitPrice($row, force) && isValid;
-
             return isValid;
         },
 
@@ -808,12 +771,9 @@ $(document).on("change", ".tax-select", function () {
             const $rows = $('#poItemsContainer .erp-item-row');
             let hasValidItem = false;
 
-            // Check if there's at least one valid item (with product selected)
             $rows.each(function () {
                 const $row = $(this);
                 const productId = $row.find('select[name$=".ProductId"]').val();
-
-                // If product is selected, validate this row
                 if (productId && productId !== '' && productId !== '00000000-0000-0000-0000-000000000000') {
                     hasValidItem = true;
                     if (!ItemValidation.validateRow($row, true)) {
@@ -835,7 +795,6 @@ $(document).on("change", ".tax-select", function () {
         }
     };
 
-    // Validate on blur
     $(document).on('blur', '#poItemsContainer select[name$=".ProductId"]', function () {
         ItemValidation.validateProduct($(this).closest('.erp-item-row'), false);
     });
@@ -848,33 +807,27 @@ $(document).on("change", ".tax-select", function () {
         ItemValidation.validateUnitPrice($(this).closest('.erp-item-row'), false);
     });
 
-    // Validate on change
     $(document).on('change', '#poItemsContainer select[name$=".ProductId"]', function () {
         const $row = $(this).closest('.erp-item-row');
         const fieldName = $(this).attr('name');
-
         if (fieldName.includes('ProductId')) {
             ItemValidation.validateProduct($row, false);
         }
     });
 
-    // Clear error on input
     $(document).on('input', '#poItemsContainer .quantity, #poItemsContainer .unit-price', function () {
         if ($(this).val()) {
             ValidationHelper.clearError($(this));
         }
     });
 
-    // Validate form on submit
     $(document).on('submit', '#purchaseOrderForm', function (e) {
-        // First validate the parent form fields
         const $supplierSelect = $('[name="PurchaseOrder.SupplierId"]');
         const $issueDate = $('[name="PurchaseOrder.IssueDate"]');
         const $dueDate = $('[name="PurchaseOrder.DueDate"]');
 
         let formIsValid = true;
 
-        // Validate Supplier
         if (!$supplierSelect.val() || ValidationHelper.isEmptyGuid($supplierSelect.val())) {
             $supplierSelect.addClass('input-validation-error');
             $supplierSelect.next('.text-danger').show();
@@ -883,7 +836,6 @@ $(document).on("change", ".tax-select", function () {
             $supplierSelect.removeClass('input-validation-error');
         }
 
-        // Validate Issue Date
         if (!$issueDate.val()) {
             $issueDate.addClass('input-validation-error');
             $issueDate.next('.text-danger').show();
@@ -892,7 +844,6 @@ $(document).on("change", ".tax-select", function () {
             $issueDate.removeClass('input-validation-error');
         }
 
-        // Validate Due Date
         if (!$dueDate.val()) {
             $dueDate.addClass('input-validation-error');
             $dueDate.next('.text-danger').show();
@@ -901,13 +852,11 @@ $(document).on("change", ".tax-select", function () {
             $dueDate.removeClass('input-validation-error');
         }
 
-        // Validate all items
         const itemsValid = ItemValidation.validateAllRows();
 
         if (!formIsValid || !itemsValid) {
             e.preventDefault();
 
-            // Scroll to first error
             const $firstError = $('.input-validation-error:first');
             if ($firstError.length) {
                 $('html, body').animate({
@@ -915,7 +864,6 @@ $(document).on("change", ".tax-select", function () {
                 }, 300);
             }
 
-            // Show notification
             if (typeof toastr !== 'undefined') {
                 toastr.error('Please fix all validation errors before submitting');
             } else {
@@ -925,18 +873,14 @@ $(document).on("change", ".tax-select", function () {
             return false;
         }
 
-        // Ensure IsTaxIncluded posts as true/false (not depending on checkbox submission)
         $('#poItemsContainer .erp-item-row').each(function () {
             const $row = $(this);
             const $chk = $row.find('.is-tax-included');
             if ($chk.length === 0) return;
 
             const isChecked = $chk.is(':checked');
-
-            // Ensure checkbox uses a boolean-friendly value
             $chk.val('true');
 
-            // Keep (or create) the hidden field and make it match the checkbox state
             let $hidden = $row.find('input[type="hidden"][name$=".IsTaxIncluded"]');
             if ($hidden.length === 0) {
                 $hidden = $('<input>', {
@@ -950,7 +894,6 @@ $(document).on("change", ".tax-select", function () {
         });
     });
 
-    // Export for use in other scripts
     window.PurchaseOrderItemValidation = ItemValidation;
 })();
 
@@ -960,3 +903,132 @@ $(document).ready(function () {
         window.purchaseOrderForm = new PurchaseOrderForm(purchaseOrderConfig);
     }
 });
+
+(function () {
+    if (typeof Dropzone === 'undefined') return;
+    Dropzone.autoDiscover = false;
+
+    const previewTemplate = `<div class="dz-preview dz-file-preview">
+<div class="dz-details">
+  <div class="dz-thumbnail">
+    <img data-dz-thumbnail>
+    <span class="dz-nopreview">No preview</span>
+    <div class="dz-success-mark"></div>
+    <div class="dz-error-mark"></div>
+    <div class="dz-error-message"><span data-dz-errormessage></span></div>
+    <div class="progress">
+      <div class="progress-bar progress-bar-primary" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-dz-uploadprogress></div>
+    </div>
+  </div>
+  <div class="dz-filename" data-dz-name></div>
+  <div class="dz-size" data-dz-size></div>
+</div>
+</div>`;
+
+    function isImageFileName(name) {
+        const n = (name || '').toLowerCase();
+        return n.endsWith('.png') || n.endsWith('.jpg') || n.endsWith('.jpeg') || n.endsWith('.gif') || n.endsWith('.webp');
+    }
+
+    $(function () {
+        const el = document.querySelector('#dropzone-multi');
+        if (!el || el.dropzone) return;
+
+        const dz = new Dropzone(el, {
+            url: el.getAttribute('action') || el.getAttribute('data-url') || '/upload',
+            previewTemplate: previewTemplate,
+            parallelUploads: 1,
+            maxFilesize: 5,
+            maxFiles: 6,
+            autoProcessQueue: false,
+            addRemoveLinks: true,
+            acceptedFiles: '.pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx',
+            dictMaxFilesExceeded: 'You can upload up to 6 files only',
+            dictFileTooBig: 'File is too big ({{filesize}}MB). Max allowed size: {{maxFilesize}}MB.'
+        });
+
+        const hiddenFilesInput = document.getElementById('poAttachmentsInput');
+        function syncFilesInput() {
+            if (!hiddenFilesInput) return;
+            const dt = new DataTransfer();
+            dz.files
+                .filter(f => f && f.accepted && (f instanceof Blob) && typeof f.name === 'string')
+                .forEach(f => dt.items.add(f));
+            hiddenFilesInput.files = dt.files;
+        }
+
+        dz.on('addedfile', function () { syncFilesInput(); });
+        dz.on('removedfile', function () { syncFilesInput(); });
+
+        dz.on('addedfile', function (file) {
+            if (!file || !file.previewElement) return;
+            const bar = file.previewElement.querySelector('[data-dz-uploadprogress]');
+            if (bar) bar.style.width = '100%';
+            file.previewElement.classList.add('dz-success', 'dz-complete');
+        });
+
+        const form = document.getElementById('purchaseOrderForm');
+        if (form) {
+            form.addEventListener('submit', function () {
+                syncFilesInput();
+            });
+        }
+
+        dz.on('maxfilesexceeded', function (file) {
+            this.removeFile(file);
+            const msg = this.options.dictMaxFilesExceeded || 'You can upload up to 6 files only';
+            if (typeof toastr !== 'undefined') toastr.warning(msg);
+            else alert(msg);
+        });
+
+        dz.on('error', function (file, errorMessage) {
+            const msg = (typeof errorMessage === 'string' && errorMessage) ? errorMessage : 'Upload failed';
+            if (typeof toastr !== 'undefined') toastr.error(msg);
+        });
+
+        const existing = (window.purchaseOrderConfig && window.purchaseOrderConfig.attachments) ? window.purchaseOrderConfig.attachments : [];
+        if (Array.isArray(existing)) {
+            existing.forEach(function (a) {
+                if (!a || !a.fileName) return;
+                const mockFile = { name: a.fileName, size: 0, accepted: true, attachmentId: a.id };
+                dz.emit('addedfile', mockFile);
+                if (isImageFileName(a.fileName) && a.url) {
+                    dz.emit('thumbnail', mockFile, a.url);
+                }
+                dz.emit('complete', mockFile);
+                dz.files.push(mockFile);
+            });
+        }
+
+        function syncExistingAttachmentsIndexInputs() {
+            const $form = $('#purchaseOrderForm');
+            if ($form.length === 0) return;
+
+            $form.find('input[name="PurchaseOrder.Attachments.index"]').remove();
+
+            $('.po-existing-attachment').each(function (i) {
+                const $wrap = $(this);
+                $wrap.attr('data-index', i);
+                $wrap.find('input').each(function () {
+                    const $inp = $(this);
+                    const name = $inp.attr('name');
+                    if (!name) return;
+                    const newName = name.replace(/PurchaseOrder\.Attachments\[\d+\]/, 'PurchaseOrder.Attachments[' + i + ']');
+                    $inp.attr('name', newName);
+                });
+
+                $('<input>', { type: 'hidden', name: 'PurchaseOrder.Attachments.index', value: i }).appendTo($form);
+            });
+        }
+
+        syncExistingAttachmentsIndexInputs();
+
+        dz.on('removedfile', function (file) {
+            if (file && file.attachmentId) {
+                $('.po-existing-attachment[data-attachment-id="' + file.attachmentId + '"]').remove();
+                syncExistingAttachmentsIndexInputs();
+            }
+            syncFilesInput();
+        });
+    });
+})();

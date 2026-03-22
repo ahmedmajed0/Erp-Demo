@@ -1,4 +1,5 @@
 ﻿using Common.Enumerations.Purchase.PurchaseInvoice;
+using Common.Enumerations.Purchase.PurchaseOrder;
 using Common.Extensions;
 using Common.Validation;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
@@ -16,11 +17,9 @@ namespace Shared.DTOs.Purchase.PurchaseOrder
 {
     public class PurchaseOrderDto : BaseDto
     {
-        public Guid OrganizationId { get; set; }
-        public Guid PaymentTermId { get; set; }
 
-        // UI convenience field - not persisted to database
-        public Guid? DefaultTaxId { get; set; }
+        public Guid? PaymentTermId { get; set; }
+        public Guid? DefaultTaxId { get; set; }         // UI convenience field - not persisted to database
 
 
         [Required(ErrorMessageResourceName = "SupplierRequired", ErrorMessageResourceType = typeof(ValidationResources))]
@@ -28,8 +27,7 @@ namespace Shared.DTOs.Purchase.PurchaseOrder
         [Required(ErrorMessageResourceName = "WarehouseRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         [NotEmptyGuid(ErrorMessageResourceName = "WarehouseRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         public Guid WarehouseId { get; set; }
-        public PurchaseType Type { get; set; } // Order or Invoice
-        public DocumentStatus Status { get; set; }
+        public PurchaseOrderStatus Status { get; set; }
         public string StatusText  => Status.GetLocalizedName();
 
         [Required(ErrorMessageResourceName = "IssueDateRequired", ErrorMessageResourceType = typeof(ValidationResources))]
@@ -39,7 +37,6 @@ namespace Shared.DTOs.Purchase.PurchaseOrder
 
         [ValidateNever]
         public string ReferenceCode { get; set; } = null!;
-        public string? Description { get; set; }
         public string? Notes { get; set; }
 
         public decimal SubTotal { get; set; }

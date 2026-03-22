@@ -18,7 +18,6 @@ namespace Ui.Areas.Dashboard.Controllers.Sales.SalesQuote
     public class SalesQuotesController : DashboardController
     {
         private readonly ISalesQuoteService _salesQuoteService;
-        private readonly IVwPurchaseOrderDetailService _vwPurchaseOrderDetailService;
         private readonly ISalesQuoteQueryService _queryService;
         private readonly IWarehouseService _warehouseService;
         private readonly ICustomerService _customerService;
@@ -28,7 +27,6 @@ namespace Ui.Areas.Dashboard.Controllers.Sales.SalesQuote
         private readonly IOrganizationService _organizationService;
         public SalesQuotesController(
             ISalesQuoteService salesQuoteService,
-            IVwPurchaseOrderDetailService vwPurchaseOrderDetailService,
             Serilog.ILogger logger,
             IWarehouseService warehouseService,
             ICustomerService customerService,
@@ -40,7 +38,6 @@ namespace Ui.Areas.Dashboard.Controllers.Sales.SalesQuote
             : base(logger)
         {
             _salesQuoteService = salesQuoteService;
-            _vwPurchaseOrderDetailService = vwPurchaseOrderDetailService;
             _warehouseService = warehouseService;
             _customerService = customerService;
             _taxService = taxService;

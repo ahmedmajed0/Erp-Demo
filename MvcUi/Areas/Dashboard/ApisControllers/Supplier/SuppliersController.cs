@@ -10,7 +10,6 @@ using Ui.Areas.Client.Controllers.Base;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using Shared.DTOs.Supplier.Views;
 using Shared.DTOs.Supplier.Search;
 
 namespace Ui.Areas.Dashboard.ApisControllers.Supplier

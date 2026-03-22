@@ -1,7 +1,4 @@
-﻿using Shared.DTOs.Supplier.Procedures;
-using Shared.DTOs.Supplier.Views;
-
-namespace Shared.DTOs.Supplier
+﻿namespace Shared.DTOs.Supplier
 {
     public class SupplierStatementDto
     {

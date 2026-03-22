@@ -11,5 +11,7 @@ namespace Common.Enumerations.ReferenceCodeCounter
         Supplier = 1,
         Customer = 2,
         JournalEntry = 3,
+        PurchaseOrder = 4,
+        PurchaseInvoice = 5,
     }
 }

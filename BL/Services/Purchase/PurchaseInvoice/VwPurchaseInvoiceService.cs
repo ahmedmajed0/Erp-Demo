@@ -10,7 +10,7 @@ using Domains.Views.Purchase.PurchaseInvoice;
 using Resources;
 using Serilog;
 using Shared.DTOs.Purchase.PurchaseInvoice;
-using Shared.DTOs.Purchase.SearchDto;
+using Shared.DTOs.Purchase.Search;
 using Shared.GeneralModels.PaginationModels;
 using System.Linq.Expressions;
 

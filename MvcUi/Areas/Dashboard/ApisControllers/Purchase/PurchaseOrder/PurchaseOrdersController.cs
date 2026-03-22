@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Purchase.PurchaseOrder;
-using Shared.DTOs.Purchase.SearchDto;
+using Shared.DTOs.Purchase.Search;
 using Shared.GeneralModels;
 using Shared.GeneralModels.PaginationModels;
 using Ui.Areas.Client.Controllers.Base;
@@ -14,14 +14,12 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseOrder
     public class PurchaseOrdersController : DashboardController
     {
         private readonly IPurchaseOrderService _purchaseOrderService;
-        private readonly IVwPurchaseOrderService _vwPurchaseOrderService;
+
         public PurchaseOrdersController(
-            IVwPurchaseOrderService vwPurchaseOrderService,
             Serilog.ILogger logger,
             IPurchaseOrderService purchaseOrderService)
             : base(logger)
         {
-            _vwPurchaseOrderService = vwPurchaseOrderService;
             _purchaseOrderService = purchaseOrderService;
         }
 
@@ -31,7 +29,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseOrder
         /// </summary>
         /// <param name="criteria">Search criteria including pagination parameters.</param>
         [HttpGet("search")]
-        public async Task<IActionResult> SearchAsync([FromQuery] PurchaseSearchDto criteria)
+        public async Task<IActionResult> SearchAsync([FromQuery] PurchaseOrderSearchDto criteria)
         {
             try
             {
@@ -39,11 +37,11 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseOrder
                 criteria.PageNumber = criteria.PageNumber < 1 ? 1 : criteria.PageNumber;
                 criteria.PageSize = criteria.PageSize < 1 || criteria.PageSize > 100 ? 10 : criteria.PageSize;
 
-                var result = await _vwPurchaseOrderService.GetPageAsync(criteria);
+                var result = await _purchaseOrderService.GetPageAsync(criteria);
 
                 if (result == null || !result.Items.Any())
                 {
-                    return Ok(new ResponseModel<PaginatedDataModel<VwPurchaseOrderDto>>
+                    return Ok(new ResponseModel<PaginatedDataModel<PurchaseOrderDto>>
                     {
                         Success = true,
                         Message = NotifiAndAlertsResources.NoDataFound,
@@ -51,7 +49,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseOrder
                     });
                 }
 
-                return Ok(new ResponseModel<PaginatedDataModel<VwPurchaseOrderDto>>
+                return Ok(new ResponseModel<PaginatedDataModel<PurchaseOrderDto>>
                 {
                     Success = true,
                     Message = NotifiAndAlertsResources.DataRetrieved,
@@ -116,7 +114,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseOrder
                         Message = NotifiAndAlertsResources.InvalidInputAlert
                     });
 
-                var result = await _purchaseOrderService.CreatePurchaseInvoiceFromOrderAsync(id);
+                var result = await _purchaseOrderService.ConvertToInvoiceAsync(id);
                 if (!result.Success)
                     return BadRequest(new ResponseModel<string>
                     {

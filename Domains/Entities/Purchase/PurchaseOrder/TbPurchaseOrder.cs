@@ -1,19 +1,9 @@
-﻿using Common.Enumerations.Payment;
-using Common.Enumerations.Purchase.PurchaseInvoice;
+﻿using Common.Enumerations.Purchase.PurchaseOrder;
 using Domains.Contracts;
 using Domains.Entities.Base;
 using Domains.Entities.Organization;
-using Domains.Entities.PaymentTerm;
-using Domains.Entities.Purchase.PurchaseInvoice;
-using Domains.Entities.Purchase.PurchaseReturn;
 using Domains.Entities.Supplier;
-using Domains.Entities.SupplierPaymentVoucher;
 using Domains.Entities.Warehouse;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Domains.Entities.Purchase.PurchaseOrder
 {
@@ -22,11 +12,14 @@ namespace Domains.Entities.Purchase.PurchaseOrder
         public Guid OrganizationId { get; set; }
         public Guid WarehouseId { get; set; }
         public Guid SupplierId { get; set; }
-        public DocumentStatus Status { get; set; }
+
+        // SupplierSnap shot data
+        public string SupplierName { get; set; } = null!;
+        public string? SupplierVATNumber { get; set; }
+        public PurchaseOrderStatus Status { get; set; }
         public DateTime IssueDateUtc { get; set; }
         public DateTime DueDateUtc { get; set; }
         public string ReferenceCode { get; set; } = null!;
-        public string? Description { get; set; }
         public string? Notes { get; set; }
 
         public decimal SubTotal { get; set; }

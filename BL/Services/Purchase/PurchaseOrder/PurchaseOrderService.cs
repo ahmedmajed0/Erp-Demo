@@ -4,11 +4,14 @@ using BL.Contracts.IMapper;
 using BL.Contracts.Services.Attachment;
 using BL.Contracts.Services.Purchase.PurchaseInvoice;
 using BL.Contracts.Services.Purchase.PurchaseOrder;
+using BL.Contracts.Services.ReferenceCodeSequence;
+using BL.Extensions;
 using BL.Services.Base;
 using Common.Enumerations.Attachment;
 using Common.Enumerations.CommonEntities;
 using Common.Enumerations.Purchase.PurchaseInvoice;
 using Common.Enumerations.Purchase.PurchaseOrder;
+using Common.Enumerations.ReferenceCodeCounter;
 using Common.StaticClasses;
 using DAL.Contracts.Sass.Context;
 using DAL.Contracts.UnitOfWork;
@@ -17,14 +20,19 @@ using Domains.Entities.Attachment;
 using Domains.Entities.Product;
 using Domains.Entities.Purchase.PurchaseInvoice;
 using Domains.Entities.Purchase.PurchaseOrder;
+using Domains.Entities.Supplier;
 using Domains.Entities.Tax;
 using Domains.Entities.Unit;
+using Domains.Views.Purchase.PurchaseOrder;
 using Microsoft.AspNetCore.Http;
 using Resources;
 using Serilog;
 using Shared.DTOs.Attachment;
 using Shared.DTOs.Purchase.PurchaseOrder;
+using Shared.DTOs.Purchase.Search;
+using Shared.GeneralModels.PaginationModels;
 using Shared.GeneralModels.ResultModels;
+using System.Linq.Expressions;
 
 namespace BL.Services.Purchase.PurchaseOrder
 {
@@ -33,41 +41,125 @@ namespace BL.Services.Purchase.PurchaseOrder
         private readonly ILogger _logger;
         private readonly IBaseMapper _mapper;
         private readonly IUnitOfWork _unitOfWork;
-        private readonly IDateTimeService _dateTimeService;
+        private readonly ITimeZoneService _timeZoneService; 
         private readonly IAttachmentService _attachmentService;
-        private readonly IPurchaseInvoiceService _purchaseInvoiceService;
         private readonly IFileUploadService _fileUploadService;
-        private readonly ITimeZoneService _timeZoneService; //
-        private readonly IRequestContextService _requestContext; // 
+        private readonly IRequestContextService _requestContext;
+        private readonly IPurchaseInvoiceService _purchaseInvoiceService;
+        private readonly IReferenceCodeSequenceService _referenceCodeSequenceService;
 
         public PurchaseOrderService(
             ILogger logger,
             IBaseMapper mapper,
             IUnitOfWork unitOfWork,
-            IDateTimeService dateTimeService,
-            IAttachmentService attachmentService,
-            IPurchaseInvoiceService purchaseInvoiceService,
-            IFileUploadService fileUploadService,
             ITimeZoneService timeZoneService,
-            IRequestContextService requestContext)
+            IAttachmentService attachmentService,
+            IFileUploadService fileUploadService,
+            IRequestContextService requestContext,
+            IPurchaseInvoiceService purchaseInvoiceService,
+            IReferenceCodeSequenceService referenceCodeSequenceService)
             : base(unitOfWork.TableRepository<TbPurchaseOrder>(), mapper)
         {
             _logger = logger;
             _mapper = mapper;
             _unitOfWork = unitOfWork;
-            _dateTimeService = dateTimeService;
+            _requestContext = requestContext;
+            _timeZoneService = timeZoneService;
             _attachmentService = attachmentService;
             _fileUploadService = fileUploadService;
             _purchaseInvoiceService = purchaseInvoiceService;
-            _timeZoneService = timeZoneService;
-            _requestContext = requestContext;
+            _referenceCodeSequenceService = referenceCodeSequenceService;
         }
 
-        public async Task<OperationResult> PurchaseOrderHandlerAsync(PurchaseOrderDto dto, List<IFormFile> attachments, SaveActionType submitAction)
+        public async Task<PaginatedDataModel<PurchaseOrderDto>> GetPageAsync(PurchaseOrderSearchDto criteriaModel)
+        {
+            if (criteriaModel == null)
+                throw new ArgumentNullException(nameof(criteriaModel));
+
+            if (criteriaModel.PageNumber < 1)
+                throw new ArgumentOutOfRangeException(nameof(criteriaModel.PageNumber), ValidationResources.PageNumberGreaterThanZero);
+
+            if (criteriaModel.PageSize < 1 || criteriaModel.PageSize > 100)
+                throw new ArgumentOutOfRangeException(nameof(criteriaModel.PageSize), ValidationResources.PageSizeRange);
+
+
+            // Get Organization TimeZone 
+            var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+
+            var searchModel = criteriaModel as PurchaseOrderSearchDto;
+
+            Expression<Func<TbPurchaseOrder, bool>> filter = x => x.IsDeleted == false;
+
+            if (searchModel != null)
+            {
+                if (searchModel.SupplierId.HasValue)
+                {
+                    filter = filter.And(x => x.SupplierId == searchModel.SupplierId.Value);
+                }
+
+                if (searchModel.WarehouseId.HasValue)
+                {
+                    filter = filter.And(x => x.WarehouseId == searchModel.WarehouseId.Value);
+                }
+
+                if (searchModel.Status.HasValue)
+                {
+                    filter = filter.And(x => x.Status == searchModel.Status.Value);
+                }
+
+                if (!string.IsNullOrWhiteSpace(searchModel.ReferenceCode))
+                {
+                    var refTerm = searchModel.ReferenceCode.Trim().ToLower();
+                    filter = filter.And(x => x.ReferenceCode != null && x.ReferenceCode.ToLower().Contains(refTerm));
+                }
+
+                if (!string.IsNullOrWhiteSpace(searchModel.SearchTerm))
+                {
+                    var term = searchModel.SearchTerm.Trim().ToLower();
+                    filter = filter.And(x =>
+                        (x.ReferenceCode != null && x.ReferenceCode.ToLower().Contains(term)) ||
+                        (x.SupplierName != null && x.SupplierName.ToLower().Contains(term)));
+                }
+
+                if (searchModel.StartDate.HasValue)
+                {
+                    var startUtc = TimeZoneInfo.ConvertTimeToUtc(searchModel.StartDate.Value.Date, orgTimeZone);
+                    filter = filter.And(x => x.IssueDateUtc >= startUtc);
+                }
+
+                if (searchModel.EndDate.HasValue)
+                {
+                    var endUtc = TimeZoneInfo.ConvertTimeToUtc(searchModel.EndDate.Value.Date.AddDays(1).AddTicks(-1), orgTimeZone);
+                    filter = filter.And(x => x.IssueDateUtc <= endUtc);
+                }
+            }
+
+            var result = await _unitOfWork.TableRepository<TbPurchaseOrder>().GetPageAsync(
+                criteriaModel.PageNumber,
+                criteriaModel.PageSize,
+                filter,
+                orderBy: q => q.OrderByDescending(x => x.IssueDateUtc));
+
+            var dtos = _mapper.MapList<TbPurchaseOrder, PurchaseOrderDto>(result.Items);
+
+            //  Transform UTC → Local 
+            foreach (var dto in dtos)
+            {
+                dto.IssueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.IssueDate, orgTimeZone);
+                dto.DueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.DueDate, orgTimeZone);
+            }
+
+            return new PaginatedDataModel<PurchaseOrderDto>(
+                dtos,
+                result.TotalRecords,
+                criteriaModel.PageNumber,
+                criteriaModel.PageSize);
+        }
+
+        public async Task<OperationResult> SaveAsync(PurchaseOrderDto dto, List<IFormFile> attachments, SaveActionType submitAction)
         {
             try
             {
-
                 // Validate attachments using the service
                 if (attachments != null && attachments.Count > 0)
                 {
@@ -89,6 +181,9 @@ namespace BL.Services.Purchase.PurchaseOrder
                     return OperationResult.FailureResult(NotifiAndAlertsResources.PurchaseOrder_CannotApproveWithoutItems);
                 }
 
+                await _unitOfWork.BeginTransactionAsync();
+
+
                 // Determine and set status
                 dto.Status = DetermineStatus(submitAction);
 
@@ -101,7 +196,22 @@ namespace BL.Services.Purchase.PurchaseOrder
                     result = await UpdateAsync(dto, attachments);
 
                 if (!result.Success)
+                {
+                    _unitOfWork.Rollback();
                     return result;
+                }
+
+                if (submitAction == SaveActionType.Approve)
+                {
+                    var approveResult = await ApproveAsync(result.Id);
+                    if (!approveResult.Success)
+                    {
+                        _unitOfWork.Rollback();
+                        return approveResult;
+                    }
+                }
+
+                await _unitOfWork.CommitAsync();
 
                 // Return proper message
                 string msg = submitAction == SaveActionType.Draft
@@ -112,77 +222,75 @@ namespace BL.Services.Purchase.PurchaseOrder
             }
             catch (Exception ex)
             {
-                _logger.Error("Error while subimit InventoryCount", ex);
+                _unitOfWork.Rollback();
+                _logger.Error("Error while subimit Purchase Order", ex);
                 return OperationResult.FailureResult(NotifiAndAlertsResources.General_UnexpectedError);
             }
         }
 
-        public async Task<PurchaseOrderDto> FindWithDetailsAsync(Guid id)
+        public new  async Task<PurchaseOrderDto> FindByIdAsync(Guid id)
         {
             var dto = new PurchaseOrderDto();
 
-            var purchaseOrder = await _unitOfWork.Repository<TbPurchaseOrder>().FindAsync(a => a.Id == id);
+            var purchaseOrder = await _unitOfWork.TableRepository<TbPurchaseOrder>().FindAsync(a => a.Id == id);
 
             if (purchaseOrder == null)
                 throw new NotFoundException("Purchase order not found.", _logger);
 
             dto = _mapper.MapModel<TbPurchaseOrder, PurchaseOrderDto>(purchaseOrder);
 
-            var items = await _unitOfWork.Repository<TbPurchaseOrderItem>().GetAsync(a => a.OrderId == id);
+            //  Transform UTC → Local 
+            var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+            dto.IssueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.IssueDate, orgTimeZone);
+            dto.DueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.DueDate, orgTimeZone);
+
+            var items = await _unitOfWork.TableRepository<TbPurchaseOrderItem>().GetAsync(a => a.PurchaseOrderId == id);
             dto.Items = _mapper.MapList<TbPurchaseOrderItem, PurchaseOrderItemDto>(items).ToList();
 
-            var attachments = await _unitOfWork.Repository<TbAttachment>()
-                .GetAsync(a => a.ReferenceId == id);
+            var attachments = await _unitOfWork.TableRepository<TbAttachment>().GetAsync(a => a.ReferenceId == id);
 
-            dto.Attachments = _mapper.MapList<TbAttachment, Shared.DTOs.Attachment.AttachmentDto>(attachments).ToList();
+            dto.Attachments = _mapper.MapList<TbAttachment, AttachmentDto>(attachments).ToList();
 
             return dto;
         }
-        // Approve existing draft
-
         public async Task<OperationResult> ApproveAsync(Guid id)
         {
             try
             {
-                await _unitOfWork.BeginTransactionAsync();
-
-                var purchaseOrder = await _unitOfWork.Repository<TbPurchaseOrder>().FindAsyncNoTracking(x => x.Id == id);
+                var purchaseOrder = await _unitOfWork.TableRepository<TbPurchaseOrder>().FindAsync(x => x.Id == id);
 
                 if (purchaseOrder == null)
                     return OperationResult.FailureResult(ErpResources.PurchaseOrder_NotFound);
 
-                if (purchaseOrder.Status != DocumentStatus.Draft)
+                if (purchaseOrder.Status != PurchaseOrderStatus.Draft)
                     return OperationResult.FailureResult(ErpResources.PurchaseOrder_OnlyDraftCanBeApproved);
 
-                purchaseOrder.Status = DocumentStatus.Approved;
+                purchaseOrder.Status = PurchaseOrderStatus.Approved;
                 await _unitOfWork.TableRepository<TbPurchaseOrder>().UpdateAsync(purchaseOrder);
-
-                await _unitOfWork.CommitAsync();
 
                 return OperationResult.SuccessResult(ErpResources.PurchaseOrder_ApprovedSuccess);
             }
             catch (Exception ex)
             {
-                _unitOfWork.Rollback();
-                _logger.Error(ex, "Error in ApproveAsync for PO");
+                _logger.Error(ex, $"Error in ApproveAsync for Purchase Order with id {id}");
                 return OperationResult.FailureResult(ErpResources.PurchaseOrder_ApprovedFailed);
             }
         }
-        public async Task<OperationResult> CreatePurchaseInvoiceFromOrderAsync(Guid id)
+        public async Task<OperationResult> ConvertToInvoiceAsync(Guid id)
         {
             try
             {
                 await _unitOfWork.BeginTransactionAsync();
 
-                var purchaseOrder = await _unitOfWork.Repository<TbPurchaseOrder>().FindAsyncNoTracking(x => x.Id == id);
+                var purchaseOrder = await _unitOfWork.TableRepository<TbPurchaseOrder>().FindAsyncNoTracking(x => x.Id == id);
 
                 if (purchaseOrder == null)
                     return OperationResult.FailureResult(ErpResources.PurchaseOrder_NotFound);
 
-                if (purchaseOrder.Status == DocumentStatus.Invoiced)
+                if (purchaseOrder.Status == PurchaseOrderStatus.Invoiced)
                     return OperationResult.FailureResult(ErpResources.PurchaseOrder_CannotApproveInvoiced);
 
-                purchaseOrder.Status = DocumentStatus.Invoiced;
+                purchaseOrder.Status = PurchaseOrderStatus.Invoiced;
                 await _unitOfWork.TableRepository<TbPurchaseOrder>().UpdateAsync(purchaseOrder);
 
                 // now create copy of PO to Purchase Invoice
@@ -191,15 +299,15 @@ namespace BL.Services.Purchase.PurchaseOrder
                 purchaseInvoice.Id = Guid.Empty;
                 purchaseInvoice.Status = DocumentStatus.Draft;
                 purchaseInvoice.SupplyDateUtc = DateTime.UtcNow;
-                purchaseInvoice.ReferenceCode = await _purchaseInvoiceService.GenerateNextReferenceCodeAsync();
+                purchaseInvoice.ReferenceCode = await _referenceCodeSequenceService.GenerateAsync(ReferenceCodeType.PurchaseInvoice);
                 purchaseInvoice.RemainingAmountToPay = purchaseOrder.NetTotal;
                 purchaseInvoice.ConvertedFromPOId = purchaseOrder.Id;
 
                 var result = await _unitOfWork.TableRepository<TbPurchaseInvoice>().CreateAsync(purchaseInvoice);
 
-                //Copy PO Items to PurchaseInvoice
+                //Copy purchase Order Items to Purchase Invoice Items
 
-                var purchaseOrderItems = (await _unitOfWork.TableRepository<TbPurchaseOrderItem>().GetAsync(a => a.OrderId == id && a.IsDeleted == false)).ToList();
+                var purchaseOrderItems = (await _unitOfWork.TableRepository<TbPurchaseOrderItem>().GetAsync(a => a.PurchaseOrderId == id && a.IsDeleted == false)).ToList();
 
                 //map to invoice items
                 List<TbPurchaseInvoiceItem> purchaseInvoiceItems = _mapper.MapList<TbPurchaseOrderItem, TbPurchaseInvoiceItem>(purchaseOrderItems).ToList();
@@ -212,7 +320,7 @@ namespace BL.Services.Purchase.PurchaseOrder
 
                 await _unitOfWork.TableRepository<TbPurchaseInvoiceItem>().AddRangeAsync(purchaseInvoiceItems);
 
-                //Copy PO Attachments to PurchaseInvoice
+                //Copy PurchaseOrder Attachments to PurchaseInvoice
                 var purchaseOrderAttachments = (await _unitOfWork.TableRepository<TbAttachment>().GetAsync(a => a.ReferenceId == id && a.IsDeleted == false)).ToList();
                 List<TbAttachment> purchaseInvoiceAttachments = purchaseOrderAttachments;
 
@@ -242,28 +350,33 @@ namespace BL.Services.Purchase.PurchaseOrder
         {
             try
             {
-                await _unitOfWork.BeginTransactionAsync();
-
-                var poEntity = _mapper.MapModel<PurchaseOrderDto, TbPurchaseOrder>(dto);
+                var purchaseOrderEntity = _mapper.MapModel<PurchaseOrderDto, TbPurchaseOrder>(dto);
 
                 // Transform Local → UTC 
                 var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
-                poEntity.IssueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.IssueDate, orgTimeZone);
-                poEntity.DueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.DueDate, orgTimeZone);
+                purchaseOrderEntity.IssueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.IssueDate, orgTimeZone);
+                purchaseOrderEntity.DueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.DueDate, orgTimeZone);
 
-                poEntity.ReferenceCode = await GenerateNextReferenceCodeAsync();
+
+                var supplier = await _unitOfWork.TableRepository<TbSupplier>().FindByIdAsync(dto.SupplierId);
+                if(supplier == null)
+                    return OperationResult.FailureResult(ErpResources.SupplierNotFound);
+
+                purchaseOrderEntity.ReferenceCode = await _referenceCodeSequenceService.GenerateAsync(ReferenceCodeType.PurchaseOrder);
+                purchaseOrderEntity.Status = PurchaseOrderStatus.Draft;
+                purchaseOrderEntity.SupplierName = supplier.Name; // Snapshot of supplier name
+                purchaseOrderEntity.SupplierVATNumber = supplier.VATNumber; // Snapshot of supplier VAT number
+
 
                 //  Calculate totals using reusable method
                 await CalculateItemTotals(dto);
 
-                var poResult = await _unitOfWork.TableRepository<TbPurchaseOrder>().CreateAsync(poEntity);
+                var purchaseOrderResult = await _unitOfWork.TableRepository<TbPurchaseOrder>().CreateAsync(purchaseOrderEntity);
 
                 if (dto.Items != null && dto.Items.Any())
                 {
                     foreach (var item in dto.Items)
-                    {
-                        item.OrderId = poResult.Id;
-                    }
+                        item.PurchaseOrderId = purchaseOrderResult.Id;
 
                     var itemEntities = _mapper.MapList<PurchaseOrderItemDto, TbPurchaseOrderItem>(dto.Items);
                     await _unitOfWork.TableRepository<TbPurchaseOrderItem>().AddRangeAsync(itemEntities);
@@ -272,7 +385,7 @@ namespace BL.Services.Purchase.PurchaseOrder
                 // prepare the dto for upload attachments
                 var uploadAttachmentDto = new UploadAttachmentsDto
                 {
-                    ReferenceId = poResult.Id,
+                    ReferenceId = purchaseOrderResult.Id,
                     ReferenceType = AttachmentReferenceType.PurchaseOrder,
                     ExistingAttachments = dto.Attachments,
                     NewAttachments = attachments,
@@ -280,57 +393,54 @@ namespace BL.Services.Purchase.PurchaseOrder
                 };
 
                 var attachmentResult = await _attachmentService.UploadAttachmentsAsync(uploadAttachmentDto);
-
                 if (!attachmentResult.Success)
-                {
-                    _unitOfWork.Rollback();
-                    return attachmentResult;
-                }
+                    return OperationResult.FailureResult(attachmentResult.Message);
 
-                await _unitOfWork.CommitAsync();
 
-                return OperationResult.SuccessResult();
+                return OperationResult.SuccessResult(id: purchaseOrderResult.Id);
             }
             catch (Exception ex)
             {
-                _unitOfWork.Rollback();
                 _logger.Error("Error while creating Purchase Order", ex);
                 throw;
             }
         }
-
         private async Task<OperationResult> UpdateAsync(PurchaseOrderDto dto, List<IFormFile> attachments)
         {
-
             try
             {
-                await _unitOfWork.BeginTransactionAsync();
-
                 // first check if he try to update approved PO
-                var oldPO = await _unitOfWork.TableRepository<TbPurchaseOrder>().FindAsyncNoTracking(a => a.Id == dto.Id);
+                var oldPurchaseOrder = await _unitOfWork.TableRepository<TbPurchaseOrder>().FindAsyncNoTracking(a => a.Id == dto.Id);
 
-                if (oldPO.Status == DocumentStatus.Approved)
+                if (oldPurchaseOrder.Status == PurchaseOrderStatus.Approved)
                     return OperationResult.FailureResult(NotifiAndAlertsResources.PurchaseOrder_CannotEditApprovedPO);
 
-                var poEntity = _mapper.MapModel<PurchaseOrderDto, TbPurchaseOrder>(dto);
+                var purchaseOrderEntity = _mapper.MapModel<PurchaseOrderDto, TbPurchaseOrder>(dto);
 
                 // Transform Local → UTC 
                 var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
-                poEntity.IssueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.IssueDate, orgTimeZone);
-                poEntity.DueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.DueDate, orgTimeZone);
+                purchaseOrderEntity.IssueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.IssueDate, orgTimeZone);
+                purchaseOrderEntity.DueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.DueDate, orgTimeZone);
+
+                var supplier = await _unitOfWork.TableRepository<TbSupplier>().FindByIdAsync(dto.SupplierId);
+                if (supplier == null)
+                    return OperationResult.FailureResult(ErpResources.SupplierNotFound);
+
+                purchaseOrderEntity.SupplierName = supplier.Name; // Snapshot of supplier name
+                purchaseOrderEntity.SupplierVATNumber = supplier.VATNumber; // Snapshot of supplier VAT number
 
                 //  Calculate totals using reusable method
                 await CalculateItemTotals(dto);
 
-                var poResult = await _unitOfWork.TableRepository<TbPurchaseOrder>().UpdateAsync(poEntity);
+                var purchaseOrderResult = await _unitOfWork.TableRepository<TbPurchaseOrder>().UpdateAsync(purchaseOrderEntity);
 
-                await SyncItems(poResult.Id, dto.Items);
+                await SyncItems(purchaseOrderResult.Id, dto.Items);
 
 
                 // prepare the dto for upload attachments
                 var uploadAttachmentDto = new UploadAttachmentsDto
                 {
-                    ReferenceId = poResult.Id,
+                    ReferenceId = purchaseOrderResult.Id,
                     ReferenceType = AttachmentReferenceType.PurchaseOrder,
                     ExistingAttachments = dto.Attachments,
                     NewAttachments = attachments,
@@ -339,26 +449,51 @@ namespace BL.Services.Purchase.PurchaseOrder
 
 
                 var attachmentResult = await _attachmentService.UploadAttachmentsAsync(uploadAttachmentDto);
-
                 if (!attachmentResult.Success)
-                {
-                    _unitOfWork.Rollback();
-                    return attachmentResult;
-                }
+                    return OperationResult.FailureResult(attachmentResult.Message);
 
-                await _unitOfWork.CommitAsync();
-
-                return OperationResult.SuccessResult();
+                return OperationResult.SuccessResult(id: purchaseOrderResult.Id);
             }
             catch (Exception ex)
             {
-                _unitOfWork.Rollback();
                 _logger.Error("Error while updating Purchase Order", ex);
                 throw;
             }
-
         }
 
+        #region Custom Methods
+        public async Task<PurchaseOrderPreviewDto> GetPreviewAsync(Guid orderId)
+        {
+            // STEP 1: Get Order because the othe is depend on the order
+            var order = await _unitOfWork.Repository<VwPurchaseOrderDetail>().FindAsyncNoTracking(a => a.Id == orderId);
+
+            if (order == null)
+                throw new NotFoundException("Purchase order not found.", _logger);
+
+            var purchaseOrderDto = _mapper.MapModel<VwPurchaseOrderDetail, VwPurchaseOrderDetailDto>(order);
+
+            //  Transform UTC → Local 
+            var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+            purchaseOrderDto.IssueDate = TimeZoneInfo.ConvertTimeFromUtc(purchaseOrderDto.IssueDate, orgTimeZone);
+            purchaseOrderDto.DueDate = TimeZoneInfo.ConvertTimeFromUtc(purchaseOrderDto.DueDate, orgTimeZone);
+
+
+            // STEP 2: Items و Attachments 
+            var items = await _unitOfWork.TableRepository<TbPurchaseOrderItem>().GetAsync(a => a.PurchaseOrderId == orderId && !a.IsDeleted);
+
+            var attachments = await _unitOfWork.TableRepository<TbAttachment>().GetAsync(a => a.ReferenceId == orderId && !a.IsDeleted);
+
+            return new PurchaseOrderPreviewDto
+            {
+                PurchaseOrder = purchaseOrderDto,
+                Items = _mapper.MapList<TbPurchaseOrderItem, PurchaseOrderItemDto>(items).ToList(),
+                Attachments = _mapper.MapList<TbAttachment, AttachmentDto>(attachments).ToList()
+            };
+        }
+        #endregion
+
+
+        #region Helper Methods
         private async Task SyncItems(Guid purchaseOrderId, List<PurchaseOrderItemDto> newItems)
         {
             try
@@ -366,13 +501,13 @@ namespace BL.Services.Purchase.PurchaseOrder
                 var repo = _unitOfWork.TableRepository<TbPurchaseOrderItem>();
 
                 // Get existing items
-                var oldItems = (await repo.GetAsync(x => x.OrderId == purchaseOrderId)).ToList();
+                var oldItems = (await repo.GetAsync(x => x.PurchaseOrderId == purchaseOrderId)).ToList();
 
                 // Insert new items
                 var newOnes = newItems.Where(x => x.Id == Guid.Empty).ToList();
                 foreach (var item in newOnes)
                 {
-                    item.OrderId = purchaseOrderId;
+                    item.PurchaseOrderId = purchaseOrderId;
                     var entity = _mapper.MapModel<PurchaseOrderItemDto, TbPurchaseOrderItem>(item);
                     await repo.CreateAsync(entity);
                 }
@@ -415,8 +550,8 @@ namespace BL.Services.Purchase.PurchaseOrder
             }
 
             // Load taxes
-            var taxIds = dto.Items.Where(i => i.TaxId.HasValue && i.TaxId.Value != Guid.Empty)
-                                  .Select(i => i.TaxId.Value)
+            var taxIds = dto.Items.Where(i => i.TaxId != Guid.Empty)
+                                  .Select(i => i.TaxId)
                                   .Distinct()
                                   .ToList();
 
@@ -482,10 +617,9 @@ namespace BL.Services.Purchase.PurchaseOrder
                 }
 
 
-                if (item.TaxId.HasValue && item.TaxId.Value != Guid.Empty && taxes.TryGetValue(item.TaxId.Value, out var tax))
+                if (item.TaxId != Guid.Empty && taxes.TryGetValue(item.TaxId, out var tax))
                 {
                     item.TaxRate = tax.Rate;      // Snapshot at time of invoice
-                    item.TaxType = tax.Type;      // Snapshot at time of invoice
 
 
                     // Calculate tax amount
@@ -530,35 +664,15 @@ namespace BL.Services.Purchase.PurchaseOrder
 
         }
 
-        private DocumentStatus DetermineStatus(SaveActionType submitAction)
+        private PurchaseOrderStatus DetermineStatus(SaveActionType submitAction)
         {
             return submitAction switch
             {
-                SaveActionType.Draft => DocumentStatus.Draft,
-                SaveActionType.Approve => DocumentStatus.Approved,
+                SaveActionType.Draft => PurchaseOrderStatus.Draft,
+                SaveActionType.Approve => PurchaseOrderStatus.Approved,
                 _ => throw new ArgumentException("Invalid submit action.", nameof(submitAction))
             };
         }
-        public async Task<string> GenerateNextReferenceCodeAsync()
-        {
-            var prefix = $"{ReferenceCodePrefixes.PurchaseOrder}{ReferenceCodePrefixes.Separator}";
-
-            var existing = (await _unitOfWork.Repository<TbPurchaseOrder>()
-                .GetAsync(a => a.ReferenceCode.StartsWith(prefix)))
-                .OrderByDescending(t => t.CreatedDateUtc)
-                .FirstOrDefault();
-
-            int nextNumber = 1;
-            if (existing != null && !string.IsNullOrWhiteSpace(existing.ReferenceCode))
-            {
-                var parts = existing.ReferenceCode.Split(ReferenceCodePrefixes.Separator);
-                if (parts.Length >= 2 && int.TryParse(parts.Last(), out int parsed))
-                {
-                    nextNumber = parsed + 1;
-                }
-            }
-
-            return $"{ReferenceCodePrefixes.PurchaseOrder}{ReferenceCodePrefixes.Separator}{nextNumber:D4}";
-        }
+        #endregion
     }
 }

@@ -1,11 +1,5 @@
-﻿using Common.Enumerations.Payment;
-using Common.Enumerations.Purchase.PurchaseInvoice;
+﻿using Common.Enumerations.Purchase.PurchaseOrder;
 using Domains.Contracts;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Domains.Views.Purchase.PurchaseOrder
 {
@@ -16,11 +10,10 @@ namespace Domains.Views.Purchase.PurchaseOrder
         public Guid WarehouseId { get; set; }
         public string WarehouseNameAr { get; set; } = null!;
         public string WarehouseNameEn { get; set; } = null!;
-        public DocumentStatus Status { get; set; }
-        public DateTime IssueDate { get; set; }
-        public DateTime DueDate { get; set; }
+        public PurchaseOrderStatus Status { get; set; }
+        public DateTime IssueDateUtc { get; set; }
+        public DateTime DueDateUtc { get; set; }
         public string ReferenceCode { get; set; } = null!;
-        public string? Description { get; set; }
         public string? Notes { get; set; }
 
         public decimal SubTotal { get; set; }
@@ -33,8 +26,9 @@ namespace Domains.Views.Purchase.PurchaseOrder
         // Supplier Info
         public Guid SupplierId { get; set; }
         public string SupplierName { get; set; } = null!;
-        public string SupplierPhone { get; set; } = null!;
-        public string SupplierEmail { get; set; } = null!;
+        public string? SupplierPhone { get; set; } 
+        public string? SupplierEmail { get; set; } 
+        public string? SupplierVATNumber { get; set; } 
         public string SupplierReferenceCode { get; set; } = null!;
 
         //Organization Info
@@ -42,6 +36,6 @@ namespace Domains.Views.Purchase.PurchaseOrder
         public string? OrganizationDistrict { get; set; }
         public string? CommercialRegistrationNo { get; set; }
         public string? OrganizationVATNumber { get; set; }
-        public string OrganizationImagePath { get; set; } = null!;
+        public string? OrganizationImagePath { get; set; } 
     }
 }

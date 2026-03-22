@@ -265,7 +265,7 @@
     <value>تعديل وحدة</value>
   </data>
   <data name="AddNewTax" xml:space="preserve">
-    <value> إضافة ضريبة جديدة</value>
+    <value> إضافة ضريبة</value>
   </data>
   <data name="EditTax" xml:space="preserve">
     <value> تعديل الضريبة</value>
@@ -1573,8 +1573,8 @@
   <data name="CustomerAccountType" xml:space="preserve">
     <value>نوع حساب العميل</value>
   </data>
-  <data name="CreateNewSupplierAccount" xml:space="preserve">
-    <value>إنشاء حساب مورد جديد</value>
+  <data name="AddSupplier" xml:space="preserve">
+    <value>إضافة مورد</value>
   </data>
   <data name="SupplierAccountType" xml:space="preserve">
     <value>نوع حساب المورد</value>
@@ -1616,7 +1616,7 @@
     <value>الحذف</value>
   </data>
   <data name="Approve" xml:space="preserve">
-    <value>الموافقة</value>
+    <value>موافقة</value>
   </data>
   <data name="Units" xml:space="preserve">
     <value>وحدات القياس</value>
@@ -1935,5 +1935,47 @@
   </data>
   <data name="AmountMustBeGreaterThanZero" xml:space="preserve">
     <value>يجب أن يكون المبلغ أكبر من صفر</value>
+  </data>
+  <data name="NoPurchaseOrdersFound" xml:space="preserve">
+    <value>لا توجد أوامر شراء</value>
+  </data>
+  <data name="PurchaseOrdersReport" xml:space="preserve">
+    <value>تقرير أوامر الشراء</value>
+  </data>
+  <data name="ConvertToPurchaseInvoice" xml:space="preserve">
+    <value>تحويل إلى فاتورة مشتريات</value>
+  </data>
+  <data name="DeleteConfirmationTitle" xml:space="preserve">
+    <value>هل أنت متأكد؟</value>
+  </data>
+  <data name="DeleteConfirmationMessage" xml:space="preserve">
+    <value>لن تتمكن من التراجع عن هذا الإجراء!</value>
+  </data>
+  <data name="ConfirmDeleteButton" xml:space="preserve">
+    <value>نعم، قم بالتنفيذ</value>
+  </data>
+  <data name="AddPurchaseOrder" xml:space="preserve">
+    <value>إضافة أمر شراء</value>
+  </data>
+  <data name="EditPurchaseOrder" xml:space="preserve">
+    <value>تعديل أمر شراء</value>
+  </data>
+  <data name="AllSuppliers" xml:space="preserve">
+    <value>جميع الموردين</value>
+  </data>
+  <data name="OrganizationInformation" xml:space="preserve">
+    <value>معلومات المنشأة</value>
+  </data>
+  <data name="ApproveConfirmationTitle" xml:space="preserve">
+    <value>تأكيد الموافقة</value>
+  </data>
+  <data name="ApproveConfirmationMessage" xml:space="preserve">
+    <value>هل أنت متأكد من الموافقة على هذا الأمر؟</value>
+  </data>
+  <data name="ConvertConfirmationTitle" xml:space="preserve">
+    <value>تأكيد التحويل</value>
+  </data>
+  <data name="ConvertConfirmationMessage" xml:space="preserve">
+    <value>سيتم تحويل أمر الشراء إلى فاتورة ولا يمكن التراجع عن هذه العملية. هل ترغب في المتابعة؟</value>
   </data>
 </root>
