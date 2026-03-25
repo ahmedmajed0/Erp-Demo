@@ -30,6 +30,7 @@ namespace BL.Services.Supplier
         private readonly IUnitOfWork _unitOfWork;
         private readonly IOpeningBalanceService _openingBalanceService;
         private readonly IRequestContextService _requestContextService;
+        private readonly ISupplierBalanceService _supplierBalanceService;
         private readonly IReferenceCodeSequenceService _referenceCodeSequenceService;
 
         public SupplierService(
@@ -38,7 +39,8 @@ namespace BL.Services.Supplier
             IUnitOfWork unitOfWork,
             IOpeningBalanceService openingBalanceService,
             IRequestContextService requestContextService,
-            IReferenceCodeSequenceService referenceCodeSequenceService)
+            IReferenceCodeSequenceService referenceCodeSequenceService,
+            ISupplierBalanceService supplierBalanceService)
             : base(unitOfWork.TableRepository<TbSupplier>(), mapper)
         {
             _logger = logger;
@@ -47,6 +49,7 @@ namespace BL.Services.Supplier
             _openingBalanceService = openingBalanceService;
             _requestContextService = requestContextService;
             _referenceCodeSequenceService = referenceCodeSequenceService;
+            _supplierBalanceService = supplierBalanceService;
         }
 
         #region CRUD Functions
@@ -120,6 +123,8 @@ namespace BL.Services.Supplier
                         return OperationResult.FailureResult(openingBalanceResult.Message);
                     }
                 }
+                else
+                    await _supplierBalanceService.CreateInitialBalanceRecordAsync(supplierResult.Id);
 
 
                 await _unitOfWork.CommitAsync();

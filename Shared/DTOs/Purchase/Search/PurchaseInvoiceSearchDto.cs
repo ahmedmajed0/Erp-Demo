@@ -4,7 +4,7 @@ using Shared.GeneralModels.SearchCriteriaModels;
 
 namespace Shared.DTOs.Purchase.Search
 {
-    public class PurchaseSearchDto : BaseSearchCriteriaModel
+    public class PurchaseInvoiceSearchDto : BaseSearchCriteriaModel
     {
         public Guid? SupplierId { get; set; }
         public Guid? WarehouseId { get; set; }

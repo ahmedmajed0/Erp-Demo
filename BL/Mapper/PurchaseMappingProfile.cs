@@ -38,12 +38,11 @@ namespace BL.Mapper
                 .ForMember(dest => dest.SupplyDateUtc, opt => opt.MapFrom(src => src.SupplyDate));
 
 
-            CreateMap<VwPurchaseInvoice, VwPurchaseInvoiceDto>()
+
+            CreateMap<VwPurchaseInvoiceDetail, VwPurchaseInvoiceDetailDto>()
                 .ForMember(dest => dest.IssueDate, opt => opt.MapFrom(src => src.IssueDateUtc))
                 .ForMember(dest => dest.DueDate, opt => opt.MapFrom(src => src.DueDateUtc))
                 .ForMember(dest => dest.SupplyDate, opt => opt.MapFrom(src => src.SupplyDateUtc));
-
-            CreateMap<VwPurchaseInvoiceDetail, VwPurchaseInvoiceDetailDto>().ReverseMap();
 
             CreateMap<PurchaseInvoiceItemDto, TbPurchaseInvoiceItem>().ReverseMap();
 

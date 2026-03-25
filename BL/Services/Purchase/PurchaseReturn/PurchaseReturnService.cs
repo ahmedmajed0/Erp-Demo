@@ -36,7 +36,7 @@ namespace BL.Services.Purchase.PurchaseReturn
         private readonly IAttachmentService _attachmentService;
         private readonly IFileUploadService _fileUploadService;
         private readonly IPurchaseJournalService _purchaseJournalService;
-        private readonly IVwPurchaseInvoiceService _vwPurchaseInvoiceService;
+        private readonly IPurchaseInvoiceService _purchaseInvoiceService;
         private readonly ITimeZoneService _timeZoneService; //
         private readonly IRequestContextService _requestContext; // 
 
@@ -48,7 +48,7 @@ namespace BL.Services.Purchase.PurchaseReturn
             IInventoryService inventoryService,
             IAttachmentService attachmentService,
             IFileUploadService fileUploadService,
-            IVwPurchaseInvoiceService vwPurchaseInvoiceService,
+            IPurchaseInvoiceService purchaseInvoiceService,
             IPurchaseJournalService purchaseJournalService,
             ITimeZoneService timeZoneService,
             IRequestContextService requestContext)
@@ -61,7 +61,7 @@ namespace BL.Services.Purchase.PurchaseReturn
             _inventoryService = inventoryService;
             _attachmentService = attachmentService;
             _fileUploadService = fileUploadService;
-            _vwPurchaseInvoiceService = vwPurchaseInvoiceService;
+            _purchaseInvoiceService = purchaseInvoiceService;
             _purchaseJournalService = purchaseJournalService;
             _timeZoneService = timeZoneService;
             _requestContext = requestContext;
@@ -339,7 +339,6 @@ namespace BL.Services.Purchase.PurchaseReturn
                 item.ProductType = originalItem.ProductType;
                 item.UnitOfMeasure = originalItem.UnitOfMeasure;
                 item.TaxRate = originalItem.TaxRate;
-                item.TaxType = originalItem.TaxType;
 
                 // Calculate tax amount
                 if (item.IsTaxIncluded)
@@ -444,9 +443,9 @@ namespace BL.Services.Purchase.PurchaseReturn
             return $"{ReferenceCodePrefixes.PurchaseReturn}{ReferenceCodePrefixes.Separator}{nextNumber:D4}";
         }
 
-        private async Task<PurchaseInvoiceFullDto> CheckAndUpdateReturnableItems(Guid invoiceId)
+        private async Task<PurchaseInvoicePreviewDto> CheckAndUpdateReturnableItems(Guid invoiceId)
         {
-            var originalInvoiceDetails = await _vwPurchaseInvoiceService.GetInvoiceDetailsAsync(invoiceId);
+            var originalInvoiceDetails = await _purchaseInvoiceService.GetPreviewAsync(invoiceId, includePaymentsAndReturns: false);
             // update the quantity returnable
             foreach (var item in originalInvoiceDetails.Items)
             {

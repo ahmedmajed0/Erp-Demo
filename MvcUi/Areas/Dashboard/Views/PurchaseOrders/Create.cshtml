@@ -54,9 +54,20 @@
                         <i class="fas fa-clipboard-list me-2"></i> @(Model.PurchaseOrder.Id == Guid.Empty ? ErpResources.AddPurchaseOrder : ErpResources.EditPurchaseOrder) 
                     </h5>
                     <div class="d-flex align-items-center gap-2">
+                                            @if (Model.PurchaseOrder.Id == Guid.Empty)
+                    {
+
+                        <span class="badge bg-white text-secondary fw-bold px-3 py-2" >
+                            <i class="fas fa-info-circle me-1"></i> @ErpResources.ReferenceCodeWillBeGeneratedAfterSave
+                        </span>
+                    }
+                    else
+                    {
+
                         <span class="badge bg-white text-primary fw-bold px-3 py-2">
                             @Model.PurchaseOrder.ReferenceCode
                         </span>
+                    }
                     </div>
                 </div>
 

@@ -17,11 +17,10 @@ namespace Domains.Views.Purchase.PurchaseInvoice
         public string WarehouseNameAr { get; set; } = null!;
         public string WarehouseNameEn { get; set; } = null!;
         public DocumentStatus Status { get; set; }
-        public DateTime IssueDate { get; set; }
-        public DateTime DueDate { get; set; }
-        public DateTime? SupplyDate { get; set; }
+        public DateTime IssueDateUtc { get; set; }
+        public DateTime DueDateUtc { get; set; }
+        public DateTime SupplyDateUtc { get; set; }
         public string ReferenceCode { get; set; } = null!;
-        public string? Description { get; set; }
         public string? Notes { get; set; }
         public decimal RemainingAmountToPay { get; set; }
         public PaymentStatus PaymentStatus { get; set; }
@@ -36,15 +35,16 @@ namespace Domains.Views.Purchase.PurchaseInvoice
         // Supplier Info
         public Guid SupplierId { get; set; }
         public string SupplierName { get; set; } = null!;
-        public string SupplierPhone { get; set; } = null!;
-        public string SupplierEmail { get; set; } = null!;
+        public string? SupplierPhone { get; set; } 
+        public string? SupplierEmail { get; set; } 
         public string SupplierReferenceCode { get; set; } = null!;
+        public string? SupplierVATNumber { get; set; }
 
         //Organization Info
         public string OrganizationName { get; set; } = null!;
         public string? OrganizationDistrict { get; set; }
         public string? CommercialRegistrationNo { get; set; }
         public string? OrganizationVATNumber { get; set; }
-        public string OrganizationImagePath { get; set; } = null!;
+        public string? OrganizationImagePath { get; set; } 
     }
 }

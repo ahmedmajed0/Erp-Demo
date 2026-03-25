@@ -10,6 +10,7 @@ namespace Domains.Entities.ReferenceCodeSequence
         public Guid OrganizationId { get; set; }
         public ReferenceCodeType Type { get; set; } 
         public string Prefix { get; set; } = null!;
+        public int Year { get; set; }
         public int LastNumber { get; set; }
 
         public virtual TbOrganization? Organization { get; set; }

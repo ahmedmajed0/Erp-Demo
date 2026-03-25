@@ -278,11 +278,7 @@ builder.Services.AddScoped<IPurchaseJournalService, PurchaseJournalService>();
 
 //PurchaseInvoice
 builder.Services.AddScoped<IPurchaseInvoiceService, PurchaseInvoiceService>();
-builder.Services.AddScoped<IVwPurchaseInvoiceService, VwPurchaseInvoiceService>();
-builder.Services.AddScoped<IPurchaseInvoiceItemService, PurchaseInvoiceItemService>();
-builder.Services.AddScoped<IVwPurchaseInvoiceDetailService, VwPurchaseInvoiceDetailService>();
 builder.Services.AddScoped<IPurchaseInvoiceFinancialService, PurchaseInvoiceFinancialService>();
-builder.Services.AddScoped<IPurchaseInvoiceQueryService, PurchaseInvoiceQueryService>();
 
 //Purchase Order
 builder.Services.AddScoped<IPurchaseOrderService, PurchaseOrderService>();

@@ -1714,10 +1714,6 @@ namespace DAL.Migrations
                         .HasColumnType("datetime2(2)")
                         .HasDefaultValueSql("GETUTCDATE()");
 
-                    b.Property<string>("Description")
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
                     b.Property<DateTime>("DueDateUtc")
                         .HasColumnType("datetime2");
 
@@ -1759,6 +1755,15 @@ namespace DAL.Migrations
                     b.Property<Guid>("SupplierId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("SupplierName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("SupplierVATNumber")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
                     b.Property<DateTime>("SupplyDateUtc")
                         .HasColumnType("datetime2");
 
@@ -1779,11 +1784,14 @@ namespace DAL.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("OrganizationId");
-
                     b.HasIndex("SupplierId");
 
                     b.HasIndex("WarehouseId");
+
+                    b.HasIndex("OrganizationId", "ReferenceCode")
+                        .IsUnique();
+
+                    b.HasIndex("OrganizationId", "IsDeleted", "IssueDateUtc", "ReferenceCode");
 
                     b.ToTable("TbPurchaseInvoices");
                 });
@@ -1812,9 +1820,6 @@ namespace DAL.Migrations
                     b.Property<int>("DiscountType")
                         .HasColumnType("int");
 
-                    b.Property<Guid>("InvoiceId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<bool>("IsDeleted")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
@@ -1839,8 +1844,11 @@ namespace DAL.Migrations
                     b.Property<int>("ProductType")
                         .HasColumnType("int");
 
-                    b.Property<int>("Quantity")
-                        .HasColumnType("int");
+                    b.Property<Guid>("PurchaseInvoiceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("SubTotal")
                         .HasColumnType("decimal(18,2)");
@@ -1848,14 +1856,11 @@ namespace DAL.Migrations
                     b.Property<decimal>("TaxAmount")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<Guid>("TaxId")
+                    b.Property<Guid?>("TaxId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("TaxRate")
                         .HasColumnType("decimal(18,2)");
-
-                    b.Property<int>("TaxType")
-                        .HasColumnType("int");
 
                     b.Property<decimal>("TotalPrice")
                         .HasColumnType("decimal(18,2)");
@@ -1876,9 +1881,9 @@ namespace DAL.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("InvoiceId");
-
                     b.HasIndex("ProductId");
+
+                    b.HasIndex("PurchaseInvoiceId");
 
                     b.HasIndex("TaxId");
 
@@ -2033,7 +2038,7 @@ namespace DAL.Migrations
                     b.Property<decimal>("TaxAmount")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<Guid>("TaxId")
+                    b.Property<Guid?>("TaxId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("TaxRate")
@@ -2360,10 +2365,14 @@ namespace DAL.Migrations
                     b.Property<DateTime?>("UpdatedDateUtc")
                         .HasColumnType("datetime2(2)");
 
+                    b.Property<int>("Year")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("OrganizationId", "Type")
-                        .IsUnique();
+                    b.HasIndex("OrganizationId", "Type", "Year")
+                        .IsUnique()
+                        .HasDatabaseName("IX_ReferenceCodeSequence_Org_Type_Year");
 
                     b.ToTable("TbReferenceCodeSequences");
                 });
@@ -5331,14 +5340,14 @@ namespace DAL.Migrations
                     b.ToView("VwProducts", (string)null);
                 });
 
-            modelBuilder.Entity("Domains.Views.Purchase.PurchaseInvoice.VwPurchaseInvoice", b =>
+            modelBuilder.Entity("Domains.Views.Purchase.PurchaseInvoice.VwPurchaseInvoiceDetail", b =>
                 {
-                    b.Property<DateTime>("CreatedDateUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Description")
+                    b.Property<string>("CommercialRegistrationNo")
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTime>("CreatedDateUtc")
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime>("DueDateUtc")
                         .HasColumnType("datetime2");
@@ -5359,96 +5368,6 @@ namespace DAL.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
-                    b.Property<Guid>("OrganizationId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int>("PaymentStatus")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ReferenceCode")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<decimal>("RemainingAmountToPay")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
-
-                    b.Property<decimal>("SubTotal")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<string>("SupplierEmail")
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<Guid>("SupplierId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("SupplierName")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<string>("SupplierPhone")
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<string>("SupplierReferenceCode")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<DateTime>("SupplyDateUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<decimal>("TotalDiscount")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<decimal>("TotalTax")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<Guid>("WarehouseId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.ToTable((string)null);
-
-                    b.ToView("VwPurchaseInvoices", (string)null);
-                });
-
-            modelBuilder.Entity("Domains.Views.Purchase.PurchaseInvoice.VwPurchaseInvoiceDetail", b =>
-                {
-                    b.Property<string>("CommercialRegistrationNo")
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<DateTime>("CreatedDateUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Description")
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<DateTime>("DueDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTime>("IssueDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<decimal>("NetTotal")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<string>("Notes")
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
                     b.Property<string>("OrganizationDistrict")
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
@@ -5457,7 +5376,6 @@ namespace DAL.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("OrganizationImagePath")
-                        .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
@@ -5488,7 +5406,6 @@ namespace DAL.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("SupplierEmail")
-                        .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
@@ -5501,7 +5418,6 @@ namespace DAL.Migrations
                         .HasColumnType("nvarchar(150)");
 
                     b.Property<string>("SupplierPhone")
-                        .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
@@ -5510,7 +5426,11 @@ namespace DAL.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
-                    b.Property<DateTime?>("SupplyDate")
+                    b.Property<string>("SupplierVATNumber")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTime>("SupplyDateUtc")
                         .HasColumnType("datetime2");
 
                     b.Property<decimal>("TotalDiscount")
@@ -5614,6 +5534,10 @@ namespace DAL.Migrations
 
                     b.Property<string>("SupplierReferenceCode")
                         .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("SupplierVATNumber")
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
@@ -7216,23 +7140,22 @@ namespace DAL.Migrations
 
             modelBuilder.Entity("Domains.Entities.Purchase.PurchaseInvoice.TbPurchaseInvoiceItem", b =>
                 {
-                    b.HasOne("Domains.Entities.Purchase.PurchaseInvoice.TbPurchaseInvoice", "PurchaseInvoice")
-                        .WithMany("PurchaseInvoiceItems")
-                        .HasForeignKey("InvoiceId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("Domains.Entities.Product.TbProduct", "Product")
                         .WithMany("PurchaseInvoiceItems")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Domains.Entities.Purchase.PurchaseInvoice.TbPurchaseInvoice", "PurchaseInvoice")
+                        .WithMany("PurchaseInvoiceItems")
+                        .HasForeignKey("PurchaseInvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Domains.Entities.Tax.TbTax", "Tax")
                         .WithMany("PurchaseInvoiceItems")
                         .HasForeignKey("TaxId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Product");
 
@@ -7285,8 +7208,7 @@ namespace DAL.Migrations
                     b.HasOne("Domains.Entities.Tax.TbTax", "Tax")
                         .WithMany("PurchaseOrderItems")
                         .HasForeignKey("TaxId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Product");
 

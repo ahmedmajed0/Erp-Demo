@@ -1,88 +1,15 @@
 @section Styles {
     <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/flatpickr/flatpickr.css" />
-    <link rel="stylesheet" href="~/Dashboard/assets/vendor/css/pages/app-invoice.css" />
-
-    <style>
-        @@page {
-            size: A4;
-            margin: 12mm;
-        }
-
-        @@media print {
-            html,
-            body {
-                background: #fff !important;
-            }
-
-            .invoice-actions,
-            .offcanvas,
-            .navbar,
-            .layout-navbar,
-            .footer,
-            .btn,
-            #sendInvoiceOffcanvas,
-            #addPaymentOffcanvas {
-                display: none !important;
-            }
-
-            #purchaseinvoice-print-container {
-                width: 100% !important;
-                max-width: 100% !important;
-                flex: 0 0 100% !important;
-            }
-
-            #purchaseinvoice-print-container .card {
-                border: 0 !important;
-                box-shadow: none !important;
-            }
-
-            #purchaseinvoice-print-container .invoice-preview-header {
-                background: transparent !important;
-            }
-
-            #purchaseinvoice-print-container .table {
-                font-size: 12px;
-            }
-
-            #purchaseinvoice-print-container .table th,
-            #purchaseinvoice-print-container .table td {
-                padding: 0.35rem 0.5rem !important;
-            }
-
-            #purchaseinvoice-print-container h5 {
-                font-size: 16px;
-                margin-bottom: 0.5rem !important;
-            }
-
-            #purchaseinvoice-print-container h6 {
-                font-size: 13px;
-                margin-bottom: 0.35rem !important;
-            }
-
-            #purchaseinvoice-print-container hr {
-                opacity: 0.25 !important;
-            }
-
-            #purchaseinvoice-print-container img {
-                max-height: 70px !important;
-            }
-
-            .container-xxl,
-            .container-fluid,
-            .container {
-                padding: 0 !important;
-                margin: 0 !important;
-                max-width: 100% !important;
-            }
-        }
-    </style>
+    <link href="~/Dashboard/assets/vendor/css/shared.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/css/invoice-print.css" />
 }
 
 @using Common.Enumerations.Payment
 @using Common.Enumerations.Purchase.PurchaseInvoice
 @using Resources
 @using Common.StaticClasses
-@model Shared.DTOs.Purchase.PurchaseInvoice.PurchaseInvoicePreviewDto
+@using Ui.Areas.Dashboard.ViewModels.Purchase.PurchaseInvoice
+@model PurchaseInvoicePageViewModel
 
 @{
     var paymentHasErrors = ViewData?.ModelState != null
@@ -94,35 +21,79 @@
 }
 
 <div class="container-xxl flex-grow-1 container-p-y">
-    <div class="row invoice-preview">
+    <div class="breadcrumb-section">
+        <nav class="breadcrumb-simple">
+            <div class="breadcrumb-item-simple">
+                <a href="#" class="breadcrumb-link-simple">
+                    <i class="fas fa-shopping-cart"></i>
+                    @ErpResources.Purchase
+                </a>
+                <i class="fas fa-chevron-left breadcrumb-arrow"></i>
+            </div>
+            <div class="breadcrumb-item-simple">
+                <a href="@Url.Action("Index", "PurchaseInvoices")" class="breadcrumb-link-simple">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    @ErpResources.PurchaseInvoices
+                </a>
+                <i class="fas fa-chevron-left breadcrumb-arrow"></i>
+            </div>
+            <div class="breadcrumb-item-simple">
+                <span class="breadcrumb-link-simple active">
+                    <i class="fas fa-eye"></i>
+                    @ActionsResources.Preview
+                </span>
+            </div>
+        </nav>
+    </div>
+
+    <div class="card position-relative">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0 text-white">
+                    <i class="fas fa-eye me-2"></i>@ActionsResources.Preview @ErpResources.PurchaseInvoice
+            </h5>
+        </div>
+    </div>
+
+    <div class="row invoice-preview mt-5">
         <!-- Invoice -->
-        <div class="col-xl-9 col-md-8 col-12 mb-md-0 mb-6" id="purchaseinvoice-print-container">
+        <div class="col-xl-9 col-md-8 col-12 mb-md-0 mb-6 invoice-print-container" id="purchaseinvoice-print-container">
             <div class="card invoice-preview-card p-sm-12 p-6">
                 <div class="card-body invoice-preview-header rounded p-6 text-heading">
                     <div class="d-flex justify-content-between flex-xl-row flex-md-column flex-sm-row flex-column">
                         <div>
-
-                            <h5 class="mb-6 text-nowrap">@ErpResources.PurchaseInvoice @(Model?.Invoice?.ReferenceCode ?? "-")</h5>
+                            <div class="d-flex align-items-center gap-2 mb-6">
+                                <h5 class="mb-0 text-nowrap">
+                                    @ErpResources.PurchaseInvoice @(Model?.Preview?.Invoice?.ReferenceCode ?? "-")
+                                </h5>
+                                @{
+                                    var statusClass = "badge rounded-pill status-badge--draft";
+                                    var status = (int)(Model?.Preview?.Invoice?.Status ?? 0);
+                                    if (status == 1) statusClass = "status-badge status-badge--draft fw-bolder";
+                                    else if (status == 2) statusClass = "status-badge status-badge--approved fw-bolder";
+                                    else if (status == 3) statusClass = "status-badge status-badge--cancelled fw-bolder";
+                                }
+                                <span class="@statusClass fs-6">@Model?.Preview?.Invoice?.StatusText</span>
+                            </div>
                             <div class="mb-1">
                                 <span>@ErpResources.IssueDate:</span>
-                                <span>@(Model?.Invoice?.IssueDate.ToString("yyyy-MM-dd") ?? "-")</span>
+                                <span>@(Model?.Preview?.Invoice?.IssueDate.ToString("yyyy-MM-dd") ?? "-")</span>
                             </div>
                             <div>
                                 <span>@ErpResources.DueDate:</span>
-                                <span>@(Model?.Invoice?.DueDate.ToString("yyyy-MM-dd") ?? "-")</span>
+                                <span>@(Model?.Preview?.Invoice?.DueDate.ToString("yyyy-MM-dd") ?? "-")</span>
                             </div>
                         </div>
                         <div class="mb-xl-0 mb-6">
                             <div class="d-flex svg-illustration align-items-center gap-3 mb-6">
                                 <span class="app-brand-logo demo">
                                     <span class="text-primary">
-                                        @if (string.IsNullOrEmpty(Model?.Invoice?.OrganizationImagePath))
+                                        @if (string.IsNullOrEmpty(Model?.Preview?.Invoice?.OrganizationImagePath))
                                         {
                                             <img src="~/Dashboard/images.png" class="img-fluid rounded-3 shadow-sm border" style="max-height: 80px; object-fit: contain;" />
                                         }
                                         else
                                         {
-                                            <img src="/Uploads/Logo/@Model.Invoice?.OrganizationImagePath" class="img-fluid rounded-3 shadow-sm border" style="max-width:130px; object-fit: contain;" />
+                                            <img src="/Uploads/Logo/@Model?.Preview?.Invoice?.OrganizationImagePath" class="img-fluid rounded-3 shadow-sm border" style="max-width:130px; object-fit: contain;" />
                                         }
                                     </span>
                                 </span>
@@ -134,57 +105,61 @@
                     </div>
                 </div>
                 <div class="card-body px-0">
-                    <div class="d-flex justify-content-between flex-wrap row-gap-2">
-                        <div class="my-1">
-                            <h6>@ErpResources.Organization:</h6>
-                            <table>
-                                <tbody>
-                                    <tr>
-                                        <td class="pe-4">@FormResources.Name:</td>
-                                        <td>@(Model?.Invoice?.OrganizationName ?? "-")</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="pe-4">@ErpResources.CommercialRegistrationNo:</td>
-                                        <td>@(Model?.Invoice?.CommercialRegistrationNo ?? "-")</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="pe-4">@ErpResources.VATNumber:</td>
-                                        <td>@(Model?.Invoice?.OrganizationVATNumber ?? "-")</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="pe-4">@ErpResources.District:</td>
-                                        <td>@(Model?.Invoice?.OrganizationDistrict ?? "-")</td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                    <div class="row g-0">
+                        <div class="col-12 col-md-6 pe-md-3 mb-3 mb-md-0">
+                            <div class="invoice-party-card">
+                                <h6 class="invoice-party-title invoice-party-title--primary">
+                                    @ErpResources.OrganizationInformation
+                                </h6>
+                                <div class="d-flex flex-column gap-2">
+                                    <div class="invoice-party-row invoice-party-row--bordered-purple">
+                                        <span class="invoice-party-label">@FormResources.Name</span>
+                                        <span class="invoice-party-value">@(Model?.Preview?.Invoice?.OrganizationName ?? "-")</span>
+                                    </div>
+                                    <div class="invoice-party-row invoice-party-row--bordered-purple">
+                                        <span class="invoice-party-label">@ErpResources.CommercialRegistrationNo</span>
+                                        <span class="invoice-party-value">@(Model?.Preview?.Invoice?.CommercialRegistrationNo ?? "-")</span>
+                                    </div>
+                                    <div class="invoice-party-row invoice-party-row--bordered-purple">
+                                        <span class="invoice-party-label">@ErpResources.VATNumber</span>
+                                        <span class="invoice-party-value">@(Model?.Preview?.Invoice?.OrganizationVATNumber ?? "-")</span>
+                                    </div>
+                                    <div class="invoice-party-row">
+                                        <span class="invoice-party-label">@ErpResources.District</span>
+                                        <span class="invoice-party-value">@(Model?.Preview?.Invoice?.OrganizationDistrict ?? "-")</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <div class="my-1">
-                            <h6>@ErpResources.SupplierInformation:</h6>
-                            <table>
-                                <tbody>
-                                    <tr>
-                                        <td class="pe-4">@FormResources.Name:</td>
-                                        <td>@(Model?.Invoice?.SupplierName ?? "-")</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="pe-4">@ErpResources.Phone:</td>
-                                        <td>@(Model?.Invoice?.SupplierPhone ?? "-")</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="pe-4">@ErpResources.Email:</td>
-                                        <td>@(Model?.Invoice?.SupplierEmail ?? "-")</td>
-                                    </tr>
-@*                                     <tr>
-                                        <td class="pe-4">@ErpResources.VATNumber:</td>
-                                        <td>@(Model?.InvoiceDetails.Invoice?.VATNumber ?? "-")</td>
-                                    </tr> *@
-                                </tbody>
-                            </table>
+                        <div class="col-12 col-md-6 ps-md-3">
+                            <div class="invoice-party-card-bordered">
+                                <h6 class="invoice-party-title invoice-party-title--secondary">
+                                    @ErpResources.SupplierInformation
+                                </h6>
+                                <div class="d-flex flex-column gap-2">
+                                    <div class="invoice-party-row invoice-party-row--bordered-orange">
+                                        <span class="invoice-party-label">@FormResources.Name</span>
+                                        <span class="invoice-party-value">@(Model?.Preview?.Invoice?.SupplierName ?? "-")</span>
+                                    </div>
+                                    <div class="invoice-party-row invoice-party-row--bordered-orange">
+                                        <span class="invoice-party-label">@ErpResources.Phone</span>
+                                        <span class="invoice-party-value">@(Model?.Preview?.Invoice?.SupplierPhone ?? "-")</span>
+                                    </div>
+                                    <div class="invoice-party-row invoice-party-row--bordered-orange">
+                                        <span class="invoice-party-label">@ErpResources.Email</span>
+                                        <span class="invoice-party-value">@(Model?.Preview?.Invoice?.SupplierEmail ?? "-")</span>
+                                    </div>
+                                    <div class="invoice-party-row invoice-party-row--bordered-orange">
+                                        <span class="invoice-party-label">@ErpResources.VATNumber</span>
+                                        <span class="invoice-party-value">@(Model?.Preview?.Invoice?.SupplierVATNumber ?? "-")</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
                 <div class="table-responsive border rounded border-bottom-0">
-                    <table class="table m-0">
+                    <table class="table m-0 table-purple">
                         <thead>
                             <tr>
                                 <th>#</th>
@@ -193,16 +168,16 @@
                                 <th class="text-center">@ErpResources.UnitPrice</th>
                                 <th class="text-center">@ErpResources.Discount</th>
                                 <th class="text-center">@ErpResources.Tax</th>
-                                <th class="text-end">@ErpResources.Total</th>
+                                <th class="text-end">@ErpResources.NetTotal</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @if (Model?.Items != null && Model.Items.Any())
+                            @if (Model?.Preview.Items != null && Model.Preview.Items.Any())
                             {
-                                for (int i = 0; i < Model.Items.Count; i++)
+                                for (int i = 0; i < Model.Preview.Items.Count; i++)
                                 {
-                                    var item = Model.Items[i];
-                                    <tr class="@(i == Model.Items.Count - 1 ? "border-bottom" : "")">
+                                    var item = Model.Preview.Items[i];
+                                    <tr class="@(i == Model.Preview.Items.Count - 1 ? "border-bottom" : "")">
                                         <td class="text-nowrap">@(i + 1)</td>
                                         <td class="text-nowrap text-heading">@item.ProductName</td>
                                         <td class="text-center">@item.Quantity @item.UnitOfMeasure</td>
@@ -223,106 +198,144 @@
                     </table>
                 </div>
                 <div class="row justify-content-between align-items-start g-6 py-6">
-                    <div class="col-7 col-md-7">
+                    <div class="col-7 ">
                         <div class="mb-2">
-                            <div class="text-muted">@ErpResources.PurchaseInvoice:</div>
-                            <div class="h6 mb-0">@(Model?.Invoice?.ReferenceCode ?? "-")</div>
+                            <div class="text-muted">@FormResources.Notes:</div>
+                            <div class="text-muted">@(Model?.Preview?.Invoice?.Notes)</div>
                         </div>
-                        @if (!string.IsNullOrWhiteSpace(Model?.Invoice?.Description))
-                        {
-                            <div class="text-muted">@Model!.Invoice.Description</div>
-                        }
                     </div>
-                    <div class="col-5 col-md-5 col-lg-4">
+                    <div class="col-5">
                         <div class="border rounded p-4">
+
+                            <!-- Header -->
                             <div class="d-flex align-items-center justify-content-between mb-4">
                                 <div class="fw-semibold text-heading">@ErpResources.Summary</div>
-                                <span class="badge bg-label-primary">@Model?.Invoice?.PaymentStatusText</span>
+                                @{
+                                    var pStatusClass = "status-badge status-badge--unpaid fw-bolder";
+                                    var paymentStatus = (int)(Model?.Preview?.Invoice?.PaymentStatus ?? 0);
+
+                                    if (paymentStatus == 0) pStatusClass = "status-badge status-badge--unpaid fw-bolder";
+                                    else if (paymentStatus == 1) pStatusClass = "status-badge status-badge--partially-paid fw-bolder";
+                                    else if (paymentStatus == 2) pStatusClass = "status-badge status-badge--fully-paid fw-bolder";
+                                    else if (paymentStatus == 3) pStatusClass = "badge bg-warning rounded-pill text-dark fw-bolder";
+                                }
+                                <span class="@pStatusClass">@Model?.Preview?.Invoice?.PaymentStatusText</span>
                             </div>
 
+                            <!-- Subtotal / Discount / Tax -->
                             <div class="d-flex justify-content-between mb-2">
-                                <span class="text-muted">@ErpResources.SubtotalBeforeTax</span>
-                                <span class="fw-medium text-heading">@(Model?.Invoice?.SubTotal ?? 0)</span>
+                                <span class="text-muted">@ErpResources.SubTotal</span>
+                                <span class="fw-medium text-heading">@(Model?.Preview?.Invoice?.SubTotal ?? 0)</span>
                             </div>
+
                             <div class="d-flex justify-content-between mb-2">
                                 <span class="text-muted">@ErpResources.Discount</span>
-                                <span class="fw-medium text-heading">@(Model?.Invoice?.TotalDiscount ?? 0)</span>
+                                <span class="fw-medium text-heading">@(Model?.Preview?.Invoice?.TotalDiscount ?? 0)</span>
                             </div>
+
                             <div class="d-flex justify-content-between mb-3">
                                 <span class="text-muted">@ErpResources.Tax</span>
-                                <span class="fw-medium text-heading">@(Model?.Invoice?.TotalTax ?? 0)</span>
+                                <span class="fw-medium text-heading">@(Model?.Preview?.Invoice?.TotalTax ?? 0)</span>
                             </div>
 
-                            <div class="d-flex justify-content-between align-items-center py-2 px-2 rounded bg-lighter">
-                                <span class="fw-semibold">@ErpResources.Total</span>
-                                <span class="fw-semibold text-heading">@(Model?.Invoice?.NetTotal ?? 0)</span>
+                            <!-- Total -->
+                            <div class="d-flex justify-content-between erp-row erp-total">
+                                <span class="fw-semibold">@ErpResources.NetTotal</span>
+                                <span class="text-heading erp-net-total-value">
+                                    @(Model?.Preview?.Invoice?.NetTotal ?? 0)
+                                </span>
                             </div>
 
-                            @if (Model?.SupplierPayments != null && Model.SupplierPayments.Any())
-                            {
-                                <hr class="my-4" />
-                                <div class="fw-semibold text-heading mb-2">@ErpResources.PaidViaPaymentVoucher</div>
+                            <!-- Payments -->
+                            @{
+                                var totalPaid = 0m;
 
-                                <div class="list-group list-group-flush">
-                                    @foreach (var paymentVoucher in Model.SupplierPayments)
-                                    {
-                                        <div class="list-group-item px-0">
-                                            <div class="d-flex justify-content-between align-items-start">
-                                                <div>
-                                                    <div class="text-muted small">@paymentVoucher.AccountName - @paymentVoucher.PaymentDate.ToShortDateString()</div>
-                                                  
-                                                </div>
-                                                <div class="text-end">
-                                                    <div class="fw-semibold text-heading">@paymentVoucher.PaidAmount</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    }
-                                </div>
-                            }
-                  
-                            @if (Model?.SupplierPayments != null && Model.PurchaseReturnUsages.Any())
-                            {
-                                <hr class="my-4" />
-                                <div class="fw-semibold text-heading mb-2">@ErpResources.PaidViaPurchaseReturn</div>
+                                if (Model?.Preview?.SupplierPayments != null)
+                                    totalPaid += Model.Preview.SupplierPayments.Sum(x => x.PaidAmount);
 
-                                <div class="list-group list-group-flush">
-                                    @foreach (var usage in Model.PurchaseReturnUsages)
-                                    {
-                                        <div class="list-group-item px-0">
-                                            <div class="d-flex justify-content-between align-items-start">
-                                                <div>
-                                                    <div class="text-muted small">@usage.UsedDate.ToShortDateString()</div>
-                                                </div>
-                                                <div class="text-end">
-                                                    <div class="fw-semibold text-heading">@usage.UsedAmount</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    }
-                                </div>
+                                if (Model?.Preview?.PurchaseReturnUsages != null)
+                                    totalPaid += Model.Preview.PurchaseReturnUsages.Sum(x => x.UsedAmount);
                             }
 
-                            <hr class="my-4" />
-                            <div class="d-flex justify-content-between align-items-center p-3 rounded bg-label-success">
+                            @if (totalPaid > 0)
+                            {
+                                <hr class="my-3 opacity-25" />
+
+                                <div class="fw-semibold text-muted mb-2">@ErpResources.Payments</div>
+
+                                <!-- Payment Vouchers -->
+                                @if (Model?.Preview?.SupplierPayments != null && Model.Preview.SupplierPayments.Any())
+                                {
+                                    @foreach (var paymentVoucher in Model.Preview.SupplierPayments)
+                                    {
+                                        <div class="d-flex justify-content-between erp-row erp-paid">
+                                            <div>
+                                                <div class="small text-muted">
+                                                    <span class="badge bg-light text-dark me-1">@ErpResources.PaymentVoucher</span>
+                                                    @paymentVoucher.AccountName - @paymentVoucher.PaymentDate.ToString("yyyy-MM-dd")
+                                                </div>
+                                            </div>
+                                            <span class="fw-semibold text-muted">
+                                                @paymentVoucher.PaidAmount
+                                            </span>
+                                        </div>
+                                    }
+                                }
+
+                                <!-- Purchase Returns -->
+                                @if (Model?.Preview?.PurchaseReturnUsages != null && Model.Preview.PurchaseReturnUsages.Any())
+                                {
+                                    @foreach (var usage in Model.Preview.PurchaseReturnUsages)
+                                    {
+                                        <div class="d-flex justify-content-between erp-row erp-paid">
+                                            <div>
+                                                <div class="small text-muted">
+                                                    <span class="badge bg-light text-dark me-1">@ErpResources.PurchaseReturn</span>
+                                                    @usage.UsedDate.ToString("yyyy-MM-dd")
+                                                </div>
+                                            </div>
+                                            <span class="fw-semibold text-muted">
+                                                @usage.UsedAmount
+                                            </span>
+                                        </div>
+                                    }
+                                }
+
+                                <!-- Equation -->
+                                <div class="text-end small text-muted mt-2">
+                                    @(Model?.Preview?.Invoice?.NetTotal ?? 0)
+                                    -
+                                    @totalPaid
+                                    =
+                                    @(Model?.Preview?.Invoice?.RemainingAmountToPay ?? 0)
+                                </div>
+                            }
+
+                            <!-- Remaining -->
+                            @{
+                                var remaining = Model?.Preview?.Invoice?.RemainingAmountToPay ?? 0;
+                                var net = Model?.Preview?.Invoice?.NetTotal ?? 0;
+
+                                var remainingClass = "erp-remaining unpaid";
+
+                                if (remaining == 0)
+                                    remainingClass = "erp-remaining paid";
+                                else if (remaining < net)
+                                    remainingClass = "erp-remaining partial";
+                            }
+
+                            <div class="d-flex justify-content-between align-items-center p-3 rounded mt-3 @remainingClass">
                                 <span class="fw-semibold">@ErpResources.RemainingAmountToPay</span>
-                                <span class="fw-semibold text-heading">@(Model?.Invoice?.RemainingAmountToPay ?? 0)</span>
+                                <span class="fw-bold">
+                                    @remaining
+                                </span>
                             </div>
+
                         </div>
                     </div>
                 </div>
 
-                <hr class="mt-0 mb-6">
-                <div class="card-body p-0">
-                    <div class="row">
-                        <div class="col-12">
-                            <span class="fw-medium text-heading">@FormResources.Notes:</span>
-                            <span>
-                                @Model.Invoice.Notes
-                            </span>
-                        </div>
-                    </div>
-                </div>
+                <hr class="mt-0 mb-2">
             </div>
         </div>
         <!-- /Invoice -->
@@ -330,31 +343,32 @@
         <div class="col-xl-3 col-md-4 col-12 invoice-actions">
             <div class="card">
                 <div class="card-body">
+                    <!-- 
                     <button class="btn btn-primary d-grid w-100 mb-4 waves-effect waves-light" data-bs-toggle="offcanvas" data-bs-target="#sendInvoiceOffcanvas">
                         <span class="d-flex align-items-center justify-content-center text-nowrap">
                             <i class="icon-base ri ri-send-plane-line icon-16px scaleX-n1-rtl me-1_5"></i>@ErpResources.SendInvoice
                         </span>
                     </button>
+                    -->
 
-                    @if (Model.Invoice.Status != DocumentStatus.Draft && Model.Invoice.PaymentStatus != PaymentStatus.FullyPaid)
+                    @if (Model.Preview.Invoice.Status != DocumentStatus.Draft && Model.Preview.Invoice.PaymentStatus != PaymentStatus.FullyPaid)
                     {
-                        <a class="btn btn-primary d-grid w-100 mb-4 waves-effect waves-light" asp-controller="PurchaseReturns" asp-action="Create" asp-route-purchaseInvoiceId="@Model.Invoice.Id">
+                        <a class="btn btn-primary d-grid w-100 mb-4 waves-effect waves-light" asp-controller="PurchaseReturns" asp-action="Create" asp-route-purchaseInvoiceId="@Model.Preview.Invoice.Id">
                             <span class="d-flex align-items-center justify-content-center text-nowrap">
                                 <i class="icon-base ri ri-send-plane-line icon-16px scaleX-n1-rtl me-1_5"></i>@ErpResources.CreateInvoiceReturn
                             </span>
                         </a>
                     }
 
-                    <div class="d-flex mb-4">
-                        <button type="button" id="purchaseInvoicePrintBtn" class="btn btn-outline-secondary d-grid w-100  waves-effect">@ActionsResources.Print</button>
-                        @if (Model.Invoice.Status == DocumentStatus.Draft)
+                    <div class="d-flex mb-4 gap-2">
+                        <button type="button" id="purchaseInvoicePrintBtn" class="btn btn-outline-secondary d-grid w-100 waves-effect">@ActionsResources.Print</button>
+                        @if (Model.Preview.Invoice.Status == DocumentStatus.Draft)
                         {
-                            <a asp-controller="PurchaseInvoices" asp-action="Details" asp-route-id="@Model.Invoice.Id" class="btn btn-outline-secondary d-grid w-100 waves-effect"> @ActionsResources.Edit </a>
+                            <a asp-controller="PurchaseInvoices" asp-action="Details" asp-route-id="@Model.Preview.Invoice.Id" class="btn btn-primary d-grid w-100 waves-effect">@ActionsResources.Edit</a>
                         }
-
                     </div>
 
-                    @if (Model.Invoice.PaymentStatus != PaymentStatus.FullyPaid)
+                    @if (Model.Preview.Invoice.PaymentStatus != PaymentStatus.FullyPaid)
                     {
                         <button class="btn btn-success d-grid w-100"
                                 data-bs-toggle="offcanvas"
@@ -373,10 +387,10 @@
                 <div class="card-body">
                     <h6 class="mb-3">@FormResources.Attachments</h6>
 
-                    @if (Model?.Attachments != null && Model.Attachments.Any())
+                    @if (Model?.Preview.Attachments != null && Model.Preview.Attachments.Any())
                     {
                         <ul class="list-unstyled mb-0">
-                            @foreach (var att in Model.Attachments)
+                            @foreach (var att in Model.Preview.Attachments)
                             {
                                 var fileUrl = Url.Content($"~/uploads/{UploadFolders.PurchaseInvoices.Attachments}/{att.FilePath}");
                                 <li class="d-flex align-items-start justify-content-between mb-2">
@@ -446,6 +460,8 @@
             </form>
         </div>
     </div>
+
+
     <!-- Add Payment Sidebar -->
     <div class="offcanvas offcanvas-end@(paymentHasErrors ? " show" : "")" id="addPaymentOffcanvas" aria-hidden="@(paymentHasErrors ? "false" : "true")" style="@(paymentHasErrors ? "visibility: visible;" : "")">
         <div class="offcanvas-header border-bottom">
@@ -458,12 +474,11 @@
         <div class="offcanvas-body flex-grow-1">
             <div class="d-flex justify-content-between bg-lighter p-2 mb-5">
                 <p class="mb-0">@ErpResources.InvoiceBalance:</p>
-                <p class="fw-medium mb-0">@Model?.Invoice.RemainingAmountToPay</p>
+                <p class="fw-medium mb-0">@Model?.Preview?.Invoice.RemainingAmountToPay</p>
             </div>
             <form role="form" method="post" asp-controller="SupplierPaymentVouchers" asp-action="PaySingleInvoice">
 
                 <input type="hidden" asp-for="SupplierPaymentVoucher.SupplierId" />
-                <input type="hidden" asp-for="SupplierPaymentVoucher.OrganizationId" />
                 <input type="hidden" asp-for="SupplierPaymentVoucher.Type" value="@PaymentType.Payment" />
 
                 @if (Model?.SupplierPaymentVoucher?.PurchaseInvoiceIds != null && Model.SupplierPaymentVoucher.PurchaseInvoiceIds.Any())
@@ -524,7 +539,7 @@
     <script src="~/Dashboard/assets/vendor/libs/cleave-zen/cleave-zen.js"></script>
 
     <script src="~/Dashboard/assets/js/offcanvas-add-payment.js"></script>
-    <script src="~/Dashboard/assets/js/offcanvas-send-invoice.js"></script>
+    <!-- <script src="~/Dashboard/assets/js/offcanvas-send-invoice.js"></script> -->
 
     <script>
         (function () {

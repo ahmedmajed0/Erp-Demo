@@ -111,10 +111,10 @@ $(document).ready(async () => {
 			const statusText = po?.statusText || po?.StatusText || (status != null ? String(status) : '—');
 
 			let statusClass = 'badge bg-label-secondary rounded-pill';
-			if (status === 1) statusClass = 'badge bg-label-warning rounded-pill';
-			else if (status === 2) statusClass = 'badge bg-label-success rounded-pill';
-			else if (status === 3) statusClass = 'badge bg-label-primary rounded-pill';
-			else if (status === 4) statusClass = 'badge bg-label-danger rounded-pill';
+			if (status === 1) statusClass = 'status-badge status-badge--draft';
+			else if (status === 2) statusClass = 'status-badge status-badge--approved';
+			else if (status === 3) statusClass = 'status-badge bg-label-primary ';
+			else if (status === 4) statusClass = 'status-badge status-badge--cancelled';
 
 			const showApprove = status === 1;
 			const showConvertToInvoice = status === 2;

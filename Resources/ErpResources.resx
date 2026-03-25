@@ -1978,4 +1978,28 @@
   <data name="ConvertConfirmationMessage" xml:space="preserve">
     <value>سيتم تحويل أمر الشراء إلى فاتورة ولا يمكن التراجع عن هذه العملية. هل ترغب في المتابعة؟</value>
   </data>
+  <data name="PaymentStatus" xml:space="preserve">
+    <value>حالة الدفع</value>
+  </data>
+  <data name="ApprovalStatus" xml:space="preserve">
+    <value>حالة الموافقة</value>
+  </data>
+  <data name="PurchaseInvoicesReport" xml:space="preserve">
+    <value>تقرير فواتير المشتريات</value>
+  </data>
+  <data name="AddPurchaseInvoice" xml:space="preserve">
+    <value>إضافة فاتورة مشتريات</value>
+  </data>
+  <data name="EditPurchaseInvoice" xml:space="preserve">
+    <value>تعديل فاتورة مشتريات</value>
+  </data>
+  <data name="PaymentVoucher" xml:space="preserve">
+    <value>سند صرف</value>
+  </data>
+  <data name="ApprovePiConfirmationMessage" xml:space="preserve">
+    <value>هل أنت متأكد من الموافقة على هذه الفاتورة؟</value>
+  </data>
+  <data name="ReferenceCodeWillBeGeneratedAfterSave" xml:space="preserve">
+    <value>سيتم إنشاء الرمز المرجعي بعد الحفظ</value>
+  </data>
 </root>

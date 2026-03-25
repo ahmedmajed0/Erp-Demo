@@ -6,21 +6,16 @@ using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using Resources;
 using Shared.DTOs.Attachment;
 using Shared.DTOs.Base;
-using Shared.DTOs.Purchase.PurchaseOrder;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Shared.DTOs.Purchase.PurchaseInvoice
 {
     public class PurchaseInvoiceDto : BaseDto
     {
-        public Guid OrganizationId { get; set; }
-
         // UI convenience field - not persisted to database
+        [ValidateNever]
+        public Guid? PaymentTermId { get; set; }
+        [ValidateNever]
         public Guid? DefaultTaxId { get; set; }
 
 
@@ -30,7 +25,6 @@ namespace Shared.DTOs.Purchase.PurchaseInvoice
         [NotEmptyGuid(ErrorMessageResourceName = "WarehouseRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         public Guid WarehouseId { get; set; }
         public DocumentStatus Status { get; set; }
-        public string StatusText => Status.GetLocalizedName();
 
         [Required(ErrorMessageResourceName = "IssueDateRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         public DateTime IssueDate { get; set; } = DateTime.Now;
@@ -41,7 +35,6 @@ namespace Shared.DTOs.Purchase.PurchaseInvoice
 
         [ValidateNever]
         public string ReferenceCode { get; set; } = null!;
-        public string? Description { get; set; }
         public string? Notes { get; set; }
 
         public decimal SubTotal { get; set; }
@@ -50,7 +43,14 @@ namespace Shared.DTOs.Purchase.PurchaseInvoice
         public decimal NetTotal { get; set; }
         public decimal RemainingAmountToPay { get; set; }
         public PaymentStatus PaymentStatus { get; set; }
+
+
+        //  Formatted Properties 
+        public string StatusText => Status.GetLocalizedName();
         public string PaymentStatusText => PaymentStatus.GetLocalizedName();
+        public string IssueDateFormatted => IssueDate.ToString("yyyy-MM-dd");
+        public string DueDateFormatted => DueDate.ToString("yyyy-MM-dd");
+        public string SupplyDateFormatted => SupplyDate.ToString("yyyy-MM-dd");
 
         public List<PurchaseInvoiceItemDto> Items { get; set; } = new List<PurchaseInvoiceItemDto>();
         public List<AttachmentDto> Attachments { get; set; } = new List<AttachmentDto>();

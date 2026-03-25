@@ -1,18 +1,13 @@
 ﻿using Shared.DTOs.PaymentTerm;
 using Shared.DTOs.Product;
-using Shared.DTOs.Purchase.PurchaseOrder;
+using Shared.DTOs.Purchase.PurchaseInvoice;
 using Shared.DTOs.Supplier;
 using Shared.DTOs.Tax;
 using Shared.DTOs.Warehouse;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace Shared.DTOs.Purchase.PurchaseInvoice
+namespace Ui.Areas.Dashboard.ViewModels.Purchase.PurchaseInvoice
 {
-    public class PurchaseInvoiceFormDto
+    public class PurchaseInvoiceFormViewModel
     {
         public PurchaseInvoiceDto PurchaseInvoice { get; set; } = new();
 

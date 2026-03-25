@@ -22,7 +22,6 @@ namespace Ui.Areas.Dashboard.Controllers.Sales.SalesInvoice
     {
         private readonly ISalesInvoiceService _salesInvoiceService;
         private readonly ISalesInvoiceQueryService _salesInvoiceQueryService;
-        private readonly IVwPurchaseInvoiceService _vwPurchaseInvoiceService;
         private readonly IPurchaseReturnUsageService _purchaseReturnUsageService;
         private readonly IWarehouseService _warehouseService;
         private readonly ICustomerService _customerService;
@@ -35,7 +34,6 @@ namespace Ui.Areas.Dashboard.Controllers.Sales.SalesInvoice
         public SalesInvoicesController(
             ISalesInvoiceService salesInvoiceService,
             ISalesInvoiceQueryService salesInvoiceQueryService,
-            IVwPurchaseInvoiceService vwPurchaseInvoiceService,
             IPurchaseReturnUsageService purchaseReturnUsageService,
             Serilog.ILogger logger,
             IWarehouseService warehouseService,
@@ -48,7 +46,6 @@ namespace Ui.Areas.Dashboard.Controllers.Sales.SalesInvoice
             IVwSupplierPaymentDetailService vwSupplierPaymentDetailService)
             : base(logger)
         {
-            _vwPurchaseInvoiceService = vwPurchaseInvoiceService;
             _salesInvoiceQueryService = salesInvoiceQueryService;
             _salesInvoiceService = salesInvoiceService;
             _purchaseReturnUsageService = purchaseReturnUsageService;

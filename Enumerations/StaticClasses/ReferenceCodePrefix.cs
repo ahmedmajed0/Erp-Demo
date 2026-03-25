@@ -13,7 +13,7 @@ namespace Common.StaticClasses
         public const string CustomerPaymentVoucher = "pay";
         public const string CustomerReceiptVoucher = "cr";
         public const string JournalEntry = "JR";
-        public const string PurchaseInvoice = "INV";
+        public const string PurchaseInvoice = "PUR";
         public const string PurchaseReturn = "PR";
         public const string PurchaseOrder = "PO";
         public const string SalesInvoice = "SI";

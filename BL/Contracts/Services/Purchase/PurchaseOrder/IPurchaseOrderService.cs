@@ -11,7 +11,6 @@ namespace BL.Contracts.Services.Purchase.PurchaseOrder
 {
     public interface IPurchaseOrderService : IBaseService<TbPurchaseOrder, PurchaseOrderDto>
     {
-
         Task<PaginatedDataModel<PurchaseOrderDto>> GetPageAsync(PurchaseOrderSearchDto criteriaModel);
         Task<OperationResult> SaveAsync(PurchaseOrderDto dto, List<IFormFile> attachments, SaveActionType submitAction);
         new Task<PurchaseOrderDto> FindByIdAsync(Guid id);

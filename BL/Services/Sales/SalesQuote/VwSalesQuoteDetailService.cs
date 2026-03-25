@@ -16,7 +16,6 @@ namespace BL.Services.Sales.SalesQuote
         private readonly ILogger _logger;
 
         public VwSalesQuoteDetailService(
-            IPurchaseInvoiceItemService purchaseInvoiceItemService,
             IAttachmentService attachmentService,
             IRepository<VwSalesQuoteDetail> baseRepository,
             IBaseMapper mapper,

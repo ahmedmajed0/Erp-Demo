@@ -31,7 +31,7 @@
 
             <div class="breadcrumb-item-simple">
                 <span class="breadcrumb-link-simple active">
-                    <i class="fas fa-pen-to-square"></i>
+                    <i class="fas fa-eye"></i>
                     @ErpResources.SupplierDetails
                 </span>
             </div>
@@ -42,7 +42,7 @@
     <div class="card mb-6">
         <div class="card-header  d-flex justify-content-between align-items-center">
             <h5 class="card-title mb-0 text-white">
-                <i class="fas fa-truck me-2"></i>@ErpResources.SupplierDetails
+                <i class="fas fa-eye me-2"></i>@ErpResources.SupplierDetails
             </h5>
         </div>
     </div>
@@ -167,7 +167,7 @@
                             <li class="d-flex justify-content-between align-items-center py-2">
                                 <span class="text-muted small">@ErpResources.WebsiteURL</span>
                                 <a href="@Model.Supplier.WebsiteURL" target="_blank" class="small">
-                                    <i class="fas fa-external-link-alt me-1"></i>Visit
+                                    <i class="fas fa-external-link-alt me-1"></i>@ErpResources.VisitSupplierWebsite
                                 </a>
                             </li>
                         }
@@ -257,7 +257,6 @@
                                         <option value="@StatusFilterPrefix.PaymentStatusPrefix:@((int)PaymentStatus.Unpaid)">@ErpResources.Unpaid</option>
                                         <option value="@StatusFilterPrefix.PaymentStatusPrefix:@((int)PaymentStatus.PartiallyPaid)">@ErpResources.PartiallyPaid</option>
                                         <option value="@StatusFilterPrefix.PaymentStatusPrefix:@((int)PaymentStatus.FullyPaid)">@ErpResources.FullyPaid</option>
-                                        <option value="@StatusFilterPrefix.PaymentStatusPrefix:@((int)PaymentStatus.Overdue)">@ErpResources.Overdue</option>
 
                                         <option value="@StatusFilterPrefix.PurchaseStatusPrefix:@((int)DocumentStatus.Draft)">@ErpResources.Draft</option>
                                         <option value="@StatusFilterPrefix.PurchaseStatusPrefix:@((int)DocumentStatus.Approved)">@ErpResources.Approved</option>
@@ -304,7 +303,7 @@
                                     <th class="text-center sorting">@ErpResources.DueDate</th>
                                     <th class="text-center sorting">@ErpResources.NetTotal</th>
                                     <th class="text-center sorting">@ErpResources.RemainingAmountToPay</th>
-                                    <th class="text-center sorting">@FormResources.Status</th>
+                                        <th class="text-center sorting">@ErpResources.PaymentStatus</th>
                                     <th class="text-center no-sort">@FormResources.Actions</th>
                                 </tr>
                             </thead>

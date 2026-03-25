@@ -14,6 +14,7 @@ class PurchaseInvoiceForm {
         this.updateTotals();
         this.initSupplierInfo();
         this.updateDeleteButtonVisibility();
+        this.updateAddButtonVisibility();
     }
 
     setupEventListeners() {
@@ -103,6 +104,10 @@ class PurchaseInvoiceForm {
     }
 
     canAddNewRow() {
+        const totalProducts = this.products.length;
+        const selectedCount = $('#piItemsContainer .erp-item-row').length;
+        if (selectedCount >= totalProducts) return false;
+
         const $rows = $('#piItemsContainer .erp-item-row');
         if ($rows.length === 0) return true;
 
@@ -184,9 +189,21 @@ class PurchaseInvoiceForm {
             self.applyProductMeta($row);
             self.applyTaxRateFromSelect($row);
             self.updateLine($row);
+            self.initRowPickers($row);
         });
 
         self.updateDeleteButtonVisibility();
+    }
+
+    initRowPickers($row) {
+        $row.find('.tax-picker').each(function () {
+            const width = $(this).data('width') || '80px';
+            $(this).selectpicker({
+                container: 'body',
+                style: 'btn-default btn-sm',
+                width: width
+            });
+        });
     }
 
     addItemRow() {
@@ -219,7 +236,9 @@ class PurchaseInvoiceForm {
         this.applyTaxRateFromSelect(template);
         this.updateLine(template);
         this.updateTotals();
+        this.initRowPickers(template);
         this.updateDeleteButtonVisibility();
+        this.updateAddButtonVisibility();
     }
 
     removeItemRow($btn) {
@@ -229,10 +248,23 @@ class PurchaseInvoiceForm {
             return;
         }
 
-        $btn.closest('.erp-item-row').remove();
-        this.reindexRows();
-        this.updateTotals();
-        this.updateDeleteButtonVisibility();
+        const self = this;
+        const res = (window.purchaseInvoiceConfig && window.purchaseInvoiceConfig.resources) ? window.purchaseInvoiceConfig.resources : {};
+
+        alert.GenericConfirmation({
+            title: res.deleteConfirmationTitle,
+            text: res.deleteConfirmationMessage,
+            icon: 'warning',
+            confirmButtonColor: '#d33',
+            confirmButtonText: res.confirmDeleteButton,
+            cancelButtonText: res.cancelButton
+        }, function () {
+            $btn.closest('.erp-item-row').remove();
+            self.reindexRows();
+            self.updateTotals();
+            self.updateDeleteButtonVisibility();
+            self.updateAddButtonVisibility();
+        });
     }
 
     reindexRows() {
@@ -287,7 +319,7 @@ class PurchaseInvoiceForm {
             if (!pid) return;
             const $opt = $('<option>', { value: pid, text: title });
             const unitId = p.UnitId || p.unitId;
-            const unitTitle = p.UnitTitle || p.unitTitle || p.UnitTitleEn || p.unitTitleEn || p.UnitTitleAr || p.unitTitleAr || '';
+            const unitTitle = p.unitTitle || p.UnitTitle || p.unitTitle || p.Unit || p.unit || p.UnitNameAr || p.unitNameAr || p.UnitNameEn || p.unitNameEn || '';
             const purchasePrice = p.PurchasePrice != null ? p.PurchasePrice : p.purchasePrice;
             if (unitId) $opt.attr('data-unit-id', unitId);
             if (unitTitle) $opt.attr('data-unit-title', unitTitle);
@@ -436,6 +468,12 @@ class PurchaseInvoiceForm {
         $('#piItemsContainer .remove-item-btn').toggle(canDelete);
     }
 
+    updateAddButtonVisibility() {
+        const totalProducts = this.products.length;
+        const selectedCount = $('#piItemsContainer .erp-item-row').length;
+        $('#addPiItemBtn').toggle(selectedCount < totalProducts);
+    }
+
     ensureDefaultRow() {
         const $rows = $('#piItemsContainer .erp-item-row');
         if ($rows.length === 0) {
@@ -458,7 +496,13 @@ class PurchaseInvoiceForm {
 
         const current = $select.val();
         if (!current) {
-            $select.val(taxId).trigger('change');
+            $select.val(taxId);
+
+            if ($select.data('selectpicker')) {
+                $select.selectpicker('val', taxId);
+            }
+
+            $select.trigger('change');
         }
     }
 
@@ -510,6 +554,134 @@ class PurchaseInvoiceForm {
     $(function () {
         applyDefaultToExisting();
         applyDefaultToTemplate();
+    });
+})();
+
+// Dropzone (attachments)
+(function () {
+    if (typeof Dropzone === 'undefined') return;
+    Dropzone.autoDiscover = false;
+
+    const previewTemplate = `<div class="dz-preview dz-file-preview">
+<div class="dz-details">
+  <div class="dz-thumbnail">
+    <img data-dz-thumbnail>
+    <span class="dz-nopreview">No preview</span>
+    <div class="dz-success-mark"></div>
+    <div class="dz-error-mark"></div>
+    <div class="dz-error-message"><span data-dz-errormessage></span></div>
+    <div class="progress">
+      <div class="progress-bar progress-bar-primary" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-dz-uploadprogress></div>
+    </div>
+  </div>
+  <div class="dz-filename" data-dz-name></div>
+  <div class="dz-size" data-dz-size></div>
+</div>
+</div>`;
+
+    function isImageFileName(name) {
+        const n = (name || '').toLowerCase();
+        return n.endsWith('.png') || n.endsWith('.jpg') || n.endsWith('.jpeg') || n.endsWith('.gif') || n.endsWith('.webp');
+    }
+
+    const el = document.querySelector('#dropzone-multi');
+    if (!el || el.dropzone) return;
+
+    const dz = new Dropzone(el, {
+        url: el.getAttribute('action') || el.getAttribute('data-url') || '/upload',
+        previewTemplate: previewTemplate,
+        parallelUploads: 1,
+        maxFilesize: 5,
+        maxFiles: 6,
+        autoProcessQueue: false,
+        addRemoveLinks: true,
+        acceptedFiles: '.pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx',
+        dictMaxFilesExceeded: 'You can upload up to 6 files only',
+        dictFileTooBig: 'File is too big ({{filesize}}MB). Max allowed size: {{maxFilesize}}MB.'
+    });
+
+    const hiddenFilesInput = document.getElementById('piAttachmentsInput');
+    function syncFilesInput() {
+        if (!hiddenFilesInput) return;
+        const dt = new DataTransfer();
+        dz.files
+            .filter(f => f && f.accepted && (f instanceof Blob) && typeof f.name === 'string')
+            .forEach(f => dt.items.add(f));
+        hiddenFilesInput.files = dt.files;
+    }
+
+    dz.on('addedfile', function () { syncFilesInput(); });
+    dz.on('removedfile', function () { syncFilesInput(); });
+
+    dz.on('addedfile', function (file) {
+        if (!file || !file.previewElement) return;
+        const bar = file.previewElement.querySelector('[data-dz-uploadprogress]');
+        if (bar) bar.style.width = '100%';
+        file.previewElement.classList.add('dz-success', 'dz-complete');
+    });
+
+    const form = document.getElementById('purchaseInvoiceForm');
+    if (form) {
+        form.addEventListener('submit', function () {
+            syncFilesInput();
+        });
+    }
+
+    dz.on('maxfilesexceeded', function (file) {
+        this.removeFile(file);
+        const msg = this.options.dictMaxFilesExceeded || 'You can upload up to 6 files only';
+        if (typeof toastr !== 'undefined') toastr.warning(msg);
+        else alert(msg);
+    });
+
+    dz.on('error', function (file, errorMessage) {
+        const msg = (typeof errorMessage === 'string' && errorMessage) ? errorMessage : 'Upload failed';
+        if (typeof toastr !== 'undefined') toastr.error(msg);
+    });
+
+    const existing = (window.purchaseInvoiceConfig && window.purchaseInvoiceConfig.attachments) ? window.purchaseInvoiceConfig.attachments : [];
+    if (Array.isArray(existing)) {
+        existing.forEach(function (a) {
+            if (!a || !a.fileName) return;
+            const mockFile = { name: a.fileName, size: 0, accepted: true, attachmentId: a.id };
+            dz.emit('addedfile', mockFile);
+            if (isImageFileName(a.fileName) && a.url) {
+                dz.emit('thumbnail', mockFile, a.url);
+            }
+            dz.emit('complete', mockFile);
+            dz.files.push(mockFile);
+        });
+    }
+
+    function syncExistingAttachmentsIndexInputs() {
+        const $form = $('#purchaseInvoiceForm');
+        if ($form.length === 0) return;
+
+        $form.find('input[name="PurchaseInvoice.Attachments.index"]').remove();
+
+        $('.pi-existing-attachment').each(function (i) {
+            const $wrap = $(this);
+            $wrap.attr('data-index', i);
+            $wrap.find('input').each(function () {
+                const $inp = $(this);
+                const name = $inp.attr('name');
+                if (!name) return;
+                const newName = name.replace(/PurchaseInvoice\.Attachments\[\d+\]/, 'PurchaseInvoice.Attachments[' + i + ']');
+                $inp.attr('name', newName);
+            });
+
+            $('<input>', { type: 'hidden', name: 'PurchaseInvoice.Attachments.index', value: i }).appendTo($form);
+        });
+    }
+
+    syncExistingAttachmentsIndexInputs();
+
+    dz.on('removedfile', function (file) {
+        if (file && file.attachmentId) {
+            $('.pi-existing-attachment[data-attachment-id="' + file.attachmentId + '"]').remove();
+            syncExistingAttachmentsIndexInputs();
+        }
+        syncFilesInput();
     });
 })();
 

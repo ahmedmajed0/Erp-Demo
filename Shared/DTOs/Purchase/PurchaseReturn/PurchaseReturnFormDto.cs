@@ -9,7 +9,7 @@ namespace Shared.DTOs.Purchase.PurchaseReturn
 {
     public class PurchaseReturnFormDto
     {
-        public PurchaseInvoiceFullDto OriginalInvoiceDetails { get; set; } = new();
+        public PurchaseInvoicePreviewDto OriginalInvoiceDetails { get; set; } = new();
         public PurchaseReturnDto PurchaseReturn { get; set; } = new();
     }
 }

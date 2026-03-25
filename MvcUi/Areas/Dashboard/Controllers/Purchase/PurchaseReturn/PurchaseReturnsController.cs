@@ -12,16 +12,16 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseReturn
     public class PurchaseReturnsController : DashboardController
     {
         private readonly IPurchaseReturnService _purchaseReturnService;
-        private readonly IVwPurchaseInvoiceService _vwPurchaseInvoiceService;
+        private readonly IPurchaseInvoiceService _purchaseInvoiceService;
         private readonly IPurchaseReturnQueryService _purchaseReturnQueryService;
         public PurchaseReturnsController(
-            IVwPurchaseInvoiceService vwPurchaseInvoiceService,
+            IPurchaseInvoiceService purchaseInvoiceService,
             IPurchaseReturnService purchaseReturnService,
             Serilog.ILogger logger,
             IPurchaseReturnQueryService purchaseReturnQueryService)
             : base(logger)
         {
-            _vwPurchaseInvoiceService = vwPurchaseInvoiceService;
+            _purchaseInvoiceService = purchaseInvoiceService;
             _purchaseReturnService = purchaseReturnService;
             _purchaseReturnQueryService = purchaseReturnQueryService;
         }
@@ -63,7 +63,7 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseReturn
             {
                 var formDto = new PurchaseReturnFormDto();
                 formDto.PurchaseReturn = await _purchaseReturnService.FindWithDetailsAsync(purchaseReturnId);
-                formDto.OriginalInvoiceDetails = await _vwPurchaseInvoiceService.GetInvoiceDetailsAsync(formDto.PurchaseReturn.OriginalInvoiceId);
+                formDto.OriginalInvoiceDetails = await _purchaseInvoiceService.GetPreviewAsync(formDto.PurchaseReturn.OriginalInvoiceId, includePaymentsAndReturns: false);
                 return View(nameof(Create), formDto);
             }
             catch (Exception ex)

@@ -538,31 +538,28 @@ class SupplierPurchaseInvoicesPagination {
             const id = pi.Id || pi.id;
             const referenceCode = pi.ReferenceCode || pi.referenceCode || '-';
 
-            const invoiceDate = pi.InvoiceDate || pi.invoiceDate;
-            const formattedInvoiceDate = invoiceDate ? new Date(invoiceDate).toLocaleDateString() : '-';
-
-            const dueDate = pi.DueDate || pi.dueDate;
-            const formattedDueDate = dueDate ? new Date(dueDate).toLocaleDateString() : '-';
+            const formattedIssue = pi?.issueDateFormatted || pi?.IssueDateFormatted || '—';
+            const formattedDue = pi?.dueDateFormatted || pi?.DueDateFormatted || '—';
 
             const netTotal = (pi.NetTotal != null ? pi.NetTotal : pi.netTotal);
             const netTotalText = (netTotal != null) ? Number(netTotal).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-';
 
-            const remainingAmount = (pi.RemainingAmount != null ? pi.RemainingAmount : pi.remainingAmount);
+            const remainingAmount = (pi.RemainingAmountToPay != null ? pi.RemainingAmountToPay : pi.remainingAmountToPay);
             const remainingAmountText = (remainingAmount != null) ? Number(remainingAmount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-';
 
-            const status = pi.Status !== undefined ? pi.Status : pi.status;
-            const statusText = pi.StatusText || pi.statusText || this.getStatusText(status);
+            const paymentStatus = pi?.paymentStatus ?? pi?.PaymentStatus;
+            const paymentStatusText = pi?.paymentStatusText || pi?.PaymentStatusText || (paymentStatus != null ? String(paymentStatus) : '—');
 
             let statusClass = '';
-            switch (status) {
+            switch (paymentStatus) {
+                case 0:
+                    statusClass = 'status-badge status-badge--unpaid ';
+                    break;
                 case 1:
-                    statusClass = 'badge bg-label-warning rounded-pill';
+                    statusClass = 'status-badge status-badge--partially-paid ';
                     break;
                 case 2:
-                    statusClass = 'badge bg-label-success rounded-pill';
-                    break;
-                case 3:
-                    statusClass = 'badge bg-label-danger rounded-pill';
+                    statusClass = 'status-badge status-badge--fully-paid fw-bolder';
                     break;
                 default:
                     statusClass = 'badge bg-label-secondary rounded-pill';
@@ -578,13 +575,16 @@ class SupplierPurchaseInvoicesPagination {
 
             const row = `
             <tr>
-                <td class="text-center" dir="ltr">${referenceCode}</td>
-                <td class="text-center">${formattedInvoiceDate}</td>
-                <td class="text-center">${formattedDueDate}</td>
+                <td class="text-center" dir="ltr"><a class="fw-bolder text-dark" href="/Dashboard/PurchaseInvoices/View?id=${id}"
+                <strong>${referenceCode} </strong>
+                </a>
+                </td>
+                <td class="text-center">${formattedIssue}</td>
+                <td class="text-center">${formattedDue}</td>
                 <td class="text-center" dir="ltr">${netTotalText}</td>
                 <td class="text-center" dir="ltr">${remainingAmountText}</td>
                 <td class="text-center">
-                    <span class="${statusClass}" data-bs-toggle="tooltip" title="${statusText}">${statusText}</span>
+                    <span class="${statusClass}" data-bs-toggle="tooltip" title="${paymentStatusText}">${paymentStatusText}</span>
                 </td>
                 <td class="text-center">
                     <div class="d-flex gap-1 justify-content-center">

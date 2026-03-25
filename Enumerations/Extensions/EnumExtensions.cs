@@ -118,6 +118,7 @@ namespace Common.Extensions
                 DocumentStatus.Draft => ErpResources.Draft,
                 DocumentStatus.Approved => ErpResources.Approved,
                 DocumentStatus.Invoiced => ErpResources.Invoiced,
+                DocumentStatus.Cancelled => ErpResources.Cancelled,
                 _ => status.ToString()
             };
         }
@@ -141,7 +142,6 @@ namespace Common.Extensions
                 PaymentStatus.Unpaid => ErpResources.Unpaid,
                 PaymentStatus.PartiallyPaid => ErpResources.PartiallyPaid,
                 PaymentStatus.FullyPaid => ErpResources.FullyPaid,
-                PaymentStatus.Overdue => ErpResources.Overdue,
                 _ => status.ToString()
             };
         }

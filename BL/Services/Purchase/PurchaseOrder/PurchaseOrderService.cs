@@ -2,7 +2,6 @@
 using BL.Contracts.GeneralService.DateTimeSettings;
 using BL.Contracts.IMapper;
 using BL.Contracts.Services.Attachment;
-using BL.Contracts.Services.Purchase.PurchaseInvoice;
 using BL.Contracts.Services.Purchase.PurchaseOrder;
 using BL.Contracts.Services.ReferenceCodeSequence;
 using BL.Extensions;
@@ -45,7 +44,6 @@ namespace BL.Services.Purchase.PurchaseOrder
         private readonly IAttachmentService _attachmentService;
         private readonly IFileUploadService _fileUploadService;
         private readonly IRequestContextService _requestContext;
-        private readonly IPurchaseInvoiceService _purchaseInvoiceService;
         private readonly IReferenceCodeSequenceService _referenceCodeSequenceService;
 
         public PurchaseOrderService(
@@ -56,7 +54,6 @@ namespace BL.Services.Purchase.PurchaseOrder
             IAttachmentService attachmentService,
             IFileUploadService fileUploadService,
             IRequestContextService requestContext,
-            IPurchaseInvoiceService purchaseInvoiceService,
             IReferenceCodeSequenceService referenceCodeSequenceService)
             : base(unitOfWork.TableRepository<TbPurchaseOrder>(), mapper)
         {
@@ -67,7 +64,6 @@ namespace BL.Services.Purchase.PurchaseOrder
             _timeZoneService = timeZoneService;
             _attachmentService = attachmentService;
             _fileUploadService = fileUploadService;
-            _purchaseInvoiceService = purchaseInvoiceService;
             _referenceCodeSequenceService = referenceCodeSequenceService;
         }
 
@@ -182,10 +178,6 @@ namespace BL.Services.Purchase.PurchaseOrder
                 }
 
                 await _unitOfWork.BeginTransactionAsync();
-
-
-                // Determine and set status
-                dto.Status = DetermineStatus(submitAction);
 
                 OperationResult result = new OperationResult();
 
@@ -315,7 +307,7 @@ namespace BL.Services.Purchase.PurchaseOrder
                 foreach (var item in purchaseInvoiceItems)
                 {
                     item.Id = Guid.Empty;
-                    item.InvoiceId = result.Id;
+                    item.PurchaseInvoiceId = result.Id;
                 }
 
                 await _unitOfWork.TableRepository<TbPurchaseInvoiceItem>().AddRangeAsync(purchaseInvoiceItems);
@@ -607,6 +599,7 @@ namespace BL.Services.Purchase.PurchaseOrder
                 {
                     item.ProductName = product.Title;
                     item.ProductCode = product.BarCode ?? "-";
+                    item.ProductType = product.ProductType;
                 }
 
 
@@ -617,7 +610,7 @@ namespace BL.Services.Purchase.PurchaseOrder
                 }
 
 
-                if (item.TaxId != Guid.Empty && taxes.TryGetValue(item.TaxId, out var tax))
+                if (item.TaxId.HasValue && item.TaxId != Guid.Empty && taxes.TryGetValue(item.TaxId.Value, out var tax))
                 {
                     item.TaxRate = tax.Rate;      // Snapshot at time of invoice
 
@@ -662,16 +655,6 @@ namespace BL.Services.Purchase.PurchaseOrder
             dto.TotalDiscount = totalDiscount;
             dto.NetTotal = netTotal;
 
-        }
-
-        private PurchaseOrderStatus DetermineStatus(SaveActionType submitAction)
-        {
-            return submitAction switch
-            {
-                SaveActionType.Draft => PurchaseOrderStatus.Draft,
-                SaveActionType.Approve => PurchaseOrderStatus.Approved,
-                _ => throw new ArgumentException("Invalid submit action.", nameof(submitAction))
-            };
         }
         #endregion
     }

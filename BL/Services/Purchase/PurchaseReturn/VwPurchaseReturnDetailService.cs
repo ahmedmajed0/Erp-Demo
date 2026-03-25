@@ -16,7 +16,6 @@ namespace BL.Services.Purchase.PurchaseReturn
         private readonly ILogger _logger;
 
         public VwPurchaseReturnDetailService(
-            IPurchaseInvoiceItemService purchaseInvoiceItemService,
             IAttachmentService attachmentService,
             IRepository<VwPurchaseReturnDetail> baseRepository,
             IBaseMapper mapper,

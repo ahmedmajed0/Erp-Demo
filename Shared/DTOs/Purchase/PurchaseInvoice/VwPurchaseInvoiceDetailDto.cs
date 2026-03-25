@@ -3,11 +3,6 @@ using Common.Enumerations.Purchase.PurchaseInvoice;
 using Common.Extensions;
 using Resources;
 using Resources.Enumerations;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Shared.DTOs.Purchase.PurchaseInvoice
 {
@@ -26,7 +21,6 @@ namespace Shared.DTOs.Purchase.PurchaseInvoice
         public DateTime DueDate { get; set; }
         public DateTime SupplyDate { get; set; }
         public string ReferenceCode { get; set; } = null!;
-        public string? Description { get; set; }
         public string? Notes { get; set; }
         public decimal RemainingAmountToPay { get; set; }
         public PaymentStatus PaymentStatus { get; set; }
@@ -42,15 +36,16 @@ namespace Shared.DTOs.Purchase.PurchaseInvoice
         // Supplier Info
         public Guid SupplierId { get; set; }
         public string SupplierName { get; set; } = null!;
-        public string SupplierPhone { get; set; } = null!;
-        public string SupplierEmail { get; set; } = null!;
+        public string? SupplierPhone { get; set; }
+        public string? SupplierEmail { get; set; } 
         public string SupplierReferenceCode { get; set; } = null!;
+        public string? SupplierVATNumber { get; set; }
 
         //Organization Info
         public string OrganizationName { get; set; } = null!;
         public string? OrganizationDistrict { get; set; }
         public string? CommercialRegistrationNo { get; set; }
         public string? OrganizationVATNumber { get; set; }
-        public string OrganizationImagePath { get; set; } = null!;
+        public string? OrganizationImagePath { get; set; } 
     }
 }

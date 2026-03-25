@@ -68,8 +68,6 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseOrder
                     PaymentTerms = await _paymentTermService.GetAllAsync(),
                 };
 
-                dto.PurchaseOrder.ReferenceCode = await _referenceCodeSequenceService.GenerateAsync(ReferenceCodeType.PurchaseOrder);
-
                 return View(dto);
             }
             catch (Exception ex)

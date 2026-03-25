@@ -14,15 +14,12 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseInvoice
     public class PurchaseInvoicesController : DashboardController
     {
         private readonly IPurchaseInvoiceService _purchaseInvoiceService;
-        private readonly IVwPurchaseInvoiceService _vwPurchaseInvoiceService;
         public PurchaseInvoicesController(
             IPurchaseInvoiceService purchaseInvoiceService,
-            IVwPurchaseInvoiceService vwPurchaseInvoiceService,
             Serilog.ILogger logger)
             : base(logger)
         {
             _purchaseInvoiceService = purchaseInvoiceService;
-            _vwPurchaseInvoiceService = vwPurchaseInvoiceService;
         }
 
 
@@ -31,7 +28,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseInvoice
         /// </summary>
         /// <param name="criteria">Search criteria including pagination parameters.</param>
         [HttpGet("search")]
-        public async Task<IActionResult> SearchAsync([FromQuery] PurchaseSearchDto criteria)
+        public async Task<IActionResult> SearchAsync([FromQuery] PurchaseInvoiceSearchDto criteria)
         {
             try
             {
@@ -39,11 +36,11 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseInvoice
                 criteria.PageNumber = criteria.PageNumber < 1 ? 1 : criteria.PageNumber;
                 criteria.PageSize = criteria.PageSize < 1 || criteria.PageSize > 100 ? 10 : criteria.PageSize;
 
-                var result = await _vwPurchaseInvoiceService.GetPageAsync(criteria);
+                var result = await _purchaseInvoiceService.GetPageAsync(criteria);
 
                 if (result == null || !result.Items.Any())
                 {
-                    return Ok(new ResponseModel<PaginatedDataModel<VwPurchaseInvoiceDto>>
+                    return Ok(new ResponseModel<PaginatedDataModel<PurchaseInvoiceDto>>
                     {
                         Success = true,
                         Message = NotifiAndAlertsResources.NoDataFound,
@@ -51,7 +48,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseInvoice
                     });
                 }
 
-                return Ok(new ResponseModel<PaginatedDataModel<VwPurchaseInvoiceDto>>
+                return Ok(new ResponseModel<PaginatedDataModel<PurchaseInvoiceDto>>
                 {
                     Success = true,
                     Message = NotifiAndAlertsResources.DataRetrieved,
@@ -69,7 +66,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseInvoice
         /// </summary>
         /// <param name="criteria">Search criteria including pagination parameters.</param>
         [HttpGet("search-by-supplierId")]
-        public async Task<IActionResult> SearchBySupplierIdAsync([FromQuery] PurchaseSearchDto criteria)
+        public async Task<IActionResult> SearchBySupplierIdAsync([FromQuery] PurchaseInvoiceSearchDto criteria)
         {
             try
             {
@@ -87,11 +84,11 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseInvoice
                 criteria.PageNumber = criteria.PageNumber < 1 ? 1 : criteria.PageNumber;
                 criteria.PageSize = criteria.PageSize < 1 || criteria.PageSize > 100 ? 10 : criteria.PageSize;
 
-                var result = await _vwPurchaseInvoiceService.GetPageAsync(criteria);
+                var result = await _purchaseInvoiceService.GetPageAsync(criteria);
 
                 if (result == null || !result.Items.Any())
                 {
-                    return Ok(new ResponseModel<PaginatedDataModel<VwPurchaseInvoiceDto>>
+                    return Ok(new ResponseModel<PaginatedDataModel<PurchaseInvoiceDto>>
                     {
                         Success = true,
                         Message = NotifiAndAlertsResources.NoDataFound,
@@ -99,7 +96,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseInvoice
                     });
                 }
 
-                return Ok(new ResponseModel<PaginatedDataModel<VwPurchaseInvoiceDto>>
+                return Ok(new ResponseModel<PaginatedDataModel<PurchaseInvoiceDto>>
                 {
                     Success = true,
                     Message = NotifiAndAlertsResources.DataRetrieved,

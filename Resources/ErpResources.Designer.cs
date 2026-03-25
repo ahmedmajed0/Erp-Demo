@@ -376,6 +376,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to إضافة فاتورة مشتريات.
+        /// </summary>
+        public static string AddPurchaseInvoice {
+            get {
+                return ResourceManager.GetString("AddPurchaseInvoice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to إضافة أمر شراء.
         /// </summary>
         public static string AddPurchaseOrder {
@@ -574,6 +583,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to حالة الموافقة.
+        /// </summary>
+        public static string ApprovalStatus {
+            get {
+                return ResourceManager.GetString("ApprovalStatus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to موافقة.
         /// </summary>
         public static string Approve {
@@ -624,6 +642,15 @@ namespace Resources {
         public static string ApprovedBy {
             get {
                 return ResourceManager.GetString("ApprovedBy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to هل أنت متأكد من الموافقة على هذه الفاتورة؟.
+        /// </summary>
+        public static string ApprovePiConfirmationMessage {
+            get {
+                return ResourceManager.GetString("ApprovePiConfirmationMessage", resourceCulture);
             }
         }
         
@@ -1597,6 +1624,15 @@ namespace Resources {
         public static string EditOrganizationهnformation {
             get {
                 return ResourceManager.GetString("EditOrganizationهnformation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to تعديل فاتورة مشتريات.
+        /// </summary>
+        public static string EditPurchaseInvoice {
+            get {
+                return ResourceManager.GetString("EditPurchaseInvoice", resourceCulture);
             }
         }
         
@@ -3176,6 +3212,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to حالة الدفع.
+        /// </summary>
+        public static string PaymentStatus {
+            get {
+                return ResourceManager.GetString("PaymentStatus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to شروط الدفع.
         /// </summary>
         public static string PaymentTerms {
@@ -3190,6 +3235,15 @@ namespace Resources {
         public static string PaymentTermsEmptyTitle {
             get {
                 return ResourceManager.GetString("PaymentTermsEmptyTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to سند صرف.
+        /// </summary>
+        public static string PaymentVoucher {
+            get {
+                return ResourceManager.GetString("PaymentVoucher", resourceCulture);
             }
         }
         
@@ -3536,6 +3590,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to تقرير فواتير المشتريات.
+        /// </summary>
+        public static string PurchaseInvoicesReport {
+            get {
+                return ResourceManager.GetString("PurchaseInvoicesReport", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to أمر شراء.
         /// </summary>
         public static string PurchaseOrder {
@@ -3847,6 +3910,15 @@ namespace Resources {
         public static string ReferenceCode {
             get {
                 return ResourceManager.GetString("ReferenceCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to سيتم إنشاء الرمز المرجعي بعد الحفظ.
+        /// </summary>
+        public static string ReferenceCodeWillBeGeneratedAfterSave {
+            get {
+                return ResourceManager.GetString("ReferenceCodeWillBeGeneratedAfterSave", resourceCulture);
             }
         }
         

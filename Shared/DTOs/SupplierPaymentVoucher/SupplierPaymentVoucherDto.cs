@@ -13,7 +13,6 @@ namespace Shared.DTOs.SupplierPaymentVoucher
 {
     public class SupplierPaymentVoucherDto : BaseDto
     {
-        public Guid OrganizationId { get; set; }
         [Required(ErrorMessageResourceName = "FieldRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         public Guid SupplierId { get; set; }
         [Required(ErrorMessageResourceName = "FieldRequired", ErrorMessageResourceType = typeof(ValidationResources))]

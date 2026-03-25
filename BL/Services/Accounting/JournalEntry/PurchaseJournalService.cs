@@ -79,7 +79,7 @@ namespace BL.Services.Accounting.JournalEntry
 
                 List<TbJournalEntryLine> lines = new List<TbJournalEntryLine>();
 
-                var invoiceItems = await _unitOfWork.TableRepository<TbPurchaseInvoiceItem>().GetAsync(item => item.InvoiceId == invoiceId);
+                var invoiceItems = await _unitOfWork.TableRepository<TbPurchaseInvoiceItem>().GetAsync(item => item.PurchaseInvoiceId == invoiceId);
 
                 decimal inventoryTotal = invoiceItems
                     .Where(i => i.ProductType == ProductType.InventoryProduct)

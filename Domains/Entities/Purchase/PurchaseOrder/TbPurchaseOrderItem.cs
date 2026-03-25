@@ -26,7 +26,7 @@ namespace Domains.Entities.Purchase.PurchaseOrder
         public decimal TotalPrice { get; set; }
 
         // Tax Information
-        public Guid TaxId { get; set; }
+        public Guid? TaxId { get; set; }
         public decimal TaxRate { get; set; }
         public decimal TaxAmount { get; set; }
         public bool IsTaxIncluded { get; set; } // Is the price tax-inclusive?

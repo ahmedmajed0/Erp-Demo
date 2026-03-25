@@ -13,5 +13,6 @@ namespace Common.Enumerations.ReferenceCodeCounter
         JournalEntry = 3,
         PurchaseOrder = 4,
         PurchaseInvoice = 5,
+        SalesInvoice = 6,
     }
 }

@@ -1,20 +1,12 @@
-﻿using Common.Enumerations.CommonEntities;
-using Common.Enumerations.Payment;
+﻿using Common.Enumerations.Payment;
 using Common.Enumerations.Purchase.PurchaseInvoice;
 using Domains.Contracts;
-using Domains.Entities.Attachment;
 using Domains.Entities.Base;
 using Domains.Entities.Organization;
-using Domains.Entities.PaymentTerm;
 using Domains.Entities.Purchase.PurchaseReturn;
 using Domains.Entities.Supplier;
 using Domains.Entities.SupplierPaymentVoucher;
 using Domains.Entities.Warehouse;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Domains.Entities.Purchase.PurchaseInvoice
 {
@@ -23,20 +15,23 @@ namespace Domains.Entities.Purchase.PurchaseInvoice
         public Guid OrganizationId { get; set; }
         public Guid WarehouseId { get; set; }
         public Guid SupplierId { get; set; }
-        public DocumentStatus Status { get; set; }
+
+        // SupplierSnap shot data
+        public string SupplierName { get; set; } = null!;
+        public string? SupplierVATNumber { get; set; }
         public DateTime IssueDateUtc { get; set; }
         public DateTime DueDateUtc { get; set; }
         public DateTime SupplyDateUtc { get; set; }
         public string ReferenceCode { get; set; } = null!;  
         public Guid? ConvertedFromPOId { get; set; }      // Link to original PO
-        public string? Description { get; set; }
         public string? Notes { get; set; }
 
         public decimal SubTotal { get; set; }
         public decimal TotalTax { get; set; }
         public decimal TotalDiscount { get; set; }
         public decimal NetTotal { get; set; }
-        public decimal RemainingAmountToPay { get; set; } 
+        public decimal RemainingAmountToPay { get; set; }
+        public DocumentStatus Status { get; set; }
         public PaymentStatus PaymentStatus { get; set; } 
 
         //Relations

@@ -10,6 +10,15 @@ table.dataTable thead .sorting_desc_disabled {
     background-image: none !important;
 }
 
+.table-purple {
+    table-layout: auto !important;
+    width: 100% !important;
+}
+    .table-purple thead th,
+    .table-purple tbody td {
+        white-space: nowrap;
+    }
+
 .table-purple thead th .dt-column-order {
     display: none !important;
 }
@@ -93,6 +102,47 @@ table.dataTable thead .no-sort {
 .dataTables_wrapper .dataTables_processing,
 .dataTables_wrapper .dataTables_paginate {
     display: none !important;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 0.35em 0.65em;
+    font-size: 0.85em;
+    font-weight: bolder;
+    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: baseline;
+    border-radius: 0.375rem;
+    transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out;
+}
+
+.status-badge--draft {
+    color: #4b5563;
+    background-color: #e5e7eb;
+}
+
+.status-badge--approved {
+    color: #065f46;
+    background-color: #d1fae5;
+}
+
+.status-badge--cancelled {
+    color: #991b1b;
+    background-color: #fee2e2;
+}
+
+.status-badge--unpaid {
+    color: #991b1b;
+    background-color: #fee2e2;
+}
+.status-badge--partially-paid {
+    color: #92400e;
+    background-color: #fef3c7;
+}
+.status-badge--fully-paid {
+    color: #065f46;
+    background-color: #d1fae5;
 }
 
 .card {
@@ -463,21 +513,108 @@ table.dataTable thead .no-sort {
     word-break: break-word;
 }
 .erp-summary-row {
-    padding: 0.75rem 0.60rem;
+    padding: 0.55rem 0.40rem;
 }
 
 .erp-net-total {
-    background: linear-gradient(135deg, #eef2ff, #f9fafb);
-    border: 2px solid #6366f1;
+    background-color: #f1f5f9; /* soft gray */
     border-radius: 12px;
     margin-top: 0.75rem;
+    padding: 12px 14px;
 }
 
+    .erp-net-total span:first-child {
+        color: #475569;
+    }
+
 .erp-net-total-value {
-    font-weight: 800;
-    font-size: 1.3rem;
-    color: #4f46e5;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #0f172a;
 }
+
+.erp-summary-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 20px;
+    max-width: 420px;
+    margin: 50px auto;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+}
+
+.erp-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+
+/* الإجمالي */
+.erp-total {
+    background-color: #f1f5f9;
+    font-weight: 600;
+}
+
+    .erp-total .value {
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+/* عنوان */
+.erp-section-title {
+    font-weight: 600;
+    margin: 18px 0 10px;
+    color: #64748b;
+}
+
+/* المدفوعات */
+.erp-paid {
+    background-color: #fafafa;
+}
+
+    .erp-paid .label {
+        font-size: 14px;
+        color: #334155;
+    }
+
+    .erp-paid .sub {
+        font-size: 12px;
+        color: #94a3b8;
+    }
+
+    .erp-paid .value {
+        font-weight: 600;
+        color: #475569;
+    }
+
+/* المعادلة */
+.erp-equation {
+    text-align: left;
+    direction: ltr;
+    font-size: 13px;
+    color: #94a3b8;
+    margin: 10px 5px 15px;
+}
+
+/* المتبقي */
+.erp-remaining {
+    margin-top: 10px;
+    font-weight: 600;
+}
+
+    .erp-remaining.partial {
+        background-color: #fff7ed;
+        color: #9a3412;
+    }
+
+    .erp-remaining .value {
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+
 
 
 

@@ -126,10 +126,36 @@ class GenericPagination {
         if (!$rows.length) return;
         const { column: col, direction: dir } = this.sortState;
         $rows.sort((a, b) => {
-            const aT = $(a).find('td').eq(col).text().trim().toLowerCase();
-            const bT = $(b).find('td').eq(col).text().trim().toLowerCase();
-            if (aT < bT) return dir === 'asc' ? -1 : 1;
-            if (aT > bT) return dir === 'asc' ? 1 : -1;
+            const $aTd = $(a).find('td').eq(col);
+            const $bTd = $(b).find('td').eq(col);
+            
+            // Get raw text and check if it's a number, date, or text
+            let aText = $aTd.text().trim();
+            let bText = $bTd.text().trim();
+            
+            // Check if it's a number (remove commas and formatting)
+            const aNum = parseFloat(aText.replace(/,/g, ''));
+            const bNum = parseFloat(bText.replace(/,/g, ''));
+            
+            if (!isNaN(aNum) && !isNaN(bNum)) {
+                // Both are numbers - compare as numbers
+                return dir === 'asc' ? aNum - bNum : bNum - aNum;
+            }
+            
+            // Check if it's a date (try to parse it)
+            const aDate = new Date(aText);
+            const bDate = new Date(bText);
+            
+            if (!isNaN(aDate.getTime()) && !isNaN(bDate.getTime())) {
+                // Both are dates - compare as dates
+                return dir === 'asc' ? aDate - bDate : bDate - aDate;
+            }
+            
+            // Treat as text
+            aText = aText.toLowerCase();
+            bText = bText.toLowerCase();
+            if (aText < bText) return dir === 'asc' ? -1 : 1;
+            if (aText > bText) return dir === 'asc' ? 1 : -1;
             return 0;
         });
         $tbody.append($rows);

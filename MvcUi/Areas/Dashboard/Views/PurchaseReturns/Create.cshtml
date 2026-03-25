@@ -309,9 +309,8 @@
                                                         <input type="hidden" name="PurchaseReturn.Items[@mainIndex].UnitId" value="@it.UnitId" />
                                                         <input type="hidden" name="PurchaseReturn.Items[@mainIndex].UnitOfMeasure" value="@it.UnitOfMeasure" />
                                                         <input type="hidden" name="PurchaseReturn.Items[@mainIndex].UnitPrice" value="@it.UnitPrice" class="unit-price" />
-                                                        <input type="hidden" name="PurchaseReturn.Items[@mainIndex].TaxId" value="@(it.TaxId ?? Guid.Empty)" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@mainIndex].TaxId" value="@(it.TaxId)" />
                                                         <input type="hidden" name="PurchaseReturn.Items[@mainIndex].TaxRate" value="@it.TaxRate" class="tax-rate" />
-                                                        <input type="hidden" name="PurchaseReturn.Items[@mainIndex].TaxType" value="@((int)it.TaxType)" />
                                                         <input type="hidden"
                                                                name="PurchaseReturn.Items[@mainIndex].IsTaxIncluded"
                                                                value="@(it.IsTaxIncluded.ToString().ToLower())" />
@@ -363,9 +362,8 @@
                                                         <input type="hidden" name="PurchaseReturn.Items[@i].UnitId" value="@it.UnitId" />
                                                         <input type="hidden" name="PurchaseReturn.Items[@i].UnitOfMeasure" value="@it.UnitOfMeasure" />
                                                         <input type="hidden" name="PurchaseReturn.Items[@i].UnitPrice" value="@it.UnitPrice" class="unit-price" />
-                                                        <input type="hidden" name="PurchaseReturn.Items[@i].TaxId" value="@(it.TaxId ?? Guid.Empty)" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].TaxId" value="@(it.TaxId)" />
                                                         <input type="hidden" name="PurchaseReturn.Items[@i].TaxRate" value="@it.TaxRate" class="tax-rate" />
-                                                        <input type="hidden" name="PurchaseReturn.Items[@i].TaxType" value="@((int)it.TaxType)" />
                                                         <input type="hidden"
                                                                name="PurchaseReturn.Items[@i].IsTaxIncluded"
                                                                value="@(it.IsTaxIncluded.ToString().ToLower())" />
@@ -415,9 +413,8 @@
                                                         <input type="hidden" name="PurchaseReturn.Items[@i].UnitId" value="@it.UnitId" />
                                                         <input type="hidden" name="PurchaseReturn.Items[@i].UnitOfMeasure" value="@it.UnitOfMeasure" />
                                                         <input type="hidden" name="PurchaseReturn.Items[@i].UnitPrice" value="@it.UnitPrice" class="unit-price" />
-                                                        <input type="hidden" name="PurchaseReturn.Items[@i].TaxId" value="@(it.TaxId ?? Guid.Empty)" />
+                                                        <input type="hidden" name="PurchaseReturn.Items[@i].TaxId" value="@(it.TaxId)" />
                                                         <input type="hidden" name="PurchaseReturn.Items[@i].TaxRate" value="@it.TaxRate" class="tax-rate" />
-                                                        <input type="hidden" name="PurchaseReturn.Items[@i].TaxType" value="@((int)it.TaxType)" />
                                                         <input type="hidden"
                                                                name="PurchaseReturn.Items[@i].IsTaxIncluded"
                                                                value="@(it.IsTaxIncluded.ToString().ToLower())" />

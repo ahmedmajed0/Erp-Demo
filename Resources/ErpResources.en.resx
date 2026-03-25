@@ -1980,4 +1980,28 @@ If you want to use a different account, you can enable the option below.</value>
   <data name="ConvertConfirmationMessage" xml:space="preserve">
     <value>The purchase order will be converted to an invoice and this action cannot be undone. Do you wish to continue?</value>
   </data>
+  <data name="PaymentStatus" xml:space="preserve">
+    <value>Payment Status</value>
+  </data>
+  <data name="ApprovalStatus" xml:space="preserve">
+    <value>Approval Status</value>
+  </data>
+  <data name="PurchaseInvoicesReport" xml:space="preserve">
+    <value>Purchase Invoices Report</value>
+  </data>
+  <data name="AddPurchaseInvoice" xml:space="preserve">
+    <value>Add Purchase Invoice</value>
+  </data>
+  <data name="EditPurchaseInvoice" xml:space="preserve">
+    <value>Edit Purchase Invoice</value>
+  </data>
+  <data name="PaymentVoucher" xml:space="preserve">
+    <value>Payment Voucher</value>
+  </data>
+  <data name="ApprovePiConfirmationMessage" xml:space="preserve">
+    <value>Are you sure you want to approve this invoice?</value>
+  </data>
+  <data name="ReferenceCodeWillBeGeneratedAfterSave" xml:space="preserve">
+    <value>The reference code will be generated after saving.</value>
+  </data>
 </root>

@@ -20,7 +20,6 @@ namespace BL.Services.Sales.SalesInvoice
         private readonly ILogger _logger;
 
         public VwSalesInvoiceDetailService(
-            IPurchaseInvoiceItemService purchaseInvoiceItemService,
             IAttachmentService attachmentService,
             IRepository<VwSalesInvoiceDetail> baseRepository,
             ITimeZoneService timeZoneService, // 

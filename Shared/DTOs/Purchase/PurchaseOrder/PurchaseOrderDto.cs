@@ -1,23 +1,16 @@
-﻿using Common.Enumerations.Purchase.PurchaseInvoice;
-using Common.Enumerations.Purchase.PurchaseOrder;
+﻿using Common.Enumerations.Purchase.PurchaseOrder;
 using Common.Extensions;
 using Common.Validation;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using Resources;
 using Shared.DTOs.Attachment;
 using Shared.DTOs.Base;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Shared.DTOs.Purchase.PurchaseOrder
 {
     public class PurchaseOrderDto : BaseDto
     {
-
         public Guid? PaymentTermId { get; set; }
         public Guid? DefaultTaxId { get; set; }         // UI convenience field - not persisted to database
 

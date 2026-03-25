@@ -18,20 +18,20 @@
 }
 
 .invoice-party-title {
-    font-weight: 800;
+    font-weight: 900;
     margin-bottom: 1rem;
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
 }
 
-.invoice-party-title--primary {
+/*.invoice-party-title--primary {
     color: #7c3aed;
 }
 
 .invoice-party-title--secondary {
     color: #f97316;
-}
+}*/
 
 .invoice-party-row {
     display: flex;

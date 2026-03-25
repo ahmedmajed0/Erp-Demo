@@ -3,6 +3,7 @@ using BL.Contracts.GeneralService.DateTimeSettings;
 using BL.Contracts.IMapper;
 using BL.Contracts.Services.Attachment;
 using BL.Contracts.Services.Purchase.PurchaseInvoice;
+using BL.Contracts.Services.ReferenceCodeSequence;
 using BL.Contracts.Services.Sales.SalesQuote;
 using BL.Extensions;
 using BL.Services.Base;
@@ -10,6 +11,7 @@ using Common.Enumerations.Attachment;
 using Common.Enumerations.CommonEntities;
 using Common.Enumerations.Purchase.PurchaseInvoice;
 using Common.Enumerations.Purchase.PurchaseOrder;
+using Common.Enumerations.ReferenceCodeCounter;
 using Common.StaticClasses;
 using DAL.Contracts.UnitOfWork;
 using DAL.Exceptions;
@@ -42,6 +44,7 @@ namespace BL.Services.Sales.SalesQuote
         private readonly IAttachmentService _attachmentService;
         private readonly IPurchaseInvoiceService _purchaseInvoiceService;
         private readonly IFileUploadService _fileUploadService;
+        private readonly IReferenceCodeSequenceService _referenceCodeSequenceService;
 
         public SalesQuoteService(
             ILogger logger,
@@ -50,7 +53,8 @@ namespace BL.Services.Sales.SalesQuote
             IDateTimeService dateTimeService,
             IAttachmentService attachmentService,
             IPurchaseInvoiceService purchaseInvoiceService,
-            IFileUploadService fileUploadService)
+            IFileUploadService fileUploadService,
+            IReferenceCodeSequenceService referenceCodeSequenceService)
             : base(unitOfWork.TableRepository<TbSalesQuote>(), mapper)
         {
             _logger = logger;
@@ -60,6 +64,7 @@ namespace BL.Services.Sales.SalesQuote
             _attachmentService = attachmentService;
             _fileUploadService = fileUploadService;
             _purchaseInvoiceService = purchaseInvoiceService;
+            _referenceCodeSequenceService = referenceCodeSequenceService;
         }
 
         public async Task<PaginatedDataModel<SalesQuoteDto>> GetPageAsync(SalesSearchDto criteriaModel)
@@ -259,7 +264,7 @@ namespace BL.Services.Sales.SalesQuote
                 salesInvoice.Id = Guid.Empty;
                 salesInvoice.Status = DocumentStatus.Draft;
                 salesInvoice.SupplyDateUtc = DateTime.UtcNow;
-                salesInvoice.ReferenceCode = await _purchaseInvoiceService.GenerateNextReferenceCodeAsync();
+                salesInvoice.ReferenceCode = await _referenceCodeSequenceService.GenerateAsync(ReferenceCodeType.SalesInvoice);
                 salesInvoice.RemainingAmountToPay = salesQuote.NetTotal;
                 salesInvoice.ConvertedFromSalesQuoteId = salesQuote.Id;
 
