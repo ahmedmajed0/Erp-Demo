@@ -1,11 +1,12 @@
-﻿using Common.Enumerations.Purchase.PurchaseReturn;
+﻿using Common.Enumerations.Payment;
+using Common.Enumerations.Purchase.PurchaseInvoice;
+using Common.Enumerations.Purchase.PurchaseReturn;
+using Common.Extensions;
+using Common.Validation;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
+using Resources;
 using Shared.DTOs.Base;
-using Shared.DTOs.Purchase.PurchaseOrder;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.ComponentModel.DataAnnotations;
 
 namespace Shared.DTOs.Purchase.PurchaseReturn
 {
@@ -13,30 +14,38 @@ namespace Shared.DTOs.Purchase.PurchaseReturn
     {
         public Guid OrganizationId { get; set; }
 
-        // 🔗 ربط بالفاتورة الأصلية
+        // Original Purchase Invoice
         public Guid OriginalInvoiceId { get; set; }
-
+        [Required(ErrorMessageResourceName = "SupplierRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         public Guid SupplierId { get; set; }
+        [Required(ErrorMessageResourceName = "WarehouseRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         public Guid WarehouseId { get; set; }
-        public InvoiceReturnStatus Status { get; set; }
+        public DocumentStatus Status { get; set; }
+        public InvoiceReturnStatus ReturnStatus { get; set; }
 
+        [Required(ErrorMessageResourceName = "FieldRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         public DateTime ReturnDate { get; set; }
-        public string ReferenceCode { get; set; } = null!; // PR-2024-001
+        [ValidateNever]
+        public string ReferenceCode { get; set; } = null!; 
 
-        public string? Reason { get; set; } // سبب الإرجاع
+        public string? Reason { get; set; } 
         public string? Notes { get; set; }
 
-        // المبالغ (كلها سالبة!)
         public decimal SubTotal { get; set; }
         public decimal TotalTax { get; set; }
         public decimal TotalDiscount { get; set; }
         public decimal NetTotal { get; set; }
+
         /// <summary>
-        /// الرصيد المتاح من المرتجع والذي لم يتم تخصيصه بعد
-        /// ينقص عند استخدامه في: (تسوية فواتير - استرداد نقدي - أي استخدام آخر)
-        /// Available return credit balance that hasn't been allocated yet
+        /// The available return credit balance that has not yet been allocated.
+        /// It decreases when used in: (invoice settlements, cash refunds, or any other usage).
         /// </summary>
         public decimal AvailableBalance { get; set; }
+
+        //  Formatted Properties 
+        public string StatusText => Status.GetLocalizedName();
+        public string ReturnStatusText => ReturnStatus.GetLocalizedName();
+        public string ReturnDateFormatted => ReturnDate.ToString("yyyy-MM-dd");
         public List<PurchaseReturnItemDto> Items { get; set; } = new List<PurchaseReturnItemDto>();
     }
 }

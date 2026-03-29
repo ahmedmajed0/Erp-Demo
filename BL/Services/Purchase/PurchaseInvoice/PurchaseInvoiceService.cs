@@ -26,6 +26,7 @@ using Domains.Entities.Attachment;
 using Domains.Entities.Product;
 using Domains.Entities.Purchase.PurchaseInvoice;
 using Domains.Entities.Purchase.PurchaseOrder;
+using Domains.Entities.Purchase.PurchaseReturn;
 using Domains.Entities.Supplier;
 using Domains.Entities.Tax;
 using Domains.Entities.Unit;
@@ -135,13 +136,6 @@ namespace BL.Services.Purchase.PurchaseInvoice
                     filter = filter.And(x => x.ReferenceCode != null && x.ReferenceCode.ToLower().Contains(refTerm));
                 }
 
-                if (!string.IsNullOrWhiteSpace(searchModel.SearchTerm))
-                {
-                    var term = searchModel.SearchTerm.Trim().ToLower();
-                    filter = filter.And(x =>
-                        (x.ReferenceCode != null && x.ReferenceCode.ToLower().Contains(term)) ||
-                        (x.SupplierName != null && x.SupplierName.ToLower().Contains(term)));
-                }
 
                 if (searchModel.StartDate.HasValue)
                 {
@@ -518,6 +512,53 @@ namespace BL.Services.Purchase.PurchaseInvoice
                 _logger.Error($"Error while preparing the previw model for invoice {invoiceId}");
                 throw;
             }
+        }
+
+        public async Task<PurchaseInvoicePreviewDto> GetReturnableItemsPreviewAsync(Guid invoiceId, Guid? currentReturnId = null)
+        {
+            var originalInvoiceDetails = await GetPreviewAsync(invoiceId, includePaymentsAndReturns: false);
+
+            foreach (var item in originalInvoiceDetails.Items)
+            {
+                var oldReturnedItems = await _unitOfWork
+                    .TableRepository<TbPurchaseReturnItem>()
+                    .GetAsync(x => x.OriginalInvoiceItemId == item.Id
+                                && (!currentReturnId.HasValue || x.PurchaseReturnId != currentReturnId.Value));
+
+                if (oldReturnedItems != null && oldReturnedItems.Any())
+                {
+                    item.Quantity -= oldReturnedItems.Sum(x => x.ReturnedQuantity);
+
+                    if (item.IsTaxIncluded)
+                    {
+                        var gross = item.UnitPrice * item.Quantity;
+                        var taxRate = item.TaxRate / 100m;
+                        item.SubTotal = Math.Round(gross / (1 + taxRate), 2);
+                        item.TaxAmount = Math.Round(gross - item.SubTotal, 2);
+                    }
+                    else
+                    {
+                        item.SubTotal = item.UnitPrice * item.Quantity;
+                        item.TaxAmount = item.SubTotal * (item.TaxRate / 100);
+                    }
+
+                    decimal discountAmount = item.DiscountType == DiscountType.Percentage
+                        ? item.SubTotal * (item.DiscountRate / 100)
+                        : item.DiscountRate;
+
+                    item.DiscountAmount = discountAmount;
+                    item.TotalPrice = item.SubTotal + item.TaxAmount - discountAmount;
+                }
+            }
+
+            originalInvoiceDetails.Items.RemoveAll(x => x.Quantity <= 0);
+
+            originalInvoiceDetails.Invoice.SubTotal = originalInvoiceDetails.Items.Sum(x => x.SubTotal);
+            originalInvoiceDetails.Invoice.TotalTax = originalInvoiceDetails.Items.Sum(x => x.TaxAmount);
+            originalInvoiceDetails.Invoice.TotalDiscount = originalInvoiceDetails.Items.Sum(x => x.DiscountAmount);
+            originalInvoiceDetails.Invoice.NetTotal = originalInvoiceDetails.Items.Sum(x => x.TotalPrice);
+
+            return originalInvoiceDetails;
         }
         #endregion
 

@@ -2004,4 +2004,31 @@ If you want to use a different account, you can enable the option below.</value>
   <data name="ReferenceCodeWillBeGeneratedAfterSave" xml:space="preserve">
     <value>The reference code will be generated after saving.</value>
   </data>
+  <data name="UnUsed" xml:space="preserve">
+    <value>Unused</value>
+  </data>
+  <data name="ReturnStatus" xml:space="preserve">
+    <value>Return Credit Status</value>
+  </data>
+  <data name="NoPurchaseReturnsFound" xml:space="preserve">
+    <value>No purchase returns found</value>
+  </data>
+  <data name="PurchaseReturnsReport" xml:space="preserve">
+    <value>Purchase Returns Report</value>
+  </data>
+  <data name="UseAsPayment" xml:space="preserve">
+    <value>Use as payment</value>
+  </data>
+  <data name="ReceiveCash" xml:space="preserve">
+    <value>Receive cash</value>
+  </data>
+  <data name="AddPurchaseReturn" xml:space="preserve">
+    <value>Add Purchase Return</value>
+  </data>
+  <data name="EditPurchaseReturn" xml:space="preserve">
+    <value>Edit Purchase Return</value>
+  </data>
+  <data name="SelectItemsToAddToReturn" xml:space="preserve">
+    <value>Select from these items to add to the return</value>
+  </data>
 </root>

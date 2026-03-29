@@ -1,12 +1,6 @@
-﻿using Common.Enumerations.Payment;
-using Common.Enumerations.Purchase.PurchaseInvoice;
+﻿using Common.Enumerations.Purchase.PurchaseInvoice;
 using Common.Enumerations.Purchase.PurchaseReturn;
 using Shared.GeneralModels.SearchCriteriaModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Shared.DTOs.Purchase.Search
 {
@@ -14,7 +8,8 @@ namespace Shared.DTOs.Purchase.Search
     {
         public Guid? SupplierId { get; set; }
         public Guid? WarehouseId { get; set; }
-        public InvoiceReturnStatus? Status { get; set; }
+        public DocumentStatus? Status { get; set; }
+        public InvoiceReturnStatus? ReturnStatus { get; set; }
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }
         public string? ReferenceCode { get; set; }

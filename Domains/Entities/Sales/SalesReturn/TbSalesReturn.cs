@@ -1,4 +1,5 @@
-﻿using Common.Enumerations.Purchase.PurchaseReturn;
+﻿using Common.Enumerations.Purchase.PurchaseInvoice;
+using Common.Enumerations.Purchase.PurchaseReturn;
 using Domains.Contracts;
 using Domains.Entities.Base;
 using Domains.Entities.Customer;
@@ -30,7 +31,8 @@ namespace Domains.Entities.Sales.SalesReturn
         public string CustomerName { get; set; } = null!;
         public string? CustomerVATNumber { get; set; }
 
-        public InvoiceReturnStatus Status { get; set; }
+        public DocumentStatus Status { get; set; }
+        public InvoiceReturnStatus ReturnStatus { get; set; }
 
         public DateTime ReturnDateUtc { get; set; }
         public string ReferenceCode { get; set; } = null!; // PR-2024-001

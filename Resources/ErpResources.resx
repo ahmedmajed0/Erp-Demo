@@ -2002,4 +2002,31 @@
   <data name="ReferenceCodeWillBeGeneratedAfterSave" xml:space="preserve">
     <value>سيتم إنشاء الرمز المرجعي بعد الحفظ</value>
   </data>
+  <data name="UnUsed" xml:space="preserve">
+    <value>غير مستخدم</value>
+  </data>
+  <data name="ReturnStatus" xml:space="preserve">
+    <value>حالة الرصيد المرتجع</value>
+  </data>
+  <data name="NoPurchaseReturnsFound" xml:space="preserve">
+    <value>لا توجد فواتير مرتجع مشتريات</value>
+  </data>
+  <data name="PurchaseReturnsReport" xml:space="preserve">
+    <value>تقرير مرتجعات المشتريات</value>
+  </data>
+  <data name="UseAsPayment" xml:space="preserve">
+    <value>استخدام كدفعة</value>
+  </data>
+  <data name="ReceiveCash" xml:space="preserve">
+    <value>استلام نقدي</value>
+  </data>
+  <data name="AddPurchaseReturn" xml:space="preserve">
+    <value>إضافة مرتجع مشتريات</value>
+  </data>
+  <data name="EditPurchaseReturn" xml:space="preserve">
+    <value>تعديل مرتجع مشتريات</value>
+  </data>
+  <data name="SelectItemsToAddToReturn" xml:space="preserve">
+    <value>اختر من هذه الأصناف لإضافتها إلى المرتجع</value>
+  </data>
 </root>

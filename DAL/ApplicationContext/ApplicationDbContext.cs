@@ -640,7 +640,11 @@ namespace DAL.ApplicationContext
                 entity.HasOne(a => a.OriginalInvoice)
                       .WithMany(a => a.PurchaseReturns)
                       .HasForeignKey(uc => uc.OriginalInvoiceId)
-                      .OnDelete(DeleteBehavior.Restrict); 
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasIndex(a => new { a.OrganizationId, a.IsDeleted, a.ReturnDateUtc, a.ReferenceCode });
+
+                entity.HasIndex(a => new { a.OrganizationId, a.ReferenceCode }).IsUnique();
             });
 
             modelBuilder.Entity<TbSalesReturn>(entity =>
@@ -692,6 +696,8 @@ namespace DAL.ApplicationContext
                       .WithMany(a => a.PurchaseReturnItems)
                       .HasForeignKey(uc => uc.OriginalInvoiceItemId)
                       .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasIndex(a => new { a.IsDeleted, a.PurchaseReturnId });
 
             });
 
@@ -763,7 +769,9 @@ namespace DAL.ApplicationContext
                 entity.HasOne(a => a.Tax)
                       .WithMany(a => a.PurchaseInvoiceItems)
                       .HasForeignKey(uc => uc.TaxId)
-                      .OnDelete(DeleteBehavior.Restrict); 
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasIndex(a => new {  a.IsDeleted, a.PurchaseInvoiceId});
 
             });
 

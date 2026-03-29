@@ -1887,6 +1887,8 @@ namespace DAL.Migrations
 
                     b.HasIndex("TaxId");
 
+                    b.HasIndex("IsDeleted", "PurchaseInvoiceId");
+
                     b.ToTable("TbPurchaseInvoiceItems");
                 });
 
@@ -2120,6 +2122,9 @@ namespace DAL.Migrations
                     b.Property<DateTime>("ReturnDateUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("ReturnStatus")
+                        .HasColumnType("int");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
@@ -2160,13 +2165,16 @@ namespace DAL.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("OrganizationId");
-
                     b.HasIndex("OriginalInvoiceId");
 
                     b.HasIndex("SupplierId");
 
                     b.HasIndex("WarehouseId");
+
+                    b.HasIndex("OrganizationId", "ReferenceCode")
+                        .IsUnique();
+
+                    b.HasIndex("OrganizationId", "IsDeleted", "ReturnDateUtc", "ReferenceCode");
 
                     b.ToTable("TbPurchaseReturns");
                 });
@@ -2229,8 +2237,8 @@ namespace DAL.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
-                    b.Property<int>("ReturnedQuantity")
-                        .HasColumnType("int");
+                    b.Property<decimal>("ReturnedQuantity")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("SubTotal")
                         .HasColumnType("decimal(18,2)");
@@ -2238,14 +2246,11 @@ namespace DAL.Migrations
                     b.Property<decimal>("TaxAmount")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<Guid>("TaxId")
+                    b.Property<Guid?>("TaxId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("TaxRate")
                         .HasColumnType("decimal(18,2)");
-
-                    b.Property<int>("TaxType")
-                        .HasColumnType("int");
 
                     b.Property<decimal>("TotalPrice")
                         .HasColumnType("decimal(18,2)");
@@ -2273,6 +2278,8 @@ namespace DAL.Migrations
                     b.HasIndex("PurchaseReturnId");
 
                     b.HasIndex("TaxId");
+
+                    b.HasIndex("IsDeleted", "PurchaseReturnId");
 
                     b.ToTable("TbPurchaseReturnItems");
                 });
@@ -2823,6 +2830,9 @@ namespace DAL.Migrations
 
                     b.Property<DateTime>("ReturnDateUtc")
                         .HasColumnType("datetime2");
+
+                    b.Property<int>("ReturnStatus")
+                        .HasColumnType("int");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -7275,8 +7285,7 @@ namespace DAL.Migrations
                     b.HasOne("Domains.Entities.Tax.TbTax", "Tax")
                         .WithMany("PurchaseReturnItems")
                         .HasForeignKey("TaxId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("OriginalInvoiceItem");
 

@@ -1,47 +1,50 @@
 ﻿using Common.Enumerations.CommonEntities;
 using Common.Enumerations.Product;
-using Common.Enumerations.Tax;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
+using Resources;
 using Shared.DTOs.Base;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.ComponentModel.DataAnnotations;
 
 namespace Shared.DTOs.Purchase.PurchaseReturn
 {
     public class PurchaseReturnItemDto : BaseDto
     {
         public Guid PurchaseReturnId { get; set; }
+        [Required(ErrorMessageResourceName = "FieldRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         public Guid OriginalInvoiceItemId { get; set; }
-        public Guid ProductId { get; set; }  // للـ performance
-
-        public int ReturnedQuantity { get; set; }
-
+        [Required(ErrorMessageResourceName = "ProductRequired", ErrorMessageResourceType = typeof(ValidationResources))]
+        public Guid ProductId { get; set; }
+        [Required(ErrorMessageResourceName = "FieldRequired", ErrorMessageResourceType = typeof(ValidationResources))]
+        [Range(0.01, double.MaxValue, ErrorMessageResourceName = "PositiveRange", ErrorMessageResourceType = typeof(ValidationResources))]
+        public decimal ReturnedQuantity { get; set; }
+        [ValidateNever]
         public string ProductName { get; set; } = null!;
+        [ValidateNever]
         public string ProductCode { get; set; } = null!;
+        [ValidateNever]
         public ProductType ProductType { get; set; }
         public Guid UnitId { get; set; }
         public string UnitOfMeasure { get; set; } = null!;
-
+        [Required(ErrorMessageResourceName = "FieldRequired", ErrorMessageResourceType = typeof(ValidationResources))]
+        [Range(0.01, double.MaxValue, ErrorMessageResourceName = "PositiveRange", ErrorMessageResourceType = typeof(ValidationResources))]
         public decimal UnitPrice { get; set; }
 
-        public Guid TaxId { get; set; }
+        public Guid? TaxId { get; set; }
+        [Range(0, double.MaxValue, ErrorMessageResourceName = "PositiveRange", ErrorMessageResourceType = typeof(ValidationResources))]
         public decimal TaxRate { get; set; }
-        public TaxType TaxType { get; set; }
         public bool IsTaxIncluded { get; set; }
-
+        [Range(0, double.MaxValue, ErrorMessageResourceName = "PositiveRange", ErrorMessageResourceType = typeof(ValidationResources))]
         public decimal DiscountRate { get; set; }
         public DiscountType DiscountType { get; set; }
-
+        [Range(0, double.MaxValue, ErrorMessageResourceName = "PositiveRange", ErrorMessageResourceType = typeof(ValidationResources))]
         public decimal SubTotal { get; set; }
+        [Range(0, double.MaxValue, ErrorMessageResourceName = "PositiveRange", ErrorMessageResourceType = typeof(ValidationResources))]
         public decimal TaxAmount { get; set; }
+        [Range(0, double.MaxValue, ErrorMessageResourceName = "PositiveRange", ErrorMessageResourceType = typeof(ValidationResources))]
         public decimal DiscountAmount { get; set; }
+        [Range(0, double.MaxValue, ErrorMessageResourceName = "PositiveRange", ErrorMessageResourceType = typeof(ValidationResources))]
         public decimal TotalPrice { get; set; }
 
-        // ═══════════════════════════════════════
-        // Additional Info
-        // ═══════════════════════════════════════
         public string? ReturnReason { get; set; }
     }
 }

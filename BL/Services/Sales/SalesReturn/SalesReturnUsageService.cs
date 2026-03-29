@@ -61,9 +61,9 @@ namespace BL.Services.Sales.SalesReturn
                 salesReturn.AvailableBalance = salesReturn.NetTotal - totalUsedBalance;
 
                 if (salesReturn.AvailableBalance < salesReturn.NetTotal && salesReturn.AvailableBalance > 0)
-                    salesReturn.Status = InvoiceReturnStatus.PartiallyUsed;
+                    salesReturn.ReturnStatus = InvoiceReturnStatus.PartiallyUsed;
                 else if (salesReturn.AvailableBalance == 0)
-                    salesReturn.Status = InvoiceReturnStatus.FullyUsed;
+                    salesReturn.ReturnStatus = InvoiceReturnStatus.FullyUsed;
 
                 await _unitOfWork.TableRepository<TbSalesReturn>().UpdateAsync(salesReturn);
 

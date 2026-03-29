@@ -14,15 +14,12 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseReturn
     public class PurchaseReturnsController : DashboardController
     {
         private readonly IPurchaseReturnService _purchaseReturnService;
-        private readonly IVwPurchaseReturnService _vwPurchaseReturnService;
         public PurchaseReturnsController(
             IPurchaseReturnService purchaseReturnService,
-            IVwPurchaseReturnService vwPurchaseReturnService,
             Serilog.ILogger logger)
             : base(logger)
         {
             _purchaseReturnService = purchaseReturnService;
-            _vwPurchaseReturnService = vwPurchaseReturnService;
         }
 
 
@@ -39,11 +36,11 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseReturn
                 criteria.PageNumber = criteria.PageNumber < 1 ? 1 : criteria.PageNumber;
                 criteria.PageSize = criteria.PageSize < 1 || criteria.PageSize > 100 ? 10 : criteria.PageSize;
 
-                var result = await _vwPurchaseReturnService.GetPageAsync(criteria);
+                var result = await _purchaseReturnService.GetPageAsync(criteria);
 
                 if (result == null || !result.Items.Any())
                 {
-                    return Ok(new ResponseModel<PaginatedDataModel<VwPurchaseReturnDto>>
+                    return Ok(new ResponseModel<PaginatedDataModel<PurchaseReturnDto>>
                     {
                         Success = true,
                         Message = NotifiAndAlertsResources.NoDataFound,
@@ -51,7 +48,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseReturn
                     });
                 }
 
-                return Ok(new ResponseModel<PaginatedDataModel<VwPurchaseReturnDto>>
+                return Ok(new ResponseModel<PaginatedDataModel<PurchaseReturnDto>>
                 {
                     Success = true,
                     Message = NotifiAndAlertsResources.DataRetrieved,
@@ -86,11 +83,11 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseReturn
                 criteria.PageNumber = criteria.PageNumber < 1 ? 1 : criteria.PageNumber;
                 criteria.PageSize = criteria.PageSize < 1 || criteria.PageSize > 100 ? 10 : criteria.PageSize;
 
-                var result = await _vwPurchaseReturnService.GetPageAsync(criteria);
+                var result = await _purchaseReturnService.GetPageAsync(criteria);
 
                 if (result == null || !result.Items.Any())
                 {
-                    return Ok(new ResponseModel<PaginatedDataModel<VwPurchaseReturnDto>>
+                    return Ok(new ResponseModel<PaginatedDataModel<PurchaseReturnDto>>
                     {
                         Success = true,
                         Message = NotifiAndAlertsResources.NoDataFound,
@@ -98,7 +95,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseReturn
                     });
                 }
 
-                return Ok(new ResponseModel<PaginatedDataModel<VwPurchaseReturnDto>>
+                return Ok(new ResponseModel<PaginatedDataModel<PurchaseReturnDto>>
                 {
                     Success = true,
                     Message = NotifiAndAlertsResources.DataRetrieved,
@@ -138,6 +135,41 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseReturn
                 {
                     Success = true,
                     Message = result.Message ?? ErpResources.Approved
+                });
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
+        }
+
+        /// <summary>
+        /// Deletes a purchase return by ID.
+        /// </summary>
+        [HttpPost("delete")]
+        public async Task<IActionResult> Delete([FromBody] Guid id)
+        {
+            try
+            {
+                if (id == Guid.Empty)
+                    return BadRequest(new ResponseModel<string>
+                    {
+                        Success = false,
+                        Message = NotifiAndAlertsResources.InvalidInputAlert
+                    });
+
+                var result = await _purchaseReturnService.DeleteAsync(id);
+                if (!result.Success)
+                    return BadRequest(new ResponseModel<string>
+                    {
+                        Success = false,
+                        Message = NotifiAndAlertsResources.DeleteFailed
+                    });
+
+                return Ok(new ResponseModel<string>
+                {
+                    Success = true,
+                    Message = NotifiAndAlertsResources.DeletedSuccessfully
                 });
             }
             catch (Exception ex)

@@ -375,6 +375,36 @@ namespace DAL.Repositories
                 throw;
             }
         }
+
+
+        public async Task<bool> BulkSoftDeleteAsync(IEnumerable<Guid> ids)
+        {
+            try
+            {
+                var entities = await DbSet
+                    .Where(e => ids.Contains(e.Id) && !e.IsDeleted)
+                    .ToListAsync();
+
+                if (!entities.Any()) return true;
+
+                var utcNow = DateTime.UtcNow;
+                foreach (var entity in entities)
+                {
+                    entity.IsDeleted = true;
+                    entity.UpdatedDateUtc = utcNow;
+                    entity.UpdatedBy = _requestContext.UserId;
+                }
+
+                DbSet.UpdateRange(entities);
+                return await _dbContext.SaveChangesAsync() > 0;
+            }
+            catch (Exception ex)
+            {
+                HandleException(nameof(BulkSoftDeleteAsync),
+                    $"Error occurred while bulk soft deleting entities of type {typeof(T).Name}.", ex);
+                throw;
+            }
+        }
         private void HandleException(string methodName, string message, Exception ex)
         {
             // Log detailed message for analysis

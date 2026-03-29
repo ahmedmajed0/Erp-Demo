@@ -20,5 +20,6 @@ namespace BL.Contracts.Services.Purchase.PurchaseInvoice
 
         //Custom
         Task<PurchaseInvoicePreviewDto> GetPreviewAsync(Guid purchaseInvoiceId, bool includePaymentsAndReturns = true);
+        Task<PurchaseInvoicePreviewDto> GetReturnableItemsPreviewAsync(Guid invoiceId, Guid? currentReturnId = null);
     }
 }

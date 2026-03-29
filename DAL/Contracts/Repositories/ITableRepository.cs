@@ -13,6 +13,7 @@ namespace DAL.Contracts.Repositories
         Task<bool> DeleteAsync(Guid entityId, bool newValue = true);
         Task<bool> HardDeleteAsync(Guid id);
         Task<bool> AddRangeAsync(IEnumerable<T> entities);
+        Task<bool> BulkSoftDeleteAsync(IEnumerable<Guid> ids);
         Task<bool> SaveChangeAsync();
     }
 }

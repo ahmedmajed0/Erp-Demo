@@ -89,11 +89,9 @@ namespace Common.Extensions
         {
             return status switch
             {
-                InvoiceReturnStatus.Draft => ErpResources.Draft,
-                InvoiceReturnStatus.Approved => ErpResources.Approved_NotUsed,
+                InvoiceReturnStatus.Unused => ErpResources.UnUsed,
                 InvoiceReturnStatus.PartiallyUsed => ErpResources.PartiallyUsed,
                 InvoiceReturnStatus.FullyUsed => ErpResources.FullyUsed,
-                InvoiceReturnStatus.Cancelled => ErpResources.Cancelled,
                 _ => status.ToString()
             };
         }

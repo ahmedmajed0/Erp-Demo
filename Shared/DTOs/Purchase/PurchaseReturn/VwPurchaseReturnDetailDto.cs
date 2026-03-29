@@ -1,4 +1,5 @@
-﻿using Common.Enumerations.Purchase.PurchaseReturn;
+﻿using Common.Enumerations.Purchase.PurchaseInvoice;
+using Common.Enumerations.Purchase.PurchaseReturn;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,7 +15,8 @@ namespace Shared.DTOs.Purchase.PurchaseReturn
         public Guid WarehouseId { get; set; }
         public string WarehouseNameAr { get; set; } = null!;
         public string WarehouseNameEn { get; set; } = null!;
-        public InvoiceReturnStatus Status { get; set; }
+        public DocumentStatus Status { get; set; }
+        public InvoiceReturnStatus ReturnStatus { get; set; }
         public DateTime ReturnDate { get; set; }
         public string ReferenceCode { get; set; } = null!;
         public string? Reason { get; set; }

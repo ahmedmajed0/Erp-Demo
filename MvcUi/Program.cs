@@ -285,11 +285,7 @@ builder.Services.AddScoped<IPurchaseOrderService, PurchaseOrderService>();
 
 //Purchase Returns
 builder.Services.AddScoped<IPurchaseReturnService, PurchaseReturnService>();
-builder.Services.AddScoped<IVwPurchaseReturnService, VwPurchaseReturnService>();
 builder.Services.AddScoped<IPurchaseReturnUsageService, PurchaseReturnUsageService>();
-builder.Services.AddScoped<IVwPurchaseReturnDetailService, VwPurchaseReturnDetailService>();
-builder.Services.AddScoped<IPurchaseReturnItemService, PurchaseReturnItemService>();
-builder.Services.AddScoped<IPurchaseReturnQueryService, PurchaseReturnQueryService>();
 
 //Sqles Quotes
 builder.Services.AddScoped<ISalesQuoteService, SalesQuoteService>();

@@ -1,4 +1,5 @@
-﻿using Common.Enumerations.Purchase.PurchaseReturn;
+﻿using Common.Enumerations.Purchase.PurchaseInvoice;
+using Common.Enumerations.Purchase.PurchaseReturn;
 using Resources;
 using Resources.Enumerations;
 using System;
@@ -18,7 +19,8 @@ namespace Shared.DTOs.Sales.SalesReturn
         public string WarehouseNameEn { get; set; } = null!;
         public string WarehouseName
         => ResourceManager.CurrentLanguage == Language.Arabic ? WarehouseNameAr : WarehouseNameEn;
-        public InvoiceReturnStatus Status { get; set; }
+        public DocumentStatus Status { get; set; }
+        public InvoiceReturnStatus ReturnStatus { get; set; }
         public DateTime ReturnDate { get; set; }
         public string ReferenceCode { get; set; } = null!;
         public string? Reason { get; set; }

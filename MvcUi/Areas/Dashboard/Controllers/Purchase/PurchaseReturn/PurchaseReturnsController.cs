@@ -4,7 +4,9 @@ using Common.Enumerations.Purchase.PurchaseOrder;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Purchase.PurchaseReturn;
+using Shared.DTOs.Sales.SalesReturn;
 using Ui.Areas.Client.Controllers.Base;
+using Ui.Areas.Dashboard.ViewModels.Purchase.PurchaseReturn;
 
 namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseReturn
 {
@@ -13,17 +15,14 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseReturn
     {
         private readonly IPurchaseReturnService _purchaseReturnService;
         private readonly IPurchaseInvoiceService _purchaseInvoiceService;
-        private readonly IPurchaseReturnQueryService _purchaseReturnQueryService;
         public PurchaseReturnsController(
             IPurchaseInvoiceService purchaseInvoiceService,
             IPurchaseReturnService purchaseReturnService,
-            Serilog.ILogger logger,
-            IPurchaseReturnQueryService purchaseReturnQueryService)
+            Serilog.ILogger logger)
             : base(logger)
         {
             _purchaseInvoiceService = purchaseInvoiceService;
             _purchaseReturnService = purchaseReturnService;
-            _purchaseReturnQueryService = purchaseReturnQueryService;
         }
         public IActionResult Index()
         {
@@ -34,7 +33,7 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseReturn
         {
             try
             {
-                var dto = await _purchaseReturnQueryService.GetPurchaseReturnePreviewAsync(id);
+                var dto = await _purchaseReturnService.GetPreviewAsync(id);
 
                 return View(dto);
             }
@@ -48,28 +47,21 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseReturn
         {
             try
             {
-                var formDto = await _purchaseReturnService.PrepareInvoiceForReturnAsync(purchaseInvoiceId);
+                var formDto = await BuildFormViewModelAsync(purchaseInvoiceId);
                 return View(formDto);
             }
-            catch (Exception ex)
-            {
-                return HandleException(ex);
-            }
+            catch (Exception ex) { return HandleException(ex); }
         }
 
-        public async Task<IActionResult> Edit(Guid purchaseReturnId)
+        public async Task<IActionResult> Edit(Guid id)
         {
             try
             {
-                var formDto = new PurchaseReturnFormDto();
-                formDto.PurchaseReturn = await _purchaseReturnService.FindWithDetailsAsync(purchaseReturnId);
-                formDto.OriginalInvoiceDetails = await _purchaseInvoiceService.GetPreviewAsync(formDto.PurchaseReturn.OriginalInvoiceId, includePaymentsAndReturns: false);
-                return View(nameof(Create), formDto);
+                var purchaseReturn = await _purchaseReturnService.FindByIdAsync(id);
+                var viewModel = await BuildFormViewModelAsync(purchaseReturn.OriginalInvoiceId,purchaseReturn,currentReturnId: id);
+                return View(nameof(Create), viewModel);
             }
-            catch (Exception ex)
-            {
-                return HandleException(ex);
-            }
+            catch (Exception ex) { return HandleException(ex); }
         }
 
 
@@ -79,14 +71,16 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseReturn
         {
             if (!ModelState.IsValid)
             {
-                var formDto = await _purchaseReturnService.PrepareInvoiceForReturnAsync(dto.OriginalInvoiceId);
                 TempData["ErrorMessage"] = ValidationResources.ValidationError;
-                return View(nameof(Create), formDto);
+                return View(nameof(Create), await BuildFormViewModelAsync(
+                    dto.OriginalInvoiceId,
+                    dto,
+                    currentReturnId: dto.Id == Guid.Empty ? null : dto.Id));
             }
 
             try
             {
-                var result = await _purchaseReturnService.PurchaseReturnHandlerAsync(dto, attachments, submitAction);
+                var result = await _purchaseReturnService.SaveAsync(dto, attachments, submitAction);
                 if (result.Success)
                 {
                     TempData["SuccessMessage"] = result.Message ?? NotifiAndAlertsResources.SavedSuccessfully;
@@ -100,9 +94,34 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseReturn
                 TempData["ErrorMessage"] = NotifiAndAlertsResources.SaveFailed;
             }
 
-            var formDtoOnError = await _purchaseReturnService.PrepareInvoiceForReturnAsync(dto.OriginalInvoiceId);
+            return View(nameof(Create), await BuildFormViewModelAsync(
+                dto.OriginalInvoiceId,
+                dto,
+                currentReturnId: dto.Id == Guid.Empty ? null : dto.Id));
+        }
 
-            return View(nameof(Create), formDtoOnError);
+
+        // ── Helper ────────────────────────────────────────────────────────────────
+        private async Task<PurchaseReturnFormViewModel> BuildFormViewModelAsync(
+            Guid invoiceId,
+            PurchaseReturnDto existingReturn = null,
+            Guid? currentReturnId = null)
+        {
+            var invoiceDetails = await _purchaseInvoiceService
+                .GetReturnableItemsPreviewAsync(invoiceId, currentReturnId);
+
+            return new PurchaseReturnFormViewModel
+            {
+                OriginalInvoiceDetails = invoiceDetails,
+                PurchaseReturn = existingReturn ?? new PurchaseReturnDto
+                {
+                    OriginalInvoiceId = invoiceDetails.Invoice.Id,
+                    SupplierId = invoiceDetails.Invoice.SupplierId,
+                    WarehouseId = invoiceDetails.Invoice.WarehouseId,
+                    OrganizationId = invoiceDetails.Invoice.OrganizationId,
+                    Items = new List<PurchaseReturnItemDto>()
+                }
+            };
         }
     }
 }

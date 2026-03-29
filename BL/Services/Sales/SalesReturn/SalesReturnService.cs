@@ -8,6 +8,7 @@ using BL.Contracts.Services.Sales.SalesReturn;
 using BL.Extensions;
 using BL.Services.Base;
 using Common.Enumerations.CommonEntities;
+using Common.Enumerations.Purchase.PurchaseInvoice;
 using Common.Enumerations.Purchase.PurchaseOrder;
 using Common.Enumerations.Purchase.PurchaseReturn;
 using Common.StaticClasses;
@@ -98,7 +99,7 @@ namespace BL.Services.Sales.SalesReturn
 
                 if (searchModel.ReturnStatus.HasValue)
                 {
-                    filter = filter.And(x => x.Status == searchModel.ReturnStatus.Value);
+                    filter = filter.And(x => x.ReturnStatus == searchModel.ReturnStatus.Value);
                 }
 
 
@@ -237,10 +238,10 @@ namespace BL.Services.Sales.SalesReturn
                 if (salesReturn == null)
                     return OperationResult.FailureResult(ErpResources.PurchaseInvoice_NotFound);
 
-                if (salesReturn.Status != InvoiceReturnStatus.Draft)
+                if (salesReturn.Status != DocumentStatus.Draft)
                     return OperationResult.FailureResult(ErpResources.PurchaseInvoice_OnlyDraftCanBeApproved);
 
-                salesReturn.Status = InvoiceReturnStatus.Approved;
+                salesReturn.Status = DocumentStatus.Approved;
                 await _unitOfWork.TableRepository<TbSalesReturn>().UpdateAsync(salesReturn);
 
                 var items = await _unitOfWork.Repository<TbSalesReturnItem>().GetAsync(a => a.Id == id);
@@ -280,7 +281,7 @@ namespace BL.Services.Sales.SalesReturn
                 salesReturnEntity.ReferenceCode = await GenerateNextReferenceCodeAsync();
                 salesReturnEntity.CustomerName = customer.Name;
                 salesReturnEntity.CustomerVATNumber = customer.VATNumber;
-                salesReturnEntity.Status = InvoiceReturnStatus.Draft;
+                salesReturnEntity.Status = DocumentStatus.Draft;
 
                 var result = await _unitOfWork.TableRepository<TbSalesReturn>().CreateAsync(salesReturnEntity);
 
@@ -315,7 +316,7 @@ namespace BL.Services.Sales.SalesReturn
                 if (oldSalesReturn == null)
                     throw new Exception(ValidationResources.UnexpectedError);
 
-                if (oldSalesReturn.Status == InvoiceReturnStatus.Approved)
+                if (oldSalesReturn.Status == DocumentStatus.Approved)
                     return OperationResult.FailureResult(ErpResources.PurchaseReturnInvoice_CannotEditApprovedPRI);
 
                 //  Calculate totals using reusable method
@@ -517,15 +518,7 @@ namespace BL.Services.Sales.SalesReturn
             }
         }
 
-        private InvoiceReturnStatus DetermineStatus(SaveActionType submitAction)
-        {
-            return submitAction switch
-            {
-                SaveActionType.Draft => InvoiceReturnStatus.Draft,
-                SaveActionType.Approve => InvoiceReturnStatus.Approved,
-                _ => throw new ArgumentException("Invalid submit action.", nameof(submitAction))
-            };
-        }
+
 
         public async Task<string> GenerateNextReferenceCodeAsync()
         {

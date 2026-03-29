@@ -60,9 +60,9 @@ namespace BL.Services.Purchase.PurchaseReturn
                 purchaseReturn.AvailableBalance = purchaseReturn.NetTotal - totalUsedBalance;
 
                 if (purchaseReturn.AvailableBalance < purchaseReturn.NetTotal && purchaseReturn.AvailableBalance > 0)
-                    purchaseReturn.Status = InvoiceReturnStatus.PartiallyUsed;
+                    purchaseReturn.ReturnStatus = InvoiceReturnStatus.PartiallyUsed;
                 else if (purchaseReturn.AvailableBalance == 0)
-                    purchaseReturn.Status = InvoiceReturnStatus.FullyUsed;
+                    purchaseReturn.ReturnStatus = InvoiceReturnStatus.FullyUsed;
 
                 await _unitOfWork.TableRepository<TbPurchaseReturn>().UpdateAsync(purchaseReturn);
 

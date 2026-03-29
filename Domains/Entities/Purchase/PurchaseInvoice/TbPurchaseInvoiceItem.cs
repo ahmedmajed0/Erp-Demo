@@ -16,13 +16,7 @@ namespace Domains.Entities.Purchase.PurchaseInvoice
         public string ProductName { get; set; } = null!;
         public string ProductCode { get; set; } = null!;
         public ProductType ProductType { get; set; }
-
-        // Pricing 
-        public decimal Quantity { get; set; }
         public string UnitOfMeasure { get; set; } = null!;
-        public decimal UnitPrice { get; set; }
-        public decimal SubTotal { get; set; }
-        public decimal TotalPrice { get; set; }
 
         // Tax Information
         public Guid? TaxId { get; set; }
@@ -34,6 +28,12 @@ namespace Domains.Entities.Purchase.PurchaseInvoice
         public decimal DiscountRate { get; set; }
         public DiscountType DiscountType { get; set; }
         public decimal DiscountAmount { get; set; }
+
+        // Pricing 
+        public decimal Quantity { get; set; }
+        public decimal UnitPrice { get; set; }
+        public decimal SubTotal { get; set; }
+        public decimal TotalPrice { get; set; }
 
 
         //Relations

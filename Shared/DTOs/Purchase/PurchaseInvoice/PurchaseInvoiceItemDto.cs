@@ -35,12 +35,14 @@ namespace Shared.DTOs.Purchase.PurchaseInvoice
         public decimal TotalPrice { get; set; }
 
         // Tax Information
+        [Range(0, double.MaxValue, ErrorMessageResourceName = "PositiveRange", ErrorMessageResourceType = typeof(ValidationResources))]
         public decimal TaxRate { get; set; }
         [Range(0, double.MaxValue, ErrorMessageResourceName = "PositiveRange", ErrorMessageResourceType = typeof(ValidationResources))]
         public decimal TaxAmount { get; set; }
         public bool IsTaxIncluded { get; set; } = false; // Is the price tax-inclusive?
 
         // Discount 
+        [Range(0, double.MaxValue, ErrorMessageResourceName = "PositiveRange", ErrorMessageResourceType = typeof(ValidationResources))]
         public decimal DiscountRate { get; set; } = 0;
         public DiscountType DiscountType { get; set; }
         [Range(0, double.MaxValue, ErrorMessageResourceName = "PositiveRange", ErrorMessageResourceType = typeof(ValidationResources))]
