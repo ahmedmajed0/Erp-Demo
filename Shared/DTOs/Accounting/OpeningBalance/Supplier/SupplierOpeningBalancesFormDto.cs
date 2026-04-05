@@ -1,6 +1,6 @@
 ﻿using Shared.DTOs.Accounting.ChartOfAccount;
 using Shared.DTOs.Customer;
-using Shared.DTOs.Supplier;
+using Shared.DTOs.Purchase.Supplier;
 using System;
 using System.Collections.Generic;
 using System.Linq;

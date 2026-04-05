@@ -2,8 +2,8 @@
 using BL.Contracts.Services.PaymentTerm;
 using BL.Contracts.Services.Product;
 using BL.Contracts.Services.Purchase.PurchaseOrder;
+using BL.Contracts.Services.Purchase.Supplier;
 using BL.Contracts.Services.ReferenceCodeSequence;
-using BL.Contracts.Services.Supplier;
 using BL.Contracts.Services.Tax;
 using BL.Contracts.Services.Warehouse;
 using Common.Enumerations.Purchase.PurchaseOrder;

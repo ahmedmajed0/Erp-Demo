@@ -3,6 +3,7 @@
 *@
 @using Common.StaticClasses
 @using Shared.DTOs.Accounting.OpeningBalance.Supplier
+@using Shared.DTOs.Purchase.Supplier
 @model SupplierOpeningBalancesFormDto
 @{
     ViewData["Title"] = ErpResources.SupplierOpeningBalances;
@@ -139,7 +140,7 @@
                                             <td>
                                                 <select asp-for="OpeningBalancesRequest.Items[@i].SupplierId" class="form-select form-select-sm select2" data-placeholder="@ErpResources.SelectSupplier">
                                                     <option value="">@ErpResources.SelectSupplier</option>
-                                                    @foreach (var s in (Model.Suppliers ?? Enumerable.Empty<Shared.DTOs.Supplier.SupplierDto>()))
+                                                    @foreach (var s in (Model.Suppliers ?? Enumerable.Empty<SupplierDto>()))
                                                     {
                                                         <option value="@s.Id">@s.Name</option>
                                                     }
@@ -164,7 +165,7 @@
                                         <td>
                                             <select name="OpeningBalancesRequest.Items[0].SupplierId" class="form-select form-select-sm select2" data-placeholder="@ErpResources.SelectSupplier">
                                                 <option value="">@ErpResources.SelectSupplier</option>
-                                                @foreach (var s in (Model.Suppliers ?? Enumerable.Empty<Shared.DTOs.Supplier.SupplierDto>()))
+                                                @foreach (var s in (Model.Suppliers ?? Enumerable.Empty<SupplierDto>()))
                                                 {
                                                     <option value="@s.Id">@s.Name</option>
                                                 }
@@ -190,7 +191,7 @@
                                 <td>
                                     <select name="OpeningBalancesRequest.Items[INDEX].SupplierId" class="form-select form-select-sm select2" data-placeholder="@ErpResources.SelectSupplier">
                                         <option value="">@ErpResources.SelectSupplier</option>
-                                        @foreach (var s in (Model.Suppliers ?? Enumerable.Empty<Shared.DTOs.Supplier.SupplierDto>()))
+                                        @foreach (var s in (Model.Suppliers ?? Enumerable.Empty<SupplierDto>()))
                                         {
                                             <option value="@s.Id">@s.Name</option>
                                         }

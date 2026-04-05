@@ -1,7 +1,7 @@
 ﻿using Shared.DTOs.PaymentTerm;
 using Shared.DTOs.Product;
 using Shared.DTOs.Purchase.PurchaseInvoice;
-using Shared.DTOs.Supplier;
+using Shared.DTOs.Purchase.Supplier;
 using Shared.DTOs.Tax;
 using Shared.DTOs.Warehouse;
 
@@ -15,6 +15,5 @@ namespace Ui.Areas.Dashboard.ViewModels.Purchase.PurchaseInvoice
         public IEnumerable<PaymentTermDto> PaymentTerms { get; set; } = new List<PaymentTermDto>();
         public IEnumerable<WarehouseDto> Warehouses { get; set; } = new List<WarehouseDto>();
         public IEnumerable<SupplierDto> Suppliers { get; set; } = new List<SupplierDto>();
-        public IEnumerable<VwProductDto> Products { get; set; } = new List<VwProductDto>();
     }
 }

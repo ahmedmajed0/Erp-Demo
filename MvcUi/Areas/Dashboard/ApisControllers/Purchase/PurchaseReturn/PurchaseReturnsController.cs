@@ -1,6 +1,8 @@
 ﻿using BL.Contracts.Services.Purchase.PurchaseReturn;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
+using Shared.DTOs.Category;
 using Shared.DTOs.Purchase.PurchaseReturn;
 using Shared.DTOs.Purchase.Search;
 using Shared.GeneralModels;
@@ -14,12 +16,15 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseReturn
     public class PurchaseReturnsController : DashboardController
     {
         private readonly IPurchaseReturnService _purchaseReturnService;
+        private readonly IPurchaseReturnDocumentService _purchaseReturnDocumentService;
         public PurchaseReturnsController(
             IPurchaseReturnService purchaseReturnService,
+            IPurchaseReturnDocumentService purchaseReturnDocumentService,
             Serilog.ILogger logger)
             : base(logger)
         {
             _purchaseReturnService = purchaseReturnService;
+            _purchaseReturnDocumentService = purchaseReturnDocumentService;
         }
 
 
@@ -107,6 +112,18 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseReturn
                 return HandleException(ex);
             }
         }
+
+
+        /// <summary>
+        /// Download Pdf for purchase return by ID.
+        /// </summary>
+        [HttpGet("download/{id}")]
+        public async Task<IActionResult> DownloadPurchaseReturn(Guid id)
+        {
+            var result = await _purchaseReturnDocumentService.GeneratePdfAsync(id);
+            return File(result.PdfBytes, result.ContentType, result.FileName);
+        }
+
 
         /// <summary>
         /// Approve a purchase return by ID.

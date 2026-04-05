@@ -4,18 +4,9 @@ using Domains.Entities.Base;
 using Domains.Entities.CommonEntities;
 using Domains.Entities.CustomerPaymentVoucher;
 using Domains.Entities.Organization;
-using Domains.Entities.Purchase.PurchaseInvoice;
-using Domains.Entities.Purchase.PurchaseOrder;
-using Domains.Entities.Purchase.PurchaseReturn;
 using Domains.Entities.Sales.SalesInvoice;
 using Domains.Entities.Sales.SalesQuote;
 using Domains.Entities.Sales.SalesReturn;
-using Domains.Entities.SupplierPaymentVoucher;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Domains.Entities.Customer
 {

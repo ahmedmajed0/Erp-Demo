@@ -6,8 +6,8 @@ using BL.Contracts.Services.Attachment;
 using BL.Contracts.Services.Inventory;
 using BL.Contracts.Services.Purchase.PurchaseInvoice;
 using BL.Contracts.Services.Purchase.PurchaseReturn;
+using BL.Contracts.Services.Purchase.SupplierPayment;
 using BL.Contracts.Services.ReferenceCodeSequence;
-using BL.Contracts.Services.SupplierPaymentVoucher;
 using BL.Extensions;
 using BL.Services.Base;
 using Common.Enumerations.Attachment;
@@ -20,14 +20,11 @@ using Common.StaticClasses;
 using DAL.Contracts.Sass.Context;
 using DAL.Contracts.UnitOfWork;
 using DAL.Exceptions;
-using DocumentFormat.OpenXml.Drawing.Charts;
-using DocumentFormat.OpenXml.Office2010.Excel;
 using Domains.Entities.Attachment;
 using Domains.Entities.Product;
 using Domains.Entities.Purchase.PurchaseInvoice;
-using Domains.Entities.Purchase.PurchaseOrder;
 using Domains.Entities.Purchase.PurchaseReturn;
-using Domains.Entities.Supplier;
+using Domains.Entities.Purchase.Supplier;
 using Domains.Entities.Tax;
 using Domains.Entities.Unit;
 using Domains.Views.Purchase.PurchaseInvoice;
@@ -36,9 +33,7 @@ using Resources;
 using Serilog;
 using Shared.DTOs.Attachment;
 using Shared.DTOs.Purchase.PurchaseInvoice;
-using Shared.DTOs.Purchase.PurchaseOrder;
 using Shared.DTOs.Purchase.Search;
-using Shared.DTOs.SupplierPaymentVoucher;
 using Shared.GeneralModels.PaginationModels;
 using Shared.GeneralModels.ResultModels;
 using System.Linq.Expressions;
@@ -442,14 +437,15 @@ namespace BL.Services.Purchase.PurchaseInvoice
             }
 
         }
+
         public async Task<IEnumerable<PurchaseInvoiceDto>> GetUnPaidInvoicesBySupplierIdAsync(Guid supplierId)
         {
             try
             {
                 var entities = await _unitOfWork.TableRepository<TbPurchaseInvoice>().GetAsync(a => a.SupplierId == supplierId && a.PaymentStatus != PaymentStatus.FullyPaid
-                && (a.Status != DocumentStatus.Draft || a.Status != DocumentStatus.Cancelled));
+                && (a.Status == DocumentStatus.Approved));
 
-                var dtos =  _mapper.MapList<TbPurchaseInvoice, PurchaseInvoiceDto>(entities);
+                var dtos =  _mapper.MapList<TbPurchaseInvoice, PurchaseInvoiceDto>(entities.OrderByDescending(a => a.DueDateUtc).ThenByDescending(a => a.ReferenceCode));
 
                 // Get Organization TimeZone 
                 var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);

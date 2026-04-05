@@ -4,16 +4,8 @@ using Domains.Contracts;
 using Domains.Entities.Base;
 using Domains.Entities.Customer;
 using Domains.Entities.Organization;
-using Domains.Entities.Purchase.PurchaseInvoice;
-using Domains.Entities.Purchase.PurchaseReturn;
 using Domains.Entities.Sales.SalesInvoice;
-using Domains.Entities.Supplier;
 using Domains.Entities.Warehouse;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Domains.Entities.Sales.SalesReturn
 {

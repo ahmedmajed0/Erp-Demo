@@ -23,6 +23,8 @@ using BL.Contracts.Services.Product;
 using BL.Contracts.Services.Purchase.PurchaseInvoice;
 using BL.Contracts.Services.Purchase.PurchaseOrder;
 using BL.Contracts.Services.Purchase.PurchaseReturn;
+using BL.Contracts.Services.Purchase.Supplier;
+using BL.Contracts.Services.Purchase.SupplierPayment;
 using BL.Contracts.Services.ReferenceCodeSequence;
 using BL.Contracts.Services.Reports.Financial.BalanceSheet;
 using BL.Contracts.Services.Reports.Financial.ProfitAndLoss;
@@ -37,8 +39,6 @@ using BL.Contracts.Services.Sales.SalesQuote;
 using BL.Contracts.Services.Sales.SalesReturn;
 using BL.Contracts.Services.Settings;
 using BL.Contracts.Services.Subscription;
-using BL.Contracts.Services.Supplier;
-using BL.Contracts.Services.SupplierPaymentVoucher;
 using BL.Contracts.Services.Tax;
 using BL.Contracts.Services.Unit;
 using BL.Contracts.Services.Warehouse;
@@ -71,6 +71,8 @@ using BL.Services.Product;
 using BL.Services.Purchase.PurchaseInvoice;
 using BL.Services.Purchase.PurchaseOrder;
 using BL.Services.Purchase.PurchaseReturn;
+using BL.Services.Purchase.Supplier;
+using BL.Services.Purchase.SupplierPayment;
 using BL.Services.ReferenceCodeSequence;
 using BL.Services.Reports.Financial.BalanceSheet;
 using BL.Services.Reports.Financial.ProfitAndLoss;
@@ -85,8 +87,6 @@ using BL.Services.Sales.SalesQuote;
 using BL.Services.Sales.SalesReturn;
 using BL.Services.Settings;
 using BL.Services.Subscription;
-using BL.Services.Supplier;
-using BL.Services.SupplierPaymentVoucher;
 using BL.Services.Tax;
 using BL.Services.Unit;
 using BL.Services.Warehouse;
@@ -109,12 +109,15 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
+using QuestPDF.Infrastructure;
 using Resources;
 using Resources.Enumerations;
 using Serilog;
 using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
+
+QuestPDF.Settings.License = LicenseType.Community;
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
@@ -264,10 +267,11 @@ builder.Services.AddScoped<ISpGetCustomerFinancialSummaryService, SpGetCustomerF
 
 
 
-//SupplierPaymentVoucher
-builder.Services.AddScoped<ISupplierPaymentVoucherService, SupplierPaymentVoucherService>();
+//SupplierPayments
+builder.Services.AddScoped<ISupplierPaymentService, SupplierPaymentService>();
 builder.Services.AddScoped<IVwSupplierPaymentDetailService, VwSupplierPaymentDetailService>();
 builder.Services.AddScoped<IVwSupplierPaymentService, VwSupplierPaymentService>();
+builder.Services.AddScoped<ISupplierPaymentDocumentService, SupplierPaymentDocumentService>();
 
 // Journal 
 builder.Services.AddScoped<IJournalEntryService, JournalEntryService>();
@@ -278,13 +282,16 @@ builder.Services.AddScoped<IPurchaseJournalService, PurchaseJournalService>();
 
 //PurchaseInvoice
 builder.Services.AddScoped<IPurchaseInvoiceService, PurchaseInvoiceService>();
+builder.Services.AddScoped<IPurchaseInvoiceDocumentService, PurchaseInvoiceDocumentService>();
 builder.Services.AddScoped<IPurchaseInvoiceFinancialService, PurchaseInvoiceFinancialService>();
 
 //Purchase Order
 builder.Services.AddScoped<IPurchaseOrderService, PurchaseOrderService>();
+builder.Services.AddScoped<IPurchaseOrderDocumentService, PurchaseOrderDocumentService>();
 
 //Purchase Returns
 builder.Services.AddScoped<IPurchaseReturnService, PurchaseReturnService>();
+builder.Services.AddScoped<IPurchaseReturnDocumentService, PurchaseReturnDocumentService>();
 builder.Services.AddScoped<IPurchaseReturnUsageService, PurchaseReturnUsageService>();
 
 //Sqles Quotes

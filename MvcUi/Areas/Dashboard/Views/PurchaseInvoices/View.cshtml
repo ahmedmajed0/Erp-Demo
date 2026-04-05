@@ -14,7 +14,7 @@
 @{
     var paymentHasErrors = ViewData?.ModelState != null
         && ViewData.ModelState.Any(x => x.Key != null
-            && x.Key.StartsWith("SupplierPaymentVoucher", StringComparison.OrdinalIgnoreCase)
+            && x.Key.StartsWith("SupplierPayment", StringComparison.OrdinalIgnoreCase)
             && x.Value != null
             && x.Value.Errors != null
             && x.Value.Errors.Count > 0);
@@ -40,7 +40,7 @@
             <div class="breadcrumb-item-simple">
                 <span class="breadcrumb-link-simple active">
                     <i class="fas fa-eye"></i>
-                    @ActionsResources.Preview
+                    @ErpResources.ViewErpButton
                 </span>
             </div>
         </nav>
@@ -49,7 +49,7 @@
     <div class="card position-relative">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="card-title mb-0 text-white">
-                    <i class="fas fa-eye me-2"></i>@ActionsResources.Preview @ErpResources.PurchaseInvoice
+                <i class="fas fa-eye me-2"></i> @ErpResources.PurchaseInvoiceDetails
             </h5>
         </div>
     </div>
@@ -271,7 +271,7 @@
                                         <div class="d-flex justify-content-between erp-row erp-paid">
                                             <div>
                                                 <div class="small text-muted">
-                                                    <span class="badge bg-light text-dark me-1">@ErpResources.PaymentVoucher</span>
+                                                    <span class="badge bg-light text-dark me-1">@ErpResources.PaymentToSupplier</span>
                                                     @paymentVoucher.AccountName - @paymentVoucher.PaymentDate.ToString("yyyy-MM-dd")
                                                 </div>
                                             </div>
@@ -325,7 +325,7 @@
                             }
 
                             <div class="d-flex justify-content-between align-items-center p-3 rounded mt-3 @remainingClass">
-                                <span class="fw-semibold">@ErpResources.RemainingAmountToPay</span>
+                                <span class="fw-semibold">@ErpResources.AmountDue</span>
                                 <span class="fw-bold">
                                     @remaining
                                 </span>
@@ -476,47 +476,47 @@
                 <p class="mb-0">@ErpResources.InvoiceBalance:</p>
                 <p class="fw-medium mb-0">@Model?.Preview?.Invoice.RemainingAmountToPay</p>
             </div>
-            <form role="form" method="post" asp-controller="SupplierPaymentVouchers" asp-action="PaySingleInvoice">
+            <form role="form" method="post" asp-controller="SupplierPayments" asp-action="PaySingleInvoice">
 
-                <input type="hidden" asp-for="SupplierPaymentVoucher.SupplierId" />
-                <input type="hidden" asp-for="SupplierPaymentVoucher.Type" value="@PaymentType.Payment" />
+                <input type="hidden" asp-for="SupplierPayment.SupplierId" />
+                <input type="hidden" asp-for="SupplierPayment.Type" value="@PaymentType.Payment" />
 
-                @if (Model?.SupplierPaymentVoucher?.PurchaseInvoiceIds != null && Model.SupplierPaymentVoucher.PurchaseInvoiceIds.Any())
+                @if (Model?.SupplierPayment?.PurchaseInvoiceIds != null && Model.SupplierPayment.PurchaseInvoiceIds.Any())
                 {
-                    for (int i = 0; i < Model.SupplierPaymentVoucher.PurchaseInvoiceIds.Count; i++)
+                    for (int i = 0; i < Model.SupplierPayment.PurchaseInvoiceIds.Count; i++)
                     {
-                        <input type="hidden" asp-for="SupplierPaymentVoucher.PurchaseInvoiceIds[i]" />
+                        <input type="hidden" asp-for="SupplierPayment.PurchaseInvoiceIds[i]" />
                     }
                 }
 
                 <div class="form-floating form-floating-outline mb-5">
                     <input type="number"
-                           asp-for="SupplierPaymentVoucher.TotalAmount"
+                           asp-for="SupplierPayment.TotalAmount"
                            class="form-control" />
                     <label for="invoiceAmount">@ErpResources.PaymentAmount <span class="required-asterisk">*</span></label>
-                    <span asp-validation-for="SupplierPaymentVoucher.TotalAmount" class="text-danger"></span>
+                    <span asp-validation-for="SupplierPayment.TotalAmount" class="text-danger"></span>
                 </div>
 
 
                 <div class="form-floating form-floating-outline mb-5">
-                    <input id="payment-date" class="form-control invoice-date" type="text" asp-for="SupplierPaymentVoucher.PaymentDate" />
+                    <input id="payment-date" class="form-control invoice-date" type="text" asp-for="SupplierPayment.PaymentDate" />
                     <label for="payment-date" class="form-label">@ErpResources.PaymentDate <span class="required-asterisk">*</span></label>
-                    <span asp-validation-for="SupplierPaymentVoucher.PaymentDate" class="text-danger"></span>
+                    <span asp-validation-for="SupplierPayment.PaymentDate" class="text-danger"></span>
                 </div>
 
                 <div class="form-floating form-floating-outline mb-5">
-                    <select asp-for="SupplierPaymentVoucher.AccountId"
+                    <select asp-for="SupplierPayment.AccountId"
                             class="select2 form-select">
                         <option value="">@ErpResources.PaymentAccount</option>
                     </select>
 
                     <label class="form-label">@ErpResources.PaymentAccount <span class="required-asterisk">*</span></label>
-                    <span asp-validation-for="SupplierPaymentVoucher.AccountId" class="text-danger small"></span>
+                    <span asp-validation-for="SupplierPayment.AccountId" class="text-danger small"></span>
                 </div>
 
 
                 <div class="form-floating form-floating-outline mb-5">
-                    <textarea class="form-control" asp-for="SupplierPaymentVoucher.Description" id="payment-note" style="height: 62px"></textarea>
+                    <textarea class="form-control" asp-for="SupplierPayment.Description" id="payment-note" style="height: 62px"></textarea>
                     <label for="payment-note">@FormResources.Description</label>
                 </div>
                 <div class="mb-4 d-flex flex-wrap">
@@ -555,7 +555,7 @@
     <script>
         (function () {
             async function loadAccounts() {
-                var ddl = document.getElementById('SupplierPaymentVoucher_AccountId');
+                var ddl = document.getElementById('SupplierPayment_AccountId');
                 if (!ddl) return;
 
                 // Prevent reloading if already populated

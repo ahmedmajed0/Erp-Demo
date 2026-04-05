@@ -1,4 +1,4 @@
-﻿@using Common.Enumerations.Purchase.PurchaseInvoice
+@using Common.Enumerations.Purchase.PurchaseInvoice
 @using Common.Enumerations.Purchase.PurchaseReturn
 @using Common.StaticClasses
 @section Styles {
@@ -44,9 +44,9 @@
                         <!-- DataTables buttons will be inserted here -->
                     </ul>
                 </div>
-@*                 <a class="btn btn-success btn-solid-green" asp-controller="PurchaseReturns" asp-action="Create">
+                <a class="btn btn-success btn-solid-green" asp-controller="PurchaseReturns" asp-action="Create">
                     <i class="fas fa-plus-circle me-1"></i>@ActionsResources.AddNew
-                </a> *@
+                </a>
             </div>
         </div>
 
@@ -167,44 +167,56 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <form id="applyAsCreditForm">
+                <form id="applyAsCreditForm" novalidate>
                     <input type="hidden" id="applyAsCreditPurchaseReturnId" />
-                    
-                    <!-- Purchase Return Info -->
-                    <div class="alert alert-info mb-3">
-                        <div class="row">
-                            <div class="col-md-4">
-                                <strong>@ErpResources.ReferenceCode:</strong><br>
-                                <span id="applyAsCreditReferenceCode">-</span>
+
+                    <!-- Purchase Return Info - Card Style without Shadow -->
+                    <div class="card mb-5" style="border-radius:12px; background: linear-gradient(90deg, #e0f7fa, #ffffff);">
+                        <div class="card-body">
+                            <div class="row g-3 align-items-center">
+                                <div class="col-6 col-md-4">
+                                    <small class="text-secondary fw-bold">@ErpResources.ReferenceCode</small>
+                                    <div class="fw-bold fs-6" id="applyAsCreditReferenceCode">-</div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <small class="text-secondary fw-bold">@ErpResources.Supplier</small>
+                                    <div class="fw-bold fs-6" id="applyAsCreditSupplierName">-</div>
+                                </div>
                             </div>
-                            <div class="col-md-4">
-                                <strong>@ErpResources.Supplier:</strong><br>
-                                <span id="applyAsCreditSupplierName">-</span>
-                            </div>
-                            <div class="col-md-4">
-                                <strong>@ErpResources.OriginalInvoiceRemainingAmount:</strong><br>
-                                <span id="applyAsCreditOriginalInvoiceRemainingToPay">-</span>
-                            </div>
-                        </div>
-                        <div class="row mt-2">
-                            <div class="col-md-6">
-                                <strong>@ErpResources.AvailableBalance:</strong><br>
-                                <span id="applyAsCreditAvailableBalance">-</span>
+
+                            <!-- Highlighted Available Balance -->
+                            <div class="row mt-3">
+                                <div class="col-12">
+                                    <div class="p-3 bg-success text-white rounded text-center">
+                                        <small class="d-block opacity-75">@ErpResources.AvailableReturnBalance</small>
+                                        <div id="applyAsCreditAvailableBalance" class="fw-bold fs-4">-</div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
-                    
+
+                    <!-- Amount Input -->
                     <div class="mb-3">
-                        <label for="applyAsCreditUsedAmount" class="form-label">@FormResources.Amount <span class="text-danger">*</span></label>
-                        <input type="number" class="form-control" id="applyAsCreditUsedAmount" min="0.01" step="0.01" required />
-                        <span class="text-danger field-validation-valid" data-valmsg-for="UsedAmount" data-valmsg-replace="true"></span>
-                        <div class="form-text">@ErpResources.ApplyPurchaseReturnAsCredit</div>
+                        <div class="form-floating form-floating-outline">
+                            <input type="number" class="form-control" id="applyAsCreditUsedAmount"
+                                   name="CreditAmount"
+                                   data-val="true"
+                                   data-val-required="@ValidationResources.FieldRequired"
+                                   data-val-range="@ValidationResources.PositiveRange"
+                                   data-val-range-min="0.01"
+                                   data-val-range-max="1.7976931348623157E+308"
+                                   step="0.01" />
+                            <label>@FormResources.Amount <span class="text-danger">*</span></label>
+                            <span class="text-danger field-validation-valid" data-valmsg-for="CreditAmount" data-valmsg-replace="true"></span>
+                        </div>
                     </div>
                 </form>
             </div>
+
             <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="saveApplyAsCredit">@ActionsResources.Apply</button>
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@ActionsResources.Cancel</button>
-                <button type="button" class="btn btn-warning" id="saveApplyAsCredit">@ActionsResources.Apply</button>
             </div>
         </div>
     </div>
@@ -219,71 +231,107 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <form id="receiveRefundForm">
+                <form id="receiveRefundForm" novalidate>
                     <input type="hidden" id="receiveRefundPurchaseReturnId" />
-                    
-                    <!-- Purchase Return Info -->
-                    <div class="alert alert-info mb-3">
-                        <div class="row">
-                            <div class="col-md-4">
-                                <strong>@ErpResources.ReferenceCode:</strong><br>
-                                <span id="receiveRefundReferenceCode">-</span>
+
+                    <!-- Purchase Return Info - Card Style without Shadow -->
+                    <div class="card mb-5" style="border-radius:12px; background: linear-gradient(90deg, #e0f7fa, #ffffff);">
+                        <div class="card-body">
+                            <div class="row g-3 align-items-center">
+                                <div class="col-6 col-md-4">
+                                    <small class="text-secondary fw-bold">@ErpResources.ReferenceCode</small>
+                                    <div class="fw-bold fs-6" id="receiveRefundReferenceCode">-</div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <small class="text-secondary fw-bold">@ErpResources.Supplier</small>
+                                    <div class="fw-bold fs-6" id="receiveRefundSupplierName">-</div>
+                                </div>
                             </div>
-                            <div class="col-md-4">
-                                <strong>@ErpResources.Supplier:</strong><br>
-                                <span id="receiveRefundSupplierName">-</span>
-                            </div>
-                            <div class="col-md-4">
-                                <strong>@ErpResources.OriginalInvoiceRemainingAmount:</strong><br>
-                                <span id="receiveRefundOriginalInvoiceRemainingToPay">-</span>
+
+                            <!-- Highlighted Available Balance -->
+                            <div class="row mt-3">
+                                <div class="col-12">
+                                    <div class="p-3 bg-success text-white rounded text-center">
+                                        <small class="d-block opacity-75">@ErpResources.AvailableReturnBalance</small>
+                                        <div id="receiveRefundAvailableBalance" class="fw-bold fs-4">-</div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        <div class="row mt-2">
-                            <div class="col-md-6">
-                                <strong>@ErpResources.AvailableBalance:</strong><br>
-                                <span id="receiveRefundAvailableBalance">-</span>
-                            </div>
+                    </div>
+
+                    <!-- Account Select -->
+                    <div class="mb-3">
+                        <div class="form-floating form-floating-outline">
+                            <select class="form-select select2" id="receiveRefundAccountId"
+                                    name="AccountId"
+                                    data-val="true"
+                                    data-val-required="@ValidationResources.FieldRequired">
+                                <option value="">@ErpResources.SelectAccount</option>
+                            </select>
+                            <label>@ErpResources.Account <span class="text-danger">*</span></label>
+                            <span class="text-danger field-validation-valid" data-valmsg-for="AccountId" data-valmsg-replace="true"></span>
                         </div>
                     </div>
-                    
+
+                    <!-- Amount Input -->
                     <div class="mb-3">
-                        <label for="receiveRefundAccountId" class="form-label">@ErpResources.Account <span class="text-danger">*</span></label>
-                        <select class="select2 form-select" id="receiveRefundAccountId" required>
-                            <option value="">@ErpResources.SelectAccount</option>
-                        </select>
-                        <span class="text-danger field-validation-valid" data-valmsg-for="AccountId" data-valmsg-replace="true"></span>
+                        <div class="form-floating form-floating-outline">
+                            <input type="number" class="form-control" id="receiveRefundTotalAmount"
+                                   name="TotalAmount"
+                                   data-val="true"
+                                   data-val-required="@ValidationResources.FieldRequired"
+                                   data-val-range="@ValidationResources.PositiveRange"
+                                   data-val-range-min="0.01"
+                                   data-val-range-max="1.7976931348623157E+308"
+                                   step="0.01" />
+                            <label>@FormResources.Amount <span class="text-danger">*</span></label>
+                            <span class="text-danger field-validation-valid" data-valmsg-for="TotalAmount" data-valmsg-replace="true"></span>
+                        </div>
                     </div>
+
+                    <!-- Payment Date -->
                     <div class="mb-3">
-                        <label for="receiveRefundTotalAmount" class="form-label">@FormResources.Amount <span class="text-danger">*</span></label>
-                        <input type="number" class="form-control" id="receiveRefundTotalAmount" min="0.01" step="0.01" required />
-                        <span class="text-danger field-validation-valid" data-valmsg-for="TotalAmount" data-valmsg-replace="true"></span>
+                        <div class="form-floating form-floating-outline">
+                            <input type="text" class="form-control" id="receiveRefundPaymentDate"
+                                   name="PaymentDate"
+                                   data-val="true"
+                                   data-val-required="@ValidationResources.FieldRequired"
+                                   autocomplete="off" />
+                            <label>@ErpResources.PaymentDate <span class="text-danger">*</span></label>
+                            <span class="text-danger field-validation-valid" data-valmsg-for="PaymentDate" data-valmsg-replace="true"></span>
+                        </div>
                     </div>
+
+                    <!-- Description -->
                     <div class="mb-3">
-                        <label for="receiveRefundPaymentDate" class="form-label">@ErpResources.PaymentDate<span class="text-danger">*</span></label>
-                        <input type="date" class="form-control" id="receiveRefundPaymentDate" required />
-                        <span class="text-danger field-validation-valid" data-valmsg-for="PaymentDate" data-valmsg-replace="true"></span>
+                        <div class="form-floating form-floating-outline">
+                            <textarea class="form-control" id="receiveRefundDescription" rows="3"></textarea>
+                            <label>@FormResources.Description</label>
+                            <span class="text-danger field-validation-valid" data-valmsg-for="Description" data-valmsg-replace="true"></span>
+                        </div>
                     </div>
-                    <div class="mb-3">
-                        <label for="receiveRefundDescription" class="form-label">@FormResources.Description</label>
-                        <textarea class="form-control" id="receiveRefundDescription" rows="3"></textarea>
-                        <span class="text-danger field-validation-valid" data-valmsg-for="Description" data-valmsg-replace="true"></span>
-                    </div>
+
                 </form>
             </div>
+
             <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="saveReceiveRefund">@ActionsResources.Receive</button>
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@ActionsResources.Cancel</button>
-                <button type="button" class="btn btn-success" id="saveReceiveRefund">@ActionsResources.Receive</button>
             </div>
         </div>
     </div>
 </div>
 
+
 @section Scripts {
     <script>
         var resources = {
+            positiveRangeMessage: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ValidationResources.PositiveRange))',
             editBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Edit))',
             deleteBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Delete))',
-            viewBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Preview))',
+            viewBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.ViewErpButton))',
+            downloadBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.DownloadPdf))',
             approveBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.Approve))',
             printBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Print))',
             receiveCash: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.ReceiveCash))',
@@ -310,6 +358,6 @@
     <script src="~/Dashboard/assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js"></script>
     <script src="~/Dashboard/assets/vendor/libs/flatpickr/flatpickr.js"></script>
     <script src="~/pages/base/genericpagination.js"></script>
-    <script src="~/Pages/PurchaseReturn/Index.js" asp-append-version="true"></script>
+    <script src="~/Pages/Purchase/PurchaseReturn/Index.js" asp-append-version="true"></script>
     <partial name="_ValidationScriptsPartial" />
 }

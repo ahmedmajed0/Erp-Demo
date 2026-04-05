@@ -1,6 +1,6 @@
 ﻿using Shared.DTOs.PaymentTerm;
 using Shared.DTOs.Product;
-using Shared.DTOs.Supplier;
+using Shared.DTOs.Purchase.Supplier;
 using Shared.DTOs.Tax;
 using Shared.DTOs.Warehouse;
 

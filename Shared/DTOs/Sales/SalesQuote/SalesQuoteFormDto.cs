@@ -1,15 +1,8 @@
 ﻿using Shared.DTOs.Customer;
 using Shared.DTOs.PaymentTerm;
 using Shared.DTOs.Product;
-using Shared.DTOs.Purchase.PurchaseOrder;
-using Shared.DTOs.Supplier;
 using Shared.DTOs.Tax;
 using Shared.DTOs.Warehouse;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Shared.DTOs.Sales.SalesQuote
 {

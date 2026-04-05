@@ -1,105 +1,76 @@
 @section Styles {
-    <link rel="stylesheet" href="~/Dashboard/assets/vendor/css/pages/app-invoice.css" />
-
-    <style>
-        @@page {
-            size: A4;
-            margin: 12mm;
-        }
-
-        @@media print {
-            html,
-            body {
-                background: #fff !important;
-            }
-
-            .invoice-actions,
-            .offcanvas,
-            .navbar,
-            .layout-navbar,
-            .footer,
-            .btn,
-            #sendInvoiceOffcanvas,
-            #addPaymentOffcanvas {
-                display: none !important;
-            }
-
-            #purchasereturn-print-container {
-                width: 100% !important;
-                max-width: 100% !important;
-                flex: 0 0 100% !important;
-            }
-
-            #purchasereturn-print-container .card {
-                border: 0 !important;
-                box-shadow: none !important;
-            }
-
-            #purchasereturn-print-container .invoice-preview-header {
-                background: transparent !important;
-            }
-
-            #purchasereturn-print-container .table {
-                font-size: 12px;
-            }
-
-            #purchasereturn-print-container .table th,
-            #purchasereturn-print-container .table td {
-                padding: 0.35rem 0.5rem !important;
-            }
-
-            #purchasereturn-print-container h5 {
-                font-size: 16px;
-                margin-bottom: 0.5rem !important;
-            }
-
-            #purchasereturn-print-container h6 {
-                font-size: 13px;
-                margin-bottom: 0.35rem !important;
-            }
-
-            #purchasereturn-print-container hr {
-                opacity: 0.25 !important;
-            }
-
-            #purchasereturn-print-container img {
-                max-height: 70px !important;
-            }
-
-            .container-xxl,
-            .container-fluid,
-            .container {
-                padding: 0 !important;
-                margin: 0 !important;
-                max-width: 100% !important;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/flatpickr/flatpickr.css" />
+    <link href="~/Dashboard/assets/vendor/css/shared.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/css/invoice-print.css" />
 }
 
+@using Common.Enumerations.Purchase.PurchaseInvoice
 @using Common.Enumerations.Purchase.PurchaseReturn
 @using Resources
 @using Common.StaticClasses
 @model Shared.DTOs.Purchase.PurchaseReturn.PurchaseReturnPreviewDto
 
 <div class="container-xxl flex-grow-1 container-p-y">
-    <div class="row invoice-preview">
-        <!-- Invoice -->
-        <div class="col-xl-9 col-md-8 col-12 mb-md-0 mb-6" id="purchasereturn-print-container">
+    <div class="breadcrumb-section">
+        <nav class="breadcrumb-simple">
+            <div class="breadcrumb-item-simple">
+                <a href="#" class="breadcrumb-link-simple">
+                    <i class="fas fa-shopping-cart"></i>
+                    @ErpResources.Purchases
+                </a>
+                <i class="fas fa-chevron-left breadcrumb-arrow"></i>
+            </div>
+            <div class="breadcrumb-item-simple">
+                <a href="@Url.Action("Index", "PurchaseReturns")" class="breadcrumb-link-simple">
+                    <i class="fas fa-undo"></i>
+                    @ErpResources.PurchaseReturns
+                </a>
+                <i class="fas fa-chevron-left breadcrumb-arrow"></i>
+            </div>
+            <div class="breadcrumb-item-simple">
+                <span class="breadcrumb-link-simple active">
+                    <i class="fas fa-eye"></i>
+                    @ErpResources.ViewErpButton
+                </span>
+            </div>
+        </nav>
+    </div>
+
+    <div class="card position-relative">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0 text-white">
+                <i class="fas fa-eye me-2"></i>@ErpResources.PurchaseReturnDetails
+            </h5>
+        </div>
+    </div>
+
+    <div class="row invoice-preview mt-5">
+        <!-- Return Preview Card -->
+        <div class="col-xl-9 col-md-8 col-12 mb-md-0 mb-6 invoice-print-container" id="purchasereturn-print-container">
             <div class="card invoice-preview-card p-sm-12 p-6">
+
+                <!-- Header: Reference + Dates / Logo -->
                 <div class="card-body invoice-preview-header rounded p-6 text-heading">
                     <div class="d-flex justify-content-between flex-xl-row flex-md-column flex-sm-row flex-column">
                         <div>
-
-                            <h5 class="mb-6 text-nowrap">@ErpResources.PurchaseReturn @(Model?.PurchaseReturn?.ReferenceCode ?? "-")</h5>
+                            <div class="d-flex align-items-center gap-2 mb-6">
+                                <h5 class="mb-0 text-nowrap">
+                                    @ErpResources.PurchaseReturn @(Model?.PurchaseReturn?.ReferenceCode ?? "-")
+                                </h5>
+                                @{
+                                    var statusClass = "status-badge status-badge--draft fw-bolder";
+                                    var status = (int)(Model?.PurchaseReturn?.Status ?? 0);
+                                    if (status == 1) statusClass = "status-badge status-badge--draft fw-bolder";
+                                    else if (status == 2) statusClass = "status-badge status-badge--approved fw-bolder";
+                                    else if (status == 3) statusClass = "status-badge status-badge--cancelled fw-bolder";
+                                }
+                                <span class="@statusClass fs-6">@Model?.PurchaseReturn?.StatusText</span>
+                            </div>
                             <div class="mb-1">
                                 <span>@ErpResources.ReturnDate:</span>
                                 <span>@(Model?.PurchaseReturn?.ReturnDate.ToString("yyyy-MM-dd") ?? "-")</span>
                             </div>
-@*                             <div>
-                                <span>@ErpResources.OriginalInvoice:</span>  
-                                <span>@(Model?.PurchaseReturn?.OriginalInvoiceRefCode ?? "-")</span>
-                            </div> *@
+
                         </div>
                         <div class="mb-xl-0 mb-6">
                             <div class="d-flex svg-illustration align-items-center gap-3 mb-6">
@@ -108,77 +79,86 @@
                                         @if (string.IsNullOrEmpty(Model?.PurchaseReturn?.OrganizationImagePath))
                                         {
                                             <img src="~/Dashboard/images.png" class="img-fluid rounded-3 shadow-sm border" style="max-height: 80px; object-fit: contain;" />
-                                        }   
+                                        }
                                         else
                                         {
                                             <img src="/Uploads/Logo/@Model.PurchaseReturn.OrganizationImagePath" class="img-fluid rounded-3 shadow-sm border" style="max-width:130px; object-fit: contain;" />
                                         }
                                     </span>
                                 </span>
-
                             </div>
-
                         </div>
-
                     </div>
                 </div>
+
+                <!-- Org / Supplier Info Cards -->
                 <div class="card-body px-0">
-                    <div class="d-flex justify-content-between flex-wrap row-gap-2">
-                        <div class="my-1">
-                            <h6>@ErpResources.Organization:</h6>
-                            <table>
-                                <tbody>
-                                    <tr>
-                                        <td class="pe-4">@FormResources.Name:</td>
-                                        <td>@(Model?.PurchaseReturn?.OrganizationName ?? "-")</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="pe-4">@ErpResources.CommercialRegistrationNo:</td>
-                                        <td>@(Model?.PurchaseReturn?.CommercialRegistrationNo ?? "-")</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="pe-4">@ErpResources.VATNumber:</td>
-                                        <td>@(Model?.PurchaseReturn?.OrganizationVATNumber ?? "-")</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="pe-4">@ErpResources.District:</td>
-                                        <td>@(Model?.PurchaseReturn?.OrganizationDistrict ?? "-")</td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                    <div class="row g-0">
+                        <div class="col-12 col-md-6 pe-md-3 mb-3 mb-md-0">
+                            <div class="invoice-party-card">
+                                <h6 class="invoice-party-title invoice-party-title--primary">
+                                    @ErpResources.OrganizationInformation
+                                </h6>
+                                <div class="d-flex flex-column gap-2">
+                                    <div class="invoice-party-row invoice-party-row--bordered-purple">
+                                        <span class="invoice-party-label">@FormResources.Name</span>
+                                        <span class="invoice-party-value">@(Model?.PurchaseReturn?.OrganizationName ?? "-")</span>
+                                    </div>
+                                    <div class="invoice-party-row invoice-party-row--bordered-purple">
+                                        <span class="invoice-party-label">@ErpResources.CommercialRegistrationNo</span>
+                                        <span class="invoice-party-value">@(Model?.PurchaseReturn?.CommercialRegistrationNo ?? "-")</span>
+                                    </div>
+                                    <div class="invoice-party-row invoice-party-row--bordered-purple">
+                                        <span class="invoice-party-label">@ErpResources.VATNumber</span>
+                                        <span class="invoice-party-value">@(Model?.PurchaseReturn?.OrganizationVATNumber ?? "-")</span>
+                                    </div>
+                                    <div class="invoice-party-row">
+                                        <span class="invoice-party-label">@ErpResources.District</span>
+                                        <span class="invoice-party-value">@(Model?.PurchaseReturn?.OrganizationDistrict ?? "-")</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <div class="my-1">
-                            <h6>@ErpResources.SupplierInformation:</h6>
-                            <table>
-                                <tbody>
-                                    <tr>
-                                        <td class="pe-4">@FormResources.Name:</td>
-                                        <td>@(Model?.PurchaseReturn?.SupplierName ?? "-")</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="pe-4">@ErpResources.Phone:</td>
-                                        <td>@(Model?.PurchaseReturn?.SupplierPhone ?? "-")</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="pe-4">@ErpResources.Email:</td>
-                                        <td>@(Model?.PurchaseReturn?.SupplierEmail ?? "-")</td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                        <div class="col-12 col-md-6 ps-md-3">
+                            <div class="invoice-party-card-bordered">
+                                <h6 class="invoice-party-title invoice-party-title--secondary">
+                                    @ErpResources.SupplierInformation
+                                </h6>
+                                <div class="d-flex flex-column gap-2">
+                                    <div class="invoice-party-row invoice-party-row--bordered-orange">
+                                        <span class="invoice-party-label">@FormResources.Name</span>
+                                        <span class="invoice-party-value">@(Model?.PurchaseReturn?.SupplierName ?? "-")</span>
+                                    </div>
+                                    <div class="invoice-party-row invoice-party-row--bordered-orange">
+                                        <span class="invoice-party-label">@ErpResources.Phone</span>
+                                        <span class="invoice-party-value">@(Model?.PurchaseReturn?.SupplierPhone ?? "-")</span>
+                                    </div>
+                                    <div class="invoice-party-row invoice-party-row--bordered-orange">
+                                        <span class="invoice-party-label">@ErpResources.Email</span>
+                                        <span class="invoice-party-value">@(Model?.PurchaseReturn?.SupplierEmail ?? "-")</span>
+                                    </div>
+                                    <div class="invoice-party-row invoice-party-row--bordered-orange">
+                                        <span class="invoice-party-label">@ErpResources.ReferenceCode</span>
+                                        <span class="invoice-party-value">@(Model?.PurchaseReturn?.SupplierReferenceCode ?? "-")</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
+
+                <!-- Items Table -->
                 <div class="table-responsive border rounded border-bottom-0">
-                    <table class="table m-0">
+                    <table class="table m-0 table-purple">
                         <thead>
                             <tr>
                                 <th>#</th>
                                 <th>@ErpResources.Product</th>
-                                <th class="text-center">@ErpResources.Quantity</th>
+                                <th class="text-center">@ErpResources.ReturnedQuantity</th>
                                 <th class="text-center">@ErpResources.UnitPrice</th>
                                 <th class="text-center">@ErpResources.Discount</th>
                                 <th class="text-center">@ErpResources.Tax</th>
-                                <th class="text-end">@ErpResources.Total</th>
+                                <th class="text-end">@ErpResources.NetTotal</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -201,31 +181,51 @@
                             else
                             {
                                 <tr class="border-bottom">
-                                    <td colspan="7" class="text-center">@ErpResources.PurchaseReturn_NotFound</td>
+                                    <td colspan="7" class="text-center">@NotifiAndAlertsResources.NoDataFound</td>
                                 </tr>
                             }
                         </tbody>
                     </table>
                 </div>
+
+                <!-- Notes + Summary -->
                 <div class="row justify-content-between align-items-start g-6 py-6">
-                    <div class="col-7 col-md-7">
-                        <div class="mb-2">
-                            <div class="text-muted">@ErpResources.PurchaseReturn:</div>
-                            <div class="h6 mb-0">@(Model?.PurchaseReturn?.ReferenceCode ?? "-")</div>
-                        </div>
+                    <!-- Notes / Reason -->
+                    <div class="col-7">
                         @if (!string.IsNullOrWhiteSpace(Model?.PurchaseReturn?.Reason))
                         {
-                            <div class="text-muted">@FormResources.Reason:</div>
-                            <div class="h6 mb-0">@Model!.PurchaseReturn.Reason</div>
+                            <div class="mb-2">
+                                <div class="text-muted">@FormResources.Reason:</div>
+                                <div class="text-muted">@Model.PurchaseReturn.Reason</div>
+                            </div>
                         }
                         @if (!string.IsNullOrWhiteSpace(Model?.PurchaseReturn?.Notes))
                         {
-                            <div class="text-muted">@FormResources.Notes:</div>
-                            <div class="h6 mb-0">@Model!.PurchaseReturn.Notes</div>
+                            <div class="mb-2">
+                                <div class="text-muted">@FormResources.Notes:</div>
+                                <div class="text-muted">@Model.PurchaseReturn.Notes</div>
+                            </div>
                         }
                     </div>
-                    <div class="col-5 col-md-5 col-lg-4">
+
+                    <!-- Financial Summary -->
+                    <div class="col-5">
                         <div class="border rounded p-4">
+
+                            <!-- Header: Summary + Return Status Badge -->
+                            <div class="d-flex align-items-center justify-content-between mb-4">
+                                <div class="fw-semibold text-heading">@ErpResources.Summary</div>
+                                @{
+                                    var returnStatus = (int)(Model?.PurchaseReturn?.ReturnStatus ?? 0);
+                                    var rStatusClass = "status-badge status-badge--cancelled fw-bolder";
+                                    if (returnStatus == 1) rStatusClass = "status-badge status-badge--cancelled fw-bolder";
+                                    else if (returnStatus == 2) rStatusClass = "status-badge status-badge--partially-used fw-bolder";
+                                    else if (returnStatus == 3) rStatusClass = "status-badge status-badge--fully-paid fw-bolder";
+                                }
+                                <span class="@rStatusClass">@Model?.PurchaseReturn?.ReturnStatusText</span>
+                            </div>
+
+                            <!-- SubTotal / Discount / Tax -->
                             <div class="d-flex justify-content-between mb-2">
                                 <span class="text-muted">@ErpResources.SubTotal</span>
                                 <span class="fw-medium text-heading">@(Model?.PurchaseReturn?.SubTotal ?? 0)</span>
@@ -234,85 +234,89 @@
                                 <span class="text-muted">@ErpResources.Discount</span>
                                 <span class="fw-medium text-heading">@(Model?.PurchaseReturn?.TotalDiscount ?? 0)</span>
                             </div>
-                            <div class="d-flex justify-content-between mb-2">
+                            <div class="d-flex justify-content-between mb-3">
                                 <span class="text-muted">@ErpResources.Tax</span>
                                 <span class="fw-medium text-heading">@(Model?.PurchaseReturn?.TotalTax ?? 0)</span>
                             </div>
-                            <hr class="my-3" />
-                            <div class="d-flex justify-content-between">
-                                <span class="fw-semibold">@ErpResources.Total</span>
-                                <span class="fw-semibold text-heading">@(Model?.PurchaseReturn?.NetTotal ?? 0)</span>
+
+                            <!-- Net Total -->
+                            <div class="d-flex justify-content-between erp-row erp-total">
+                                <span class="fw-semibold">@ErpResources.NetTotal</span>
+                                <span class="text-heading erp-net-total-value">
+                                    @(Model?.PurchaseReturn?.NetTotal ?? 0)
+                                </span>
+                            </div>
+
+                            <!-- Usage History (like payments in invoice view) -->
+                            @{
+                                var totalUsed = Model?.Usages?.Sum(x => x.UsedAmount) ?? 0m;
+                            }
+                            @if (totalUsed > 0)
+                            {
+                                <hr class="my-3 opacity-25" />
+                                <div class="fw-semibold text-muted mb-2">@ErpResources.UsageHistory</div>
+
+                                @foreach (var usage in Model!.Usages)
+                                {
+                                    <div class="d-flex justify-content-between erp-row erp-paid">
+                                        <div>
+                                            <div class="small text-muted">
+                                                <span class="badge bg-light text-dark me-1">
+                                                    @(usage.UsageType == InvoiceReturnUsageType.ApplyToInvoice
+                                                        ? ErpResources.AppliedAsCredit
+                                                        : ErpResources.RefundedFromSupplier)
+                                                </span>
+                                                @usage.UsedDate.ToString("yyyy-MM-dd")
+                                            </div>
+                                        </div>
+                                        <span class="fw-semibold text-muted">@usage.UsedAmount</span>
+                                    </div>
+                                }
+
+                                <div class="text-end small text-muted mt-2">
+                                    @(Model?.PurchaseReturn?.NetTotal ?? 0) - @totalUsed = @(Model?.PurchaseReturn?.AvailableBalance ?? 0)
+                                </div>
+                            }
+
+                            <!-- Available Balance -->
+                            @{
+                                var availableBalance = Model?.PurchaseReturn?.AvailableBalance ?? 0;
+                                var netTotal = Model?.PurchaseReturn?.NetTotal ?? 0;
+                                var balanceClass = "erp-remaining unpaid";
+                                if (availableBalance == 0) balanceClass = "erp-remaining paid";
+                                else if (availableBalance < netTotal) balanceClass = "erp-remaining partial";
+                            }
+                            <div class="d-flex justify-content-between align-items-center p-3 rounded mt-3 @balanceClass">
+                                <span class="fw-semibold">@ErpResources.AvailableReturnBalance</span>
+                                <span class="fw-bold">@availableBalance</span>
                             </div>
 
                         </div>
                     </div>
                 </div>
 
-
-                <div class="card-body p-0">
-                    <div class="row">
-                        <div class="col-12">
-                            <span class="fw-medium text-heading">@FormResources.Notes:</span>
-                            <span>
-                                @Model.PurchaseReturn.Notes
-                            </span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Usage Section -->
-                @if (Model?.Usages != null && Model.Usages.Any())
-                {
-                    <hr class="mt-0 mb-6">
-                    <div class="card-body p-0">
-                        <h6 class="mb-4 text-heading">@ErpResources.UsageHistory</h6>
-                        <div class="table-responsive border rounded">
-                            <table class="table m-0">
-                                <thead>
-                                    <tr>
-                                        <th>@FormResources.Date</th>
-                                        <th>@ErpResources.Type</th>
-                                        <th>@FormResources.Amount</th>
-
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach (var usage in Model.Usages)
-                                    {
-                                        <tr>
-                                            <td>@usage.UsedDate.ToString("yyyy-MM-dd")</td>
-                                            <td>
-                                                <span class="badge bg-@(usage.UsageType == InvoiceReturnUsageType.ApplyToInvoice ? "success" : "info")">
-                                                    @(usage.UsageType == InvoiceReturnUsageType.ApplyToInvoice ? ErpResources.AppliedAsCredit : ErpResources.RefundFromSupplier)
-                                                </span>
-                                            </td>
-                                            <td>@usage.UsedAmount</td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                }
+                <hr class="mt-0 mb-2" />
             </div>
         </div>
-        <!-- /Invoice -->
-        <!-- Invoice Actions -->
+        <!-- /Return Preview Card -->
+
+        <!-- Actions Panel -->
         <div class="col-xl-3 col-md-4 col-12 invoice-actions">
             <div class="card">
                 <div class="card-body">
-                    <button class="btn btn-primary d-grid w-100 mb-4 waves-effect waves-light" data-bs-toggle="offcanvas" data-bs-target="#sendInvoiceOffcanvas">
-                        <span class="d-flex align-items-center justify-content-center text-nowrap">
-                            <i class="icon-base ri ri-send-plane-line icon-16px scaleX-n1-rtl me-1_5"></i>@ErpResources.SendPurchaseReturn
-                        </span>
-                    </button>
-                    <div class="d-flex mb-4">
-                        <button type="button" id="purchaseReturnPrintBtn" class="btn btn-outline-secondary d-grid w-100  waves-effect">@ActionsResources.Print</button>
-                        @if (Model.PurchaseReturn.Status == DocumentStatus.Draft)
+                    <div class="d-flex mb-4 gap-2">
+                        <button type="button" id="purchaseReturnPrintBtn" class="btn btn-outline-secondary d-grid w-100 waves-effect">
+                            @ActionsResources.Print
+                        </button>
+                        @if (Model?.PurchaseReturn?.Status == DocumentStatus.Draft)
                         {
-                            <a asp-controller="PurchaseReturns" asp-action="Edit" asp-route-id="@Model.PurchaseReturn.Id" class="btn btn-outline-secondary d-grid w-100 waves-effect"> @ActionsResources.Edit </a>
+                            <a asp-controller="PurchaseReturns"
+                               asp-action="Edit"
+                               asp-route-id="@Model.PurchaseReturn.Id"
+                               class="btn btn-primary d-grid w-100 waves-effect">
+                                @ActionsResources.Edit
+                            </a>
                         }
-
                     </div>
                 </div>
             </div>
@@ -333,8 +337,10 @@
                                         <small class="text-muted">@att.FileType • @(Math.Round(att.FileSize / 1024d, 1)) KB</small>
                                     </div>
                                     <div class="text-nowrap">
-                                        <a class="btn btn-sm btn-outline-secondary waves-effect" target="_blank" href="@fileUrl">
-                                            @GeneralUIResources.Details
+                                        <a class="btn btn-sm btn-outline-secondary waves-effect"
+                                           href="@fileUrl"
+                                           download="@att.FileName">
+                                            @ActionsResources.Download
                                         </a>
                                     </div>
                                 </li>
@@ -348,67 +354,11 @@
                 </div>
             </div>
         </div>
-        <!-- /Invoice Actions -->
+        <!-- /Actions Panel -->
     </div>
-
-    <!-- Offcanvas -->
-    <!-- Send Invoice Sidebar -->
-    <div class="offcanvas offcanvas-end" id="sendInvoiceOffcanvas" aria-hidden="true">
-        <div class="offcanvas-header border-bottom">
-            <h5 class="offcanvas-title">Send Purchase Return</h5>
-            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-        </div>
-        <div class="offcanvas-body flex-grow-1">
-            <form>
-                <div class="form-floating form-floating-outline mb-5">
-                    <input type="text" class="form-control" id="invoice-from" value="shelbyComapny@email.com" placeholder="company@email.com">
-                    <label for="invoice-from">From</label>
-                </div>
-                <div class="form-floating form-floating-outline mb-5">
-                    <input type="text" class="form-control" id="invoice-to" value="qConsolidated@email.com" placeholder="company@email.com">
-                    <label for="invoice-to">To</label>
-                </div>
-                <div class="form-floating form-floating-outline mb-5">
-                    <input type="text" class="form-control" id="invoice-subject" value="Purchase Return of purchased items" placeholder="Purchase Return regarding goods">
-                    <label for="invoice-subject">Subject</label>
-                </div>
-                <div class="form-floating form-floating-outline mb-5">
-                    <textarea class="form-control" name="invoice-message" id="invoice-message" style="height: 190px">Dear Queen Consolidated,
-          Thank you for your business, always a pleasure to work with you!
-          We have generated a new purchase return in the amount of $95.59
-          We would appreciate payment of this purchase return by 05/11/2021</textarea>
-                    <label for="invoice-message">Message</label>
-                </div>
-                <div class="mb-5">
-                    <span class="badge bg-label-primary rounded-pill">
-                        <i class="icon-base ri ri-links-line icon-14px me-1"></i>
-                        <span class="align-middle">Purchase Return Attached</span>
-                    </span>
-                </div>
-                <div class="mb-4 d-flex flex-wrap">
-                    <button type="button" class="btn btn-primary me-4 waves-effect waves-light" data-bs-dismiss="offcanvas">Send</button>
-                    <button type="button" class="btn btn-outline-secondary waves-effect" data-bs-dismiss="offcanvas">
-                        Cancel
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-    <!-- /Send Invoice Sidebar -->
-
-    <!-- /Offcanvas -->
 </div>
 
 @section Scripts {
-    <!-- Vendors JS -->
-    <script src="~/Dashboard/assets/vendor/libs/moment/moment.js"></script>
-    <script src="~/Dashboard/assets/vendor/libs/flatpickr/flatpickr.js"></script>
-    <script src="~/Dashboard/assets/vendor/libs/cleave-zen/cleave-zen.js"></script>
-
-    <!-- Page JS -->
-    <script src="~/Dashboard/assets/js/offcanvas-add-payment.js"></script>
-    <script src="~/Dashboard/assets/js/offcanvas-send-invoice.js"></script>
-
     <script>
         (function () {
             var btn = document.getElementById('purchaseReturnPrintBtn');

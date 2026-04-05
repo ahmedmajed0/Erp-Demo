@@ -167,7 +167,8 @@
         var resources = {
             editBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Edit))',
             deleteBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Delete))',
-            viewBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Preview))',
+            viewBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.ViewErpButton))',
+            downloadBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.DownloadPdf))',
             approveBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.Approve))',
             noPurchaseInvoicesFound: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.NoDataFound))',
             purchaseInvoicesReport: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.PurchaseInvoicesReport))',
@@ -191,5 +192,5 @@
     <script src="~/Dashboard/assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js"></script>
     <script src="~/Dashboard/assets/vendor/libs/flatpickr/flatpickr.js"></script>
     <script src="~/pages/base/genericpagination.js"></script>
-    <script src="~/Pages/PurchaseInvoice/Index.js" asp-append-version="true"></script>
+    <script src="~/Pages/Purchase/PurchaseInvoice/Index.js" asp-append-version="true"></script>
 }

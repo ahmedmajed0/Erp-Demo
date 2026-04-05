@@ -1,15 +1,5 @@
-﻿using Common.Enumerations.CommonEntities;
-using Domains.Contracts;
-using Domains.Entities.Base;
-using Domains.Entities.Currency;
+﻿using Domains.Entities.Base;
 using Domains.Entities.Customer;
-using Domains.Entities.Organization;
-using Domains.Entities.Supplier;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Domains.Entities.CommonEntities
 {

@@ -1,5 +1,6 @@
-﻿using Common.Enumerations.Purchase.PurchaseInvoice;
+using Common.Enumerations.Purchase.PurchaseInvoice;
 using Common.Enumerations.Purchase.PurchaseReturn;
+using Common.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -33,8 +34,9 @@ namespace Shared.DTOs.Purchase.PurchaseReturn
         // Supplier Info
         public Guid SupplierId { get; set; }
         public string SupplierName { get; set; } = null!;
-        public string SupplierPhone { get; set; } = null!;
-        public string SupplierEmail { get; set; } = null!;
+        public string? SupplierPhone { get; set; }
+        public string? SupplierEmail { get; set; }
+        public string? SupplierVATNumber { get; set; }
         public string SupplierReferenceCode { get; set; } = null!;
 
         //Organization Info
@@ -42,6 +44,10 @@ namespace Shared.DTOs.Purchase.PurchaseReturn
         public string? OrganizationDistrict { get; set; }
         public string? CommercialRegistrationNo { get; set; }
         public string? OrganizationVATNumber { get; set; }
-        public string OrganizationImagePath { get; set; } = null!;
+        public string? OrganizationImagePath { get; set; }
+
+        // Computed
+        public string StatusText => Status.GetLocalizedName();
+        public string ReturnStatusText => ReturnStatus.GetLocalizedName();
     }
 }

@@ -783,6 +783,12 @@ progress {
     .container-xxl, .container-xl, .container-lg, .container-md, .container-sm, .container {
         max-width: 1640px;
     }
+
+    .layout-navbar-fixed:not(.layout-menu-collapsed) .layout-content-navbar:not(.layout-without-menu) .layout-navbar, .layout-menu-fixed.layout-navbar-fixed:not(.layout-menu-collapsed) .layout-content-navbar:not(.layout-without-menu) .layout-navbar, .layout-menu-fixed-offcanvas.layout-navbar-fixed:not(.layout-menu-collapsed) .layout-content-navbar:not(.layout-without-menu) .layout-navbar {
+        max-width: 1640px;
+    }
+
+
 }
 :root {
   --bs-breakpoint-xs: 0;
@@ -25610,6 +25616,8 @@ body {
 .container-xxl {
   padding-inline: 1rem;
 }
+
+
 @media (min-width: 992px) {
   .container,
   .container-fluid,
@@ -26929,12 +26937,13 @@ html:not(.layout-footer-fixed) .content-wrapper {
 
 @media (min-width: 1200px) {
   /* Fix navbar within Navbar Full layout in fixed mode */
-  .layout-menu-fixed .layout-navbar-full .layout-navbar,
-  .layout-menu-fixed-offcanvas .layout-navbar-full .layout-navbar {
-    position: fixed;
-    inset-block-start: 0;
-    inset-inline: 0;
-  }
+    .layout-menu-fixed .layout-navbar-full .layout-navbar,
+    .layout-menu-fixed-offcanvas .layout-navbar-full .layout-navbar {
+        position: fixed;
+        inset-block-start: 0;
+        inset-inline: 0;
+/*        max-width: 1640px;*/
+    }
   /* Fix navbar within Content Navbar layout in fixed mode - Menu expanded */
   .layout-navbar-fixed:not(.layout-menu-collapsed) .layout-content-navbar:not(.layout-without-menu) .layout-navbar,
   .layout-menu-fixed.layout-navbar-fixed:not(.layout-menu-collapsed) .layout-content-navbar:not(.layout-without-menu) .layout-navbar,

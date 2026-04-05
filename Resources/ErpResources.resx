@@ -1079,7 +1079,7 @@
     <value>إجمالي الضريبة</value>
   </data>
   <data name="NetTotal" xml:space="preserve">
-    <value>الإجمالي الصافي</value>
+    <value>الإجمالي النهائي</value>
   </data>
   <data name="New" xml:space="preserve">
     <value>جديد</value>
@@ -1316,7 +1316,7 @@
     <value>مبلغ الاسترداد النقدي أكبر من الرصيد المتاح للمرتجع</value>
   </data>
   <data name="Payment" xml:space="preserve">
-    <value>صرف</value>
+    <value>دفع</value>
   </data>
   <data name="Receipt" xml:space="preserve">
     <value>قبض</value>
@@ -1351,8 +1351,8 @@
   <data name="AppliedAsCredit" xml:space="preserve">
     <value>تم استخدامه كرصيد</value>
   </data>
-  <data name="RefundFromSupplier" xml:space="preserve">
-    <value>استرداد من المورد</value>
+  <data name="RefundedFromSupplier" xml:space="preserve">
+    <value>مسترد من المورد</value>
   </data>
   <data name="SendPurchaseReturn" xml:space="preserve">
     <value>إرسال مرتجع مشتريات</value>
@@ -2028,5 +2028,119 @@
   </data>
   <data name="SelectItemsToAddToReturn" xml:space="preserve">
     <value>اختر من هذه الأصناف لإضافتها إلى المرتجع</value>
+  </data>
+  <data name="AvailableReturnBalance" xml:space="preserve">
+    <value>الرصيد المتاح من المرتجع</value>
+  </data>
+  <data name="TotalUsed" xml:space="preserve">
+    <value>اجمالي المستخدم</value>
+  </data>
+  <data name="ShortUsageApplied" xml:space="preserve">
+    <value>دفعة للفاتورة الأصلية</value>
+  </data>
+  <data name="RefundAmountFromSupplier" xml:space="preserve">
+    <value>استرداد المبلغ من المورد</value>
+  </data>
+  <data name="ThankYouMessage" xml:space="preserve">
+    <value>شكراً لتعاملكم معنا</value>
+  </data>
+  <data name="SelectInvoice" xml:space="preserve">
+    <value>اختر الفاتورة</value>
+  </data>
+  <data name="Searching" xml:space="preserve">
+    <value>جاري البحث...</value>
+  </data>
+  <data name="NoResults" xml:space="preserve">
+    <value>لا توجد نتائج</value>
+  </data>
+  <data name="LoadingMore" xml:space="preserve">
+    <value>جاري تحميل المزيد...</value>
+  </data>
+  <data name="SupplierInvoices" xml:space="preserve">
+    <value>فواتير المورد</value>
+  </data>
+  <data name="LoadInvoice" xml:space="preserve">
+    <value>تحميل الفاتورة</value>
+  </data>
+  <data name="DuplicateProduct" xml:space="preserve">
+    <value>هذا المنتج مضاف بالفعل</value>
+  </data>
+  <data name="NetBeforeTax" xml:space="preserve">
+    <value>الصافي قبل الضريبة</value>
+  </data>
+  <data name="AmountDue" xml:space="preserve">
+    <value>المبلغ المستحق</value>
+  </data>
+  <data name="SelectAtLeastOneProduct" xml:space="preserve">
+    <value>يرجى إضافة عنصر واحد على الأقل مع تحديد المنتج</value>
+  </data>
+  <data name="InvalidType" xml:space="preserve">
+    <value>النوع غير صحيح</value>
+  </data>
+  <data name="SupplierPayments" xml:space="preserve">
+    <value>مدفوعات الموردين</value>
+  </data>
+  <data name="Refund" xml:space="preserve">
+    <value>استرداد</value>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>المبلغ</value>
+  </data>
+  <data name="TransactionDate" xml:space="preserve">
+    <value>تاريخ المعاملة</value>
+  </data>
+  <data name="PaymentToSupplier" xml:space="preserve">
+    <value>دفعة للمورد</value>
+  </data>
+  <data name="RefundFromSupplier" xml:space="preserve">
+    <value>استرداد من المورد</value>
+  </data>
+  <data name="AddSupplierTransaction" xml:space="preserve">
+    <value>إضافة معاملة للمورد</value>
+  </data>
+  <data name="NumberOfInvoices" xml:space="preserve">
+    <value>عدد الفواتير</value>
+  </data>
+  <data name="TotalPaidAmount" xml:space="preserve">
+    <value>إجمالي المبلغ المدفوع</value>
+  </data>
+  <data name="PaymentInformation" xml:space="preserve">
+    <value>بيانات الدفع</value>
+  </data>
+  <data name="InvoiceReferenceCode" xml:space="preserve">
+    <value>رقم مرجع الفاتورة</value>
+  </data>
+  <data name="PaidAmount" xml:space="preserve">
+    <value>المبلغ المدفوع</value>
+  </data>
+  <data name="QuickInfo" xml:space="preserve">
+    <value>معلومات سريعة</value>
+  </data>
+  <data name="Invoices" xml:space="preserve">
+    <value>الفواتير</value>
+  </data>
+  <data name="PreviewSupplierTransaction" xml:space="preserve">
+    <value>معاينة المعاملة المالية للمورد</value>
+  </data>
+  <data name="TransactionAccountDropdown" xml:space="preserve">
+    <value>الحساب المستخدم في المعاملة</value>
+  </data>
+  <data name="ViewErpButton" xml:space="preserve">
+    <value>تفاصيل</value>
+  </data>
+  <data name="TransactionDetails" xml:space="preserve">
+    <value>تفاصيل المعاملة</value>
+  </data>
+  <data name="DownloadPdf" xml:space="preserve">
+    <value>تحميل Pdf</value>
+  </data>
+  <data name="PurchaseInvoiceDetails" xml:space="preserve">
+    <value>تفاصيل فاتورة المشتريات</value>
+  </data>
+  <data name="PurchaseOrderDetails" xml:space="preserve">
+    <value>تفاصيل أمر الشراء</value>
+  </data>
+  <data name="PurchaseReturnDetails" xml:space="preserve">
+    <value>تفاصيل مرتجع المشتريات</value>
   </data>
 </root>

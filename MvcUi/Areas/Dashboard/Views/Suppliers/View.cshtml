@@ -1,4 +1,5 @@
-﻿@model SupplierStatementDto
+﻿@using Shared.DTOs.Purchase.Supplier
+@model SupplierStatementDto
 
 @section Styles {
     @await Html.PartialAsync("_DataTableStyles")
@@ -598,5 +599,5 @@
             saveBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Save))',
         };
     </script>
-    <script src="~/Pages/Supplier/View.js" asp-append-version="true"></script>
+    <script src="~/Pages/Purchase/Supplier/View.js" asp-append-version="true"></script>
 }

@@ -2332,6 +2332,242 @@ namespace DAL.Migrations
                     b.ToTable("TbPurchaseReturnUsages");
                 });
 
+            modelBuilder.Entity("Domains.Entities.Purchase.Supplier.TbSupplier", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
+
+                    b.Property<string>("BusinessName")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedDateUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(2)")
+                        .HasDefaultValueSql("GETUTCDATE()");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("ReferenceCode")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedDateUtc")
+                        .HasColumnType("datetime2(2)");
+
+                    b.Property<string>("VATNumber")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("WebsiteURL")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizationId", "IsDeleted", "CreatedDateUtc")
+                        .HasDatabaseName("IX_TbSuppliers_Org_IsDeleted_CreatedDate");
+
+                    b.ToTable("TbSuppliers");
+                });
+
+            modelBuilder.Entity("Domains.Entities.Purchase.Supplier.TbSupplierBalance", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
+
+                    b.Property<decimal>("Balance")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedDateUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(2)")
+                        .HasDefaultValueSql("GETUTCDATE()");
+
+                    b.Property<decimal>("CreditTotal")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("DebitTotal")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<decimal>("OpeningBalance")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("SupplierId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedDateUtc")
+                        .HasColumnType("datetime2(2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizationId");
+
+                    b.HasIndex("SupplierId");
+
+                    b.ToTable("TbSupplierBalances");
+                });
+
+            modelBuilder.Entity("Domains.Entities.Purchase.SupplierPayment.TbSupplierPayment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedDateUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(2)")
+                        .HasDefaultValueSql("GETUTCDATE()");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("PayOldFirst")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("PaymentDateUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ReferenceCode")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<Guid>("SupplierId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedDateUtc")
+                        .HasColumnType("datetime2(2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId");
+
+                    b.HasIndex("SupplierId");
+
+                    b.HasIndex("OrganizationId", "ReferenceCode")
+                        .IsUnique();
+
+                    b.HasIndex("OrganizationId", "IsDeleted", "PaymentDateUtc", "ReferenceCode");
+
+                    b.ToTable("TbSupplierPayments");
+                });
+
+            modelBuilder.Entity("Domains.Entities.Purchase.SupplierPayment.TbSupplierPaymentItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedDateUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(2)")
+                        .HasDefaultValueSql("GETUTCDATE()");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<decimal>("PaidAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("PaymentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("PurchaseInvoiceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedDateUtc")
+                        .HasColumnType("datetime2(2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PaymentId");
+
+                    b.HasIndex("PurchaseInvoiceId");
+
+                    b.HasIndex("IsDeleted", "PaymentId");
+
+                    b.ToTable("TbSupplierPaymentItems");
+                });
+
             modelBuilder.Entity("Domains.Entities.ReferenceCodeSequence.TbReferenceCodeSequence", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3059,237 +3295,6 @@ namespace DAL.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("TbSettings");
-                });
-
-            modelBuilder.Entity("Domains.Entities.Supplier.TbSupplier", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier")
-                        .HasDefaultValueSql("NEWID()");
-
-                    b.Property<string>("BusinessName")
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<Guid>("CreatedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("CreatedDateUtc")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime2(2)")
-                        .HasDefaultValueSql("GETUTCDATE()");
-
-                    b.Property<string>("Email")
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<bool>("IsDeleted")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bit")
-                        .HasDefaultValue(false);
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<Guid>("OrganizationId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("Phone")
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<string>("ReferenceCode")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<Guid?>("UpdatedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime?>("UpdatedDateUtc")
-                        .HasColumnType("datetime2(2)");
-
-                    b.Property<string>("VATNumber")
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<string>("WebsiteURL")
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("OrganizationId", "IsDeleted", "CreatedDateUtc")
-                        .HasDatabaseName("IX_TbSuppliers_Org_IsDeleted_CreatedDate");
-
-                    b.ToTable("TbSuppliers");
-                });
-
-            modelBuilder.Entity("Domains.Entities.Supplier.TbSupplierBalance", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier")
-                        .HasDefaultValueSql("NEWID()");
-
-                    b.Property<decimal>("Balance")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<Guid>("CreatedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("CreatedDateUtc")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime2(2)")
-                        .HasDefaultValueSql("GETUTCDATE()");
-
-                    b.Property<decimal>("CreditTotal")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<decimal>("DebitTotal")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<bool>("IsDeleted")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bit")
-                        .HasDefaultValue(false);
-
-                    b.Property<decimal>("OpeningBalance")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<Guid>("OrganizationId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("SupplierId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("UpdatedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime?>("UpdatedDateUtc")
-                        .HasColumnType("datetime2(2)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("OrganizationId");
-
-                    b.HasIndex("SupplierId");
-
-                    b.ToTable("TbSupplierBalances");
-                });
-
-            modelBuilder.Entity("Domains.Entities.SupplierPaymentVoucher.TbSupplierPaymentVoucher", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier")
-                        .HasDefaultValueSql("NEWID()");
-
-                    b.Property<Guid>("AccountId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("CreatedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("CreatedDateUtc")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime2(2)")
-                        .HasDefaultValueSql("GETUTCDATE()");
-
-                    b.Property<string>("Description")
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<bool>("IsDeleted")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bit")
-                        .HasDefaultValue(false);
-
-                    b.Property<Guid>("OrganizationId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<bool>("PayOldFirst")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTime>("PaymentDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("ReferenceCode")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<Guid>("SupplierId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<decimal>("TotalAmount")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int>("Type")
-                        .HasColumnType("int");
-
-                    b.Property<Guid?>("UpdatedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime?>("UpdatedDateUtc")
-                        .HasColumnType("datetime2(2)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AccountId");
-
-                    b.HasIndex("OrganizationId");
-
-                    b.HasIndex("SupplierId");
-
-                    b.ToTable("TbSupplierPaymentVouchers");
-                });
-
-            modelBuilder.Entity("Domains.Entities.SupplierPaymentVoucher.TbSupplierPaymentVoucherItem", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier")
-                        .HasDefaultValueSql("NEWID()");
-
-                    b.Property<Guid>("CreatedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("CreatedDateUtc")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime2(2)")
-                        .HasDefaultValueSql("GETUTCDATE()");
-
-                    b.Property<bool>("IsDeleted")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bit")
-                        .HasDefaultValue(false);
-
-                    b.Property<decimal>("PaidAmount")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<Guid>("PurchaseInvoiceId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("UpdatedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime?>("UpdatedDateUtc")
-                        .HasColumnType("datetime2(2)");
-
-                    b.Property<Guid>("VoucherId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("PurchaseInvoiceId");
-
-                    b.HasIndex("VoucherId");
-
-                    b.ToTable("TbSupplierPaymentVoucherItems");
                 });
 
             modelBuilder.Entity("Domains.Entities.Tax.TbTax", b =>
@@ -5575,74 +5580,6 @@ namespace DAL.Migrations
                     b.ToView("VwPurchaseOrderDetails", (string)null);
                 });
 
-            modelBuilder.Entity("Domains.Views.Purchase.PurchaseReturn.VwPurchaseReturn", b =>
-                {
-                    b.Property<decimal>("AvailableBalance")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<decimal>("NetTotal")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<Guid>("OrganizationId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("OriginalInvoiceId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("OriginalInvoiceRefCode")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<decimal>("OriginalInvoiceRemainingToPay")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<string>("Reason")
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<string>("ReferenceCode")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<DateTime>("ReturnDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
-
-                    b.Property<decimal>("SubTotal")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<Guid>("SupplierId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("SupplierName")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<decimal>("TotalDiscount")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<decimal>("TotalTax")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<Guid>("WarehouseId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.ToTable((string)null);
-
-                    b.ToView("VwPurchaseReturns", (string)null);
-                });
-
             modelBuilder.Entity("Domains.Views.Purchase.PurchaseReturn.VwPurchaseReturnDetail", b =>
                 {
                     b.Property<decimal>("AvailableBalance")
@@ -5676,7 +5613,6 @@ namespace DAL.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("OrganizationImagePath")
-                        .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
@@ -5698,8 +5634,11 @@ namespace DAL.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
-                    b.Property<DateTime>("ReturnDate")
+                    b.Property<DateTime>("ReturnDateUtc")
                         .HasColumnType("datetime2");
+
+                    b.Property<int>("ReturnStatus")
+                        .HasColumnType("int");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -5708,7 +5647,6 @@ namespace DAL.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("SupplierEmail")
-                        .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
@@ -5721,12 +5659,15 @@ namespace DAL.Migrations
                         .HasColumnType("nvarchar(150)");
 
                     b.Property<string>("SupplierPhone")
-                        .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
                     b.Property<string>("SupplierReferenceCode")
                         .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("SupplierVATNumber")
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
@@ -6276,12 +6217,12 @@ namespace DAL.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
-                    b.Property<DateTime>("CreatedDateUtc")
-                        .HasColumnType("datetime2");
-
                     b.Property<string>("Description")
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -6292,15 +6233,11 @@ namespace DAL.Migrations
                     b.Property<bool>("PayOldFirst")
                         .HasColumnType("bit");
 
-                    b.Property<DateTime>("PaymentDate")
+                    b.Property<DateTime>("PaymentDateUtc")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("ReferenceCode")
                         .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<string>("SupplierEmail")
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
@@ -6312,7 +6249,8 @@ namespace DAL.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
-                    b.Property<string>("SupplierPhone")
+                    b.Property<string>("SupplierReferenceCode")
+                        .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
@@ -6321,9 +6259,6 @@ namespace DAL.Migrations
 
                     b.Property<int>("Type")
                         .HasColumnType("int");
-
-                    b.Property<Guid>("VoucherId")
-                        .HasColumnType("uniqueidentifier");
 
                     b.ToTable((string)null);
 
@@ -6354,6 +6289,9 @@ namespace DAL.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("InvoiceReferenceCode")
                         .IsRequired()
                         .HasMaxLength(150)
@@ -6371,8 +6309,11 @@ namespace DAL.Migrations
                     b.Property<bool>("PayOldFirst")
                         .HasColumnType("bit");
 
-                    b.Property<DateTime>("PaymentDate")
+                    b.Property<DateTime>("PaymentDateUtc")
                         .HasColumnType("datetime2");
+
+                    b.Property<Guid>("PaymentItemId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("PurchaseInvoiceId")
                         .HasColumnType("uniqueidentifier");
@@ -6382,17 +6323,21 @@ namespace DAL.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
+                    b.Property<string>("SupplierName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("SupplierReferenceCode")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
                     b.Property<decimal>("TotalAmount")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("Type")
                         .HasColumnType("int");
-
-                    b.Property<Guid>("VoucherId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("VoucherItemId")
-                        .HasColumnType("uniqueidentifier");
 
                     b.ToTable((string)null);
 
@@ -6667,7 +6612,7 @@ namespace DAL.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Domains.Entities.Supplier.TbSupplier", "Supplier")
+                    b.HasOne("Domains.Entities.Purchase.Supplier.TbSupplier", "Supplier")
                         .WithMany("SupplierJournalEntryLines")
                         .HasForeignKey("SupplierId");
 
@@ -7129,7 +7074,7 @@ namespace DAL.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Domains.Entities.Supplier.TbSupplier", "Supplier")
+                    b.HasOne("Domains.Entities.Purchase.Supplier.TbSupplier", "Supplier")
                         .WithMany("PurchaseInvoices")
                         .HasForeignKey("SupplierId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -7182,7 +7127,7 @@ namespace DAL.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Domains.Entities.Supplier.TbSupplier", "Supplier")
+                    b.HasOne("Domains.Entities.Purchase.Supplier.TbSupplier", "Supplier")
                         .WithMany("PurchaseOrders")
                         .HasForeignKey("SupplierId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -7241,7 +7186,7 @@ namespace DAL.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Domains.Entities.Supplier.TbSupplier", "Supplier")
+                    b.HasOne("Domains.Entities.Purchase.Supplier.TbSupplier", "Supplier")
                         .WithMany("PurchaseReturns")
                         .HasForeignKey("SupplierId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -7305,6 +7250,82 @@ namespace DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("PurchaseReturn");
+                });
+
+            modelBuilder.Entity("Domains.Entities.Purchase.Supplier.TbSupplier", b =>
+                {
+                    b.HasOne("Domains.Entities.Organization.TbOrganization", "Organization")
+                        .WithMany("Suppliers")
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Organization");
+                });
+
+            modelBuilder.Entity("Domains.Entities.Purchase.Supplier.TbSupplierBalance", b =>
+                {
+                    b.HasOne("Domains.Entities.Organization.TbOrganization", "Organization")
+                        .WithMany("SupplierBalances")
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domains.Entities.Purchase.Supplier.TbSupplier", "Supplier")
+                        .WithMany("SupplierBalances")
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Organization");
+
+                    b.Navigation("Supplier");
+                });
+
+            modelBuilder.Entity("Domains.Entities.Purchase.SupplierPayment.TbSupplierPayment", b =>
+                {
+                    b.HasOne("Domains.Entities.Accounting.ChartOfAccount.TbChartOfAccount", "Account")
+                        .WithMany("SupplierPaymentVouchers")
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domains.Entities.Organization.TbOrganization", "Organization")
+                        .WithMany("SupplierPaymentVouchers")
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domains.Entities.Purchase.Supplier.TbSupplier", "Supplier")
+                        .WithMany("SupplierPaymentVouchers")
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Account");
+
+                    b.Navigation("Organization");
+
+                    b.Navigation("Supplier");
+                });
+
+            modelBuilder.Entity("Domains.Entities.Purchase.SupplierPayment.TbSupplierPaymentItem", b =>
+                {
+                    b.HasOne("Domains.Entities.Purchase.SupplierPayment.TbSupplierPayment", "SupplierPayment")
+                        .WithMany("SupplierPaymentItems")
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domains.Entities.Purchase.PurchaseInvoice.TbPurchaseInvoice", "PurchaseInvoice")
+                        .WithMany("SupplierPaymentVoucherItems")
+                        .HasForeignKey("PurchaseInvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("PurchaseInvoice");
+
+                    b.Navigation("SupplierPayment");
                 });
 
             modelBuilder.Entity("Domains.Entities.ReferenceCodeSequence.TbReferenceCodeSequence", b =>
@@ -7505,82 +7526,6 @@ namespace DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("SalesReturn");
-                });
-
-            modelBuilder.Entity("Domains.Entities.Supplier.TbSupplier", b =>
-                {
-                    b.HasOne("Domains.Entities.Organization.TbOrganization", "Organization")
-                        .WithMany("Suppliers")
-                        .HasForeignKey("OrganizationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Organization");
-                });
-
-            modelBuilder.Entity("Domains.Entities.Supplier.TbSupplierBalance", b =>
-                {
-                    b.HasOne("Domains.Entities.Organization.TbOrganization", "Organization")
-                        .WithMany("SupplierBalances")
-                        .HasForeignKey("OrganizationId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Domains.Entities.Supplier.TbSupplier", "Supplier")
-                        .WithMany("SupplierBalances")
-                        .HasForeignKey("SupplierId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Organization");
-
-                    b.Navigation("Supplier");
-                });
-
-            modelBuilder.Entity("Domains.Entities.SupplierPaymentVoucher.TbSupplierPaymentVoucher", b =>
-                {
-                    b.HasOne("Domains.Entities.Accounting.ChartOfAccount.TbChartOfAccount", "Account")
-                        .WithMany("SupplierPaymentVouchers")
-                        .HasForeignKey("AccountId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Domains.Entities.Organization.TbOrganization", "Organization")
-                        .WithMany("SupplierPaymentVouchers")
-                        .HasForeignKey("OrganizationId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Domains.Entities.Supplier.TbSupplier", "Supplier")
-                        .WithMany("SupplierPaymentVouchers")
-                        .HasForeignKey("SupplierId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Account");
-
-                    b.Navigation("Organization");
-
-                    b.Navigation("Supplier");
-                });
-
-            modelBuilder.Entity("Domains.Entities.SupplierPaymentVoucher.TbSupplierPaymentVoucherItem", b =>
-                {
-                    b.HasOne("Domains.Entities.Purchase.PurchaseInvoice.TbPurchaseInvoice", "PurchaseInvoice")
-                        .WithMany("SupplierPaymentVoucherItems")
-                        .HasForeignKey("PurchaseInvoiceId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Domains.Entities.SupplierPaymentVoucher.TbSupplierPaymentVoucher", "SupplierPaymentVoucher")
-                        .WithMany("SupplierPaymentVoucherItems")
-                        .HasForeignKey("VoucherId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("PurchaseInvoice");
-
-                    b.Navigation("SupplierPaymentVoucher");
                 });
 
             modelBuilder.Entity("Domains.Entities.Tax.TbTax", b =>
@@ -7970,6 +7915,26 @@ namespace DAL.Migrations
                     b.Navigation("PurchaseReturnUsages");
                 });
 
+            modelBuilder.Entity("Domains.Entities.Purchase.Supplier.TbSupplier", b =>
+                {
+                    b.Navigation("PurchaseInvoices");
+
+                    b.Navigation("PurchaseOrders");
+
+                    b.Navigation("PurchaseReturns");
+
+                    b.Navigation("SupplierBalances");
+
+                    b.Navigation("SupplierJournalEntryLines");
+
+                    b.Navigation("SupplierPaymentVouchers");
+                });
+
+            modelBuilder.Entity("Domains.Entities.Purchase.SupplierPayment.TbSupplierPayment", b =>
+                {
+                    b.Navigation("SupplierPaymentItems");
+                });
+
             modelBuilder.Entity("Domains.Entities.Sales.SalesInvoice.TbSalesInvoice", b =>
                 {
                     b.Navigation("CustomerPaymentVoucherItems");
@@ -7994,26 +7959,6 @@ namespace DAL.Migrations
                     b.Navigation("SalesReturnItems");
 
                     b.Navigation("SalesReturnUsages");
-                });
-
-            modelBuilder.Entity("Domains.Entities.Supplier.TbSupplier", b =>
-                {
-                    b.Navigation("PurchaseInvoices");
-
-                    b.Navigation("PurchaseOrders");
-
-                    b.Navigation("PurchaseReturns");
-
-                    b.Navigation("SupplierBalances");
-
-                    b.Navigation("SupplierJournalEntryLines");
-
-                    b.Navigation("SupplierPaymentVouchers");
-                });
-
-            modelBuilder.Entity("Domains.Entities.SupplierPaymentVoucher.TbSupplierPaymentVoucher", b =>
-                {
-                    b.Navigation("SupplierPaymentVoucherItems");
                 });
 
             modelBuilder.Entity("Domains.Entities.Tax.TbTax", b =>

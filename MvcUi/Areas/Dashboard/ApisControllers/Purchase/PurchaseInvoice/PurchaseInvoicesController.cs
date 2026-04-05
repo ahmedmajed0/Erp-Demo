@@ -1,4 +1,5 @@
 ﻿using BL.Contracts.Services.Purchase.PurchaseInvoice;
+using BL.Services.Purchase.PurchaseInvoice;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Purchase.PurchaseInvoice;
@@ -14,12 +15,15 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseInvoice
     public class PurchaseInvoicesController : DashboardController
     {
         private readonly IPurchaseInvoiceService _purchaseInvoiceService;
+        private readonly IPurchaseInvoiceDocumentService _purchaseInvoiceDocumentService;
         public PurchaseInvoicesController(
             IPurchaseInvoiceService purchaseInvoiceService,
-            Serilog.ILogger logger)
+            Serilog.ILogger logger,
+            IPurchaseInvoiceDocumentService purchaseInvoiceDocumentService)
             : base(logger)
         {
             _purchaseInvoiceService = purchaseInvoiceService;
+            _purchaseInvoiceDocumentService = purchaseInvoiceDocumentService;
         }
 
 
@@ -112,8 +116,8 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseInvoice
         /// <summary>
         /// Get  Invoices By Supplier Id.
         /// </summary>
-        [HttpPost("supplier-invoices/{supplierId}")]
-        public async Task<IActionResult> SupplierInvoices([FromBody] Guid supplierId)
+        [HttpGet("unpaid-by-supplierId")]
+        public async Task<IActionResult> GetUnpaidBySupplierId(Guid supplierId)
         {
             try
             {
@@ -185,6 +189,23 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseInvoice
         }
 
 
+
+        /// <summary>
+        /// Download pdf for  purchase invoice by ID.
+        /// </summary>
+        [HttpGet("download/{id}")]
+        public async Task<IActionResult> DownloadPurchaseInvoice(Guid id)
+        {
+            try
+            {
+                var result = await _purchaseInvoiceDocumentService.GeneratePdfAsync(id);
+                return File(result.PdfBytes, result.ContentType, result.FileName);
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
+        }
 
         /// <summary>
         /// Deletes a purchase invoice by ID.

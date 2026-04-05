@@ -19,7 +19,7 @@ using Domains.Entities.Attachment;
 using Domains.Entities.Product;
 using Domains.Entities.Purchase.PurchaseInvoice;
 using Domains.Entities.Purchase.PurchaseOrder;
-using Domains.Entities.Supplier;
+using Domains.Entities.Purchase.Supplier;
 using Domains.Entities.Tax;
 using Domains.Entities.Unit;
 using Domains.Views.Purchase.PurchaseOrder;

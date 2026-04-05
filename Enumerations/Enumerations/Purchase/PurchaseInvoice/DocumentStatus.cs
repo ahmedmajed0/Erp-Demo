@@ -4,7 +4,7 @@
     {
         Draft = 1,
         Approved = 2,
-        Invoiced = 3,
-        Cancelled = 4     
+        Invoiced = 3, 
+        Cancelled = 4, 
     }
 }

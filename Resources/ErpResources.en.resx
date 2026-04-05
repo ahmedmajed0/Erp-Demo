@@ -1351,7 +1351,7 @@ Negative number (-): You owe the customer.</value>
   <data name="AppliedAsCredit" xml:space="preserve">
     <value>Applied as Credit</value>
   </data>
-  <data name="RefundFromSupplier" xml:space="preserve">
+  <data name="RefundedFromSupplier" xml:space="preserve">
     <value>Refund from Supplier</value>
   </data>
   <data name="SendPurchaseReturn" xml:space="preserve">
@@ -2030,5 +2030,119 @@ If you want to use a different account, you can enable the option below.</value>
   </data>
   <data name="SelectItemsToAddToReturn" xml:space="preserve">
     <value>Select from these items to add to the return</value>
+  </data>
+  <data name="AvailableReturnBalance" xml:space="preserve">
+    <value>Available Return Balance</value>
+  </data>
+  <data name="TotalUsed" xml:space="preserve">
+    <value>Total Used</value>
+  </data>
+  <data name="ShortUsageApplied" xml:space="preserve">
+    <value>Applied to Original Invoice</value>
+  </data>
+  <data name="RefundAmountFromSupplier" xml:space="preserve">
+    <value>Refund from supplier</value>
+  </data>
+  <data name="ThankYouMessage" xml:space="preserve">
+    <value>Thank you for your business</value>
+  </data>
+  <data name="SelectInvoice" xml:space="preserve">
+    <value>Select Invoice</value>
+  </data>
+  <data name="Searching" xml:space="preserve">
+    <value>Searching...</value>
+  </data>
+  <data name="NoResults" xml:space="preserve">
+    <value>No results found</value>
+  </data>
+  <data name="LoadingMore" xml:space="preserve">
+    <value>Loading more...</value>
+  </data>
+  <data name="SupplierInvoices" xml:space="preserve">
+    <value>Supplier Invoices</value>
+  </data>
+  <data name="LoadInvoice" xml:space="preserve">
+    <value>Load Invoice</value>
+  </data>
+  <data name="DuplicateProduct" xml:space="preserve">
+    <value>This product is already added</value>
+  </data>
+  <data name="NetBeforeTax" xml:space="preserve">
+    <value>Net Before Tax</value>
+  </data>
+  <data name="AmountDue" xml:space="preserve">
+    <value>Amount Due</value>
+  </data>
+  <data name="SelectAtLeastOneProduct" xml:space="preserve">
+    <value>Please add at least one item with a product selected</value>
+  </data>
+  <data name="InvalidType" xml:space="preserve">
+    <value>Invalid type</value>
+  </data>
+  <data name="SupplierPayments" xml:space="preserve">
+    <value>Supplier Payments</value>
+  </data>
+  <data name="Refund" xml:space="preserve">
+    <value>Refund</value>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="TransactionDate" xml:space="preserve">
+    <value>Transaction Date</value>
+  </data>
+  <data name="PaymentToSupplier" xml:space="preserve">
+    <value>Payment to Supplier</value>
+  </data>
+  <data name="RefundFromSupplier" xml:space="preserve">
+    <value>Refund from Supplier</value>
+  </data>
+  <data name="AddSupplierTransaction" xml:space="preserve">
+    <value>Add Supplier Transaction</value>
+  </data>
+  <data name="NumberOfInvoices" xml:space="preserve">
+    <value>Number of Invoices</value>
+  </data>
+  <data name="TotalPaidAmount" xml:space="preserve">
+    <value>Total Paid Amount</value>
+  </data>
+  <data name="PaymentInformation" xml:space="preserve">
+    <value>Payment Information</value>
+  </data>
+  <data name="InvoiceReferenceCode" xml:space="preserve">
+    <value>Invoice Reference Code</value>
+  </data>
+  <data name="PaidAmount" xml:space="preserve">
+    <value>Paid Amount</value>
+  </data>
+  <data name="QuickInfo" xml:space="preserve">
+    <value>Quick Info</value>
+  </data>
+  <data name="Invoices" xml:space="preserve">
+    <value>Invoices</value>
+  </data>
+  <data name="PreviewSupplierTransaction" xml:space="preserve">
+    <value>Supplier Transaction Preview</value>
+  </data>
+  <data name="TransactionAccountDropdown" xml:space="preserve">
+    <value>Account used in the transaction</value>
+  </data>
+  <data name="ViewErpButton" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="TransactionDetails" xml:space="preserve">
+    <value>Transaction Details</value>
+  </data>
+  <data name="DownloadPdf" xml:space="preserve">
+    <value>Download PDF</value>
+  </data>
+  <data name="PurchaseInvoiceDetails" xml:space="preserve">
+    <value>Purchase Invoice Details</value>
+  </data>
+  <data name="PurchaseOrderDetails" xml:space="preserve">
+    <value>Purchase Order Details</value>
+  </data>
+  <data name="PurchaseReturnDetails" xml:space="preserve">
+    <value>Purchase Return Details</value>
   </data>
 </root>

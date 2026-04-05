@@ -9,6 +9,7 @@ namespace Common.StaticClasses
     public static class ReferenceCodePrefixes
     {
         public const string SupplierPaymentVoucher = "DBN";
+        public const string SupplierPayment = "DBN";
         public const string SupplierReceiptVoucher = "SRPV";
         public const string CustomerPaymentVoucher = "pay";
         public const string CustomerReceiptVoucher = "cr";

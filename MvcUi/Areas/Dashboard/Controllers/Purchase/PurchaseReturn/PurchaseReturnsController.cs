@@ -43,11 +43,27 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseReturn
             }
         }
 
-        public async Task<IActionResult> Create(Guid purchaseInvoiceId)
+        public async Task<IActionResult> Create(Guid? purchaseInvoiceId)
         {
             try
             {
-                var formDto = await BuildFormViewModelAsync(purchaseInvoiceId);
+                PurchaseReturnFormViewModel formDto;
+
+                if (purchaseInvoiceId.HasValue)
+                {
+                    formDto = await BuildFormViewModelAsync(purchaseInvoiceId.Value);
+                }
+                else
+                {
+                    formDto = new PurchaseReturnFormViewModel
+                    {
+                        PurchaseReturn = new PurchaseReturnDto
+                        {
+                            Items = new List<PurchaseReturnItemDto>()
+                        }
+                    };
+                }
+
                 return View(formDto);
             }
             catch (Exception ex) { return HandleException(ex); }

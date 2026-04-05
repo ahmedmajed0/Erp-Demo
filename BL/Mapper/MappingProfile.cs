@@ -21,7 +21,6 @@ namespace BL.Mapper
             ConfigureOrganizationMappings();
             ConfigureSubscriptionMappings();
             ConfigureCommonEntitiesMappings();
-            ConfigureSupplierPaymentVoucherMappings();
         }
     }
 }

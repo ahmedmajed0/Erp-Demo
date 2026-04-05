@@ -4,7 +4,7 @@ using Domains.Contracts;
 using Domains.Entities.Base;
 using Domains.Entities.Organization;
 using Domains.Entities.Purchase.PurchaseInvoice;
-using Domains.Entities.Supplier;
+using Domains.Entities.Purchase.Supplier;
 using Domains.Entities.Warehouse;
 
 namespace Domains.Entities.Purchase.PurchaseReturn

@@ -1,7 +1,7 @@
 ﻿using BL.Contracts.IMapper;
 using BL.Contracts.Services.Purchase.PurchaseInvoice;
 using BL.Contracts.Services.Purchase.PurchaseReturn;
-using BL.Contracts.Services.SupplierPaymentVoucher;
+using BL.Contracts.Services.Purchase.SupplierPayment;
 using BL.Services.Base;
 using Common.Enumerations.Payment;
 using Common.Enumerations.Purchase.PurchaseReturn;
@@ -11,7 +11,7 @@ using Domains.Entities.Purchase.PurchaseReturn;
 using Resources;
 using Serilog;
 using Shared.DTOs.Purchase.PurchaseReturn;
-using Shared.DTOs.SupplierPaymentVoucher;
+using Shared.DTOs.Purchase.SupplierPayments;
 using Shared.GeneralModels.ResultModels;
 
 namespace BL.Services.Purchase.PurchaseReturn
@@ -22,7 +22,7 @@ namespace BL.Services.Purchase.PurchaseReturn
         private readonly IBaseMapper _mapper;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IPurchaseInvoiceFinancialService _purchaseInvoiceFinancialService;
-        private readonly ISupplierPaymentVoucherService _supplierPaymentVoucherService;
+        private readonly ISupplierPaymentService _supplierPaymentVoucherService;
 
 
 
@@ -31,7 +31,7 @@ namespace BL.Services.Purchase.PurchaseReturn
             IBaseMapper mapper,
             IUnitOfWork unitOfWork,
             IPurchaseInvoiceFinancialService purchaseInvoiceFinancialService,
-            ISupplierPaymentVoucherService supplierPaymentVoucherService)
+            ISupplierPaymentService supplierPaymentVoucherService)
             : base(unitOfWork.TableRepository<TbPurchaseReturnUsage>(), mapper)
         {
             _logger = logger;
@@ -125,7 +125,7 @@ namespace BL.Services.Purchase.PurchaseReturn
 
 
                 //  إنشاء سند قبض من المورد
-                var paymentVoucher = new SupplierPaymentVoucherDto
+                var paymentVoucher = new SupplierPaymentDto
                 {
                     SupplierId = purchaseReturn.SupplierId,
                     AccountId = dto.AccountId,
@@ -144,6 +144,12 @@ namespace BL.Services.Purchase.PurchaseReturn
 
                 //update purchase return available balance
                 purchaseReturn.AvailableBalance = purchaseReturn.NetTotal - totalUsedBalance - dto.TotalAmount;
+
+                if (purchaseReturn.AvailableBalance < purchaseReturn.NetTotal && purchaseReturn.AvailableBalance > 0)
+                    purchaseReturn.ReturnStatus = InvoiceReturnStatus.PartiallyUsed;
+                else if (purchaseReturn.AvailableBalance == 0)
+                    purchaseReturn.ReturnStatus = InvoiceReturnStatus.FullyUsed;
+
                 await _unitOfWork.TableRepository<TbPurchaseReturn>().UpdateAsync(purchaseReturn);
 
                 // Record usage
@@ -151,7 +157,7 @@ namespace BL.Services.Purchase.PurchaseReturn
                 {
                     PurchaseReturnId = dto.PurchaseReturnId,
                     UsageType = InvoiceReturnUsageType.RefundCash,
-                    ReferenceId = paymentVoucherResult.Id,  //  ربط بسند القبض
+                    ReferenceId = paymentVoucherResult.Id,  
                     UsedAmount = dto.TotalAmount,
                     UsedDate = DateTime.Now
                 };

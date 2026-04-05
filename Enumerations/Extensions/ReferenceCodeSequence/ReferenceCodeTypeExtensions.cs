@@ -12,6 +12,7 @@ namespace Common.Extensions.ReferenceCodeSequence
             { ReferenceCodeType.PurchaseOrder, ReferenceCodePrefixes.PurchaseOrder  },
             { ReferenceCodeType.PurchaseInvoice, ReferenceCodePrefixes.PurchaseInvoice  },
             { ReferenceCodeType.PurchaseReturn, ReferenceCodePrefixes.PurchaseReturn  },
+            { ReferenceCodeType.SupplierPayment, ReferenceCodePrefixes.SupplierPayment  },
             //{ ReferenceType.SalesInvoice,    "SI"  },
         };
 

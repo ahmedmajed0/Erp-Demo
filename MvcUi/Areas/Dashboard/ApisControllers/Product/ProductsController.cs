@@ -4,8 +4,11 @@ using BL.Contracts.Services.Warehouse;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Inventory;
+using Shared.DTOs.Product;
 using Shared.DTOs.Product.SearchDto;
+using Shared.DTOs.Purchase.PurchaseInvoice;
 using Shared.GeneralModels;
+using Shared.GeneralModels.PaginationModels;
 using Ui.Areas.Client.Controllers.Base;
 
 namespace Ui.Areas.Dashboard.ApisControllers.Product
@@ -71,17 +74,33 @@ namespace Ui.Areas.Dashboard.ApisControllers.Product
         public async Task<IActionResult> Search([FromQuery] ProductSearchDto criteria)
         {
             try
-            {
+          {
                 // Validate and set default pagination values
                 criteria.PageNumber = criteria.PageNumber < 1 ? 1 : criteria.PageNumber;
                 criteria.PageSize = criteria.PageSize < 1 || criteria.PageSize > 100 ? 10 : criteria.PageSize;
 
-                var result = await _spGetProductService.GetPageAsync(criteria);
-                return Ok(result);
+                var result = await _vwProductService.GetPageAsync(criteria);
+
+                if (result == null || !result.Items.Any())
+                {
+                    return Ok(new ResponseModel<PaginatedDataModel<VwProductDto>>
+                    {
+                        Success = true,
+                        Message = NotifiAndAlertsResources.NoDataFound,
+                        Data = result
+                    });
+                }
+
+                return Ok(new ResponseModel<PaginatedDataModel<VwProductDto>>
+                {
+                    Success = true,
+                    Message = NotifiAndAlertsResources.DataRetrieved,
+                    Data = result
+                });
             }
             catch (Exception ex)
             {
-                return StatusCode(500, ex.Message);
+                return HandleException(ex);
             }
         }
 

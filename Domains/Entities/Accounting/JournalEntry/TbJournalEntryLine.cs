@@ -3,7 +3,7 @@ using Domains.Entities.Accounting.ChartOfAccount;
 using Domains.Entities.Base;
 using Domains.Entities.Customer;
 using Domains.Entities.Organization;
-using Domains.Entities.Supplier;
+using Domains.Entities.Purchase.Supplier;
 using System;
 using System.Collections.Generic;
 using System.Linq;

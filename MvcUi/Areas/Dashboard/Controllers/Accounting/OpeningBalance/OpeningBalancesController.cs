@@ -2,7 +2,7 @@
 using BL.Contracts.Services.Accounting.OpeningBalance;
 using BL.Contracts.Services.Customer;
 using BL.Contracts.Services.Product;
-using BL.Contracts.Services.Supplier;
+using BL.Contracts.Services.Purchase.Supplier;
 using BL.Contracts.Services.Warehouse;
 using Common.Enumerations.Accounting;
 using Microsoft.AspNetCore.Mvc;

@@ -162,6 +162,27 @@
 
 
 
+    Warning: function (titleText) {
+        const Toast = Swal.mixin({
+            toast: true,
+            position: "top-end",
+            showConfirmButton: false,
+            timer: 3000,
+            background: '#fff3cd', // Light yellow background
+            timerProgressBar: true,
+            didOpen: (toast) => {
+                toast.onmouseenter = Swal.stopTimer;
+                toast.onmouseleave = Swal.resumeTimer;
+            }
+        });
+        Toast.fire({
+            icon: "warning",
+            title: titleText,
+            iconColor: '#ffc107'
+        });
+    },
+
+
     //Success2: function (titleText) {
     //    const Toast = Swal.mixin({
     //        toast: true,

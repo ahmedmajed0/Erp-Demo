@@ -1,17 +1,20 @@
 ﻿using Domains.Entities.Purchase.PurchaseInvoice;
 using Domains.Entities.Purchase.PurchaseOrder;
 using Domains.Entities.Purchase.PurchaseReturn;
-using Domains.Entities.Supplier;
+using Domains.Entities.Purchase.Supplier;
+using Domains.Entities.Purchase.SupplierPayment;
 using Domains.Procedures.Supplier;
 using Domains.Views.Purchase.PurchaseInvoice;
 using Domains.Views.Purchase.PurchaseOrder;
 using Domains.Views.Purchase.PurchaseReturn;
-using Domains.Views.Supplier;
+using Domains.Views.Purchase.Supplier;
+using Domains.Views.Purchase.SupplierPayment;
 using Shared.DTOs.Purchase.PurchaseInvoice;
 using Shared.DTOs.Purchase.PurchaseOrder;
 using Shared.DTOs.Purchase.PurchaseReturn;
-using Shared.DTOs.Supplier;
-using Shared.DTOs.Supplier.Balance;
+using Shared.DTOs.Purchase.Supplier;
+using Shared.DTOs.Purchase.Supplier.Balance;
+using Shared.DTOs.Purchase.SupplierPayments;
 
 namespace BL.Mapper
 {
@@ -27,6 +30,31 @@ namespace BL.Mapper
             CreateMap<VwSupplierWithBalance, VwSupplierWithBalanceDto>().ReverseMap();
             CreateMap<SpSupplierFinancialSummary, SpSupplierFinancialSummaryDto>().ReverseMap();
 
+            /**********************************************************************************************/
+
+            //Supplier Payments
+            CreateMap<TbSupplierPayment, SupplierPaymentDto>()
+                .ForMember(dest => dest.PaymentDate, opt => opt.MapFrom(src => src.PaymentDateUtc))
+                .ReverseMap()
+                .ForMember(dest => dest.PaymentDateUtc, opt => opt.MapFrom(src => src.PaymentDate));
+
+            CreateMap<TbSupplierPaymentItem, SupplierPaymentItemDto>().ReverseMap();
+
+            CreateMap<VwSupplierPaymentDetail, VwSupplierPaymentDetailDto>()
+                .ForMember(dest => dest.PaymentDate, opt => opt.MapFrom(src => src.PaymentDateUtc))
+                .ForMember(dest => dest.DueDate, opt => opt.MapFrom(src => src.DueDateUtc))
+                .ReverseMap()
+                .ForMember(dest => dest.PaymentDateUtc, opt => opt.MapFrom(src => src.PaymentDate))
+                .ForMember(dest => dest.DueDateUtc, opt => opt.MapFrom(src => src.DueDate));
+
+
+            CreateMap<VwSupplierPayment, VwSupplierPaymentDto>()
+                .ForMember(dest => dest.PaymentDate, opt => opt.MapFrom(src => src.PaymentDateUtc))
+                .ReverseMap()
+                .ForMember(dest => dest.PaymentDateUtc, opt => opt.MapFrom(src => src.PaymentDate));
+
+            /**********************************************************************************************/
+
             //Purchase Invoice
             CreateMap<TbPurchaseInvoice, PurchaseInvoiceDto>()
                 .ForMember(dest => dest.IssueDate, opt => opt.MapFrom(src => src.IssueDateUtc))
@@ -37,14 +65,15 @@ namespace BL.Mapper
                 .ForMember(dest => dest.DueDateUtc, opt => opt.MapFrom(src => src.DueDate))
                 .ForMember(dest => dest.SupplyDateUtc, opt => opt.MapFrom(src => src.SupplyDate));
 
-
-
             CreateMap<VwPurchaseInvoiceDetail, VwPurchaseInvoiceDetailDto>()
                 .ForMember(dest => dest.IssueDate, opt => opt.MapFrom(src => src.IssueDateUtc))
                 .ForMember(dest => dest.DueDate, opt => opt.MapFrom(src => src.DueDateUtc))
                 .ForMember(dest => dest.SupplyDate, opt => opt.MapFrom(src => src.SupplyDateUtc));
 
             CreateMap<PurchaseInvoiceItemDto, TbPurchaseInvoiceItem>().ReverseMap();
+
+
+            /**********************************************************************************************/
 
 
             //Purchase Order
@@ -81,7 +110,7 @@ namespace BL.Mapper
                 .ForMember(dest => dest.PaymentStatus, opt => opt.Ignore());
 
 
-
+            /**********************************************************************************************/
 
             //Purchase Return
 
@@ -91,9 +120,15 @@ namespace BL.Mapper
                 .ForMember(dest => dest.ReturnDateUtc, opt => opt.MapFrom(src => src.ReturnDate));
 
             CreateMap<TbPurchaseReturnItem, PurchaseReturnItemDto>().ReverseMap();
-            CreateMap<VwPurchaseReturn, VwPurchaseReturnDto>().ReverseMap();
-            CreateMap<VwPurchaseReturnDetail, VwPurchaseReturnDetailDto>().ReverseMap();
+
+            CreateMap<VwPurchaseReturnDetail, VwPurchaseReturnDetailDto>()
+                .ForMember(dest => dest.ReturnDate, opt => opt.MapFrom(src => src.ReturnDateUtc))
+                .ReverseMap()
+                .ForMember(dest => dest.ReturnDateUtc, opt => opt.MapFrom(src => src.ReturnDate));
+
             CreateMap<TbPurchaseReturnUsage, PurchaseReturnUsageDto>().ReverseMap();
+
+            /**********************************************************************************************/
         }
     }
 }

@@ -1,8 +1,8 @@
 ﻿using BL.Contracts.IMapper;
 using BL.Contracts.Services.Attachment;
 using BL.Contracts.Services.Purchase.PurchaseReturn;
+using BL.Contracts.Services.Purchase.SupplierPayment;
 using BL.Contracts.Services.Sales.SalesQuote;
-using BL.Contracts.Services.SupplierPaymentVoucher;
 using Serilog;
 using Shared.DTOs.Sales.SalesQuote;
 

@@ -1,11 +1,6 @@
 ﻿using Common.Enumerations.Purchase.PurchaseInvoice;
 using Common.Enumerations.Purchase.PurchaseReturn;
 using Domains.Contracts;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Domains.Views.Purchase.PurchaseReturn
 {
@@ -16,8 +11,9 @@ namespace Domains.Views.Purchase.PurchaseReturn
         public Guid WarehouseId { get; set; }
         public string WarehouseNameAr { get; set; } = null!;
         public string WarehouseNameEn { get; set; } = null!;
-        public InvoiceReturnStatus Status { get; set; }
-        public DateTime ReturnDate { get; set; }
+        public DocumentStatus Status { get; set; }
+        public InvoiceReturnStatus ReturnStatus { get; set; }
+        public DateTime ReturnDateUtc { get; set; }
         public string ReferenceCode { get; set; } = null!;
         public string? Reason { get; set; }
         public string? Notes { get; set; }
@@ -33,8 +29,9 @@ namespace Domains.Views.Purchase.PurchaseReturn
         // Supplier Info
         public Guid SupplierId { get; set; }
         public string SupplierName { get; set; } = null!;
-        public string SupplierPhone { get; set; } = null!;
-        public string SupplierEmail { get; set; } = null!;
+        public string? SupplierPhone { get; set; }
+        public string? SupplierEmail { get; set; }
+        public string? SupplierVATNumber { get; set; }
         public string SupplierReferenceCode { get; set; } = null!;
 
         //Organization Info
@@ -42,6 +39,6 @@ namespace Domains.Views.Purchase.PurchaseReturn
         public string? OrganizationDistrict { get; set; }
         public string? CommercialRegistrationNo { get; set; }
         public string? OrganizationVATNumber { get; set; }
-        public string OrganizationImagePath { get; set; } = null!;
+        public string? OrganizationImagePath { get; set; }
     }
 }

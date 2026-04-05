@@ -1,6 +1,6 @@
 ﻿using BL.Contracts.IMapper;
 using BL.Contracts.Services.Accounting.JournalEntry;
-using BL.Contracts.Services.Supplier;
+using BL.Contracts.Services.Purchase.Supplier;
 using Common.Enumerations.Accounting;
 using Common.Enumerations.Payment;
 using Common.Enumerations.Product;
@@ -9,7 +9,7 @@ using Domains.Entities.Accounting.JournalEntry;
 using Domains.Entities.Organization;
 using Domains.Entities.Purchase.PurchaseInvoice;
 using Domains.Entities.Purchase.PurchaseReturn;
-using Domains.Entities.SupplierPaymentVoucher;
+using Domains.Entities.Purchase.SupplierPayment;
 using Domains.Entities.Tax;
 using Domains.Entities.Warehouse;
 using Resources;
@@ -345,21 +345,21 @@ namespace BL.Services.Accounting.JournalEntry
             {
 
                 // 1. Get the payment voucher
-                var voucher = await _unitOfWork.TableRepository<TbSupplierPaymentVoucher>()
+                var supplierPayment = await _unitOfWork.TableRepository<TbSupplierPayment>()
                                                 .FindAsyncNoTracking(v => v.Id == paymentVoucherId);
 
-                if (voucher == null)
+                if (supplierPayment == null)
                     return OperationResult.FailureResult("Supplier payment voucher not found");
 
-                if (voucher.Type != PaymentType.Payment)
+                if (supplierPayment.Type != PaymentType.Payment)
                     return OperationResult.FailureResult("Invalid voucher type for supplier payment");
 
-                if (voucher.TotalAmount <= 0)
+                if (supplierPayment.TotalAmount <= 0)
                     return OperationResult.FailureResult("Payment amount must be greater than zero");
 
                 // 2. Get organization accounting settings
                 var settings = await _unitOfWork.TableRepository<TbOrganizationAccountingSetting>()
-                                                .FindAsyncNoTracking(s => s.OrganizationId == voucher.OrganizationId);
+                                                .FindAsyncNoTracking(s => s.OrganizationId == supplierPayment.OrganizationId);
 
                 if (settings == null)
                     return OperationResult.FailureResult("Accounting settings not configured");
@@ -386,12 +386,12 @@ namespace BL.Services.Accounting.JournalEntry
                 // 3. Create journal entry header
                 var journalEntry = new TbJournalEntry
                 {
-                    OrganizationId = voucher.OrganizationId,
+                    OrganizationId = supplierPayment.OrganizationId,
                     ReferenceCode = await _journalEntryService.GenerateNextReferenceCodeAsync(),
-                    ReferenceId = voucher.Id,
+                    ReferenceId = supplierPayment.Id,
                     ReferenceType = JournalReferenceType.SupplierPayment,
-                    EntryDateUtc = voucher.PaymentDate,
-                    Description = $"Supplier Payment {voucher.ReferenceCode}"
+                    EntryDateUtc = supplierPayment.PaymentDateUtc,
+                    Description = $"Supplier Payment {supplierPayment.ReferenceCode}"
                 };
 
                 await _unitOfWork.BeginTransactionAsync();
@@ -406,8 +406,8 @@ namespace BL.Services.Accounting.JournalEntry
                 {
                     JournalEntryId = createdEntry.Id,
                     AccountId = settings.AccountsPayableId,
-                    SupplierId = voucher.SupplierId,  // ✅ مهم جداً!
-                    Debit = voucher.TotalAmount,
+                    SupplierId = supplierPayment.SupplierId,  // ✅ مهم جداً!
+                    Debit = supplierPayment.TotalAmount,
                     Credit = 0,
                     Notes = "Supplier Payment - Payable Reduction"
                 };
@@ -420,9 +420,9 @@ namespace BL.Services.Accounting.JournalEntry
                 lines.Add(new TbJournalEntryLine
                 {
                     JournalEntryId = createdEntry.Id,
-                    AccountId = voucher.AccountId,
+                    AccountId = supplierPayment.AccountId,
                     Debit = 0,
-                    Credit = voucher.TotalAmount
+                    Credit = supplierPayment.TotalAmount
                 });
                 // may be conatin wht line here in credit
 
@@ -446,7 +446,7 @@ namespace BL.Services.Accounting.JournalEntry
             {
 
                 var voucher = await _unitOfWork
-                    .TableRepository<TbSupplierPaymentVoucher>()
+                    .TableRepository<TbSupplierPayment>()
                     .FindAsyncNoTracking(v => v.Id == paymentVoucherId);
 
                 if (voucher == null)
@@ -477,7 +477,7 @@ namespace BL.Services.Accounting.JournalEntry
                     ReferenceId = voucher.Id,
                     ReferenceType = JournalReferenceType.SupplierRefund,
                     ReferenceCode = await _journalEntryService.GenerateNextReferenceCodeAsync(),
-                    EntryDateUtc = voucher.PaymentDate,
+                    EntryDateUtc = voucher.PaymentDateUtc,
                     Description = $"Supplier Refund {voucher.ReferenceCode}"
                 };
 

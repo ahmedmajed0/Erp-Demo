@@ -6,7 +6,7 @@ using Domains.Entities.CustomerPaymentVoucher;
 using Domains.Entities.Inventory.InventoryCount;
 using Domains.Entities.Organization;
 using Domains.Entities.Product;
-using Domains.Entities.SupplierPaymentVoucher;
+using Domains.Entities.Purchase.SupplierPayment;
 using Domains.Entities.Tax;
 using Domains.Entities.Warehouse;
 using System;
@@ -39,7 +39,7 @@ namespace Domains.Entities.Accounting.ChartOfAccount
         public virtual ICollection<TbChartOfAccount> Children { get; set; } = new HashSet<TbChartOfAccount>();
         public virtual ICollection<TbInventoryCount> InventoryGainCounts { get; set; } = new HashSet<TbInventoryCount>();
         public virtual ICollection<TbInventoryCount> InventoryLossCounts { get; set; } = new HashSet<TbInventoryCount>();
-        public virtual ICollection<TbSupplierPaymentVoucher> SupplierPaymentVouchers { get; set; } = new HashSet<TbSupplierPaymentVoucher>();
+        public virtual ICollection<TbSupplierPayment> SupplierPaymentVouchers { get; set; } = new HashSet<TbSupplierPayment>();
         public virtual ICollection<TbCustomerPaymentVoucher> CustomerPaymentVouchers { get; set; } = new List<TbCustomerPaymentVoucher>();
         public virtual ICollection<TbJournalEntryLine> JournalEntryLines { get; set; } = new HashSet<TbJournalEntryLine>();
 

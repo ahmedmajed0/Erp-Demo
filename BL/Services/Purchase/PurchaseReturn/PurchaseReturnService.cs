@@ -2,7 +2,6 @@
 using BL.Contracts.GeneralService.DateTimeSettings;
 using BL.Contracts.IMapper;
 using BL.Contracts.Services.Accounting.JournalEntry;
-using BL.Contracts.Services.Attachment;
 using BL.Contracts.Services.Inventory;
 using BL.Contracts.Services.Purchase.PurchaseInvoice;
 using BL.Contracts.Services.Purchase.PurchaseReturn;
@@ -21,19 +20,17 @@ using DAL.Exceptions;
 using Domains.Entities.Attachment;
 using Domains.Entities.Purchase.PurchaseInvoice;
 using Domains.Entities.Purchase.PurchaseReturn;
-using Domains.Entities.Supplier;
+using Domains.Entities.Purchase.Supplier;
 using Domains.Views.Purchase.PurchaseReturn;
 using Microsoft.AspNetCore.Http;
 using Resources;
 using Serilog;
 using Shared.DTOs.Attachment;
-using Shared.DTOs.Purchase.PurchaseInvoice;
 using Shared.DTOs.Purchase.PurchaseReturn;
 using Shared.DTOs.Purchase.Search;
 using Shared.GeneralModels.PaginationModels;
 using Shared.GeneralModels.ResultModels;
 using System.Linq.Expressions;
-using static Shared.GeneralModels.Permissions.OrganizationPermissions;
 
 namespace BL.Services.Purchase.PurchaseReturn
 {
@@ -451,7 +448,6 @@ namespace BL.Services.Purchase.PurchaseReturn
                 throw;
             }
         }
-
 
 
         #region Helper Methods

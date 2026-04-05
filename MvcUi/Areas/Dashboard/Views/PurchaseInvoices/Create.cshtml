@@ -195,9 +195,9 @@
                                                 <th class="text-center" style="min-width: 125px;">@ErpResources.Quantity</th>
                                                 <th class="text-center" style="min-width: 125px;">@ErpResources.UnitPrice</th>
                                                 <th class="text-center" style="min-width: 110px;">@ErpResources.Discount</th>
-                                                <th class="text-center" style="min-width: 160px;">@ErpResources.SubtotalBeforeTax</th>
+                                                <th class="text-center" style="min-width: 160px;">@ErpResources.NetBeforeTax</th>
                                                 <th class="text-center" style="min-width: 130px;">@ErpResources.Tax</th>
-                                                <th class="text-center" style="min-width: 170px;">@ErpResources.NetTotal</th>
+                                                <th class="text-center" style="min-width: 170px;">@ErpResources.Total</th>
                                                 <th class="text-center" style="min-width: 60px;">@FormResources.Actions</th>
                                             </tr>
                                         </thead>
@@ -529,7 +529,7 @@
     <script src="~/Dashboard/assets/vendor/libs/select2/select2.js"></script>
     <script src="~/Dashboard/assets/vendor/libs/bootstrap-select/bootstrap-select.js"></script>
     <script src="~/Dashboard/assets/js/forms-selects.js"></script>
-
+    
 
     <script>
         $(document).ready(function () {
@@ -542,16 +542,17 @@
 
         window.purchaseInvoiceConfig = {
             initialItemCount: @(Model.PurchaseInvoice?.Items?.Count ?? 0),
-            products: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
-                (Model.Products ?? Enumerable.Empty<Shared.DTOs.Product.VwProductDto>())
-                    .Select(p => new {
-                        productId = p.ProductId,
-                        productTitle = p.ProductName,
-                        unitId = p.UnitId,
-                        unitTitle = p.Unit,
-                        purchasePrice = p.PurchasePrice
-                    })
-            )),
+
+                existingItems: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                    (Model.PurchaseInvoice?.Items ?? new List<Shared.DTOs.Purchase.PurchaseInvoice.PurchaseInvoiceItemDto>())
+                        .Select(i => new {
+                            productId = i.ProductId,
+                            productName = i.ProductName,
+                            unitId = i.UnitId,
+                            unitOfMeasure = i.UnitOfMeasure,
+                            purchasePrice = i.UnitPrice
+                        })
+                )),
             resources: {
                 productRequired: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ValidationResources.ProductRequired))',
                 fieldRequired: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ValidationResources.FieldRequired))',
@@ -559,7 +560,12 @@
                 deleteConfirmationTitle: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.DeleteConfirmationTitle))',
                 deleteConfirmationMessage: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.DeleteConfirmationMessage))',
                 confirmDeleteButton: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.ConfirmDeleteButton))',
-                cancelButton: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Cancel))'
+                duplicateProduct: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.DuplicateProduct))',
+                cancelButton: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Cancel))',
+                searching: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.Searching))',
+                noResults: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.NoResults))',
+                loadingMore: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.LoadingMore))',
+                selectAtLeastOneProduct: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.SelectAtLeastOneProduct))',
             },
             attachments: [
                 @if (Model.PurchaseInvoice?.Attachments != null && Model.PurchaseInvoice.Attachments.Any())
@@ -581,5 +587,5 @@
     <!-- Vendors JS -->
     <script src="~/Dashboard/assets/vendor/libs/dropzone/dropzone.js"></script>
 
-    <script src="~/pages/PurchaseInvoice/Create.js"></script>
+    <script src="~/pages/Purchase/PurchaseInvoice/Create.js"></script>
 }

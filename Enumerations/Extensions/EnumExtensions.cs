@@ -55,8 +55,8 @@ namespace Common.Extensions
         {
             return type switch
             {
-                PaymentType.Payment => ErpResources.Payment,
-                PaymentType.Refund => ErpResources.Receipt,
+                PaymentType.Payment => ErpResources.PaymentToSupplier,
+                PaymentType.Refund => ErpResources.RefundFromSupplier,
                 _ => type.ToString()
             };
         }
@@ -115,8 +115,6 @@ namespace Common.Extensions
             {
                 DocumentStatus.Draft => ErpResources.Draft,
                 DocumentStatus.Approved => ErpResources.Approved,
-                DocumentStatus.Invoiced => ErpResources.Invoiced,
-                DocumentStatus.Cancelled => ErpResources.Cancelled,
                 _ => status.ToString()
             };
         }

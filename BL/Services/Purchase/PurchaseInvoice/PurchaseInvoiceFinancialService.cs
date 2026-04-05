@@ -3,7 +3,7 @@ using Common.Enumerations.Payment;
 using Common.Enumerations.Purchase.PurchaseReturn;
 using DAL.Contracts.UnitOfWork;
 using Domains.Entities.Purchase.PurchaseReturn;
-using Domains.Views.SupplierPaymentVoucher;
+using Domains.Views.Purchase.SupplierPayment;
 using Serilog;
 
 namespace BL.Services.Purchase.PurchaseInvoice

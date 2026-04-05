@@ -1,15 +1,14 @@
 ﻿using BL.Contracts.Services.PaymentTerm;
 using BL.Contracts.Services.Product;
 using BL.Contracts.Services.Purchase.PurchaseInvoice;
+using BL.Contracts.Services.Purchase.Supplier;
 using BL.Contracts.Services.ReferenceCodeSequence;
-using BL.Contracts.Services.Supplier;
 using BL.Contracts.Services.Tax;
 using BL.Contracts.Services.Warehouse;
 using Common.Enumerations.Purchase.PurchaseOrder;
-using Common.Enumerations.ReferenceCodeCounter;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
-using Shared.DTOs.SupplierPaymentVoucher;
+using Shared.DTOs.Purchase.SupplierPayments;
 using Ui.Areas.Client.Controllers.Base;
 using Ui.Areas.Dashboard.ViewModels.Purchase.PurchaseInvoice;
 
@@ -59,7 +58,6 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseInvoice
                     Warehouses = await _warehouseService.GetAllAsync(),
                     Suppliers = await _supplierService.GetAllAsync(),
                     Taxes = await _taxService.GetAllAsync(),
-                    Products = await _productService.GetProductsForSelectionAsync(),
                     PaymentTerms = await _paymentTermService.GetAllAsync()
                 };
 
@@ -81,7 +79,6 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseInvoice
                     Warehouses = await _warehouseService.GetAllAsync(),
                     Suppliers = await _supplierService.GetAllAsync(),
                     Taxes = await _taxService.GetAllAsync(),
-                    Products = await _productService.GetProductsForSelectionAsync(),
                     PaymentTerms = await _paymentTermService.GetAllAsync()
                 };
 
@@ -106,7 +103,7 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseInvoice
                 var viewModel = new PurchaseInvoicePageViewModel
                 {
                     Preview = preview,
-                    SupplierPaymentVoucher = new SupplierPaymentVoucherDto
+                    SupplierPayment = new SupplierPaymentDto
                     {
                         PurchaseInvoiceIds = new List<Guid> { id },
                         SupplierId = preview.Invoice.SupplierId
@@ -131,7 +128,6 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseInvoice
                 viewModel.Suppliers = await _supplierService.GetAllAsync();
                 viewModel.Taxes = await _taxService.GetAllAsync();
                 viewModel.PaymentTerms = await _paymentTermService.GetAllAsync();
-                viewModel.Products = await _productService.GetProductsForSelectionAsync();
 
                 TempData["ErrorMessage"] = ValidationResources.ValidationError;
                 return View(nameof(Create), viewModel);
@@ -158,7 +154,6 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseInvoice
             viewModel.Suppliers = await _supplierService.GetAllAsync();
             viewModel.Taxes = await _taxService.GetAllAsync();
             viewModel.PaymentTerms = await _paymentTermService.GetAllAsync();
-            viewModel.Products = await _productService.GetProductsForSelectionAsync();
 
             return View(nameof(Create), viewModel);
         }

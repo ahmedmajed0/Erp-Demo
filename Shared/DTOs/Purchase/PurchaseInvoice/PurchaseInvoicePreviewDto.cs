@@ -1,6 +1,6 @@
 ﻿using Shared.DTOs.Attachment;
 using Shared.DTOs.Purchase.PurchaseReturn;
-using Shared.DTOs.SupplierPaymentVoucher;
+using Shared.DTOs.Purchase.SupplierPayments;
 
 namespace Shared.DTOs.Purchase.PurchaseInvoice
 {
