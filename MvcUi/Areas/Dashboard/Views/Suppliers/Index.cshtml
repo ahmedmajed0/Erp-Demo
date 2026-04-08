@@ -99,6 +99,7 @@
                             <th class="text-center">@FormResources.Name</th>
                             <th class="text-center">@ErpResources.Phone</th>
                             <th class="text-center">@ErpResources.Balance</th>
+                            <th class="text-center">@FormResources.Status</th>
                             <th class="text-center no-sort">@FormResources.Actions</th>
                         </tr>
                     </thead>
@@ -124,10 +125,17 @@
         var resources = {
             addTitle: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.AddNewSupplier))',
             editBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Edit))',
-            viewBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.SupplierDetails))',
+            viewBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.ViewErpButton))',
             deleteBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Delete))',
             adjustSearchOrFilter: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.AdjustSearchOrFilter))',
-            suppliersEmptyTitle: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.SuppliersEmptyTitle))'
+            suppliersEmptyTitle: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.SuppliersEmptyTitle))',
+            confirmDeactivate: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.ConfirmDeactivate))',
+            confirmActivate: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.ConfirmActivate))',
+            activateSupplier: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.ActivateSupplier))',
+            deactivateSupplier : '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.DeactivateSupplier))',
+            activateBtn : '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.YesExecute))',
+            deactivateBtn : '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.YesExecute))',
+            cancelButton : '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Cancel))',
         };
     </script>
 

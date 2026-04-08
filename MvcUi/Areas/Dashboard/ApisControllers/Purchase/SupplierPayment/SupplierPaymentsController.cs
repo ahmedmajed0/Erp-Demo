@@ -1,7 +1,9 @@
 ﻿using BL.Contracts.Services.Purchase.SupplierPayment;
 using BL.Services.Purchase.SupplierPayment;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
+using Shared.DTOs.Purchase.PurchaseReturn;
 using Shared.DTOs.Purchase.Search;
 using Shared.DTOs.Purchase.SupplierPayments;
 using Shared.GeneralModels;
@@ -67,42 +69,33 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.SupplierPayment
         }
 
         /// <summary>
-        /// Searches supplier payment vouchers with pagination and filtering.
+        /// payment for invoice.
         /// </summary>
-        [HttpGet("search-by-supplierId")]
-        public async Task<IActionResult> SearchBySupplierIdAsync([FromQuery] SupplierPaymentSearchDto criteria)
+        [HttpPost("pay-invoice")]
+        [Authorize]
+        public async Task<IActionResult> PayInvoiceAsync([FromBody] SupplierPaymentDto dto)
         {
             try
             {
-                if (criteria.SupplierId == null || criteria.SupplierId == Guid.Empty)
-                {
+                if (!ModelState.IsValid)
                     return BadRequest(new ResponseModel<string>
                     {
                         Success = false,
                         Message = NotifiAndAlertsResources.InvalidInputAlert
                     });
-                }
 
-                criteria.PageNumber = criteria.PageNumber < 1 ? 1 : criteria.PageNumber;
-                criteria.PageSize = criteria.PageSize < 1 || criteria.PageSize > 100 ? 10 : criteria.PageSize;
-
-                var result = await _vwSupplierPaymentService.GetPageAsync(criteria);
-
-                if (result == null || result.Items == null || !result.Items.Any())
-                {
-                    return Ok(new ResponseModel<PaginatedDataModel<VwSupplierPaymentDto>>
+                var result = await _supplierPaymentService.CreateAsync(dto);
+                if (!result.Success)
+                    return BadRequest(new ResponseModel<string>
                     {
-                        Success = true,
-                        Message = NotifiAndAlertsResources.NoDataFound,
-                        Data = result
+                        Success = false,
+                        Message = result.Message ?? NotifiAndAlertsResources.SaveFailed
                     });
-                }
 
-                return Ok(new ResponseModel<PaginatedDataModel<VwSupplierPaymentDto>>
+                return Ok(new ResponseModel<string>
                 {
                     Success = true,
-                    Message = NotifiAndAlertsResources.DataRetrieved,
-                    Data = result
+                    Message = result.Message ?? NotifiAndAlertsResources.PaymentSuccess
                 });
             }
             catch (Exception ex)
@@ -110,6 +103,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.SupplierPayment
                 return HandleException(ex);
             }
         }
+
 
         [HttpGet("download/{id}")]
         public async Task<IActionResult> DownloadSupplierPayment(Guid id)

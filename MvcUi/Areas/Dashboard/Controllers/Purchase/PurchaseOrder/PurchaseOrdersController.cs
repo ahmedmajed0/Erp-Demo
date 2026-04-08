@@ -7,12 +7,11 @@ using BL.Contracts.Services.ReferenceCodeSequence;
 using BL.Contracts.Services.Tax;
 using BL.Contracts.Services.Warehouse;
 using Common.Enumerations.Purchase.PurchaseOrder;
-using Common.Enumerations.ReferenceCodeCounter;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ViewEngines;
 using Resources;
 using Shared.DTOs.Purchase.PurchaseOrder;
 using Ui.Areas.Client.Controllers.Base;
+using Ui.Areas.Dashboard.ViewModels.Purchase.PurchaseOrder;
 
 namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseOrder
 {
@@ -59,16 +58,15 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseOrder
         {
             try
             {
-                var dto = new PurchaseOrderFormDto
+                var viewModel = new PurchaseOrderFormViewModel
                 {
                     Warehouses = await _warehouseService.GetAllAsync(),
                     Suppliers = await _supplierService.GetAllAsync(),
                     Taxes = await _taxService.GetAllAsync(),
-                    Products = await _productService.GetProductsForSelectionAsync(),
                     PaymentTerms = await _paymentTermService.GetAllAsync(),
                 };
 
-                return View(dto);
+                return View(viewModel);
             }
             catch (Exception ex)
             {
@@ -81,20 +79,19 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseOrder
             try
             {
 
-                var dto = new PurchaseOrderFormDto
+                var viewModel = new PurchaseOrderFormViewModel
                 {
                     Warehouses = await _warehouseService.GetAllAsync(),
                     Suppliers = await _supplierService.GetAllAsync(),
                     Taxes = await _taxService.GetAllAsync(),
-                    Products = await _productService.GetProductsForSelectionAsync(),
                     PaymentTerms = await _paymentTermService.GetAllAsync()
                 };
 
-                dto.PurchaseOrder = await _purchaseOrderService.FindByIdAsync(id);
+                viewModel.PurchaseOrder = await _purchaseOrderService.FindByIdAsync(id);
                 // Set DefaultTaxId from the first item's tax (or most common tax)
-                dto.PurchaseOrder.DefaultTaxId = dto.PurchaseOrder.Items.FirstOrDefault()?.TaxId;
+                viewModel.PurchaseOrder.DefaultTaxId = viewModel.PurchaseOrder.Items.FirstOrDefault()?.TaxId;
 
-                return View(nameof(Create), dto);
+                return View(nameof(Create), viewModel);
             }
             catch (Exception ex)
             {
@@ -118,24 +115,23 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseOrder
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Save(PurchaseOrderFormDto dto, List<IFormFile> attachments, SaveActionType submitAction)
+        public async Task<IActionResult> Save(PurchaseOrderFormViewModel viewModel, List<IFormFile> attachments, SaveActionType submitAction)
         {
             if (!ModelState.IsValid)
             {
                 // Repopulate lookup data before returning the view
-                dto.Warehouses = await _warehouseService.GetAllAsync();
-                dto.Suppliers = await _supplierService.GetAllAsync();
-                dto.Taxes = await _taxService.GetAllAsync();
-                dto.PaymentTerms = await _paymentTermService.GetAllAsync();
-                dto.Products = await _vwProductService.GetAllAsync();
+                viewModel.Warehouses = await _warehouseService.GetAllAsync();
+                viewModel.Suppliers = await _supplierService.GetAllAsync();
+                viewModel.Taxes = await _taxService.GetAllAsync();
+                viewModel.PaymentTerms = await _paymentTermService.GetAllAsync();
 
                 TempData["ErrorMessage"] = ValidationResources.ValidationError;
-                return View(nameof(Create), dto);
+                return View(nameof(Create), viewModel);
             }
 
             try
             {
-                var result = await _purchaseOrderService.SaveAsync(dto.PurchaseOrder, attachments, submitAction);
+                var result = await _purchaseOrderService.SaveAsync(viewModel.PurchaseOrder, attachments, submitAction);
                 if (result.Success)
                 {
                     TempData["SuccessMessage"] = result.Message ?? NotifiAndAlertsResources.SavedSuccessfully;
@@ -150,13 +146,12 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseOrder
             }
 
             // If we reach here, something failed; repopulate lookup data before redisplaying form
-            dto.Warehouses = await _warehouseService.GetAllAsync();
-            dto.Suppliers = await _supplierService.GetAllAsync();
-            dto.Taxes = await _taxService.GetAllAsync();
-            dto.PaymentTerms = await _paymentTermService.GetAllAsync();
-            dto.Products = await _productService.GetProductsForSelectionAsync();
+            viewModel.Warehouses = await _warehouseService.GetAllAsync();
+            viewModel.Suppliers = await _supplierService.GetAllAsync();
+            viewModel.Taxes = await _taxService.GetAllAsync();
+            viewModel.PaymentTerms = await _paymentTermService.GetAllAsync();
 
-            return View(nameof(Create), dto);
+            return View(nameof(Create), viewModel);
         }
     }
 }

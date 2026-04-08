@@ -32,6 +32,17 @@ $(document).ready(() => {
             const balance = supplier?.balance ?? supplier?.Balance;
             const balanceText = (balance === null || typeof balance === 'undefined') ? '—' : balance;
 
+            const status = supplier?.status || supplier?.Status || '—';
+            const statusText = supplier?.statusText || supplier?.StatusText || '—';
+
+
+            // Document Status Badge Classes
+            let statusClass = 'status-badge status-badge--approved fw-bolder';
+            if (status === 1) statusClass = 'status-badge status-badge--approved fw-bolder'; // Draft - yellow
+            else if (status === 2) statusClass = 'status-badge status-badge--cancelled fw-bolder'; // Rejected - red
+
+            const isActive = status === 1; // Assuming status 1 means active
+
             return `
                 <tr>
                     <td class="text-center">${rowNumber}</td>
@@ -39,6 +50,9 @@ $(document).ready(() => {
                     <td class="text-center">${name}</td>
                     <td class="text-center">${phone}</td>
                     <td class="text-center"><strong>${balanceText}</strong></td>
+                    <td class="text-center">
+						<span class="${statusClass}" data-bs-toggle="tooltip" title="${statusText}">${statusText}</span>
+					</td>
                     <td>
                         <div class="d-flex justify-content-center">
                             <div class="btn-group">
@@ -58,10 +72,15 @@ $(document).ready(() => {
                                             <i class="fa-solid fa-pen-to-square"></i> ${resources.editBtn}
                                         </button>
                                     </li>
+
                                     <li>
-                                        <button type="button" class="dropdown-item text-danger" data-action="delete" data-id="${id}">
-                                            <i class="fa-solid fa-trash"></i> ${resources.deleteBtn}
-                                        </button>
+                                        ${isActive
+                                      ? `<button type="button" class="dropdown-item text-danger" data-action="deactivate" data-id="${id}">
+                                                <i class="fa-solid fa-toggle-off"></i> ${resources.deactivateSupplier}
+                                             </button>`
+                : `<button type="button" class="dropdown-item approve-active" data-action="activate" data-id="${id}">
+                                                <i class="fa-solid fa-toggle-on"></i> ${resources.activateSupplier}
+                                             </button>`}
                                     </li>
                                 </ul>
                             </div>
@@ -83,14 +102,55 @@ $(document).ready(() => {
         window.location.href = `/Dashboard/Suppliers/Edit?id=${id}`;
     });
 
-    $(document).on('click', '[data-action="delete"]', function () {
+
+    $(document).on('click', '[data-action="activate"]', function () {
         const id = $(this).data('id');
         if (!id) return;
-        alert.DeleteConfirmation((confirmed) => {
-            if (!confirmed) return;
 
+        alert.GenericConfirmation({
+            title: resources?.activateSupplier || 'تنشيط المورد',
+            text: resources?.confirmActivate,
+            icon: 'warning',
+            confirmButtonColor: '#28a745',
+            confirmButtonText: resources?.activateSupplier || 'تنشيط المورد',
+            cancelButtonText: resources?.cancelButton || 'إلغاء'
+        }, function () {
             $.ajax({
-                url: '/api/Suppliers/delete',
+                url: '/api/Suppliers/activate',
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                data: JSON.stringify(id),
+                success: (response) => {
+                    if (response?.success) {
+                        alert.Success2?.(response?.message);
+                        window.suppliersPagination?.reload?.();
+                    } else {
+                        alert.Error2?.(response?.message);
+                    }
+                },
+                error: (xhr) => {
+                    const msg = xhr?.responseJSON?.message || xhr?.responseJSON?.Message;
+                    alert.Error2?.(msg);
+                }
+            });
+        });
+    });
+
+
+    $(document).on('click', '[data-action="deactivate"]', function () {
+        const id = $(this).data('id');
+        if (!id) return;
+
+        alert.GenericConfirmation({
+            title: resources?.deactivateSupplier || 'إيقاف التنشيط',
+            text: resources?.confirmDeactivate ,
+            icon: 'warning',
+            confirmButtonColor: '#dc3545',
+            confirmButtonText: resources?.deactivateSupplier || 'إيقاف التنشيط',
+            cancelButtonText: resources?.cancelButton || 'إلغاء'
+        }, function () {
+            $.ajax({
+                url: '/api/Suppliers/deactivate',
                 type: 'POST',
                 contentType: 'application/json; charset=utf-8',
                 data: JSON.stringify(id),

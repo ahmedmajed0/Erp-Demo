@@ -1,4 +1,5 @@
-﻿using Common.Enumerations.Accounting;
+﻿using Common.Enumerations;
+using Common.Enumerations.Accounting;
 using Common.Enumerations.Inventory;
 using Common.Enumerations.Payment;
 using Common.Enumerations.Purchase.PurchaseInvoice;
@@ -50,6 +51,17 @@ namespace Common.Extensions
                 _ => nature.ToString()
             };
         }
+
+        public static string GetLocalizedName(this ActivationStatus status)
+        {
+            return status switch
+            {
+                ActivationStatus.Active => ErpResources.Active,
+                ActivationStatus.Inactive => ErpResources.Inactive,
+                _ => status.ToString()
+            };
+        }
+        
 
         public static string GetLocalizedName(this PaymentType type)
         {

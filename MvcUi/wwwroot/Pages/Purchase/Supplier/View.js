@@ -206,7 +206,6 @@ class SupplierPurchaseInvoicesPagination {
     }
 
     async init() {
-        console.log('Initializing SupplierPurchaseInvoicesPagination...');
         this.initializeDatePickers();
         this.loadData(this.currentState);
         this.setupEventListeners();
@@ -270,7 +269,7 @@ class SupplierPurchaseInvoicesPagination {
                     extend: 'excel',
                     text: '<i class="fas fa-file-excel me-2"></i>Excel',
                     className: 'dropdown-item',
-                    title: 'Supplier Purchase Invoices Report',
+                    title: resources.supplierPurchaseInvoices,
                     filename: function () {
                         const date = new Date().toISOString().split('T')[0];
                         return `SupplierPurchaseInvoices_${date}`;
@@ -283,7 +282,7 @@ class SupplierPurchaseInvoicesPagination {
                     extend: 'csvHtml5',
                     text: '<i class="fas fa-file-csv me-2"></i>CSV',
                     className: 'dropdown-item',
-                    title: 'Supplier Purchase Invoices Report',
+                    title: resources.supplierPurchaseInvoices,
                     bom: true,
                     filename: function () {
                         const date = new Date().toISOString().split('T')[0];
@@ -297,7 +296,7 @@ class SupplierPurchaseInvoicesPagination {
                     extend: 'print',
                     text: '<i class="fas fa-print me-2"></i>Print',
                     className: 'dropdown-item',
-                    title: 'Supplier Purchase Invoices Report',
+                    title: resources.supplierPurchaseInvoices,
                     exportOptions: {
                         columns: ':not(:last-child)'
                     },
@@ -315,6 +314,10 @@ class SupplierPurchaseInvoicesPagination {
                             'font-size': 'inherit',
                             width: '100%',
                             'border-collapse': 'collapse'
+                        });
+                        $b.find('h1').css({
+                            'text-align': 'center',
+                            'margin-bottom': '20px'
                         });
                         $t.find('th,td').css({
                             border: '1px solid #dee2e6',
@@ -365,21 +368,13 @@ class SupplierPurchaseInvoicesPagination {
         const dateFromValue = $('#purchaseInvoicesDateFromFilter').val();
         const dateToValue = $('#purchaseInvoicesDateToFilter').val();
 
-        // Parse status filter values
-        let statusFilter = null;
         let paymentStatusFilter = null;
-
-        if (status) {
-            if (status.startsWith('payment:')) {
-                paymentStatusFilter = status.replace('payment:', '');
-            } else if (status.startsWith('purchase:')) {
-                statusFilter = status.replace('purchase:', '');
-            }
+        if (status !== null && status !== '') {
+            paymentStatusFilter = status;
         }
 
         this.currentState = {
             ...this.currentState,
-            status: statusFilter || null,
             paymentStatus: paymentStatusFilter || null,
             referenceCode: referenceCode || null,
             startDate: dateFromValue || null,
@@ -396,6 +391,12 @@ class SupplierPurchaseInvoicesPagination {
         $('#purchaseInvoicesReferenceCodeFilter').val('');
         $('#purchaseInvoicesDateFromFilter').val('');
         $('#purchaseInvoicesDateToFilter').val('');
+
+        if ($('#purchaseInvoicesStatusFilter').data('selectpicker')) {
+            $('#purchaseInvoicesStatusFilter').selectpicker('val', '');
+        } else {
+            $('#purchaseInvoicesStatusFilter').val('');
+        }
 
         this.currentState = {
             ...this.currentState,
@@ -420,10 +421,10 @@ class SupplierPurchaseInvoicesPagination {
             supplierId: state.supplierId,
             pageNumber: state.pageNumber,
             pageSize: state.pageSize,
-            status: state.status,
             paymentStatus: state.paymentStatus,
             referenceCode: state.referenceCode,
             startDate: state.startDate,
+            status: 2, //Approved
             endDate: state.endDate
         };
 
@@ -433,12 +434,11 @@ class SupplierPurchaseInvoicesPagination {
             }
         });
 
-        console.log('Supplier purchase invoices search criteria:', criteria);
 
         $('#purchaseInvoicesLoadingOverlay').show();
 
         $.ajax({
-            url: '/api/PurchaseInvoices/search-by-supplierId',
+            url: '/api/PurchaseInvoices/search',
             type: 'GET',
             data: criteria,
             success: (response) => {
@@ -573,6 +573,8 @@ class SupplierPurchaseInvoicesPagination {
                         </a>
         `;
 
+            const canPay = Number(remainingAmount || 0) > 0;
+
             const row = `
             <tr>
                 <td class="text-center" dir="ltr"><a class="fw-bolder text-dark" href="/Dashboard/PurchaseInvoices/View?id=${id}"
@@ -586,11 +588,41 @@ class SupplierPurchaseInvoicesPagination {
                 <td class="text-center">
                     <span class="${statusClass}" data-bs-toggle="tooltip" title="${paymentStatusText}">${paymentStatusText}</span>
                 </td>
-                <td class="text-center">
-                    <div class="d-flex gap-1 justify-content-center">
-                        ${viewButton}
-                    </div>
-                </td>
+					<td>
+						<div class="d-flex justify-content-center">
+							<div class="btn-group">
+								<button type="button"
+									class="btn btn-sm btn-outline-primary dropdown-toggle"
+									data-bs-toggle="dropdown" data-bs-boundary="viewport">
+									<i class="fa-solid fa-ellipsis-vertical"></i>
+								</button>
+								<ul class="dropdown-menu">
+									<li>
+										<button type="button" class="dropdown-item" data-action="view-invoice" data-id="${id}">
+											<i class="fa-solid fa-eye pe-1"></i>  ${resources?.viewBtn || 'View'}
+										</button>
+									</li>
+									<li>
+										<button type="button" class="dropdown-item" data-action="download-invoice" data-id="${id}">
+											<i class="fa-solid fa-file-pdf text-danger pe-1"></i>  ${resources?.downloadBtn || 'Pdf'}
+										</button>
+									</li>
+                                    ${canPay ? `
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <button type="button" class="dropdown-item" data-action="pay-invoice"
+                                            data-id="${id}"
+                                            data-reference-code="${referenceCode}"
+                                            data-due-date="${formattedDue}"
+                                            data-remaining-amount="${remainingAmount || 0}"
+                                            data-supplier-id="${window.SUPPLIER_ID || ''}">
+                                            <i class="fa-solid fa-money-bill-wave text-success pe-1"></i> ${resources?.addPaymentBtn || 'إضافة دفعة'}
+                                        </button>
+                                    </li>` : ''}
+								</ul>
+							</div>
+						</div>
+					</td>
             </tr>
         `;
 
@@ -602,6 +634,8 @@ class SupplierPurchaseInvoicesPagination {
         // Re-apply last selected sort (if any) after data redraw
         this.tableSorter?.apply?.();
     }
+
+
 
     getStatusText(status) {
         switch (status) {
@@ -673,6 +707,7 @@ class SupplierPurchaseReturnsPagination {
             pageSize: 10,
             supplierId: window.SUPPLIER_ID || null,
             status: null,
+            returnStatus: null,
             referenceCode: null,
             startDate: null,
             endDate: null
@@ -683,7 +718,6 @@ class SupplierPurchaseReturnsPagination {
     }
 
     async init() {
-        console.log('Initializing SupplierPurchaseReturnsPagination...');
         this.initializeDatePickers();
         this.loadData(this.currentState);
         this.setupEventListeners();
@@ -747,7 +781,7 @@ class SupplierPurchaseReturnsPagination {
                     extend: 'excel',
                     text: '<i class="fas fa-file-excel me-2"></i>Excel',
                     className: 'dropdown-item',
-                    title: 'Supplier Purchase Returns Report',
+                    title: resources.supplierPurchaseReturns,
                     filename: function () {
                         const date = new Date().toISOString().split('T')[0];
                         return `SupplierPurchaseReturns_${date}`;
@@ -760,7 +794,7 @@ class SupplierPurchaseReturnsPagination {
                     extend: 'csvHtml5',
                     text: '<i class="fas fa-file-csv me-2"></i>CSV',
                     className: 'dropdown-item',
-                    title: 'Supplier Purchase Returns Report',
+                    title: resources.supplierPurchaseReturns,
                     bom: true,
                     filename: function () {
                         const date = new Date().toISOString().split('T')[0];
@@ -774,7 +808,7 @@ class SupplierPurchaseReturnsPagination {
                     extend: 'print',
                     text: '<i class="fas fa-print me-2"></i>Print',
                     className: 'dropdown-item',
-                    title: 'Supplier Purchase Returns Report',
+                    title: resources.supplierPurchaseReturns,
                     exportOptions: {
                         columns: ':not(:last-child)'
                     },
@@ -792,6 +826,11 @@ class SupplierPurchaseReturnsPagination {
                             'font-size': 'inherit',
                             width: '100%',
                             'border-collapse': 'collapse'
+                        });
+
+                        $b.find('h1').css({
+                            'text-align': 'center',
+                            'margin-bottom': '20px'
                         });
                         $t.find('th,td').css({
                             border: '1px solid #dee2e6',
@@ -842,18 +881,15 @@ class SupplierPurchaseReturnsPagination {
         const dateFromValue = $('#purchaseReturnsDateFromFilter').val();
         const dateToValue = $('#purchaseReturnsDateToFilter').val();
 
-        // Parse status filter values
         let statusFilter = null;
-
-        if (status) {
-            if (status.startsWith('purchase:')) {
-                statusFilter = status.replace('purchase:', '');
-            }
+        if (status !== null && status !== '') {
+            statusFilter = status;
         }
 
         this.currentState = {
             ...this.currentState,
-            status: statusFilter || null,
+            status: 2,
+            returnStatus: statusFilter || null,
             referenceCode: referenceCode || null,
             startDate: dateFromValue || null,
             endDate: dateToValue || null,
@@ -869,12 +905,20 @@ class SupplierPurchaseReturnsPagination {
         $('#purchaseReturnsDateFromFilter').val('');
         $('#purchaseReturnsDateToFilter').val('');
 
+        if ($('#purchaseReturnsStatusFilter').data('selectpicker')) {
+            $('#purchaseReturnsStatusFilter').selectpicker('val', '');
+        } else {
+            $('#purchaseReturnsStatusFilter').val('');
+        }
+
         this.currentState = {
             ...this.currentState,
             status: null,
+            returnStatus: null,
             referenceCode: null,
             startDate: null,
             endDate: null,
+            status: null,
             pageNumber: 1
         };
 
@@ -891,7 +935,8 @@ class SupplierPurchaseReturnsPagination {
             supplierId: state.supplierId,
             pageNumber: state.pageNumber,
             pageSize: state.pageSize,
-            status: state.status,
+            status: 2,
+            returnStatus: state.returnStatus,
             referenceCode: state.referenceCode,
             startDate: state.startDate,
             endDate: state.endDate
@@ -903,12 +948,11 @@ class SupplierPurchaseReturnsPagination {
             }
         });
 
-        console.log('Supplier purchase returns search criteria:', criteria);
 
         $('#purchaseReturnsLoadingOverlay').show();
 
         $.ajax({
-            url: '/api/PurchaseReturns/search-by-supplierId',
+            url: '/api/PurchaseReturns/search',
             type: 'GET',
             data: criteria,
             success: (response) => {
@@ -1007,26 +1051,28 @@ class SupplierPurchaseReturnsPagination {
         items.forEach((pr) => {
             const id = pr.Id || pr.id;
             const referenceCode = pr.ReferenceCode || pr.referenceCode || '-';
+            const supplierName = window.SUPPLIER_NAME || '-';
 
-            const returnDate = pr.ReturnDate || pr.returnDate;
-            const formattedReturnDate = returnDate ? new Date(returnDate).toLocaleDateString() : '-';
+            const formattedReturnDate = pr.ReturnDateFormatted || pr.returnDateFormatted || '-';
 
             const netTotal = (pr.NetTotal != null ? pr.NetTotal : pr.netTotal);
+            const availableBalance = (pr.AvailableBalance != null ? pr.AvailableBalance : pr.availableBalance);
             const netTotalText = (netTotal != null) ? Number(netTotal).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-';
+            const availableBalanceText = (availableBalance != null) ? Number(availableBalance).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-';
 
-            const status = pr.Status !== undefined ? pr.Status : pr.status;
-            const statusText = pr.StatusText || pr.statusText || this.getStatusText(status);
+            const returnStatus = pr.ReturnStatus !== undefined ? pr.ReturnStatus : pr.returnStatus;
+            const statusText = pr.ReturnStatusText || pr.returnStatusText || this.getStatusText(returnStatus);
 
             let statusClass = '';
-            switch (status) {
+            switch (returnStatus) {
                 case 1:
-                    statusClass = 'badge bg-label-warning rounded-pill';
+                    statusClass = 'status-badge status-badge--cancelled fw-bolder';
                     break;
                 case 2:
-                    statusClass = 'badge bg-label-success rounded-pill';
+                    statusClass = 'status-badge status-badge--partially-used fw-bolder';
                     break;
                 case 3:
-                    statusClass = 'badge bg-label-danger rounded-pill';
+                    statusClass = 'status-badge status-badge--fully-paid fw-bolder';
                     break;
                 default:
                     statusClass = 'badge bg-label-secondary rounded-pill';
@@ -1040,19 +1086,62 @@ class SupplierPurchaseReturnsPagination {
                         </a>
         `;
 
+
+            const canUseBalance = Number(availableBalance || 0) > 0 && returnStatus !== 3;
             const row = `
             <tr>
-                <td class="text-center" dir="ltr">${referenceCode}</td>
+                <td class="text-center" dir="ltr"><a class="fw-bolder text-dark" href="/Dashboard/PurchaseReturns/View?id=${id}"
+                <strong>${referenceCode} </strong>
+                </a>
                 <td class="text-center">${formattedReturnDate}</td>
                 <td class="text-center" dir="ltr">${netTotalText}</td>
+                <td class="text-center" dir="ltr">${availableBalanceText}</td>
                 <td class="text-center">
                     <span class="${statusClass}" data-bs-toggle="tooltip" title="${statusText}">${statusText}</span>
                 </td>
-                <td class="text-center">
-                    <div class="d-flex gap-1 justify-content-center">
-                        ${viewButton}
-                    </div>
-                </td>
+					<td>
+						<div class="d-flex justify-content-center">
+							<div class="btn-group">
+								<button type="button"
+									class="btn btn-sm btn-outline-primary dropdown-toggle"
+									data-bs-toggle="dropdown" data-bs-boundary="viewport">
+									<i class="fa-solid fa-ellipsis-vertical"></i>
+								</button>
+								<ul class="dropdown-menu dropdown-menu-end">
+									<li>
+										<button type="button" class="dropdown-item" data-action="view-return" data-id="${id}">
+											<i class="fa-solid fa-eye pe-1"></i>  ${resources?.viewBtn || 'View'}
+										</button>
+									</li>
+									<li>
+										<button type="button" class="dropdown-item" data-action="download-return" data-id="${id}">
+											<i class="fa-solid fa-file-pdf text-danger pe-1"></i>  ${resources?.downloadBtn || 'Pdf'}
+										</button>
+									</li>
+                                    ${canUseBalance ? `
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <button type="button" class="dropdown-item" data-action="apply-credit"
+                                            data-id="${id}"
+                                            data-reference-code="${referenceCode}"
+                                            data-supplier-name="${supplierName}"
+                                            data-available-balance="${availableBalance || 0}">
+                                            <i class="fa-solid fa-credit-card"></i> ${resources?.useAsPayment || 'Apply as credit'}
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button type="button" class="dropdown-item" data-action="receive-refund"
+                                            data-id="${id}"
+                                            data-reference-code="${referenceCode}"
+                                            data-supplier-name="${supplierName}"
+                                            data-available-balance="${availableBalance || 0}">
+                                            <i class="fa-solid fa-hand-holding-dollar"></i> ${resources?.receiveCash || 'Receive refund'}
+                                        </button>
+                                    </li>` : ''}
+								</ul>
+							</div>
+						</div>
+					</td>
             </tr>
         `;
 
@@ -1061,6 +1150,8 @@ class SupplierPurchaseReturnsPagination {
 
         this.initializeTooltips();
     }
+
+
 
     getStatusText(status) {
         switch (status) {
@@ -1112,7 +1203,6 @@ class SupplierPaymentVouchersPagination {
     }
 
     async init() {
-        console.log('Initializing SupplierPaymentVouchersPagination...');
         this.initializeDatePickers();
         this.loadData(this.currentState);
         this.setupEventListeners();
@@ -1179,7 +1269,7 @@ class SupplierPaymentVouchersPagination {
                     title: 'Supplier Payment Vouchers Report',
                     filename: function () {
                         const date = new Date().toISOString().split('T')[0];
-                        return `SupplierPaymentVouchers_${date}`;
+                        return `SupplierPayments_${date}`;
                     },
                     exportOptions: {
                         columns: ':not(:last-child)'
@@ -1189,11 +1279,11 @@ class SupplierPaymentVouchersPagination {
                     extend: 'csvHtml5',
                     text: '<i class="fas fa-file-csv me-2"></i>CSV',
                     className: 'dropdown-item',
-                    title: 'Supplier Payment Vouchers Report',
+                    title: resources.supplierPaymentReport,
                     bom: true,
                     filename: function () {
                         const date = new Date().toISOString().split('T')[0];
-                        return `SupplierPaymentVouchers_${date}`;
+                        return `SupplierPayments_${date}`;
                     },
                     exportOptions: {
                         columns: ':not(:last-child)'
@@ -1203,7 +1293,7 @@ class SupplierPaymentVouchersPagination {
                     extend: 'print',
                     text: '<i class="fas fa-print me-2"></i>Print',
                     className: 'dropdown-item',
-                    title: 'Supplier Payment Vouchers Report',
+                    title: resources.supplierPaymentReport,
                     exportOptions: {
                         columns: ':not(:last-child)'
                     },
@@ -1221,6 +1311,10 @@ class SupplierPaymentVouchersPagination {
                             'font-size': 'inherit',
                             width: '100%',
                             'border-collapse': 'collapse'
+                        });
+                        $b.find('h1').css({
+                            'text-align': 'center',
+                            'margin-bottom': '20px'
                         });
                         $t.find('th,td').css({
                             border: '1px solid #dee2e6',
@@ -1323,12 +1417,11 @@ class SupplierPaymentVouchersPagination {
             }
         });
 
-        console.log('Supplier payment vouchers search criteria:', criteria);
 
         $('#supplierVouchersLoadingOverlay').show();
 
         $.ajax({
-            url: '/api/SupplierPaymentVouchers/search-by-supplierId',
+            url: '/api/SupplierPayments/search',
             type: 'GET',
             data: criteria,
             success: (response) => {
@@ -1427,41 +1520,54 @@ class SupplierPaymentVouchersPagination {
         items.forEach((sv) => {
             const id = sv.Id || sv.id;
             const referenceCode = sv.ReferenceCode || sv.referenceCode || '-';
-
-            const paymentDate = sv.PaymentDate || sv.paymentDate;
-            const formattedPaymentDate = paymentDate ? new Date(paymentDate).toLocaleDateString() : '-';
+            const typeText = sv.TypeText || sv.typeText || '-';
+            const formattedPaymentDate = sv.PaymentDateFormatted || sv.paymentDateFormatted;
 
             const amount = (sv.TotalAmount != null ? sv.TotalAmount : sv.totalAmount);
             const amountText = (amount != null) ? Number(amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-';
 
             const accountName = sv.AccountName || sv.accountName || '-';
 
-            const viewButton = `
-                        <a class="btn btn-sm btn-info view-product" href="/Dashboard/SupplierPaymentVouchers/View?id=${id}"
-                           data-bs-toggle="tooltip" title="View">
-                            <i class="fas fa-eye"></i>
-                        </a>
-            `;
+            const isRefund = (sv.Type == 2 || sv.type == 2);
 
-            const deleteButton = `
-                        <button class="btn btn-sm btn-danger delete-btn" data-id="${id}"
-                           data-bs-toggle="tooltip" title="Delete">
-                            <i class="fas fa-trash"></i>
-                        </button>
-            `;
-
+            const amountStyled = isRefund
+                ? `<span class="text-success">+ ${amountText}</span>`   // refund
+                : `<span class="text-danger">- ${amountText}</span>`;  // payment
             const row = `
             <tr>
-                <td class="text-center" dir="ltr">${referenceCode}</td>
-                <td class="text-center">${formattedPaymentDate}</td>
-                <td class="text-center" dir="ltr">${amountText}</td>
-                <td class="text-center">${accountName}</td>
-                <td class="text-center">
-                    <div class="d-flex gap-1 justify-content-center">
-                        ${viewButton}
-                        ${deleteButton}
-                    </div>
+                <td class="text-center" dir="ltr"><a class="fw-bolder text-dark" href="/Dashboard/SupplierPayments/View?id=${id}"
+                <strong>${referenceCode} </strong>
+                </a>
                 </td>
+                <td class="text-center">${formattedPaymentDate}</td>
+                    <td class="text-center">${typeText}</td> 
+                <td class="text-center" dir="ltr"><strong> ${amountStyled } </strong></td>
+                <td class="text-center">${accountName}</td>
+
+                					<td>
+						<div class="d-flex justify-content-center">
+							<div class="btn-group">
+								<button type="button"
+									class="btn btn-sm btn-outline-primary dropdown-toggle"
+									data-bs-toggle="dropdown" data-bs-boundary="viewport">
+									<i class="fa-solid fa-ellipsis-vertical"></i>
+								</button>
+								<ul class="dropdown-menu">
+									<li>
+										<button type="button" class="dropdown-item" data-action="view-supPayment" data-id="${id}">
+											<i class="fa-solid fa-eye pe-1"></i> ${resources?.viewBtn || 'View'}
+										</button>
+									</li>
+									<li>
+										<button type="button" class="dropdown-item" data-action="download-supPayment" data-id="${id}">
+											<i class="fa-solid fa-file-pdf text-danger pe-1"></i> ${resources?.downloadBtn || 'Pdf'}
+										</button>
+									</li>
+								</ul>
+							</div>
+						</div>
+					</td>
+
             </tr>
         `;
 
@@ -1470,6 +1576,8 @@ class SupplierPaymentVouchersPagination {
 
         this.initializeTooltips();
     }
+
+
 
     updateCounters(data) {
         updatePaginationCounters(
@@ -1483,6 +1591,8 @@ class SupplierPaymentVouchersPagination {
             this.currentState.pageSize
         );
     }
+
+
 
     renderPagination(data) {
         if (!data) return;
@@ -1510,50 +1620,451 @@ class SupplierPaymentVouchersPagination {
         }
     }
 
-    async executeDelete(id) {
-        try {
-            $('#supplierVouchersLoadingOverlay').show();
+}
 
-            const response = await $.ajax({
-                url: '/api/SupplierPaymentVouchers/delete',
-                type: 'POST',
-                contentType: 'application/json',
-                data: JSON.stringify(id)
+$(document).on('click', '[data-action="view-invoice"]', function () {
+    const id = $(this).data('id');
+    if (!id) return;
+    window.location.href = `/Dashboard/PurchaseInvoices/View?id=${id}`;
+});
+
+$(document).on('click', '[data-action="download-invoice"]', function () {
+    const id = $(this).data('id');
+    if (!id) return;
+
+    const link = document.createElement('a');
+    link.href = `/api/PurchaseInvoices/download/${id}`;
+    link.download = `PurchaseInvoice_${id}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+});
+
+$(document).on('click', '[data-action="view-return"]', function () {
+    const id = $(this).data('id');
+    if (!id) return;
+    window.location.href = `/Dashboard/PurchaseReturns/View?id=${id}`;
+});
+
+$(document).on('click', '[data-action="download-return"]', function () {
+    const id = $(this).data('id');
+    if (!id) return;
+
+    const link = document.createElement('a');
+    link.href = `/api/PurchaseReturns/download/${id}`;
+    link.download = `PurchaseReturn_${id}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+});
+
+// ===== Purchase Return Modals Logic (Apply Credit & Receive Refund) =====
+
+let refundDatePicker = null;
+
+const initializeRefundModalControls = () => {
+    const $modal = $('#receiveRefundModal');
+    const $account = $('#receiveRefundAccountId');
+    const $date = $('#receiveRefundPaymentDate');
+
+    if ($account.length && typeof $account.select2 === 'function') {
+        if ($account.data('select2')) $account.select2('destroy');
+        $account.select2({
+            width: '100%',
+            dropdownParent: $modal,
+            placeholder: $account.find('option:first').text(),
+            allowClear: true
+        });
+    }
+
+    if ($date.length && typeof flatpickr !== 'undefined') {
+        if (refundDatePicker) {
+            try { refundDatePicker.destroy(); } catch { }
+            refundDatePicker = null;
+        }
+        refundDatePicker = flatpickr('#receiveRefundPaymentDate', {
+            dateFormat: 'Y-m-d',
+            allowInput: true,
+            appendTo: $modal[0],
+            onReady: (_d, _s, instance) => {
+                if (instance?.calendarContainer) instance.calendarContainer.style.zIndex = '2000';
+            },
+            onOpen: (_d, _s, instance) => {
+                if (instance?.calendarContainer) instance.calendarContainer.style.zIndex = '2000';
+            }
+        });
+    }
+};
+
+const loadAccountsForRefund = () => {
+    const $accountSelect = $('#receiveRefundAccountId');
+    $accountSelect.empty().append(`<option value="">${resources.selectAccount}</option>`);
+    $.get('/api/ChartOfAccounts').done(function (response) {
+        if (response?.success && response?.data) {
+            response.data.forEach(account => {
+                const accountId = account.id || account.Id;
+                const accountName = account.name || account.Name || 'Unknown';
+                $accountSelect.append(`<option value="${accountId}">${accountName}</option>`);
+            });
+            initializeRefundModalControls();
+        }
+    });
+};
+
+const openApplyAsCreditModal = (payload) => {
+    $('#applyAsCreditPurchaseReturnId').val(payload?.id);
+    $('#applyAsCreditReferenceCode').text(payload?.referenceCode || '-');
+    $('#applyAsCreditSupplierName').text(payload?.supplierName || '-');
+    $('#applyAsCreditAvailableBalance').text(
+        payload?.availableBalance != null
+            ? parseFloat(payload.availableBalance).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+            : '0.00'
+    );
+    const $form = $('#applyAsCreditForm');
+    $form[0].reset();
+    const validator = $form.data('validator');
+    if (validator) validator.resetForm();
+    $('#applyAsCreditModal').modal('show');
+};
+
+const openReceiveRefundModal = (payload) => {
+    const $modal = $('#receiveRefundModal');
+    $('#receiveRefundPurchaseReturnId').val(payload?.id);
+    $('#receiveRefundReferenceCode').text(payload?.referenceCode || '-');
+    $('#receiveRefundSupplierName').text(payload?.supplierName || '-');
+    $('#receiveRefundAvailableBalance').text(
+        payload?.availableBalance != null
+            ? parseFloat(payload.availableBalance).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+            : '0.00'
+    );
+    $modal.data('available-balance', payload?.availableBalance != null ? Number(payload.availableBalance) : 0);
+    $('#receiveRefundForm')[0].reset();
+    $('#receiveRefundPaymentDate').val(new Date().toISOString().split('T')[0]);
+    $('#receiveRefundForm').find('.field-validation-error').text('').removeClass('field-validation-error').addClass('field-validation-valid');
+    loadAccountsForRefund();
+    $modal.modal('show');
+};
+
+// Modal shown events
+$('#applyAsCreditModal').on('shown.bs.modal', function () {
+    $.validator.unobtrusive.parse('#applyAsCreditForm');
+});
+
+$('#receiveRefundModal').on('shown.bs.modal', function () {
+    initializeRefundModalControls();
+    $.validator.unobtrusive.parse('#receiveRefundForm');
+});
+
+// Click handlers
+$(document).on('click', '[data-action="apply-credit"]', function () {
+    const $btn = $(this);
+    openApplyAsCreditModal({
+        id: $btn.data('id'),
+        referenceCode: $btn.data('reference-code'),
+        supplierName: $btn.data('supplier-name'),
+        availableBalance: $btn.data('available-balance'),
+    });
+});
+
+$(document).on('click', '[data-action="receive-refund"]', function () {
+    const $btn = $(this);
+    openReceiveRefundModal({
+        id: $btn.data('id'),
+        referenceCode: $btn.data('reference-code'),
+        supplierName: $btn.data('supplier-name'),
+        availableBalance: $btn.data('available-balance'),
+    });
+});
+
+// Save Apply As Credit
+$('#saveApplyAsCredit').on('click', function () {
+    const $form = $('#applyAsCreditForm');
+    if (!$form.valid()) return;
+
+    const data = {
+        purchaseReturnId: $('#applyAsCreditPurchaseReturnId').val(),
+        creditAmount: parseFloat($('#applyAsCreditUsedAmount').val())
+    };
+
+    const availableBalance = Number($('#receiveRefundModal').data('available-balance') || 0);
+
+    if (data.creditAmount > availableBalance) {
+        $form.find('[data-valmsg-for="CreditAmount"]')
+            .text(resources.amountExceedsAvailableBalance)
+            .removeClass('field-validation-valid')
+            .addClass('field-validation-error');
+        return;
+    }
+
+    const $btn = $(this);
+    const original = $btn.html();
+    $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Processing...');
+
+    $.ajax({
+        url: '/api/PurchaseReturnUsages/use-return-to-pay',
+        type: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(data),
+        success: (response) => {
+            if (response?.success) {
+                $('#applyAsCreditModal').modal('hide');
+                alert.Success2?.(response?.message || 'Applied as credit successfully');
+                supplierPurchaseReturnsPagination?.loadData(supplierPurchaseReturnsPagination.currentState);
+            } else {
+                alert.Error2?.(response?.message);
+            }
+        },
+        error: (xhr) => {
+            alert.Error2?.(xhr?.responseJSON?.message || xhr?.responseJSON?.Message || 'Failed');
+        },
+        complete: () => {
+            $btn.prop('disabled', false).html(original);
+        }
+    });
+});
+
+// Save Receive Refund
+$('#saveReceiveRefund').on('click', function () {
+    const $form = $('#receiveRefundForm');
+    if (!$form.valid()) return;
+
+    const parsedAmount = parseFloat($('#receiveRefundTotalAmount').val());
+    const availableBalance = Number($('#receiveRefundModal').data('available-balance') || 0);
+
+    if (parsedAmount > availableBalance) {
+        $form.find('[data-valmsg-for="TotalAmount"]')
+            .text(resources.amountExceedsAvailableBalance)
+            .removeClass('field-validation-valid')
+            .addClass('field-validation-error');
+        return;
+    }
+
+    const data = {
+        purchaseReturnId: $('#receiveRefundPurchaseReturnId').val(),
+        accountId: $('#receiveRefundAccountId').val(),
+        totalAmount: parsedAmount,
+        paymentDate: $('#receiveRefundPaymentDate').val(),
+        description: $('#receiveRefundDescription').val()
+    };
+
+    const $btn = $(this);
+    const original = $btn.html();
+    $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Processing...');
+
+    $.ajax({
+        url: '/api/PurchaseReturnUsages/refund-from-supplier',
+        type: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(data),
+        success: (response) => {
+            if (response?.success) {
+                $('#receiveRefundModal').modal('hide');
+                alert.Success2?.(response?.message || 'Refund received successfully');
+                supplierPurchaseReturnsPagination?.loadData(supplierPurchaseReturnsPagination.currentState);
+            } else {
+                alert.Error2?.(response?.message);
+            }
+        },
+        error: (xhr) => {
+            alert.Error2?.(xhr?.responseJSON?.message || xhr?.responseJSON?.Message || 'Failed');
+        },
+        complete: () => {
+            $btn.prop('disabled', false).html(original);
+        }
+    });
+});
+
+
+
+// ===== Pay Invoice Modal Logic =====
+
+let payInvoiceDatePicker = null;
+
+const loadAccountsForPayInvoice = () => {
+    const $accountSelect = $('#payInvoiceAccountId');
+    $accountSelect.empty().append(`<option value="">${resources.selectAccount}</option>`);
+
+    $.get('/api/ChartOfAccounts').done(function (response) {
+        if (response?.success && response?.data) {
+            response.data.forEach(account => {
+                const accountId = account.id || account.Id;
+                const accountName = account.name || account.Name || 'Unknown';
+                $accountSelect.append(`<option value="${accountId}">${accountName}</option>`);
             });
 
-            if (response.success) {
-                if (typeof alert !== 'undefined' && alert.Success2) {
-                    alert.Success2(response.message || 'Supplier voucher deleted successfully');
-                } else {
-                    alert(response.message || 'Supplier voucher deleted successfully');
-                }
-
-                this.loadData(this.currentState);
-            } else {
-                if (typeof alert !== 'undefined' && alert.Error2) {
-                    alert.Error2(response.message || 'Failed to delete supplier voucher');
-                } else {
-                    alert(response.message || 'Failed to delete supplier voucher');
-                }
+            // Initialize Select2 AFTER loading options
+            if (typeof $accountSelect.select2 === 'function') {
+                if ($accountSelect.data('select2')) $accountSelect.select2('destroy');
+                $accountSelect.select2({
+                    width: '100%',
+                    dropdownParent: $('#payInvoiceModal'),
+                    placeholder: $accountSelect.find('option:first').text(),
+                    allowClear: true
+                });
             }
-        } catch (error) {
-            console.error('Error deleting supplier voucher:', error);
-
-            let errorMessage = 'Failed to delete supplier voucher';
-            if (error.responseJSON) {
-                errorMessage = error.responseJSON.message || error.responseJSON.Message || errorMessage;
-            }
-
-            if (typeof alert !== 'undefined' && alert.Error2) {
-                alert.Error2(errorMessage);
-            } else {
-                alert(errorMessage);
-            }
-        } finally {
-            $('#supplierVouchersLoadingOverlay').hide();
         }
+    });
+};
+
+const openPayInvoiceModal = (payload) => {
+    const $modal = $('#payInvoiceModal');
+
+    $('#payInvoiceInvoiceId').val(payload?.id);
+    $('#payInvoiceSupplierId').val(payload?.supplierId);
+    $('#payInvoiceReferenceCode').text(payload?.referenceCode || '-');
+    $('#payInvoiceDueDate').text(payload?.dueDate || '-');
+    $('#payInvoiceRemainingAmount').text(
+        payload?.remainingAmount != null
+            ? parseFloat(payload.remainingAmount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+            : '0.00'
+    );
+
+    $modal.data('remaining-amount', payload?.remainingAmount != null ? Number(payload.remainingAmount) : 0);
+
+    // Reset form
+    $('#payInvoiceForm')[0].reset();
+    $('#payInvoicePaymentDate').val(new Date().toISOString().split('T')[0]);
+    $('#payInvoiceForm').find('.field-validation-error').text('')
+        .removeClass('field-validation-error').addClass('field-validation-valid');
+
+    // Initialize flatpickr
+    if (payInvoiceDatePicker) {
+        try { payInvoiceDatePicker.destroy(); } catch { }
+        payInvoiceDatePicker = null;
     }
-}
+    if (typeof flatpickr !== 'undefined') {
+        payInvoiceDatePicker = flatpickr('#payInvoicePaymentDate', {
+            dateFormat: 'Y-m-d',
+            allowInput: true,
+            appendTo: $modal[0],
+            onReady: (_d, _s, instance) => {
+                if (instance?.calendarContainer) instance.calendarContainer.style.zIndex = '2000';
+            },
+            onOpen: (_d, _s, instance) => {
+                if (instance?.calendarContainer) instance.calendarContainer.style.zIndex = '2000';
+            }
+        });
+    }
+
+    loadAccountsForPayInvoice();
+    $modal.modal('show');
+};
+
+// Click handler
+$(document).on('click', '[data-action="pay-invoice"]', function () {
+    const $btn = $(this);
+    openPayInvoiceModal({
+        id: $btn.data('id'),
+        supplierId: $btn.data('supplier-id'),
+        referenceCode: $btn.data('reference-code'),
+        dueDate: $btn.data('due-date'),
+        remainingAmount: $btn.data('remaining-amount'),
+    });
+});
+
+// Save Payment
+$('#savePayInvoice').on('click', function () {
+    const $form = $('#payInvoiceForm');
+
+    // Manual validation 
+    const accountId = $('#payInvoiceAccountId').val();
+    const amount = parseFloat($('#payInvoiceTotalAmount').val());
+    const paymentDate = $('#payInvoicePaymentDate').val();
+    const remainingAmount = Number($('#payInvoiceModal').data('remaining-amount') || 0);
+
+    let hasError = false;
+
+    if (!accountId) {
+        $form.find('[data-valmsg-for="AccountId"]')
+            .text(resources.accountRequired)
+            .removeClass('field-validation-valid').addClass('field-validation-error');
+        hasError = true;
+    } else {
+        $form.find('[data-valmsg-for="AccountId"]')
+            .text('').removeClass('field-validation-error').addClass('field-validation-valid');
+    }
+
+    if (!amount || amount <= 0) {
+        $form.find('[data-valmsg-for="PaymentTotalAmount"]')
+            .text(resources.amountRequired)
+            .removeClass('field-validation-valid').addClass('field-validation-error');
+        hasError = true;
+    } else if (amount > remainingAmount) {
+        $form.find('[data-valmsg-for="PaymentTotalAmount"]')
+            .text(resources.amountExceedsInvoiceRemaining)
+            .removeClass('field-validation-valid').addClass('field-validation-error');
+        hasError = true;
+    } else {
+        $form.find('[data-valmsg-for="PaymentTotalAmount"]')
+            .text('').removeClass('field-validation-error').addClass('field-validation-valid');
+    }
+
+    if (!paymentDate) {
+        $form.find('[data-valmsg-for="PaymentDate"]')
+            .text(resources.paymentDateRequired)
+            .removeClass('field-validation-valid').addClass('field-validation-error');
+        hasError = true;
+    } else {
+        $form.find('[data-valmsg-for="PaymentDate"]')
+            .text('').removeClass('field-validation-error').addClass('field-validation-valid');
+    }
+
+    if (hasError) return;
+
+    const data = {
+        supplierId: $('#payInvoiceSupplierId').val(),
+        purchaseInvoiceIds: [$('#payInvoiceInvoiceId').val()],
+        accountId: accountId,
+        totalAmount: amount,
+        paymentDate: paymentDate,
+        description: $('#payInvoiceDescription').val(),
+        type: 1  // PaymentType.Payment
+    };
+
+    const $btn = $(this);
+    const original = $btn.html();
+    $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Processing...');
+
+    $.ajax({
+        url: '/api/SupplierPayments/pay-invoice',
+        type: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(data),
+        success: (response) => {
+            if (response?.success) {
+                $('#payInvoiceModal').modal('hide');
+                alert.Success2?.(response?.message || 'تم الدفع بنجاح');
+                supplierPurchaseInvoicesPagination?.loadData(supplierPurchaseInvoicesPagination.currentState);
+            } else {
+                alert.Error2?.(response?.message);
+            }
+        },
+        error: (xhr) => {
+            alert.Error2?.(xhr?.responseJSON?.message || xhr?.responseJSON?.Message || 'فشل الدفع');
+        },
+        complete: () => {
+            $btn.prop('disabled', false).html(original);
+        }
+    });
+});
+
+$(document).on('click', '[data-action="view-supPayment"]', function () {
+    const id = $(this).data('id');
+    if (!id) return;
+    window.location.href = `/Dashboard/SupplierPayments/View?id=${id}`;
+});
+
+$(document).on('click', '[data-action="download-supPayment"]', function () {
+    const id = $(this).data('id');
+    if (!id) return;
+
+    const link = document.createElement('a');
+    link.href = `/api/SupplierPayments/download/${id}`;
+    link.download = `PurchaseReturn_${id}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+});
 
 // Global functions for tab interactions
 function handlePurchaseReturnsSearch() {
@@ -1579,6 +2090,8 @@ function clearSupplierVouchersFilters() {
         supplierPaymentVouchersPagination.clearFilters();
     }
 }
+
+
 
 // Initialize tab instances
 let supplierPurchaseReturnsPagination;
@@ -1621,12 +2134,15 @@ $(document).ready(() => {
         e.preventDefault();
         e.stopPropagation();
         const id = $(this).data('id');
-        console.log('Delete button clicked, ID:', id);
 
         if (id && supplierPaymentVouchersPagination) {
             supplierPaymentVouchersPagination.deleteSupplierVoucher(id);
         }
     });
+
+
+
+
 
     // Adjust balance functionality
     const currentBalance = window.CURRENT_BALANCE || 0;
@@ -1697,4 +2213,8 @@ $(document).ready(() => {
             }
         });
     });
+
+
 });
+
+

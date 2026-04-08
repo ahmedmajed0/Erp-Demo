@@ -852,6 +852,9 @@ namespace DAL.ApplicationContext
                       .WithMany(a => a.Suppliers)
                       .HasForeignKey(uc => uc.OrganizationId);
 
+                entity.HasIndex(p => new { p.OrganizationId, p.Status, p.IsDeleted })
+                     .HasDatabaseName("IX_TbSuppliers_Org_Status_IsDeleted");
+
                 entity.HasIndex(p => new { p.OrganizationId, p.IsDeleted, p.CreatedDateUtc })
                       .HasDatabaseName("IX_TbSuppliers_Org_IsDeleted_CreatedDate");
 

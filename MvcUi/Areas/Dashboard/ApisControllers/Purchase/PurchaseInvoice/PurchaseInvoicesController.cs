@@ -65,53 +65,6 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseInvoice
             }
         }
 
-        /// <summary>
-        /// Searches purchase invoices with pagination and filtering.
-        /// </summary>
-        /// <param name="criteria">Search criteria including pagination parameters.</param>
-        [HttpGet("search-by-supplierId")]
-        public async Task<IActionResult> SearchBySupplierIdAsync([FromQuery] PurchaseInvoiceSearchDto criteria)
-        {
-            try
-            {
-                if (criteria.SupplierId == null || criteria.SupplierId == Guid.Empty)
-                {
-                    return BadRequest(new ResponseModel<string>
-                    {
-                        Success = false,
-                        Message = NotifiAndAlertsResources.InvalidInputAlert
-                    });
-                }
-
-
-                // Validate and set default pagination values
-                criteria.PageNumber = criteria.PageNumber < 1 ? 1 : criteria.PageNumber;
-                criteria.PageSize = criteria.PageSize < 1 || criteria.PageSize > 100 ? 10 : criteria.PageSize;
-
-                var result = await _purchaseInvoiceService.GetPageAsync(criteria);
-
-                if (result == null || !result.Items.Any())
-                {
-                    return Ok(new ResponseModel<PaginatedDataModel<PurchaseInvoiceDto>>
-                    {
-                        Success = true,
-                        Message = NotifiAndAlertsResources.NoDataFound,
-                        Data = result
-                    });
-                }
-
-                return Ok(new ResponseModel<PaginatedDataModel<PurchaseInvoiceDto>>
-                {
-                    Success = true,
-                    Message = NotifiAndAlertsResources.DataRetrieved,
-                    Data = result
-                });
-            }
-            catch (Exception ex)
-            {
-                return HandleException(ex);
-            }
-        }
 
         /// <summary>
         /// Get  Invoices By Supplier Id.

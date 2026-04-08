@@ -1,6 +1,4 @@
-@using Common.StaticClasses
-@using Ui.Areas.Dashboard.Controllers.Purchase.PurchaseInvoice
-@using Ui.Areas.Dashboard.ViewModels.Purchase.PurchaseInvoice
+
 @model PurchaseInvoiceFormViewModel
 
 @section Styles {
@@ -445,11 +443,11 @@
                                     <div id="piSubTotalText" class="fw-bold">0.00</div>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center erp-summary-row py-2 border-bottom">
-                                    <div class="fw-medium">@ErpResources.TotalDiscount</div>
+                                    <div class="fw-medium">@ErpResources.Discount</div>
                                     <div id="piTotalDiscountText" class="fw-bold">0.00</div>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center erp-summary-row py-2 border-bottom">
-                                    <div class="fw-medium">@ErpResources.TotalTax</div>
+                                    <div class="fw-medium">@ErpResources.Tax</div>
                                     <div id="piTotalTaxText" class="fw-bold">0.00</div>
                                 </div>
                                 <div class="erp-net-total d-flex justify-content-between erp-summary-row align-items-center">

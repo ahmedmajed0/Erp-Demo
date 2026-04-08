@@ -519,4 +519,10 @@
   <data name="ApprovedSuccessfully" xml:space="preserve">
     <value>تمت الموافقة بنجاح</value>
   </data>
+  <data name="PaymentSuccess" xml:space="preserve">
+    <value>تم الدفع بنجاح</value>
+  </data>
+  <data name="PaymentFailed" xml:space="preserve">
+    <value>فشل الدفع</value>
+  </data>
 </root>

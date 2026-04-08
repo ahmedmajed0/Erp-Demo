@@ -1,4 +1,5 @@
 ﻿using BL.Contracts.Services.Purchase.Supplier;
+using Common.Enumerations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
@@ -71,10 +72,10 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.Supplier
         }
 
         /// <summary>
-        /// Deletes a Supplier by ID.
+        /// Activate  Supplier status.
         /// </summary>
-        [HttpPost("delete")]
-        public async Task<IActionResult> Delete([FromBody] Guid id)
+        [HttpPost("activate")]
+        public async Task<IActionResult> ActivateAsync([FromBody] Guid id)
         {
             try
             {
@@ -85,18 +86,54 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.Supplier
                         Message = NotifiAndAlertsResources.InvalidInputAlert
                     });
 
-                var success = await _supplierService.DeleteAsync(id);
-                if (!success)
+                var result = await _supplierService.ChangeActivationStatusAsync(id, ActivationStatus.Active);
+                if (!result.Success)
                     return BadRequest(new ResponseModel<string>
                     {
                         Success = false,
-                        Message = NotifiAndAlertsResources.DeleteFailed
+                        Message = NotifiAndAlertsResources.FailedAlert
                     });
 
                 return Ok(new ResponseModel<string>
                 {
                     Success = true,
-                    Message = NotifiAndAlertsResources.DeletedSuccessfully
+                    Message = ErpResources.SupplierActiveMesaage
+                });
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
+        }
+
+
+        /// <summary>
+        /// Activate  Supplier status.
+        /// </summary>
+        [HttpPost("deactivate")]
+        public async Task<IActionResult> DeactivateAsync([FromBody] Guid id)
+        {
+            try
+            {
+                if (id == Guid.Empty)
+                    return BadRequest(new ResponseModel<string>
+                    {
+                        Success = false,
+                        Message = NotifiAndAlertsResources.InvalidInputAlert
+                    });
+
+                var result = await _supplierService.ChangeActivationStatusAsync(id, ActivationStatus.Inactive);
+                if (!result.Success)
+                    return BadRequest(new ResponseModel<string>
+                    {
+                        Success = false,
+                        Message = NotifiAndAlertsResources.FailedAlert
+                    });
+
+                return Ok(new ResponseModel<string>
+                {
+                    Success = true,
+                    Message = ErpResources.SupplierInactiveMessage
                 });
             }
             catch (Exception ex)

@@ -977,7 +977,7 @@
     <value>سندات صرف الموردين</value>
   </data>
   <data name="NewPurchaseReturn" xml:space="preserve">
-    <value>مرتجع مشتريات جديد</value>
+    <value>مرتجع جديد</value>
   </data>
   <data name="NewSupplierVoucher" xml:space="preserve">
     <value>سند صرف مورد جديد</value>
@@ -1184,7 +1184,7 @@
     <value>تم السداد بواسطة سند صرف</value>
   </data>
   <data name="RemainingAmountToPay" xml:space="preserve">
-    <value>المبلغ المتبقي للسداد</value>
+    <value>المتبقي للسداد</value>
   </data>
   <data name="Summary" xml:space="preserve">
     <value>الملخص</value>
@@ -1880,7 +1880,7 @@
     <value>لا توجد مرتجعات شراء</value>
   </data>
   <data name="NoSupplierPaymentVouchersFound" xml:space="preserve">
-    <value>لا توجد سندات للمورد</value>
+    <value>لا توجد مدفوعات للمورد</value>
   </data>
   <data name="EnterPositiveAmount" xml:space="preserve">
     <value>يرجى إدخال مبلغ موجب واختيار نوع العملية</value>
@@ -2142,5 +2142,59 @@
   </data>
   <data name="PurchaseReturnDetails" xml:space="preserve">
     <value>تفاصيل مرتجع المشتريات</value>
+  </data>
+  <data name="SoloSupplierPayments" xml:space="preserve">
+    <value>مدفوعات المورد</value>
+  </data>
+  <data name="AddSupplierPayment" xml:space="preserve">
+    <value>إضافة دفعة</value>
+  </data>
+  <data name="SelectInvoiceForReturn" xml:space="preserve">
+    <value>اختيار الفاتورة لإنشاء مرتجع</value>
+  </data>
+  <data name="SupplierPaymentReport" xml:space="preserve">
+    <value>تقرير مدفوعات المورد</value>
+  </data>
+  <data name="SupplierPurchaseInvoices" xml:space="preserve">
+    <value>فواتير مشتريات المورد</value>
+  </data>
+  <data name="SupplierPurchaseReturns" xml:space="preserve">
+    <value>مرتجعات مشتريات المورد</value>
+  </data>
+  <data name="AmountExceedsAvailableBalance" xml:space="preserve">
+    <value>القيمة أكبر من الرصيد المتاح</value>
+  </data>
+  <data name="AmountRequired" xml:space="preserve">
+    <value>المبلغ مطلوب ويجب أن يكون أكبر من صفر</value>
+  </data>
+  <data name="AmountExceedsInvoiceRemaining" xml:space="preserve">
+    <value>المبلغ أكبر من المتبقي على الفاتورة</value>
+  </data>
+  <data name="AccountRequired" xml:space="preserve">
+    <value>الحساب مطلوب</value>
+  </data>
+  <data name="PaymentDateRequired" xml:space="preserve">
+    <value>تاريخ الدفع مطلوب</value>
+  </data>
+  <data name="ConfirmDeactivate" xml:space="preserve">
+    <value>بناءً على تغيير حالة المورد إلى غير نشط، فلن يظهر هذا المورد في أي مكان مثل إضافة الفواتير أو المرتجعات أو المدفوعات. هل تريد الاستمرار</value>
+  </data>
+  <data name="ConfirmActivate" xml:space="preserve">
+    <value>هل تريد تنشيط المورد؟ بعد التنشيط، سيكون المورد متاحًا في جميع العمليات.</value>
+  </data>
+  <data name="SupplierActiveMesaage" xml:space="preserve">
+    <value>تم تنشيط المورد بنجاح</value>
+  </data>
+  <data name="SupplierInactiveMessage" xml:space="preserve">
+    <value>تم إيقاف تنشيط المورد بنجاح</value>
+  </data>
+  <data name="ActivateSupplier" xml:space="preserve">
+    <value>تنشيط المورد</value>
+  </data>
+  <data name="DeactivateSupplier" xml:space="preserve">
+    <value>إيقاف التنشيط</value>
+  </data>
+  <data name="YesExecute" xml:space="preserve">
+    <value>نعم، نفّذ</value>
   </data>
 </root>

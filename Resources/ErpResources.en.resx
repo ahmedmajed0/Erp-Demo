@@ -977,7 +977,7 @@ Negative number (-): You owe the customer.</value>
     <value>Supplier Payment Vouchers</value>
   </data>
   <data name="NewPurchaseReturn" xml:space="preserve">
-    <value>New Purchase Return</value>
+    <value>New Return</value>
   </data>
   <data name="NewSupplierVoucher" xml:space="preserve">
     <value>New Supplier Voucher</value>
@@ -1184,7 +1184,7 @@ Negative number (-): You owe the customer.</value>
     <value>Paid via Payment Voucher</value>
   </data>
   <data name="RemainingAmountToPay" xml:space="preserve">
-    <value>Remaining Amount to Pay</value>
+    <value>Remaining to Pay</value>
   </data>
   <data name="Summary" xml:space="preserve">
     <value>Summary</value>
@@ -1882,7 +1882,7 @@ If you want to use a different account, you can enable the option below.</value>
     <value>No purchase returns found</value>
   </data>
   <data name="NoSupplierPaymentVouchersFound" xml:space="preserve">
-    <value>No vouchers for this supplier</value>
+    <value>No payments for this supplier</value>
   </data>
   <data name="EnterPositiveAmount" xml:space="preserve">
     <value>Please enter a positive amount and select the adjustment type</value>
@@ -2144,5 +2144,59 @@ If you want to use a different account, you can enable the option below.</value>
   </data>
   <data name="PurchaseReturnDetails" xml:space="preserve">
     <value>Purchase Return Details</value>
+  </data>
+  <data name="SoloSupplierPayments" xml:space="preserve">
+    <value>Supplier Payments</value>
+  </data>
+  <data name="AddSupplierPayment" xml:space="preserve">
+    <value>Add Payment</value>
+  </data>
+  <data name="SelectInvoiceForReturn" xml:space="preserve">
+    <value>Select Invoice to Create Return</value>
+  </data>
+  <data name="SupplierPaymentReport" xml:space="preserve">
+    <value>Supplier Payment Report</value>
+  </data>
+  <data name="SupplierPurchaseInvoices" xml:space="preserve">
+    <value>Supplier Purchase Invoices</value>
+  </data>
+  <data name="SupplierPurchaseReturns" xml:space="preserve">
+    <value>Supplier Purchase Returns</value>
+  </data>
+  <data name="AmountExceedsAvailableBalance" xml:space="preserve">
+    <value>The amount exceeds the available balance</value>
+  </data>
+  <data name="AmountRequired" xml:space="preserve">
+    <value>Amount is required and must be greater than zero</value>
+  </data>
+  <data name="AmountExceedsInvoiceRemaining" xml:space="preserve">
+    <value>The amount exceeds the remaining invoice balance</value>
+  </data>
+  <data name="AccountRequired" xml:space="preserve">
+    <value>Account is required</value>
+  </data>
+  <data name="PaymentDateRequired" xml:space="preserve">
+    <value>Payment date is required</value>
+  </data>
+  <data name="ConfirmDeactivate" xml:space="preserve">
+    <value>Based on changing the supplier status to inactive, this supplier will not appear in places like adding invoices, returns, or payments. Do you want to proceed?</value>
+  </data>
+  <data name="ConfirmActivate" xml:space="preserve">
+    <value>Do you want to activate the supplier? After activation, the supplier will be available for all operations.</value>
+  </data>
+  <data name="SupplierActiveMesaage" xml:space="preserve">
+    <value>Supplier activated successfully</value>
+  </data>
+  <data name="SupplierInactiveMessage" xml:space="preserve">
+    <value>Supplier deactivated successfully</value>
+  </data>
+  <data name="ActivateSupplier" xml:space="preserve">
+    <value>Activate Supplier</value>
+  </data>
+  <data name="DeactivateSupplier" xml:space="preserve">
+    <value>Deactivate Supplier</value>
+  </data>
+  <data name="YesExecute" xml:space="preserve">
+    <value>Yes, execute</value>
   </data>
 </root>

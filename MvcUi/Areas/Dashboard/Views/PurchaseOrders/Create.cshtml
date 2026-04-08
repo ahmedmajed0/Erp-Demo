@@ -1,5 +1,4 @@
-﻿@using Common.StaticClasses
-@model PurchaseOrderFormDto
+﻿@model PurchaseOrderFormViewModel
 
 @section Styles {
     <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/select2/select2.css" />
@@ -194,9 +193,9 @@
                                                 <th class="text-center" style="min-width: 125px;">@ErpResources.Quantity</th>
                                                 <th class="text-center" style="min-width: 125px;">@ErpResources.UnitPrice</th>
                                                 <th class="text-center" style="min-width: 110px;">@ErpResources.Discount</th>
-                                                <th class="text-center" style="min-width: 160px;">@ErpResources.SubtotalBeforeTax </th>
+                                                <th class="text-center" style="min-width: 160px;">@ErpResources.NetBeforeTax </th>
                                                 <th class="text-center" style="min-width: 130px;">@ErpResources.Tax</th>
-                                                <th class="text-center" style="min-width: 170px;">@ErpResources.NetTotal</th>
+                                                <th class="text-center" style="min-width: 170px;">@ErpResources.Total</th>
                                                 <th class="text-center" style="min-width: 60px;">@FormResources.Actions</th>
                                             </tr>
                                         </thead>
@@ -457,11 +456,11 @@
                                     <div id="poSubTotalText" class="fw-bold">0.00</div>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center erp-summary-row py-2 border-bottom">
-                                    <div class="fw-medium">@ErpResources.TotalDiscount</div>
+                                    <div class="fw-medium">@ErpResources.Discount</div>
                                     <div id="poTotalDiscountText" class="fw-bold">0.00</div>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center erp-summary-row py-2 border-bottom" >
-                                    <div class="fw-medium">@ErpResources.TotalTax</div>
+                                    <div class="fw-medium">@ErpResources.Tax</div>
                                     <div id="poTotalTaxText" class="fw-bold">0.00</div>
                                 </div>
                                 <div class="erp-net-total d-flex justify-content-between erp-summary-row align-items-center">
@@ -559,14 +558,14 @@
 
         window.purchaseOrderConfig = {
             initialItemCount: @(Model.PurchaseOrder?.Items?.Count ?? 0),
-            products: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
-                (Model.Products ?? Enumerable.Empty<Shared.DTOs.Product.VwProductDto>())
-                    .Select(p => new {
-                        productId = p.ProductId,
-                        productTitle = p.ProductName,
-                        unitId = p.UnitId,
-                        unitTitle = (p.Unit ?? p.UnitNameEn ?? p.UnitNameAr),
-                        purchasePrice = p.PurchasePrice
+            existingItems: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                (Model.PurchaseOrder?.Items ?? new List<Shared.DTOs.Purchase.PurchaseOrder.PurchaseOrderItemDto>())
+                    .Select(i => new {
+                        productId = i.ProductId,
+                        productName = i.ProductName,
+                        unitId = i.UnitId,
+                        unitOfMeasure = i.UnitOfMeasure,
+                        purchasePrice = i.UnitPrice
                     })
             )),
             resources: {
@@ -576,7 +575,12 @@
                 deleteConfirmationTitle: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.DeleteConfirmationTitle))',
                 deleteConfirmationMessage: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.DeleteConfirmationMessage))',
                 confirmDeleteButton: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.ConfirmDeleteButton))',
+                duplicateProduct: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.DuplicateProduct))',
                 cancelButton: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Cancel))',
+                searching: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.Searching))',
+                noResults: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.NoResults))',
+                loadingMore: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.LoadingMore))',
+                selectAtLeastOneProduct: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.SelectAtLeastOneProduct))',
             },
             attachments: [
                 @if (Model.PurchaseOrder?.Attachments != null && Model.PurchaseOrder.Attachments.Any())

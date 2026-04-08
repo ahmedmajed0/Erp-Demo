@@ -24,7 +24,6 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseReturn
 
         /// <summary>
         /// Uses purchase return to pay/offset an invoice.
-        /// استخدام المرتجع لدفع/خصم الفاتورة
         /// </summary>
         [HttpPost("use-return-to-pay")]
         [Authorize]
@@ -61,7 +60,6 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseReturn
 
         /// <summary>
         /// Processes cash refund received from supplier for purchase return.
-        /// معالجة استرداد نقدي من المورد للمرتجع
         /// </summary>
         [HttpPost("refund-from-supplier")]
         [Authorize]

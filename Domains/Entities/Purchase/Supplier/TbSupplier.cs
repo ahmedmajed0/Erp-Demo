@@ -1,4 +1,5 @@
-﻿using Domains.Contracts;
+﻿using Common.Enumerations;
+using Domains.Contracts;
 using Domains.Entities.Accounting.JournalEntry;
 using Domains.Entities.Base;
 using Domains.Entities.Organization;
@@ -19,6 +20,7 @@ namespace Domains.Entities.Purchase.Supplier
         public string? WebsiteURL { get; set; }
         public string? VATNumber { get; set; }
         public string ReferenceCode { get; set; } = null!; // SUP-0001
+        public ActivationStatus Status { get; set; }
 
         // Relations
         public virtual TbOrganization? Organization { get; set; }

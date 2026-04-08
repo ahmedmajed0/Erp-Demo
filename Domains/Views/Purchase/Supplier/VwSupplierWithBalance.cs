@@ -1,4 +1,5 @@
-﻿using Domains.Contracts;
+﻿using Common.Enumerations;
+using Domains.Contracts;
 
 namespace Domains.Views.Purchase.Supplier
 {
@@ -14,6 +15,7 @@ namespace Domains.Views.Purchase.Supplier
         public string? BusinessName { get; set; }
         public string? VATNumber { get; set; }
         public string? WebsiteURL { get; set; }
+        public ActivationStatus Status { get; set; }
 
         public DateTime CreatedDateUtc { get; set; }
         public bool IsDeleted { get; set; }

@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
+﻿using Common.Enumerations;
+using Common.Extensions;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using Resources;
 using Shared.DTOs.Base;
 using System.ComponentModel.DataAnnotations;
@@ -19,5 +21,9 @@ namespace Shared.DTOs.Purchase.Supplier
         public decimal OpeningBalance { get; set; } = 0;
         [ValidateNever]
         public string ReferenceCode { get; set; } = null!; // SUP-0001
+        public ActivationStatus Status { get; set; }
+
+        //  Formatted Properties 
+        public string StatusText => Status.GetLocalizedName();
     }
 }

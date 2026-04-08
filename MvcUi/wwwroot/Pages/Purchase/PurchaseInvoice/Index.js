@@ -191,7 +191,7 @@ $(document).ready(async () => {
 									</li>
 									${showApprove ? `
 									<li>
-										<button type="button" class="dropdown-item" data-action="approve" data-id="${id}">
+										<button type="button" class="dropdown-item approve-active" data-action="approve" data-id="${id}">
 											<i class="fa-solid fa-check"></i> ${resources?.approveBtn || 'Approve'}
 										</button>
 									</li>` : ''}

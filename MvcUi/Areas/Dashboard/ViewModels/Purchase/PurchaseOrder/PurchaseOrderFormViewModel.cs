@@ -1,12 +1,12 @@
 ﻿using Shared.DTOs.PaymentTerm;
-using Shared.DTOs.Product;
+using Shared.DTOs.Purchase.PurchaseOrder;
 using Shared.DTOs.Purchase.Supplier;
 using Shared.DTOs.Tax;
 using Shared.DTOs.Warehouse;
 
-namespace Shared.DTOs.Purchase.PurchaseOrder
+namespace Ui.Areas.Dashboard.ViewModels.Purchase.PurchaseOrder
 {
-    public class PurchaseOrderFormDto
+    public class PurchaseOrderFormViewModel
     {
         public PurchaseOrderDto PurchaseOrder { get; set; } = new();
 
@@ -14,6 +14,5 @@ namespace Shared.DTOs.Purchase.PurchaseOrder
         public IEnumerable<PaymentTermDto> PaymentTerms { get; set; } = new List<PaymentTermDto>();
         public IEnumerable<WarehouseDto> Warehouses { get; set; } = new List<WarehouseDto>();
         public IEnumerable<SupplierDto> Suppliers { get; set; } = new List<SupplierDto>();
-        public IEnumerable<VwProductDto> Products { get; set; } = new List<VwProductDto>();
     }
 }

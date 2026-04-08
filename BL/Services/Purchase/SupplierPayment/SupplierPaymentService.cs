@@ -154,7 +154,7 @@ namespace BL.Services.Purchase.SupplierPayment
 
                 await _unitOfWork.CommitAsync();
 
-                return OperationResult.SuccessResult();
+                return OperationResult.SuccessResult(NotifiAndAlertsResources.PaymentSuccess);
 
             }
             catch (Exception ex)

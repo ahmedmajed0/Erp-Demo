@@ -16,5 +16,12 @@ namespace Common.Enumerations.User
     //The user is restricted and cannot view or access their wallet.
     //Deleted
     //The user's account has been deleted.
-    public enum UserStateType { Active = 1, Pending_Activation = 2, Banned = 3, Restricted = 4, Deleted = 5 }
+    public enum UserStateType 
+    {
+        Active = 1,
+        Pending_Activation = 2,
+        Banned = 3,
+        Restricted = 4,
+        Deleted = 5 
+    }
 }

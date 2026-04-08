@@ -1,16 +1,93 @@
 
+const PRODUCT_SEARCH_MIN_CHARS = 2;
+const PRODUCT_PAGE_SIZE = 10;
+
+function buildProductSelect2Options($select) {
+    const placeholderText = $select.data('placeholder') || '';
+
+    const cfg = (window.purchaseOrderConfig && window.purchaseOrderConfig.resources)
+        ? window.purchaseOrderConfig.resources
+        : {};
+
+    return {
+        width: '100%',
+        allowClear: true,
+        placeholder: placeholderText,
+        minimumInputLength: 0,
+        language: {
+            searching: function () { return cfg.searching || 'جاري البحث...'; },
+            noResults: function () { return cfg.noResults || 'لا توجد نتائج'; },
+            loadingMore: function () { return cfg.loadingMore || 'جاري تحميل المزيد...'; }
+        },
+        ajax: {
+            url: '/api/Products/search',
+            dataType: 'json',
+            delay: 300,
+            data: function (params) {
+                return {
+                    ProductName: params.term || '',
+                    PageNumber: params.page || 1,
+                    PageSize: PRODUCT_PAGE_SIZE
+                };
+            },
+            processResults: function (response, params) {
+                params.page = params.page || 1;
+                if (!response.success || !response.data) {
+                    return { results: [], pagination: { more: false } };
+                }
+                return {
+                    results: response.data.items.map(p => ({
+                        id: p.productId,
+                        text: p.productName,
+                        unitId: p.unitId,
+                        unitTitle: p.unit,
+                        purchasePrice: p.purchasePrice
+                    })),
+                    pagination: { more: response.data.hasNexPage }
+                };
+            },
+            transport: function (params, success, failure) {
+                const term = params.data.ProductName;
+                const page = params.data.PageNumber;
+
+                if (page === 1 && !term) {
+                    if ($select.data('first-page-cache')) {
+                        return success($select.data('first-page-cache'));
+                    }
+
+                    if (window._productFirstPageCache) {
+                        $select.data('first-page-cache', window._productFirstPageCache);
+                        return success(window._productFirstPageCache);
+                    }
+
+                    return $.ajax(params)
+                        .then(function (res) {
+                            $select.data('first-page-cache', res);
+                            success(res);
+                        })
+                        .fail(failure);
+                }
+
+                if (term && term.length < PRODUCT_SEARCH_MIN_CHARS) {
+                    return;
+                }
+
+                $.ajax(params).then(success).fail(failure);
+            }
+        }
+    };
+}
+
 const resources = (window.purchaseOrderConfig && window.purchaseOrderConfig.resources) || {};
 class PurchaseOrderForm {
     constructor(config) {
         this.initialItemCount = config.initialItemCount || 0;
-        this.products = (config && Array.isArray(config.products)) ? config.products : [];
         this.itemIndex = this.initialItemCount;
         this.init();
     }
 
     init() {
         this.setupEventListeners();
-        this.refreshAllProductSelects();
         this.initExistingRows();
         this.ensureDefaultRow();
         this.updateTotals();
@@ -42,10 +119,48 @@ class PurchaseOrderForm {
 
         // Product change -> apply meta (UOM) and update duplicate visibility
         $(document).on('change', '.product-select', function () {
-            const $row = $(this).closest('.erp-item-row');
+            const $select = $(this);
+            const $row = $select.closest('.erp-item-row');
+            const selectedId = $select.val();
+
+            if (!selectedId) {
+                self.clearProductMeta($row);
+                self.updateLine($row);
+                self.updateTotals();
+                return;
+            }
+
+            let isDuplicate = false;
+            $('#poItemsContainer .product-select').each(function () {
+                if ($(this).is($select)) return;
+                const otherId = $(this).val();
+                if (otherId && otherId === selectedId) {
+                    isDuplicate = true;
+                    return false;
+                }
+            });
+
+            if (isDuplicate) {
+                const cfg = (window.purchaseOrderConfig && window.purchaseOrderConfig.resources)
+                    ? window.purchaseOrderConfig.resources : {};
+                const msg = cfg.duplicateProduct || 'هذا المنتج مضاف بالفعل';
+
+                if (typeof alert !== 'undefined' && typeof alert.Warning === 'function') {
+                    alert.Warning(msg);
+                } else if (typeof toastr !== 'undefined') {
+                    toastr.warning(msg);
+                } else {
+                    window.alert(msg);
+                }
+
+                setTimeout(function () {
+                    $select.val(null).trigger('change');
+                }, 0);
+                return;
+            }
+
             self.applyProductMeta($row);
             self.applyUnitPriceFromProduct($row);
-            self.updateProductOptionsVisibility();
             self.updateLine($row);
             self.updateTotals();
         });
@@ -116,10 +231,6 @@ class PurchaseOrderForm {
     }
 
     canAddNewRow() {
-        const totalProducts = this.products.length;
-        const selectedCount = $('#poItemsContainer .erp-item-row').length;
-        if (selectedCount >= totalProducts) return false;
-
         const $rows = $('#poItemsContainer .erp-item-row');
         if ($rows.length === 0) return true;
 
@@ -199,7 +310,6 @@ class PurchaseOrderForm {
         $('#poItemsContainer .erp-item-row').each(function () {
             const $row = $(this);
             self.populateProductSelect($row.find('.product-select'));
-            self.applyProductMeta($row);
             self.applyTaxRateFromSelect($row);
             self.updateLine($row);
             self.initRowPickers($row); 
@@ -233,7 +343,6 @@ class PurchaseOrderForm {
 
         const $select = template.find('.product-select');
         this.populateProductSelect($select);
-        this.applyProductMeta(template);
 
         this.applyTaxRateFromSelect(template);
 
@@ -306,44 +415,64 @@ class PurchaseOrderForm {
     }
 
     populateProductSelect($select) {
-        const placeholderText = $select.data('placeholder') || $select.find('option:first').text() || '';
-        let currentValue = $select.data('selected-product-id') || $select.val();
+        const currentValue = $select.data('selected-product-id') || $select.val();
 
         if ($select.hasClass('select2-hidden-accessible')) {
-            currentValue = $select.select2('val') || currentValue || $select.val();
             $select.select2('destroy');
         }
 
-        $select.empty();
-        $select.append($('<option>', { value: '', text: placeholderText }));
+        $select.empty().append($('<option>', { value: '', text: $select.data('placeholder') || '' }));
 
-        this.products.forEach(p => {
-            const pid = p.ProductId || p.productId;
-            const title = p.ProductName || p.productName || p.ProductTitle || p.productTitle || '';
-            if (!pid) return;
-
-            const $opt = $('<option>', { value: pid, text: title });
-
-            const unitId = p.UnitId || p.unitId;
-            const unitTitle = p.unitTitle || '';
-            const purchasePrice = p.PurchasePrice != null ? p.PurchasePrice : p.purchasePrice;
-            if (unitId) $opt.attr('data-unit-id', unitId);
-            if (unitTitle) $opt.attr('data-unit-title', unitTitle);
-            if (purchasePrice != null) $opt.attr('data-purchase-price', purchasePrice);
-
-            $select.append($opt);
-        });
-
-        $select.select2({ width: '100%', allowClear: true, placeholder: placeholderText });
-
-        if (currentValue) {
-            $select.val(String(currentValue)).trigger('change');
-        } else {
-            $select.val('').trigger('change');
+        if (window._productFirstPageCache) {
+            $select.data('first-page-cache', window._productFirstPageCache);
         }
-        $select.removeData('selected-product-id');
 
-        this.updateProductOptionsVisibility();
+        $select.select2(buildProductSelect2Options($select));
+
+        if (currentValue && String(currentValue) !== '00000000-0000-0000-0000-000000000000') {
+            const existingItems = (window.purchaseOrderConfig && window.purchaseOrderConfig.existingItems)
+                ? window.purchaseOrderConfig.existingItems
+                : [];
+
+            const found = existingItems.find(p => String(p.productId) === String(currentValue));
+
+            if (found) {
+                const option = new Option(found.productName, found.productId, true, true);
+                $(option).data('unit-id', found.unitId);
+                $(option).data('unit-title', found.unitOfMeasure);
+                $(option).data('purchase-price', found.purchasePrice);
+                $select.append(option).trigger('change');
+
+                const $row = $select.closest('.erp-item-row');
+                if ($row.length) {
+                    $row.find('.uom-suffix').text(found.unitOfMeasure || '');
+                    $row.find('.unit-of-measure').val(found.unitOfMeasure || '');
+                    $row.find('.unit-id').val(found.unitId || '');
+                }
+            } else {
+                $.get('/api/Products/search', { ProductName: '', PageNumber: 1, PageSize: 100 }, function (res) {
+                    if (!res.success || !res.data) return;
+
+                    const p = res.data.items.find(p => String(p.productId) === String(currentValue));
+                    if (!p) return;
+
+                    const option = new Option(p.productName, p.productId, true, true);
+                    $(option).data('unit-id', p.unitId);
+                    $(option).data('unit-title', p.unit);
+                    $(option).data('purchase-price', p.purchasePrice);
+                    $select.append(option).trigger('change');
+
+                    const $row = $select.closest('.erp-item-row');
+                    if ($row.length) {
+                        $row.find('.uom-suffix').text(p.unit || '');
+                        $row.find('.unit-of-measure').val(p.unit || '');
+                        $row.find('.unit-id').val(p.unitId || '');
+                    }
+                });
+            }
+        }
+
+        $select.removeData('selected-product-id');
     }
 
     applyTaxRateFromSelect($row) {
@@ -411,18 +540,29 @@ class PurchaseOrderForm {
 
     applyProductMeta($row) {
         const $select = $row.find('.product-select');
-        const $opt = $select.find('option:selected');
-        const unitTitle = $opt.data('unit-title') || '';
-        const unitId = $opt.data('unit-id') || '';
-        $row.find('.uom-suffix').text(unitTitle || '');
-        $row.find('.unit-of-measure').val(unitTitle || '');
-        $row.find('.unit-id').val(unitId || '');
+        const data = $select.select2('data');
+
+        if (!data || !data[0] || !data[0].id) return;
+
+        const item = data[0];
+        $row.find('.uom-suffix').text(item.unitTitle || '');
+        $row.find('.unit-of-measure').val(item.unitTitle || '');
+        $row.find('.unit-id').val(item.unitId || '');
+    }
+
+    clearProductMeta($row) {
+        $row.find('.uom-suffix').text('');
+        $row.find('.unit-of-measure').val('');
+        $row.find('.unit-id').val('');
     }
 
     applyUnitPriceFromProduct($row) {
         const $select = $row.find('.product-select');
-        const $opt = $select.find('option:selected');
-        const purchasePrice = $opt.data('purchase-price');
+        const data = $select.select2('data');
+
+        if (!data || !data[0] || !data[0].id) return;
+
+        const purchasePrice = data[0].purchasePrice;
         if (typeof purchasePrice !== 'undefined') {
             $row.find('.unit-price').val(purchasePrice);
         }
@@ -455,29 +595,6 @@ class PurchaseOrderForm {
         $('#poNetTotalText').text(netTxt);
     }
 
-    updateProductOptionsVisibility() {
-        const selectedIds = [];
-        $('#poItemsContainer .product-select').each(function () {
-            const v = $(this).val();
-            if (v) selectedIds.push(String(v));
-        });
-
-        $('#poItemsContainer .product-select').each(function () {
-            const $select = $(this);
-            const currentVal = $select.val();
-            $select.find('option').each(function () {
-                const $opt = $(this);
-                const val = $opt.val();
-                if (!val) return;
-                if (val !== currentVal && selectedIds.includes(String(val))) {
-                    $opt.prop('disabled', true).hide();
-                } else {
-                    $opt.prop('disabled', false).show();
-                }
-            });
-        });
-    }
-
     updateDeleteButtonVisibility() {
         const $rows = $('#poItemsContainer .erp-item-row');
         $rows.toggleClass('hide-delete', $rows.length <= 1);
@@ -486,9 +603,7 @@ class PurchaseOrderForm {
     }
 
     updateAddButtonVisibility() {
-        const totalProducts = this.products.length;
-        const selectedCount = $('#poItemsContainer .erp-item-row').length;
-        $('#addPoItemBtn').toggle(selectedCount < totalProducts);
+        $('#addPoItemBtn').show();
     }
 
     ensureDefaultRow() {
@@ -593,78 +708,7 @@ class PurchaseOrderForm {
 //    }
 //});
 
-// Inline Calculation Functions
-(function () {
-    const $doc = $(document);
 
-    function parseNum(val) {
-        const n = parseFloat(val);
-        return isNaN(n) ? 0 : n;
-    }
-
-    function getDiscount(amount, rate, type) {
-        if (type == 1) return amount * (rate / 100);
-        if (type == 2) return rate;
-        return 0;
-    }
-
-    function setTaxRateFromSelect($row) {
-        const $taxSel = $row.find('select.tax-select');
-        const $taxRate = $row.find('.tax-rate');
-        const opt = $taxSel.find('option:selected');
-        const rateAttr = opt.data('rate');
-        if ($taxRate.length) {
-            $taxRate.val(rateAttr ? rateAttr : 0);
-        }
-        return parseNum(rateAttr);
-    }
-
-    function recalcRow($row) {
-        if (window.purchaseOrderForm) {
-            window.purchaseOrderForm.updateLine($row);
-            window.purchaseOrderForm.updateTotals();
-        }
-    }
-
-    function recalcAll() {
-        if (window.purchaseOrderForm) {
-            $('#poItemsContainer .erp-item-row').each(function () {
-                window.purchaseOrderForm.updateLine($(this));
-            });
-            window.purchaseOrderForm.updateTotals();
-        }
-    }
-
-    $doc.on('change keyup', '#poItemsContainer .quantity, #poItemsContainer .unit-price, #poItemsContainer .discount-rate', function () {
-        recalcRow($(this).closest('.erp-item-row'));
-    });
-
-    $doc.on('change', '#poItemsContainer select.discount-type, #poItemsContainer .discount-type, #poItemsContainer .is-tax-included', function () {
-        recalcRow($(this).closest('.erp-item-row'));
-    });
-
-    $doc.on('change', '#poItemsContainer select.tax-select', function () {
-        const $row = $(this).closest('.erp-item-row');
-        setTaxRateFromSelect($row);
-        recalcRow($row);
-    });
-
-    const container = document.getElementById('poItemsContainer');
-    if (container) {
-        const observer = new MutationObserver(function (mutations) {
-            mutations.forEach(m => {
-                m.addedNodes.forEach(node => {
-                    const $node = $(node);
-                    if ($node.hasClass('erp-item-row')) recalcRow($node);
-                    else if ($node.find) $node.find('.erp-item-row').each(function () { recalcRow($(this)); });
-                });
-            });
-        });
-        observer.observe(container, { childList: true, subtree: true });
-    }
-
-    $(function () { recalcAll(); });
-})();
 
 // ============================================
 // Client-Side Validation for Purchase Order Items
@@ -899,6 +943,12 @@ class PurchaseOrderForm {
 
 // Initialize PurchaseOrderForm
 $(document).ready(function () {
+    $.get('/api/Products/search', { PageNumber: 1, PageSize: PRODUCT_PAGE_SIZE }, function (res) {
+        if (res && res.success && res.data) {
+            window._productFirstPageCache = res;
+        }
+    });
+
     if (typeof purchaseOrderConfig !== 'undefined') {
         window.purchaseOrderForm = new PurchaseOrderForm(purchaseOrderConfig);
     }

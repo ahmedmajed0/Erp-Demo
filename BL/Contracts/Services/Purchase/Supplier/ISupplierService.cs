@@ -1,4 +1,5 @@
 ﻿using BL.Contracts.Services.Base;
+using Common.Enumerations;
 using Domains.Entities.Purchase.Supplier;
 using Shared.DTOs.Purchase.Search;
 using Shared.DTOs.Purchase.Supplier;
@@ -12,6 +13,9 @@ namespace BL.Contracts.Services.Purchase.Supplier
         #region CRUD Functions
         new Task<SupplierDto> FindByIdAsync(Guid id);
         new Task<OperationResult> SaveAsync(SupplierDto dto);
+        Task<OperationResult> ChangeActivationStatusAsync(Guid supplierId, ActivationStatus status);
+        new Task<IEnumerable<SupplierDto>> GetAllAsync();
+
         #endregion
 
 

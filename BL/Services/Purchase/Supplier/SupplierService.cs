@@ -4,6 +4,7 @@ using BL.Contracts.Services.Purchase.Supplier;
 using BL.Contracts.Services.ReferenceCodeSequence;
 using BL.Extensions;
 using BL.Services.Base;
+using Common.Enumerations;
 using Common.Enumerations.ReferenceCodeCounter;
 using DAL.Contracts.Sass.Context;
 using DAL.Contracts.UnitOfWork;
@@ -89,6 +90,32 @@ namespace BL.Services.Purchase.Supplier
                 return OperationResult.FailureResult(ValidationResources.UnexpectedError);
             }
         }
+
+        public async Task<OperationResult> ChangeActivationStatusAsync(Guid supplierId, ActivationStatus status)
+        {
+            try
+            {
+                var supplier = await _unitOfWork.TableRepository<TbSupplier>().FindByIdAsync(supplierId);
+                if (supplier == null)
+                    return OperationResult.FailureResult(ErpResources.SupplierNotFound);
+
+                supplier.Status = status;
+                await _unitOfWork.TableRepository<TbSupplier>().UpdateAsync(supplier);
+                return OperationResult.SuccessResult();
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, $"Error in ChangeActivationStatusAsync for SupplierId: {supplierId}");
+                return OperationResult.FailureResult(ValidationResources.UnexpectedError);
+            }
+        }
+
+        public async new Task<IEnumerable<SupplierDto>> GetAllAsync()
+        {
+            var activeSuppliers = await _unitOfWork.TableRepository<TbSupplier>().GetAsync(a => a.Status == ActivationStatus.Active);
+            return _mapper.MapList<TbSupplier, SupplierDto>(activeSuppliers);
+        }
+
 
         private new async Task<OperationResult> CreateAsync(SupplierDto dto)
         {

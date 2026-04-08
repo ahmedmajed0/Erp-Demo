@@ -871,6 +871,24 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to فشل الدفع.
+        /// </summary>
+        public static string PaymentFailed {
+            get {
+                return ResourceManager.GetString("PaymentFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to تم الدفع بنجاح.
+        /// </summary>
+        public static string PaymentSuccess {
+            get {
+                return ResourceManager.GetString("PaymentSuccess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to قيد الانتظار.
         /// </summary>
         public static string Pending {

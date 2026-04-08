@@ -1,4 +1,7 @@
-﻿namespace Shared.DTOs.Purchase.Supplier
+﻿using Common.Enumerations;
+using Common.Extensions;
+
+namespace Shared.DTOs.Purchase.Supplier
 {
     public class VwSupplierWithBalanceDto
     {
@@ -10,7 +13,11 @@
         public string? BusinessName { get; set; }
         public string? VATNumber { get; set; }
         public string? WebsiteURL { get; set; }
+        public ActivationStatus Status { get; set; }
 
         public decimal Balance { get; set; }
+
+        //  Formatted Properties 
+        public string StatusText => Status.GetLocalizedName();
     }
 }
