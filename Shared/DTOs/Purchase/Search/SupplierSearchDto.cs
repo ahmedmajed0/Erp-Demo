@@ -1,4 +1,6 @@
-﻿using Shared.GeneralModels.SearchCriteriaModels;
+﻿using Common.Enumerations;
+using Common.Enumerations.Payment;
+using Shared.GeneralModels.SearchCriteriaModels;
 
 namespace Shared.DTOs.Purchase.Search
 {
@@ -6,5 +8,6 @@ namespace Shared.DTOs.Purchase.Search
     {
         public string? Name { get; set; } = "";
         public string? ReferenceCode { get; set; } = "";
+        public ActivationStatus? Status { get; set; }
     }
 }

@@ -1,5 +1,7 @@
-﻿@section Styles {
+﻿@using Common.Enumerations
+@section Styles {
     @await Html.PartialAsync("_DataTableStyles")
+    <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/bootstrap-select/bootstrap-select.css" />
     <link href="~/dashboard/assets/vendor/css/shared.css" rel="stylesheet" />
 }
 
@@ -48,15 +50,23 @@
         <div class="card-body">
             <div class="filter-section">
                 <div class="row g-3">
-                    <div class="col-md-8">
+                    <div class="col-md-12">
                         <form id="searchForm" class="row g-2 align-items-center">
-                            <div class="col-12 col-md-4">
+                            <div class="col-12 col-md-3">
                                 <input type="text" id="searchInput" class="form-control" placeholder="@FormResources.Name" autocomplete="off" />
                             </div>
-                            <div class="col-12 col-md-4">
+                            <div class="col-12 col-md-3">
                                 <input type="text" id="supplierCodeInput" class="form-control" placeholder="@ErpResources.ReferenceCode" autocomplete="off" />
                             </div>
-                            <div class="col-12 col-md-4">
+                            <div class="col-12 col-md-3">
+                                <select id="statusFilter" class="selectpicker w-100" data-style="btn-default">
+                                    <option value="">@ErpResources.AllStatuses</option>
+                                    <option value="@((int)ActivationStatus.Active)">@ErpResources.Active</option>
+                                    <option value="@((int)ActivationStatus.Inactive)">@ErpResources.Inactive</option>
+
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-6">
                                 <div class="d-grid gap-2 d-md-flex justify-content-md-start">
                                     <button type="submit" class="btn btn-primary ">
                                         @ActionsResources.Search
@@ -66,21 +76,23 @@
                                     </button>
                                 </div>
                             </div>
+
+                            <div class=" col-12 col-md-6 text-end">
+                                <div class="d-flex align-items-center justify-content-end">
+                                    <label class="me-2 mb-0">@GeneralResources.Show:</label>
+                                    <select id="pageSizeSelect" class="form-select form-select-sm" style="width: 80px;">
+                                        <option value="10">10</option>
+                                        <option value="25">25</option>
+                                        <option value="50">50</option>
+                                        <option value="100">100</option>
+                                        <option value="500">500</option>
+                                    </select>
+                                </div>
+                            </div>
                         </form>
                     </div>
 
-                    <div class="col-md-4 text-end">
-                        <div class="d-flex align-items-center justify-content-end">
-                            <label class="me-2 mb-0">@GeneralResources.Show:</label>
-                            <select id="pageSizeSelect" class="form-select form-select-sm" style="width: 80px;">
-                                <option value="10">10</option>
-                                <option value="25">25</option>
-                                <option value="50">50</option>
-                                <option value="100">100</option>
-                                <option value="500">500</option>
-                            </select>
-                        </div>
-                    </div>
+
                 </div>
             </div>
 
@@ -125,6 +137,7 @@
         var resources = {
             addTitle: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.AddNewSupplier))',
             editBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Edit))',
+            printBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Print))',
             viewBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.ViewErpButton))',
             deleteBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Delete))',
             adjustSearchOrFilter: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.AdjustSearchOrFilter))',
@@ -132,7 +145,7 @@
             confirmDeactivate: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.ConfirmDeactivate))',
             confirmActivate: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.ConfirmActivate))',
             activateSupplier: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.ActivateSupplier))',
-            deactivateSupplier : '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.DeactivateSupplier))',
+            deactivateSupplier : '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.Deactivate))',
             activateBtn : '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.YesExecute))',
             deactivateBtn : '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.YesExecute))',
             cancelButton : '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Cancel))',
@@ -140,6 +153,8 @@
     </script>
 
     <script src="~/Dashboard/assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js"></script>
+    <script src="~/Dashboard/assets/vendor/libs/bootstrap-select/bootstrap-select.js"></script>
+    <script src="~/Dashboard/assets/js/forms-selects.js"></script>
     <script src="~/pages/base/genericpagination.js"></script>
     <script src="~/Pages/Purchase/Supplier/Index.js" asp-append-version="true"></script>
 }

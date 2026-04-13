@@ -3,13 +3,7 @@ using Common.Enumerations.Product;
 using Common.Enumerations.Tax;
 using Domains.Entities.Base;
 using Domains.Entities.Product;
-using Domains.Entities.Sales.SalesInvoice;
 using Domains.Entities.Tax;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Domains.Entities.Sales.SalesQuote
 {
@@ -17,12 +11,11 @@ namespace Domains.Entities.Sales.SalesQuote
     {
         // Foreign Keys 
         public Guid SalesQuoteId { get; set; }
+
+
+
+        //Product Information
         public Guid ProductId { get; set; }
-
-        public Guid TaxId { get; set; }
-
-
-        //Product Snapshot
         public string ProductName { get; set; } = null!;
         public string ProductCode { get; set; } = null!;
         public ProductType ProductType { get; set; }
@@ -35,9 +28,9 @@ namespace Domains.Entities.Sales.SalesQuote
         public decimal TotalPrice { get; set; }
 
         // Tax Information
+        public Guid? TaxId { get; set; }
         public decimal TaxRate { get; set; }
         public decimal TaxAmount { get; set; }
-        public TaxType TaxType { get; set; }
         public bool IsTaxIncluded { get; set; } // Is the price tax-inclusive?
 
         // Discount 
@@ -49,6 +42,5 @@ namespace Domains.Entities.Sales.SalesQuote
         public virtual TbTax? Tax { get; set; }
         public virtual TbProduct? Product { get; set; }
         public virtual TbSalesQuote? SalesQuote { get; set; }
-        //public virtual ICollection<TbPurchaseReturnItem> PurchaseReturnItems { get; set; } = new HashSet<TbPurchaseReturnItem>();
     }
 }

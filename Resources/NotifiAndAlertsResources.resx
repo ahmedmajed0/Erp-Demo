@@ -525,4 +525,13 @@
   <data name="PaymentFailed" xml:space="preserve">
     <value>فشل الدفع</value>
   </data>
+  <data name="MustHaveAtLeastOneItem" xml:space="preserve">
+    <value>يجب إضافة صنف واحد على الأقل.</value>
+  </data>
+  <data name="SalesReturn_SavedAsDraft" xml:space="preserve">
+    <value>تم حفظ مرتجع المبيعات كمسودة</value>
+  </data>
+  <data name="ReturnApprovedSuccessfully" xml:space="preserve">
+    <value>تم اعتماد المرتجع بنجاح</value>
+  </data>
 </root>

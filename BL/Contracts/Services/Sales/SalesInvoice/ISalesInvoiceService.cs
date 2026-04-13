@@ -2,8 +2,9 @@
 using Common.Enumerations.Purchase.PurchaseOrder;
 using Domains.Entities.Sales.SalesInvoice;
 using Microsoft.AspNetCore.Http;
+using Shared.DTOs.Purchase.PurchaseInvoice;
 using Shared.DTOs.Sales.SalesInvoice;
-using Shared.DTOs.Sales.SearchDto;
+using Shared.DTOs.Sales.Search;
 using Shared.GeneralModels.PaginationModels;
 using Shared.GeneralModels.ResultModels;
 
@@ -11,15 +12,21 @@ namespace BL.Contracts.Services.Sales.SalesInvoice
 {
     public interface ISalesInvoiceService : IBaseService<TbSalesInvoice, SalesInvoiceDto>
     {
-        Task<PaginatedDataModel<SalesInvoiceDto>> GetPageAsync(SalesSearchDto criteriaModel);
+        #region Command methods 
 
+        Task<OperationResult> SaveAsync(SalesInvoiceDto dto, List<IFormFile> attachments, SaveActionType submitAction);
         Task<OperationResult> ApproveAsync(Guid id);
-        Task<OperationResult> SalesInvoiceHandlerAsync(SalesInvoiceDto dto, List<IFormFile> attachments, SaveActionType submitAction);
+        #endregion
+
+
+        #region Query methods 
+        Task<PaginatedDataModel<SalesInvoiceDto>> GetPageAsync(SalesInvoiceSearchDto criteriaModel);
         Task<IEnumerable<SalesInvoiceDto>> GetUnPaidInvoicesByCustomerIdAsync(Guid customerId);
+        Task<SalesInvoiceDto> FindWithDetailsByIdAsync(Guid id);
 
-        //Custom
-        Task<SalesInvoiceDto> FindWithDetailsAsync(Guid id);
+        Task<SalesInvoicePreviewDto> GetPreviewAsync(Guid salesInvoiceId, bool includePaymentsAndReturns = true);
+        Task<SalesInvoicePreviewDto> GetReturnableItemsPreviewAsync(Guid salesInvoiceId, Guid? currentReturnId = null);
+        #endregion
 
-        Task<string> GenerateNextReferenceCodeAsync();
     }
 }

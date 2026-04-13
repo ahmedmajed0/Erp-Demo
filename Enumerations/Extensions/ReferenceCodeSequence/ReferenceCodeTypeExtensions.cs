@@ -8,11 +8,15 @@ namespace Common.Extensions.ReferenceCodeSequence
         private static readonly Dictionary<ReferenceCodeType, string> _prefixes = new()
         {
             { ReferenceCodeType.Supplier,        ReferenceCodePrefixes.Supplier },
+            { ReferenceCodeType.Customer,        ReferenceCodePrefixes.Customer },
             { ReferenceCodeType.JournalEntry, ReferenceCodePrefixes.JournalEntry  },
             { ReferenceCodeType.PurchaseOrder, ReferenceCodePrefixes.PurchaseOrder  },
             { ReferenceCodeType.PurchaseInvoice, ReferenceCodePrefixes.PurchaseInvoice  },
             { ReferenceCodeType.PurchaseReturn, ReferenceCodePrefixes.PurchaseReturn  },
             { ReferenceCodeType.SupplierPayment, ReferenceCodePrefixes.SupplierPayment  },
+            { ReferenceCodeType.SalesQuote, ReferenceCodePrefixes.SalesQuote  },
+            { ReferenceCodeType.SalesInvoice, ReferenceCodePrefixes.SalesInvoice  },
+            { ReferenceCodeType.SalesReturn, ReferenceCodePrefixes.SalesReturn  },
             //{ ReferenceType.SalesInvoice,    "SI"  },
         };
 

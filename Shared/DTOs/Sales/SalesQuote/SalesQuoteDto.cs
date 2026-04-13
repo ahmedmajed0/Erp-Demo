@@ -1,4 +1,4 @@
-﻿using Common.Enumerations.Purchase.PurchaseInvoice;
+﻿using Common.Enumerations;
 using Common.Extensions;
 using Common.Validation;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
@@ -17,13 +17,12 @@ namespace Shared.DTOs.Sales.SalesQuote
 {
     public class SalesQuoteDto : BaseDto
     {
-        public Guid OrganizationId { get; set; }
         // UI convenience field - not persisted to database
         public Guid? DefaultTaxId { get; set; }
         [Required(ErrorMessageResourceName = "WarehouseRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         [NotEmptyGuid(ErrorMessageResourceName = "WarehouseRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         public Guid WarehouseId { get; set; }
-        [Required(ErrorMessageResourceName = "SupplierRequired", ErrorMessageResourceType = typeof(ValidationResources))]
+        [Required(ErrorMessageResourceName = "CustomerRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         public Guid CustomerId { get; set; }
 
         [ValidateNever]
@@ -31,7 +30,7 @@ namespace Shared.DTOs.Sales.SalesQuote
 
         [ValidateNever]
         public string? CustomerVATNumber { get; set; }
-        public DocumentStatus Status { get; set; }
+        public ExtendedDocumentStatus Status { get; set; }
         public string StatusText => Status.GetLocalizedName();
 
         [Required(ErrorMessageResourceName = "IssueDateRequired", ErrorMessageResourceType = typeof(ValidationResources))]
@@ -41,7 +40,6 @@ namespace Shared.DTOs.Sales.SalesQuote
 
         [ValidateNever]
         public string ReferenceCode { get; set; } = null!;
-        public string? Description { get; set; }
         public string? Notes { get; set; }
         public decimal SubTotal { get; set; }
         public decimal TotalTax { get; set; }

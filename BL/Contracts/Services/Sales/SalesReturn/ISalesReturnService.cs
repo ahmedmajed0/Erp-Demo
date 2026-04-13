@@ -3,7 +3,7 @@ using Common.Enumerations.Purchase.PurchaseOrder;
 using Domains.Entities.Sales.SalesReturn;
 using Microsoft.AspNetCore.Http;
 using Shared.DTOs.Sales.SalesReturn;
-using Shared.DTOs.Sales.SearchDto;
+using Shared.DTOs.Sales.Search;
 using Shared.GeneralModels.PaginationModels;
 using Shared.GeneralModels.ResultModels;
 
@@ -11,16 +11,16 @@ namespace BL.Contracts.Services.Sales.SalesReturn
 {
     public interface ISalesReturnService : IBaseService<TbSalesReturn, SalesReturnDto>
     {
-        Task<PaginatedDataModel<SalesReturnDto>> GetPageAsync(SalesSearchDto criteriaModel);
-
+        #region Command methods 
+        Task<OperationResult> SaveAsync(SalesReturnDto dto, List<IFormFile> attachments, SaveActionType submitAction);
         Task<OperationResult> ApproveAsync(Guid id);
-        Task<OperationResult> SalesReturnHandlerAsync(SalesReturnDto dto, List<IFormFile> attachments, SaveActionType submitAction);
+        new Task<OperationResult> DeleteAsync(Guid id);
+        #endregion
 
-        //Custom
-        Task<SalesReturnDto> FindWithDetailsAsync(Guid id);
-
-        Task<string> GenerateNextReferenceCodeAsync();
-
-        Task<SalesReturnFormDto> PrepareInvoiceForReturnAsync(Guid invoiceId);
+        #region Query methods 
+        Task<PaginatedDataModel<SalesReturnDto>> GetPageAsync(SalesReturnSearchDto criteriaModel);
+        Task<SalesReturnPreviewDto> GetPreviewAsync(Guid returnId);
+        Task<SalesReturnDto> FindWithDetailsByIdAsync(Guid id);
+        #endregion
     }
 }

@@ -10,22 +10,9 @@ namespace BL.Contracts.Services.Purchase.Supplier
 {
     public interface ISupplierService : IBaseService<TbSupplier, SupplierDto>
     {
-        #region CRUD Functions
         new Task<SupplierDto> FindByIdAsync(Guid id);
         new Task<OperationResult> SaveAsync(SupplierDto dto);
         Task<OperationResult> ChangeActivationStatusAsync(Guid supplierId, ActivationStatus status);
         new Task<IEnumerable<SupplierDto>> GetAllAsync();
-
-        #endregion
-
-
-        #region Views Functions
-        Task<PaginatedDataModel<VwSupplierWithBalanceDto>> GetPageAsync(SupplierSearchDto searchModel);
-        Task<VwSupplierWithBalanceDto> GetSupplierWithBalanceByIdAsync(Guid supplierId);
-        #endregion
-
-        #region Procedures Functions
-        Task<SpSupplierFinancialSummaryDto> GetFinancialSummaryAsync(Guid supplierId);
-        #endregion
     }
 }

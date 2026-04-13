@@ -1,5 +1,5 @@
-﻿using Common.Enumerations.Payment;
-using Common.Enumerations.Purchase.PurchaseInvoice;
+﻿using Common.Enumerations;
+using Common.Enumerations.Payment;
 using Common.Enumerations.Purchase.PurchaseReturn;
 using Common.Extensions;
 using Common.Validation;
@@ -13,8 +13,6 @@ namespace Shared.DTOs.Purchase.PurchaseReturn
     public class PurchaseReturnDto : BaseDto
     {
         public Guid OrganizationId { get; set; }
-
-        // Original Purchase Invoice
         public Guid OriginalInvoiceId { get; set; }
         [Required(ErrorMessageResourceName = "SupplierRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         public Guid SupplierId { get; set; }
@@ -26,7 +24,9 @@ namespace Shared.DTOs.Purchase.PurchaseReturn
         [Required(ErrorMessageResourceName = "FieldRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         public DateTime ReturnDate { get; set; }
         [ValidateNever]
-        public string ReferenceCode { get; set; } = null!; 
+        public string ReferenceCode { get; set; } = null!;
+        [ValidateNever]
+        public string SupplierName { get; set; } = null!;
 
         public string? Reason { get; set; } 
         public string? Notes { get; set; }

@@ -11,14 +11,16 @@ namespace BL.Contracts.Services.Purchase.PurchaseOrder
 {
     public interface IPurchaseOrderService : IBaseService<TbPurchaseOrder, PurchaseOrderDto>
     {
-        Task<PaginatedDataModel<PurchaseOrderDto>> GetPageAsync(PurchaseOrderSearchDto criteriaModel);
+        #region Command methods 
         Task<OperationResult> SaveAsync(PurchaseOrderDto dto, List<IFormFile> attachments, SaveActionType submitAction);
-        new Task<PurchaseOrderDto> FindByIdAsync(Guid id);
-        Task<OperationResult> ApproveAsync(Guid id);
         Task<OperationResult> ConvertToInvoiceAsync(Guid id);
+        Task<OperationResult> ApproveAsync(Guid id);
+        #endregion
 
-
-        // Custom methods 
+        #region Query methods 
+        Task<PaginatedDataModel<PurchaseOrderDto>> GetPageAsync(PurchaseOrderSearchDto criteriaModel);
         Task<PurchaseOrderPreviewDto> GetPreviewAsync(Guid purchaseOrderId);
+        Task<PurchaseOrderDto> GetByIdAsync(Guid id);
+        #endregion
     }
 }

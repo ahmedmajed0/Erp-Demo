@@ -1,9 +1,9 @@
-﻿using Common.Enumerations.Payment;
-using Common.Enumerations.Purchase.PurchaseInvoice;
+﻿using Common.Enumerations;
+using Common.Enumerations.Payment;
 using Domains.Contracts;
 using Domains.Entities.Base;
-using Domains.Entities.Customer;
 using Domains.Entities.Organization;
+using Domains.Entities.Sales.Customer;
 using Domains.Entities.Sales.SalesInvoice;
 using Domains.Entities.Warehouse;
 using System;
@@ -25,9 +25,9 @@ namespace Domains.Entities.Sales.SalesQuote
         public string CustomerName { get; set; } = null!;
         public string? CustomerVATNumber { get; set; }
 
-        public DocumentStatus Status { get; set; }
-        public DateTime IssueDate { get; set; }
-        public DateTime DueDate { get; set; }
+        public ExtendedDocumentStatus Status { get; set; }
+        public DateTime IssueDateUtc { get; set; }
+        public DateTime DueDateUtc { get; set; }
         public string ReferenceCode { get; set; } = null!;
         public string? Description { get; set; }
         public string? Notes { get; set; }
@@ -42,8 +42,5 @@ namespace Domains.Entities.Sales.SalesQuote
         public virtual TbOrganization? Organization { get; set; }
         public virtual TbWarehouse? Warehouse { get; set; }
         public virtual ICollection<TbSalesQuoteItem> SalesQuoteItems { get; set; } = new HashSet<TbSalesQuoteItem>();
-
-        //public virtual ICollection<TbPurchaseReturn> PurchaseReturns { get; set; } = new HashSet<TbPurchaseReturn>();
-        //public virtual ICollection<TbSupplierPaymentVoucherItem> SupplierPaymentVoucherItems { get; set; } = new HashSet<TbSupplierPaymentVoucherItem>();
     }
 }

@@ -1,11 +1,6 @@
-﻿using Common.Enumerations.Payment;
-using Common.Enumerations.Purchase.PurchaseInvoice;
+﻿using Common.Enumerations;
+using Common.Enumerations.Payment;
 using Domains.Contracts;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Domains.Views.Sales.SalesInvoice
 {
@@ -21,7 +16,6 @@ namespace Domains.Views.Sales.SalesInvoice
         public DateTime DueDateUtc { get; set; }
         public DateTime SupplyDateUtc { get; set; }
         public string ReferenceCode { get; set; } = null!;
-        public string? Description { get; set; }
         public string? Notes { get; set; }
 
         public decimal SubTotal { get; set; }

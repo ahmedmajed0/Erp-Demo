@@ -1,5 +1,4 @@
-﻿using Common.Enumerations.Purchase.PurchaseInvoice;
-using Common.Enumerations.Purchase.PurchaseReturn;
+﻿using Common.Enumerations.Purchase.PurchaseReturn;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;

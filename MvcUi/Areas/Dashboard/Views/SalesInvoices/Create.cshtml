@@ -1,5 +1,6 @@
 ﻿@using Common.StaticClasses
-@model Shared.DTOs.Sales.SalesInvoice.SalesInvoiceFormDto
+@using Ui.Areas.Dashboard.ViewModels.Sales.SalesInvoice
+@model SalesInvoiceFormViewModel
 
 @section Styles {
     <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/select2/select2.css" />
@@ -328,12 +329,6 @@
                                             <span asp-validation-for="SalesInvoice.SupplyDate" class="text-danger small"></span>
                                         </div>
 
-                                        <div class="col-12 mb-1">
-                                            <div class="form-floating form-floating-outline">
-                                                <input class="form-control" asp-for="SalesInvoice.Description" />
-                                                <label>@FormResources.Description</label>
-                                            </div>
-                                        </div>
                                         <div class="col-12 ">
                                             <div class="form-floating form-floating-outline">
                                                 <textarea class="form-control autosizeform-control autosize" rows="2" asp-for="SalesInvoice.Notes"></textarea>

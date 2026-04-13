@@ -3,15 +3,8 @@ using Common.Enumerations.Product;
 using Common.Enumerations.Tax;
 using Domains.Entities.Base;
 using Domains.Entities.Product;
-using Domains.Entities.Purchase.PurchaseInvoice;
-using Domains.Entities.Purchase.PurchaseReturn;
 using Domains.Entities.Sales.SalesReturn;
 using Domains.Entities.Tax;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Domains.Entities.Sales.SalesInvoice
 {
@@ -19,19 +12,19 @@ namespace Domains.Entities.Sales.SalesInvoice
     {
         // Foreign Keys 
         public Guid SalesInvoiceId { get; set; }
+
+        public Guid? TaxId { get; set; }
+
+
+        //Product Information
         public Guid ProductId { get; set; }
-
-        public Guid TaxId { get; set; }
-
-
-        //Product Snapshot
         public string ProductName { get; set; } = null!;
         public string ProductCode { get; set; } = null!;
         public ProductType ProductType { get; set; }
+        public string UnitOfMeasure { get; set; } = null!;
 
         // Pricing 
         public decimal Quantity { get; set; }
-        public string UnitOfMeasure { get; set; } = null!;
         public decimal CostPerUnit { get; set; }
         public decimal UnitPrice { get; set; }
         public decimal SubTotal { get; set; }
@@ -40,7 +33,6 @@ namespace Domains.Entities.Sales.SalesInvoice
         // Tax Information
         public decimal TaxRate { get; set; }
         public decimal TaxAmount { get; set; }
-        public TaxType TaxType { get; set; }
         public bool IsTaxIncluded { get; set; } // Is the price tax-inclusive?
 
         // Discount 

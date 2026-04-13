@@ -232,6 +232,26 @@
 </div>
 
 @section Scripts {
+
+        <script>
+        var resources = {
+            addTitle: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.AddNewCustomer))',
+            editBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Edit))',
+            printBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Print))',
+            viewBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.ViewErpButton))',
+            deleteBtn: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Delete))',
+            adjustSearchOrFilter: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.AdjustSearchOrFilter))',
+            suppliersEmptyTitle: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.NoCustomers))',
+            confirmDeactivate: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.ConfirmDeactivateCustomer))',
+            confirmActivate: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.ConfirmActivateCustomer))',
+            activateSupplier: '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.ActivateCustomer))',
+            deactivateSupplier : '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.Deactivate))',
+            activateBtn : '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.YesExecute))',
+            deactivateBtn : '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ErpResources.YesExecute))',
+            cancelButton : '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(ActionsResources.Cancel))',
+        };
+    </script>
+
     <script src="~/Dashboard/assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js"></script>
-    <script src="~/Pages/Customers/CustomersIndex.js" asp-append-version="true"></script>
+    <script src="~/Pages/Sales/Customer/Index.js" asp-append-version="true"></script>
 }

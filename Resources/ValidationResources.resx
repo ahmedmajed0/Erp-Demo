@@ -735,4 +735,7 @@
   <data name="EntryNotBalanced" xml:space="preserve">
     <value>قيد اليومية غير متزن</value>
   </data>
+  <data name="CustomerRequired" xml:space="preserve">
+    <value>من فضلك اختر العميل</value>
+  </data>
 </root>

@@ -3,31 +3,41 @@ using BL.Contracts.GeneralService.DateTimeSettings;
 using BL.Contracts.IMapper;
 using BL.Contracts.Services.Accounting.JournalEntry;
 using BL.Contracts.Services.Attachment;
+using BL.Contracts.Services.CustomerPaymentVoucher;
 using BL.Contracts.Services.Inventory;
+using BL.Contracts.Services.ReferenceCodeSequence;
 using BL.Contracts.Services.Sales.SalesInvoice;
+using BL.Contracts.Services.Sales.SalesReturn;
 using BL.Extensions;
 using BL.Services.Base;
+using Common.Enumerations;
 using Common.Enumerations.Attachment;
 using Common.Enumerations.CommonEntities;
 using Common.Enumerations.Payment;
-using Common.Enumerations.Purchase.PurchaseInvoice;
 using Common.Enumerations.Purchase.PurchaseOrder;
+using Common.Enumerations.ReferenceCodeCounter;
 using Common.StaticClasses;
 using DAL.Contracts.Sass.Context;
 using DAL.Contracts.UnitOfWork;
 using DAL.Exceptions;
 using Domains.Entities.Attachment;
-using Domains.Entities.Customer;
 using Domains.Entities.Product;
+using Domains.Entities.Purchase.PurchaseInvoice;
+using Domains.Entities.Purchase.PurchaseReturn;
+using Domains.Entities.Sales.Customer;
 using Domains.Entities.Sales.SalesInvoice;
+using Domains.Entities.Sales.SalesReturn;
 using Domains.Entities.Tax;
 using Domains.Entities.Unit;
+using Domains.Views.Purchase.PurchaseInvoice;
+using Domains.Views.Sales.SalesInvoice;
 using Microsoft.AspNetCore.Http;
 using Resources;
 using Serilog;
 using Shared.DTOs.Attachment;
+using Shared.DTOs.Purchase.PurchaseInvoice;
 using Shared.DTOs.Sales.SalesInvoice;
-using Shared.DTOs.Sales.SearchDto;
+using Shared.DTOs.Sales.Search;
 using Shared.GeneralModels.PaginationModels;
 using Shared.GeneralModels.ResultModels;
 using System.Linq.Expressions;
@@ -39,135 +49,48 @@ namespace BL.Services.Sales.SalesInvoice
         private readonly ILogger _logger;
         private readonly IBaseMapper _mapper;
         private readonly IUnitOfWork _unitOfWork;
-        private readonly IDateTimeService _dateTimeService;
+        private readonly ITimeZoneService _timeZoneService; 
         private readonly IInventoryService _inventoryService;
         private readonly IAttachmentService _attachmentService;
         private readonly IFileUploadService _fileUploadService;
+        private readonly IRequestContextService _requestContext;
         private readonly ISalesJournalService _salesJournalService;
-        private readonly ITimeZoneService _timeZoneService; //
-        private readonly IRequestContextService _requestContext; // 
+        private readonly ISalesReturnUsageService _returnUsageService;
+        private readonly IVwCustomerPaymentDetailService _paymentService;
+        private readonly IReferenceCodeSequenceService _referenceCodeSequenceService;
 
 
         public SalesInvoiceService(
             ILogger logger,
             IBaseMapper mapper,
             IUnitOfWork unitOfWork,
-            IDateTimeService dateTimeService,
+            ITimeZoneService timeZoneService,
             IInventoryService inventoryService,
             IAttachmentService attachmentService,
             IFileUploadService fileUploadService,
+            IRequestContextService requestContext,
             ISalesJournalService salesJournalService,
-            ITimeZoneService timeZoneService, // 
-           IRequestContextService requestContext) // 
+            ISalesReturnUsageService returnUsageService,
+            IVwCustomerPaymentDetailService paymentService,
+            IReferenceCodeSequenceService referenceCodeSequenceService)
             : base(unitOfWork.TableRepository<TbSalesInvoice>(), mapper)
         {
             _logger = logger;
             _mapper = mapper;
             _unitOfWork = unitOfWork;
-            _dateTimeService = dateTimeService;
+            _requestContext = requestContext;
+            _paymentService = paymentService;
+            _timeZoneService = timeZoneService;
             _inventoryService = inventoryService;
             _attachmentService = attachmentService;
             _fileUploadService = fileUploadService;
+            _returnUsageService = returnUsageService;
             _salesJournalService = salesJournalService;
-            _timeZoneService = timeZoneService; // 
-            _requestContext = requestContext; // 
+            _referenceCodeSequenceService = referenceCodeSequenceService;
         }
 
-
-        public async Task<PaginatedDataModel<SalesInvoiceDto>> GetPageAsync(SalesSearchDto criteriaModel)
-        {
-            if (criteriaModel == null)
-                throw new ArgumentNullException(nameof(criteriaModel));
-
-            if (criteriaModel.PageNumber < 1)
-                throw new ArgumentOutOfRangeException(nameof(criteriaModel.PageNumber), ValidationResources.PageNumberGreaterThanZero);
-
-            if (criteriaModel.PageSize < 1 || criteriaModel.PageSize > 100)
-                throw new ArgumentOutOfRangeException(nameof(criteriaModel.PageSize), ValidationResources.PageSizeRange);
-
-
-            // Get Organization TimeZone 
-            var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
-
-            var searchModel = criteriaModel as SalesSearchDto;
-
-            Expression<Func<TbSalesInvoice, bool>> filter = x => x.IsDeleted == false;
-
-            if (searchModel != null)
-            {
-                if (searchModel.CustomerId.HasValue)
-                {
-                    filter = filter.And(x => x.CustomerId == searchModel.CustomerId.Value);
-                }
-
-
-                if (searchModel.WarehouseId.HasValue)
-                {
-                    filter = filter.And(x => x.WarehouseId == searchModel.WarehouseId.Value);
-                }
-
-                if (searchModel.Status.HasValue)
-                {
-                    filter = filter.And(x => x.Status == searchModel.Status.Value);
-                }
-                if (searchModel.PaymentStatus.HasValue)
-                {
-                    filter = filter.And(x => x.PaymentStatus == searchModel.PaymentStatus.Value && x.Status != DocumentStatus.Draft);
-                }
-
-
-                if (!string.IsNullOrWhiteSpace(searchModel.ReferenceCode))
-                {
-                    var refTerm = searchModel.ReferenceCode.Trim().ToLower();
-                    filter = filter.And(x => x.ReferenceCode != null && x.ReferenceCode.ToLower().Contains(refTerm));
-                }
-
-                if (!string.IsNullOrWhiteSpace(searchModel.SearchTerm))
-                {
-                    var term = searchModel.SearchTerm.Trim().ToLower();
-                    filter = filter.And(x =>
-                        (x.CustomerName != null && x.CustomerName.ToLower().Contains(term)));
-                }
-
-                if (searchModel.StartDate.HasValue)
-                {
-                    var startUtc = TimeZoneInfo.ConvertTimeToUtc(searchModel.StartDate.Value.Date, orgTimeZone);
-                    //var dateFromLocal = searchModel.StartDate.Value.Date;
-                    filter = filter.And(x => x.IssueDateUtc >= startUtc);
-                }
-
-                if (searchModel.EndDate.HasValue)
-                {
-                    var endUtc = TimeZoneInfo.ConvertTimeToUtc(searchModel.EndDate.Value.Date.AddDays(1).AddTicks(-1), orgTimeZone);
-                    //var dateToLocal = searchModel.EndDate.Value.Date.AddDays(1).AddTicks(-1);
-                    filter = filter.And(x => x.IssueDateUtc <= endUtc);
-                }
-            }
-
-            var result = await _unitOfWork.TableRepository<TbSalesInvoice>().GetPageAsync(
-                criteriaModel.PageNumber,
-                criteriaModel.PageSize,
-                filter,
-                orderBy: q => q.OrderByDescending(x => x.IssueDateUtc));
-
-            var dtos = _mapper.MapList<TbSalesInvoice, SalesInvoiceDto>(result.Items);
-
-            //  Transform UTC → Local 
-            foreach (var dto in dtos)
-            {
-                dto.IssueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.IssueDate, orgTimeZone);
-                dto.DueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.DueDate, orgTimeZone);
-                dto.SupplyDate = TimeZoneInfo.ConvertTimeFromUtc(dto.SupplyDate, orgTimeZone);
-            }
-
-            return new PaginatedDataModel<SalesInvoiceDto>(
-                dtos,
-                result.TotalRecords,
-                criteriaModel.PageNumber,
-                criteriaModel.PageSize);
-        }
-
-        public async Task<OperationResult> SalesInvoiceHandlerAsync(SalesInvoiceDto dto, List<IFormFile> attachments, SaveActionType submitAction)
+        #region Command methods 
+        public async Task<OperationResult> SaveAsync(SalesInvoiceDto dto, List<IFormFile> attachments, SaveActionType submitAction)
         {
             try
             {
@@ -188,9 +111,9 @@ namespace BL.Services.Sales.SalesInvoice
                 }
 
                 // Validate items if approving
-                if (submitAction == SaveActionType.Approve && (dto.Items?.Any() != true))
+                if (dto.Items?.Any() != true)
                 {
-                    return OperationResult.FailureResult(ErpResources.SalesInvoice_CannotApproveWithoutItems);
+                    return OperationResult.FailureResult(NotifiAndAlertsResources.MustHaveAtLeastOneItem);
                 }
 
                 OperationResult result = new OperationResult();
@@ -237,64 +160,44 @@ namespace BL.Services.Sales.SalesInvoice
             }
         }
 
-        public async Task<IEnumerable<SalesInvoiceDto>> GetUnPaidInvoicesByCustomerIdAsync(Guid customerId)
-        {
-            try
-            {
-                var entities = await _unitOfWork.TableRepository<TbSalesInvoice>().GetAsync(a => a.CustomerId == customerId && a.PaymentStatus != PaymentStatus.FullyPaid
-                && (a.Status != DocumentStatus.Draft || a.Status != DocumentStatus.Cancelled));
-
-                var dtos =  _mapper.MapList<TbSalesInvoice, SalesInvoiceDto>(entities);
-
-                // Get Organization TimeZone 
-                var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
-
-                //  Transform UTC → Local 
-                foreach (var dto in dtos)
-                {
-                    dto.IssueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.IssueDate, orgTimeZone);
-                    dto.DueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.DueDate, orgTimeZone);
-                    dto.SupplyDate = TimeZoneInfo.ConvertTimeFromUtc(dto.SupplyDate, orgTimeZone);
-                }
-
-                return dtos;
-            }
-            catch (Exception ex)
-            {
-                _logger.Error("Error while get customer invoices by customer id");
-                throw;
-            }
-        }
         public async Task<OperationResult> ApproveAsync(Guid id)
         {
             try
             {
-                var salesInvoice = await _unitOfWork.Repository<TbSalesInvoice>().FindAsync(x => x.Id == id);
+                var salesInvoice = await _unitOfWork.TableRepository<TbSalesInvoice>().FindAsync(x => x.Id == id);
                 if (salesInvoice == null)
                     return OperationResult.FailureResult(ErpResources.SalesInvoice_NotFound);
 
                 if (salesInvoice.Status != DocumentStatus.Draft)
                     return OperationResult.FailureResult(ErpResources.SalesInvoice_OnlyDraftCanBeApproved);
 
+                await _unitOfWork.BeginTransactionAsync();
+
                 salesInvoice.Status = DocumentStatus.Approved;
                 await _unitOfWork.TableRepository<TbSalesInvoice>().UpdateAsync(salesInvoice);
 
-                var items = await _unitOfWork.Repository<TbSalesInvoiceItem>().GetAsync(a => a.SalesInvoiceId == id);
+                var items = await _unitOfWork.TableRepository<TbSalesInvoiceItem>().GetAsync(a => a.SalesInvoiceId == id);
                 var itemsDtos = _mapper.MapList<TbSalesInvoiceItem, SalesInvoiceItemDto>(items).ToList();
 
                 var inventoryResult = await _inventoryService.DeductSalesItemsFromInventoryAsync(salesInvoice.WarehouseId, itemsDtos);
                 if (!inventoryResult.Success)
+                {
+                    _unitOfWork.Rollback();
                     return OperationResult.FailureResult(inventoryResult.Message);
+                }
 
                 var journalResult = await _salesJournalService.CreateSalesInvoiceEntryAsync(id);
                 if (!journalResult.Success)
+                {
+                    _unitOfWork.Rollback();
                     return OperationResult.FailureResult(journalResult.Message);
+                }
 
                 return OperationResult.SuccessResult(ErpResources.SalesInvoice_ApprovedSuccess);
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "Error in ApproveAsync for Purchase Invoice");
+                _logger.Error(ex, "Error in ApproveAsync for Sales Invoice");
                 throw;
             }
         }
@@ -316,20 +219,20 @@ namespace BL.Services.Sales.SalesInvoice
 
 
                 var customer = await _unitOfWork.TableRepository<TbCustomer>().FindByIdAsync(dto.CustomerId);
+                if (customer == null)
+                    return OperationResult.FailureResult(ErpResources.CustomerNotFound);
 
-                salesInvoiceEntity.ReferenceCode = await GenerateNextReferenceCodeAsync();
+                salesInvoiceEntity.Status = DocumentStatus.Draft;
+                salesInvoiceEntity.ReferenceCode = await _referenceCodeSequenceService.GenerateAsync(ReferenceCodeType.SalesInvoice);
                 salesInvoiceEntity.CustomerName = customer.Name; // Snapshot of customer name
                 salesInvoiceEntity.CustomerVATNumber = customer?.VATNumber; // Snapshot of customer VAT number
-                salesInvoiceEntity.Status = DocumentStatus.Draft;
 
                 var result = await _unitOfWork.TableRepository<TbSalesInvoice>().CreateAsync(salesInvoiceEntity);
 
                 if (dto.Items != null && dto.Items.Any())
                 {
                     foreach (var item in dto.Items)
-                    {
                         item.SalesInvoiceId = result.Id;
-                    }
 
                     var itemEntities = _mapper.MapList<SalesInvoiceItemDto, TbSalesInvoiceItem>(dto.Items);
                     await _unitOfWork.TableRepository<TbSalesInvoiceItem>().AddRangeAsync(itemEntities);
@@ -364,7 +267,7 @@ namespace BL.Services.Sales.SalesInvoice
 
             try
             {
-                // first check if he try to update approved Pi
+                // first check if he try to update approved Sales Invoice
                 var oldSalesInvoice = await _unitOfWork.TableRepository<TbSalesInvoice>().FindAsyncNoTracking(a => a.Id == dto.Id);
 
                 if (oldSalesInvoice == null)
@@ -373,9 +276,8 @@ namespace BL.Services.Sales.SalesInvoice
                 if (oldSalesInvoice.Status == DocumentStatus.Approved)
                     return OperationResult.FailureResult(ErpResources.SalesInvoice_CannotEditApprovedSI);
 
-
-                var customer = await _unitOfWork.TableRepository<TbCustomer>().FindByIdAsync(dto.CustomerId);
-
+                //  Calculate totals using reusable method
+                await CalculateItemTotals(dto);
 
                 var salesInvoiceEntity = _mapper.MapModel<SalesInvoiceDto, TbSalesInvoice>(dto);
 
@@ -384,11 +286,14 @@ namespace BL.Services.Sales.SalesInvoice
                 salesInvoiceEntity.DueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.DueDate, orgTimeZone);
                 salesInvoiceEntity.SupplyDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.SupplyDate, orgTimeZone);
 
+
+                var customer = await _unitOfWork.TableRepository<TbCustomer>().FindByIdAsync(dto.CustomerId);
+                if (customer == null)
+                    return OperationResult.FailureResult(ErpResources.CustomerNotFound);
+
+                salesInvoiceEntity.Status = DocumentStatus.Draft;
                 salesInvoiceEntity.CustomerName = customer.Name; // Snapshot of customer name
                 salesInvoiceEntity.CustomerVATNumber = customer?.VATNumber; // Snapshot of customer VAT number
-
-                //  Calculate totals using reusable method
-                await CalculateItemTotals(dto);
 
                 var result = await _unitOfWork.TableRepository<TbSalesInvoice>().UpdateAsync(salesInvoiceEntity);
 
@@ -419,8 +324,131 @@ namespace BL.Services.Sales.SalesInvoice
             }
 
         }
+        #endregion
 
-        public async Task<SalesInvoiceDto> FindWithDetailsAsync(Guid id)
+
+        #region Query Methods
+        public async Task<PaginatedDataModel<SalesInvoiceDto>> GetPageAsync(SalesInvoiceSearchDto criteriaModel)
+        {
+            if (criteriaModel == null)
+                throw new ArgumentNullException(nameof(criteriaModel));
+
+            if (criteriaModel.PageNumber < 1)
+                throw new ArgumentOutOfRangeException(nameof(criteriaModel.PageNumber), ValidationResources.PageNumberGreaterThanZero);
+
+            if (criteriaModel.PageSize < 1 || criteriaModel.PageSize > 100)
+                throw new ArgumentOutOfRangeException(nameof(criteriaModel.PageSize), ValidationResources.PageSizeRange);
+
+
+            // Get Organization TimeZone 
+            var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+
+            var searchModel = criteriaModel as SalesInvoiceSearchDto;
+
+            Expression<Func<TbSalesInvoice, bool>> filter = x => x.IsDeleted == false;
+
+            if (searchModel != null)
+            {
+                if (searchModel.CustomerId.HasValue)
+                {
+                    filter = filter.And(x => x.CustomerId == searchModel.CustomerId.Value);
+                }
+
+
+                if (searchModel.WarehouseId.HasValue)
+                {
+                    filter = filter.And(x => x.WarehouseId == searchModel.WarehouseId.Value);
+                }
+
+                if (searchModel.Status.HasValue)
+                {
+                    filter = filter.And(x => x.Status == searchModel.Status.Value);
+                }
+                if (searchModel.PaymentStatus.HasValue)
+                {
+                    filter = filter.And(x => x.PaymentStatus == searchModel.PaymentStatus.Value && x.Status != DocumentStatus.Draft);
+                }
+
+
+                if (!string.IsNullOrWhiteSpace(searchModel.ReferenceCode))
+                {
+                    var refTerm = searchModel.ReferenceCode.Trim().ToLower();
+                    filter = filter.And(x => x.ReferenceCode != null && x.ReferenceCode.ToLower().Contains(refTerm));
+                }
+
+                if (!string.IsNullOrWhiteSpace(searchModel.SearchTerm))
+                {
+                    var term = searchModel.SearchTerm.Trim().ToLower();
+                    filter = filter.And(x =>
+                        (x.CustomerName != null && x.CustomerName.ToLower().Contains(term)));
+                }
+
+                if (searchModel.StartDate.HasValue)
+                {
+                    var startUtc = TimeZoneInfo.ConvertTimeToUtc(searchModel.StartDate.Value.Date, orgTimeZone);
+                    filter = filter.And(x => x.IssueDateUtc >= startUtc);
+                }
+
+                if (searchModel.EndDate.HasValue)
+                {
+                    var endUtc = TimeZoneInfo.ConvertTimeToUtc(searchModel.EndDate.Value.Date.AddDays(1).AddTicks(-1), orgTimeZone);
+                    filter = filter.And(x => x.IssueDateUtc <= endUtc);
+                }
+            }
+
+            var result = await _unitOfWork.TableRepository<TbSalesInvoice>().GetPageAsync(
+                criteriaModel.PageNumber,
+                criteriaModel.PageSize,
+                filter,
+                orderBy: q => q.OrderByDescending(x => x.IssueDateUtc));
+
+            var dtos = _mapper.MapList<TbSalesInvoice, SalesInvoiceDto>(result.Items);
+
+            //  Transform UTC → Local 
+            foreach (var dto in dtos)
+            {
+                dto.IssueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.IssueDate, orgTimeZone);
+                dto.DueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.DueDate, orgTimeZone);
+                dto.SupplyDate = TimeZoneInfo.ConvertTimeFromUtc(dto.SupplyDate, orgTimeZone);
+            }
+
+            return new PaginatedDataModel<SalesInvoiceDto>(
+                dtos,
+                result.TotalRecords,
+                criteriaModel.PageNumber,
+                criteriaModel.PageSize);
+        }
+
+        public async Task<IEnumerable<SalesInvoiceDto>> GetUnPaidInvoicesByCustomerIdAsync(Guid customerId)
+        {
+            try
+            {
+                var entities = await _unitOfWork.TableRepository<TbSalesInvoice>().GetAsync(a => a.CustomerId == customerId && a.PaymentStatus != PaymentStatus.FullyPaid
+                && (a.Status == DocumentStatus.Approved));
+
+                var dtos = _mapper.MapList<TbSalesInvoice, SalesInvoiceDto>(entities.OrderByDescending(a => a.DueDateUtc).ThenByDescending(a => a.ReferenceCode));
+
+                // Get Organization TimeZone 
+                var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+
+                //  Transform UTC → Local 
+                foreach (var dto in dtos)
+                {
+                    dto.IssueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.IssueDate, orgTimeZone);
+                    dto.DueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.DueDate, orgTimeZone);
+                    dto.SupplyDate = TimeZoneInfo.ConvertTimeFromUtc(dto.SupplyDate, orgTimeZone);
+                }
+
+                return dtos;
+            }
+            catch (Exception ex)
+            {
+                _logger.Error("Error while get customer invoices by customer id");
+                throw;
+            }
+        }
+
+        public async Task<SalesInvoiceDto> FindWithDetailsByIdAsync(Guid id)
         {
             var dto = new SalesInvoiceDto();
 
@@ -431,23 +459,114 @@ namespace BL.Services.Sales.SalesInvoice
 
             dto = _mapper.MapModel<TbSalesInvoice, SalesInvoiceDto>(salesInvoice);
 
-            var items = await _unitOfWork.Repository<TbSalesInvoiceItem>()
-                .GetAsync(a => a.SalesInvoiceId == id);
+            //  Transform UTC → Local 
+            var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+            dto.IssueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.IssueDate, orgTimeZone);
+            dto.DueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.DueDate, orgTimeZone);
+            dto.SupplyDate = TimeZoneInfo.ConvertTimeFromUtc(dto.SupplyDate, orgTimeZone);
+
+            var items = await _unitOfWork.Repository<TbSalesInvoiceItem>().GetAsync(a => a.SalesInvoiceId == id);
             dto.Items = _mapper.MapList<TbSalesInvoiceItem, SalesInvoiceItemDto>(items).ToList();
 
-            var attachments = await _unitOfWork.Repository<TbAttachment>()
-                .GetAsync(a => a.ReferenceId == id);
-
+            var attachments = await _unitOfWork.Repository<TbAttachment>().GetAsync(a => a.ReferenceId == id);
             dto.Attachments = _mapper.MapList<TbAttachment, AttachmentDto>(attachments).ToList();
 
             return dto;
         }
 
 
+        public async Task<SalesInvoicePreviewDto> GetPreviewAsync(Guid salesInvoiceId, bool includePaymentsAndReturns = true)
+        {
+            try
+            {
+                // STEP 1: Fetch invoice header sequentially (REQUIRED to avoid DbContext conflicts)
+                var invoice = await _unitOfWork.Repository<VwSalesInvoiceDetail>().FindAsyncNoTracking(a => a.Id == salesInvoiceId);
+                var salesInvoiceDto = _mapper.MapModel<VwSalesInvoiceDetail, VwSalesInvoiceDetailDto>(invoice);
 
-        /// <summary>
-        /// Helper Methods
-        /// </summary>
+                //  Transform UTC → Local 
+                var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+                salesInvoiceDto.IssueDate = TimeZoneInfo.ConvertTimeFromUtc(salesInvoiceDto.IssueDate, orgTimeZone);
+                salesInvoiceDto.DueDate = TimeZoneInfo.ConvertTimeFromUtc(salesInvoiceDto.DueDate, orgTimeZone);
+                salesInvoiceDto.SupplyDate = TimeZoneInfo.ConvertTimeFromUtc(salesInvoiceDto.SupplyDate, orgTimeZone);
+
+                var items = await _unitOfWork.TableRepository<TbSalesInvoiceItem>().GetAsync(a => a.SalesInvoiceId == salesInvoiceId && !a.IsDeleted);
+                var itemsDtos = _mapper.MapList<TbSalesInvoiceItem, SalesInvoiceItemDto>(items).ToList();
+
+                var attachments = await _unitOfWork.TableRepository<TbAttachment>().GetAsync(a => a.ReferenceId == salesInvoiceId);
+                var attachmentsDtos = _mapper.MapList<TbAttachment, AttachmentDto>(attachments).ToList();
+
+                var preview = new SalesInvoicePreviewDto
+                {
+                    Invoice = salesInvoiceDto,
+                    Items = _mapper.MapList<TbSalesInvoiceItem, SalesInvoiceItemDto>(items).ToList(),
+                    Attachments = attachmentsDtos,
+                };
+
+                if (includePaymentsAndReturns)
+                {
+                    preview.CustomerPayments = await _paymentService.GetBySalesInvoiceIdAsync(salesInvoiceId);
+                    preview.SalesReturnUsages = await _returnUsageService.GetUsagesByInvoiceAsync(salesInvoiceId);
+                }
+
+                return preview;
+            }
+            catch (Exception ex)
+            {
+                _logger.Error($"Error while preparing the previw model for sales invoice {salesInvoiceId}");
+                throw;
+            }
+        }
+
+        public async Task<SalesInvoicePreviewDto> GetReturnableItemsPreviewAsync(Guid salesInvoiceId, Guid? currentReturnId = null)
+        {
+            var originalInvoiceDetails = await GetPreviewAsync(salesInvoiceId, includePaymentsAndReturns: false);
+
+            foreach (var item in originalInvoiceDetails.Items)
+            {
+                var oldReturnedItems = await _unitOfWork
+                    .TableRepository<TbSalesReturnItem>()
+                    .GetAsync(x => x.OriginalInvoiceItemId == item.Id
+                                && (!currentReturnId.HasValue || x.SalesReturnId != currentReturnId.Value));
+
+                if (oldReturnedItems != null && oldReturnedItems.Any())
+                {
+                    item.Quantity -= oldReturnedItems.Sum(x => x.ReturnedQuantity);
+
+                    if (item.IsTaxIncluded)
+                    {
+                        var gross = item.UnitPrice * item.Quantity;
+                        var taxRate = item.TaxRate / 100m;
+                        item.SubTotal = Math.Round(gross / (1 + taxRate), 2);
+                        item.TaxAmount = Math.Round(gross - item.SubTotal, 2);
+                    }
+                    else
+                    {
+                        item.SubTotal = item.UnitPrice * item.Quantity;
+                        item.TaxAmount = item.SubTotal * (item.TaxRate / 100);
+                    }
+
+                    decimal discountAmount = item.DiscountType == DiscountType.Percentage
+                        ? item.SubTotal * (item.DiscountRate / 100)
+                        : item.DiscountRate;
+
+                    item.DiscountAmount = discountAmount;
+                    item.TotalPrice = item.SubTotal + item.TaxAmount - discountAmount;
+                }
+            }
+
+            originalInvoiceDetails.Items.RemoveAll(x => x.Quantity <= 0);
+
+            originalInvoiceDetails.Invoice.SubTotal = originalInvoiceDetails.Items.Sum(x => x.SubTotal);
+            originalInvoiceDetails.Invoice.TotalTax = originalInvoiceDetails.Items.Sum(x => x.TaxAmount);
+            originalInvoiceDetails.Invoice.TotalDiscount = originalInvoiceDetails.Items.Sum(x => x.DiscountAmount);
+            originalInvoiceDetails.Invoice.NetTotal = originalInvoiceDetails.Items.Sum(x => x.TotalPrice);
+
+            return originalInvoiceDetails;
+        }
+        #endregion
+
+
+        #region Helper Methods
         private async Task CalculateItemTotals(SalesInvoiceDto dto)
         {
             if (dto.Items == null || !dto.Items.Any())
@@ -529,11 +648,9 @@ namespace BL.Services.Sales.SalesInvoice
                 }
 
 
-                if (item.TaxId != Guid.Empty && taxes.TryGetValue(item.TaxId, out var tax))
+                if (item.TaxId.HasValue && item.TaxId != Guid.Empty && taxes.TryGetValue(item.TaxId.Value, out var tax))
                 {
                     item.TaxRate = tax.Rate;      // Snapshot at time of invoice
-                    item.TaxType = tax.Type;      // Snapshot at time of invoice
-
 
                     // Calculate tax amount
                     if (item.IsTaxIncluded)
@@ -616,28 +733,7 @@ namespace BL.Services.Sales.SalesInvoice
                 throw;
             }
         }
+        #endregion
 
-
-        public async Task<string> GenerateNextReferenceCodeAsync()
-        {
-            var prefix = $"{ReferenceCodePrefixes.SalesInvoice}{ReferenceCodePrefixes.Separator}";
-
-            var existing = (await _unitOfWork.Repository<TbSalesInvoice>()
-                .GetAsync(a => a.ReferenceCode.StartsWith(prefix)))
-                .OrderByDescending(t => t.CreatedDateUtc)
-                .FirstOrDefault();
-
-            int nextNumber = 1;
-            if (existing != null && !string.IsNullOrWhiteSpace(existing.ReferenceCode))
-            {
-                var parts = existing.ReferenceCode.Split(ReferenceCodePrefixes.Separator);
-                if (parts.Length >= 2 && int.TryParse(parts.Last(), out int parsed))
-                {
-                    nextNumber = parsed + 1;
-                }
-            }
-
-            return $"{ReferenceCodePrefixes.SalesInvoice}{ReferenceCodePrefixes.Separator}{nextNumber:D4}";
-        }
     }
 }

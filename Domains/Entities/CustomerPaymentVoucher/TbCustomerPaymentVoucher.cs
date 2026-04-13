@@ -2,8 +2,8 @@
 using Domains.Contracts;
 using Domains.Entities.Accounting.ChartOfAccount;
 using Domains.Entities.Base;
-using Domains.Entities.Customer;
 using Domains.Entities.Organization;
+using Domains.Entities.Sales.Customer;
 
 namespace Domains.Entities.CustomerPaymentVoucher
 {

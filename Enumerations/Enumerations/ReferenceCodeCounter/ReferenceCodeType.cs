@@ -16,5 +16,7 @@ namespace Common.Enumerations.ReferenceCodeCounter
         PurchaseReturn = 6,
         SalesInvoice = 7,
         SupplierPayment = 8,
+        SalesQuote = 9,
+        SalesReturn = 10,
     }
 }

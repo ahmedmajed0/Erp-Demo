@@ -1,4 +1,4 @@
-﻿using Common.Enumerations.Purchase.PurchaseInvoice;
+﻿using Common.Enumerations;
 using Domains.Contracts;
 using System;
 using System.Collections.Generic;
@@ -15,9 +15,9 @@ namespace Domains.Views.Sales.SalesQuote
         public Guid WarehouseId { get; set; }
         public string WarehouseNameAr { get; set; } = null!;
         public string WarehouseNameEn { get; set; } = null!;
-        public DocumentStatus Status { get; set; }
-        public DateTime IssueDate { get; set; }
-        public DateTime DueDate { get; set; }
+        public ExtendedDocumentStatus Status { get; set; }
+        public DateTime IssueDateUtc { get; set; }
+        public DateTime DueDateUtc { get; set; }
         public string ReferenceCode { get; set; } = null!;
         public string? Description { get; set; }
         public string? Notes { get; set; }

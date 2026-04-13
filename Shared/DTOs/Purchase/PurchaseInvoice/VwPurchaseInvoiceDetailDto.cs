@@ -1,5 +1,5 @@
-﻿using Common.Enumerations.Payment;
-using Common.Enumerations.Purchase.PurchaseInvoice;
+﻿using Common.Enumerations;
+using Common.Enumerations.Payment;
 using Common.Extensions;
 using Resources;
 using Resources.Enumerations;

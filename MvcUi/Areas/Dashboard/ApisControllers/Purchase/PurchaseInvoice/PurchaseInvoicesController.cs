@@ -110,7 +110,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseInvoice
         /// Approve a purchase invoice by ID.
         /// </summary>
         [HttpPost("approve")]
-        public async Task<IActionResult> Approve([FromBody] Guid id)
+        public async Task<IActionResult> ApproveAsync([FromBody] Guid id)
         {
             try
             {
@@ -147,7 +147,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseInvoice
         /// Download pdf for  purchase invoice by ID.
         /// </summary>
         [HttpGet("download/{id}")]
-        public async Task<IActionResult> DownloadPurchaseInvoice(Guid id)
+        public async Task<IActionResult> DownloadPurchaseInvoiceAsync(Guid id)
         {
             try
             {
@@ -164,7 +164,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.PurchaseInvoice
         /// Deletes a purchase invoice by ID.
         /// </summary>
         [HttpPost("delete")]
-        public async Task<IActionResult> Delete([FromBody] Guid id)
+        public async Task<IActionResult> DeleteAsync([FromBody] Guid id)
         {
             try
             {

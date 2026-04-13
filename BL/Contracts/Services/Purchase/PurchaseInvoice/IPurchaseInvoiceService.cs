@@ -11,15 +11,20 @@ namespace BL.Contracts.Services.Purchase.PurchaseInvoice
 {
     public interface IPurchaseInvoiceService : IBaseService<TbPurchaseInvoice, PurchaseInvoiceDto>
     {
-        Task<PaginatedDataModel<PurchaseInvoiceDto>> GetPageAsync(PurchaseInvoiceSearchDto criteriaModel);
+        #region Command methods 
         Task<OperationResult> SaveAsync(PurchaseInvoiceDto dto, List<IFormFile> attachments, SaveActionType submitAction);
-        new Task<PurchaseInvoiceDto> FindByIdAsync(Guid id);
         Task<OperationResult> ApproveAsync(Guid id);
+        #endregion
 
+        #region Query methods 
+        Task<PaginatedDataModel<PurchaseInvoiceDto>> GetPageAsync(PurchaseInvoiceSearchDto criteriaModel);
         Task<IEnumerable<PurchaseInvoiceDto>> GetUnPaidInvoicesBySupplierIdAsync(Guid supplierId);
+        Task<PurchaseInvoiceDto> FindWithDetailsByIdAsync(Guid id);
 
-        //Custom
         Task<PurchaseInvoicePreviewDto> GetPreviewAsync(Guid purchaseInvoiceId, bool includePaymentsAndReturns = true);
         Task<PurchaseInvoicePreviewDto> GetReturnableItemsPreviewAsync(Guid invoiceId, Guid? currentReturnId = null);
+        #endregion
+
+
     }
 }

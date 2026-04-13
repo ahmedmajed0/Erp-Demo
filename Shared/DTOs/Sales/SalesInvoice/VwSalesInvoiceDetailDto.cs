@@ -1,5 +1,5 @@
-﻿using Common.Enumerations.Payment;
-using Common.Enumerations.Purchase.PurchaseInvoice;
+﻿using Common.Enumerations;
+using Common.Enumerations.Payment;
 using Common.Extensions;
 using Resources;
 using Resources.Enumerations;
@@ -26,7 +26,6 @@ namespace Shared.DTOs.Sales.SalesInvoice
         public DateTime DueDate { get; set; }
         public DateTime SupplyDate { get; set; }
         public string ReferenceCode { get; set; } = null!;
-        public string? Description { get; set; }
         public string? Notes { get; set; }
 
         public decimal SubTotal { get; set; }

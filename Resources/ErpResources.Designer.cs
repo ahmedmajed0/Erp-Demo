@@ -223,6 +223,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to تنشيط العميل.
+        /// </summary>
+        public static string ActivateCustomer {
+            get {
+                return ResourceManager.GetString("ActivateCustomer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to تنشيط المورد.
         /// </summary>
         public static string ActivateSupplier {
@@ -318,6 +327,15 @@ namespace Resources {
         public static string AddNewCategory {
             get {
                 return ResourceManager.GetString("AddNewCategory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to إضافة عميل جديد.
+        /// </summary>
+        public static string AddNewCustomer {
+            get {
+                return ResourceManager.GetString("AddNewCustomer", resourceCulture);
             }
         }
         
@@ -1015,11 +1033,20 @@ namespace Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to استرداد نقدي من مرتجع مشتريات.
+        ///   Looks up a localized string similar to استرداد نقدي من المورد من مرتجع مشتريات.
         /// </summary>
         public static string CashRefundFromPurchaseReturn {
             get {
                 return ResourceManager.GetString("CashRefundFromPurchaseReturn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to استرداد نقدي للعميل من مرتجع مبيعات.
+        /// </summary>
+        public static string CashRefundFromSalesReturn {
+            get {
+                return ResourceManager.GetString("CashRefundFromSalesReturn", resourceCulture);
             }
         }
         
@@ -1150,11 +1177,29 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to هل تريد تنشيط العميل؟ بعد التنشيط، سيكون العميل متاحًا في جميع العمليات..
+        /// </summary>
+        public static string ConfirmActivateCustomer {
+            get {
+                return ResourceManager.GetString("ConfirmActivateCustomer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to بناءً على تغيير حالة المورد إلى غير نشط، فلن يظهر هذا المورد في أي مكان مثل إضافة الفواتير أو المرتجعات أو المدفوعات. هل تريد الاستمرار.
         /// </summary>
         public static string ConfirmDeactivate {
             get {
                 return ResourceManager.GetString("ConfirmDeactivate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to بناءً على تغيير حالة العميل إلى غير نشط، فلن يظهر هذا العميل في أي مكان مثل إضافة الفواتير أو المرتجعات أو المدفوعات. هل تريد الاستمرار؟.
+        /// </summary>
+        public static string ConfirmDeactivateCustomer {
+            get {
+                return ResourceManager.GetString("ConfirmDeactivateCustomer", resourceCulture);
             }
         }
         
@@ -1492,6 +1537,33 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to تم تنشيط العميل بنجاح.
+        /// </summary>
+        public static string CustomerActivatedSuccessfully {
+            get {
+                return ResourceManager.GetString("CustomerActivatedSuccessfully", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to تعديل رصيد العميل.
+        /// </summary>
+        public static string CustomerBalanceAdjustment {
+            get {
+                return ResourceManager.GetString("CustomerBalanceAdjustment", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to تم إيقاف تنشيط العميل بنجاح.
+        /// </summary>
+        public static string CustomerDeactivatedSuccessfully {
+            get {
+                return ResourceManager.GetString("CustomerDeactivatedSuccessfully", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to تفاصيل بيانات العميل.
         /// </summary>
         public static string CustomerDetails {
@@ -1524,6 +1596,15 @@ namespace Resources {
         public static string CustomerName {
             get {
                 return ResourceManager.GetString("CustomerName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to العميل غير موجود..
+        /// </summary>
+        public static string CustomerNotFound {
+            get {
+                return ResourceManager.GetString("CustomerNotFound", resourceCulture);
             }
         }
         
@@ -1603,9 +1684,9 @@ namespace Resources {
         /// <summary>
         ///   Looks up a localized string similar to إيقاف التنشيط.
         /// </summary>
-        public static string DeactivateSupplier {
+        public static string Deactivate {
             get {
-                return ResourceManager.GetString("DeactivateSupplier", resourceCulture);
+                return ResourceManager.GetString("Deactivate", resourceCulture);
             }
         }
         
@@ -2267,6 +2348,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to المبلغ أكبر من الرصيد المتاح.
+        /// </summary>
+        public static string InsufficientBalance {
+            get {
+                return ResourceManager.GetString("InsufficientBalance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to مخزون غير كاف في مستودع المصدر.
         /// </summary>
         public static string InsufficientStockInSourceWarehouse {
@@ -2821,6 +2911,15 @@ namespace Resources {
         public static string NoAccountsFound {
             get {
                 return ResourceManager.GetString("NoAccountsFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to لا يوجد عملاء.
+        /// </summary>
+        public static string NoCustomers {
+            get {
+                return ResourceManager.GetString("NoCustomers", resourceCulture);
             }
         }
         
@@ -4004,11 +4103,11 @@ namespace Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to مبلغ الاسترداد النقدي أكبر من الرصيد المتاح للمرتجع.
+        ///   Looks up a localized string similar to فشل اعتماد مرتجع المشتريات. يرجى المحاولة مرة أخرى.
         /// </summary>
-        public static string PurchaseReturn_CashRefundExceedsAvailableBalance {
+        public static string PurchaseReturn_ApprovedFailed {
             get {
-                return ResourceManager.GetString("PurchaseReturn_CashRefundExceedsAvailableBalance", resourceCulture);
+                return ResourceManager.GetString("PurchaseReturn_ApprovedFailed", resourceCulture);
             }
         }
         
@@ -4018,6 +4117,15 @@ namespace Resources {
         public static string PurchaseReturn_NotFound {
             get {
                 return ResourceManager.GetString("PurchaseReturn_NotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to يمكن اعتماد مرتجعات المشتريات المسودة فقط.
+        /// </summary>
+        public static string PurchaseReturn_OnlyDraftCanBeApproved {
+            get {
+                return ResourceManager.GetString("PurchaseReturn_OnlyDraftCanBeApproved", resourceCulture);
             }
         }
         
@@ -4337,6 +4445,24 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to فشل اعتماد فاتورة المرتجع. يرجى المحاولة مرة أخرى.
+        /// </summary>
+        public static string Return_ApprovedFailed {
+            get {
+                return ResourceManager.GetString("Return_ApprovedFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to مبلغ الاسترداد النقدي أكبر من الرصيد المتاح للمرتجع.
+        /// </summary>
+        public static string Return_CashRefundExceedsAvailableBalance {
+            get {
+                return ResourceManager.GetString("Return_CashRefundExceedsAvailableBalance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to تاريخ الإرجاع.
         /// </summary>
         public static string ReturnDate {
@@ -4652,11 +4778,38 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to مرتجع المبيعات غير موجودة.
+        /// </summary>
+        public static string SalesReturn_NotFound {
+            get {
+                return ResourceManager.GetString("SalesReturn_NotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to يمكن اعتماد مرتجعات المبيعات المسودة فقط.
+        /// </summary>
+        public static string SalesReturn_OnlyDraftCanBeApproved {
+            get {
+                return ResourceManager.GetString("SalesReturn_OnlyDraftCanBeApproved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to حساب مرتجعات المبيعات.
         /// </summary>
         public static string SalesReturnAccount {
             get {
                 return ResourceManager.GetString("SalesReturnAccount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to لا يمكن تعديل فاتورة مرتجع مبيعات معتمدة.
+        /// </summary>
+        public static string SalesReturnInvoice_CannotEditApprovedPRI {
+            get {
+                return ResourceManager.GetString("SalesReturnInvoice_CannotEditApprovedPRI", resourceCulture);
             }
         }
         

@@ -2,8 +2,6 @@
 using Common.Enumerations.Accounting;
 using Common.Enumerations.Inventory;
 using Common.Enumerations.Payment;
-using Common.Enumerations.Purchase.PurchaseInvoice;
-using Common.Enumerations.Purchase.PurchaseOrder;
 using Common.Enumerations.Purchase.PurchaseReturn;
 using Common.Enumerations.Transfer;
 using Resources;
@@ -131,14 +129,14 @@ namespace Common.Extensions
             };
         }
 
-        public static string GetLocalizedName(this PurchaseOrderStatus status)
+        public static string GetLocalizedName(this ExtendedDocumentStatus status)
         {
             return status switch
             {
-                PurchaseOrderStatus.Draft => ErpResources.Draft,
-                PurchaseOrderStatus.Approved => ErpResources.Approved,
-                PurchaseOrderStatus.Invoiced => ErpResources.Invoiced,
-                PurchaseOrderStatus.Cancelled => ErpResources.Cancelled,
+                ExtendedDocumentStatus.Draft => ErpResources.Draft,
+                ExtendedDocumentStatus.Approved => ErpResources.Approved,
+                ExtendedDocumentStatus.Invoiced => ErpResources.Invoiced,
+                ExtendedDocumentStatus.Cancelled => ErpResources.Cancelled,
                 _ => status.ToString()
             };
         }

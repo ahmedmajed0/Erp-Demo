@@ -637,6 +637,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to يجب إضافة صنف واحد على الأقل..
+        /// </summary>
+        public static string MustHaveAtLeastOneItem {
+            get {
+                return ResourceManager.GetString("MustHaveAtLeastOneItem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to تعليق جديد.
         /// </summary>
         public static string NewComment {
@@ -1078,11 +1087,29 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to تم اعتماد المرتجع بنجاح.
+        /// </summary>
+        public static string ReturnApprovedSuccessfully {
+            get {
+                return ResourceManager.GetString("ReturnApprovedSuccessfully", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to لا يمكن اعتماد عرض السعر بدون أصناف.
         /// </summary>
         public static string SalesQuote_CannotApproveWithoutItems {
             get {
                 return ResourceManager.GetString("SalesQuote_CannotApproveWithoutItems", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to تم حفظ مرتجع المبيعات كمسودة.
+        /// </summary>
+        public static string SalesReturn_SavedAsDraft {
+            get {
+                return ResourceManager.GetString("SalesReturn_SavedAsDraft", resourceCulture);
             }
         }
         

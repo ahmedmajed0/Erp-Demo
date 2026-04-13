@@ -1,15 +1,9 @@
 ﻿using BL.Contracts.GeneralService.Permission;
-using BL.Contracts.Services.Customer;
 using BL.Contracts.Services.Organization;
-using BL.Services.Customer;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
-using Shared.DTOs.Customer;
-using Shared.DTOs.Customer.SearchDto;
 using Shared.DTOs.Organization;
-using Shared.DTOs.Tax;
 using Shared.GeneralModels;
 using Shared.GeneralModels.PaginationModels;
 using Shared.GeneralModels.SearchCriteriaModels;

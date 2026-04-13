@@ -2,33 +2,37 @@
 using BL.Contracts.GeneralService.DateTimeSettings;
 using BL.Contracts.IMapper;
 using BL.Contracts.Services.Attachment;
-using BL.Contracts.Services.Purchase.PurchaseInvoice;
 using BL.Contracts.Services.ReferenceCodeSequence;
 using BL.Contracts.Services.Sales.SalesQuote;
 using BL.Extensions;
 using BL.Services.Base;
+using Common.Enumerations;
 using Common.Enumerations.Attachment;
 using Common.Enumerations.CommonEntities;
-using Common.Enumerations.Purchase.PurchaseInvoice;
 using Common.Enumerations.Purchase.PurchaseOrder;
 using Common.Enumerations.ReferenceCodeCounter;
 using Common.StaticClasses;
+using DAL.Contracts.Sass.Context;
 using DAL.Contracts.UnitOfWork;
 using DAL.Exceptions;
+using DocumentFormat.OpenXml.Drawing.Charts;
 using Domains.Entities.Attachment;
-using Domains.Entities.Customer;
 using Domains.Entities.Product;
-using Domains.Entities.Purchase.PurchaseInvoice;
+using Domains.Entities.Purchase.PurchaseOrder;
+using Domains.Entities.Sales.Customer;
 using Domains.Entities.Sales.SalesInvoice;
 using Domains.Entities.Sales.SalesQuote;
 using Domains.Entities.Tax;
 using Domains.Entities.Unit;
+using Domains.Views.Purchase.PurchaseOrder;
+using Domains.Views.Sales.SalesQuote;
 using Microsoft.AspNetCore.Http;
 using Resources;
 using Serilog;
 using Shared.DTOs.Attachment;
+using Shared.DTOs.Purchase.PurchaseOrder;
 using Shared.DTOs.Sales.SalesQuote;
-using Shared.DTOs.Sales.SearchDto;
+using Shared.DTOs.Sales.Search;
 using Shared.GeneralModels.PaginationModels;
 using Shared.GeneralModels.ResultModels;
 using System.Linq.Expressions;
@@ -40,103 +44,35 @@ namespace BL.Services.Sales.SalesQuote
         private readonly ILogger _logger;
         private readonly IBaseMapper _mapper;
         private readonly IUnitOfWork _unitOfWork;
-        private readonly IDateTimeService _dateTimeService;
+        private readonly ITimeZoneService _timeZoneService;
         private readonly IAttachmentService _attachmentService;
-        private readonly IPurchaseInvoiceService _purchaseInvoiceService;
         private readonly IFileUploadService _fileUploadService;
+        private readonly IRequestContextService _requestContext;
         private readonly IReferenceCodeSequenceService _referenceCodeSequenceService;
 
         public SalesQuoteService(
             ILogger logger,
             IBaseMapper mapper,
             IUnitOfWork unitOfWork,
-            IDateTimeService dateTimeService,
+            ITimeZoneService timeZoneService,
             IAttachmentService attachmentService,
-            IPurchaseInvoiceService purchaseInvoiceService,
             IFileUploadService fileUploadService,
+            IRequestContextService requestContext,
             IReferenceCodeSequenceService referenceCodeSequenceService)
             : base(unitOfWork.TableRepository<TbSalesQuote>(), mapper)
         {
             _logger = logger;
             _mapper = mapper;
             _unitOfWork = unitOfWork;
-            _dateTimeService = dateTimeService;
+            _requestContext = requestContext;
+            _timeZoneService = timeZoneService;
             _attachmentService = attachmentService;
             _fileUploadService = fileUploadService;
-            _purchaseInvoiceService = purchaseInvoiceService;
             _referenceCodeSequenceService = referenceCodeSequenceService;
         }
 
-        public async Task<PaginatedDataModel<SalesQuoteDto>> GetPageAsync(SalesSearchDto criteriaModel)
-        {
-            if (criteriaModel == null)
-                throw new ArgumentNullException(nameof(criteriaModel));
-
-            if (criteriaModel.PageNumber < 1)
-                throw new ArgumentOutOfRangeException(nameof(criteriaModel.PageNumber), ValidationResources.PageNumberGreaterThanZero);
-
-            if (criteriaModel.PageSize < 1 || criteriaModel.PageSize > 100)
-                throw new ArgumentOutOfRangeException(nameof(criteriaModel.PageSize), ValidationResources.PageSizeRange);
-
-            var searchModel = criteriaModel as SalesSearchDto;
-
-            Expression<Func<TbSalesQuote, bool>> filter = x => x.IsDeleted == false;
-
-            if (searchModel != null)
-            {
-
-                if (searchModel.WarehouseId.HasValue)
-                {
-                    filter = filter.And(x => x.WarehouseId == searchModel.WarehouseId.Value);
-                }
-
-                if (searchModel.Status.HasValue)
-                {
-                    filter = filter.And(x => x.Status == searchModel.Status.Value);
-                }
-
-                if (!string.IsNullOrWhiteSpace(searchModel.ReferenceCode))
-                {
-                    var refTerm = searchModel.ReferenceCode.Trim().ToLower();
-                    filter = filter.And(x => x.ReferenceCode != null && x.ReferenceCode.ToLower().Contains(refTerm));
-                }
-
-                if (!string.IsNullOrWhiteSpace(searchModel.SearchTerm))
-                {
-                    var term = searchModel.SearchTerm.Trim().ToLower();
-                    filter = filter.And(x =>
-                        (x.CustomerName != null && x.CustomerName.ToLower().Contains(term)));
-                }
-
-                if (searchModel.StartDate.HasValue)
-                {
-                    var dateFromLocal = searchModel.StartDate.Value.Date;
-                    filter = filter.And(x => x.IssueDate >= dateFromLocal);
-                }
-
-                if (searchModel.EndDate.HasValue)
-                {
-                    var dateToLocal = searchModel.EndDate.Value.Date.AddDays(1).AddTicks(-1);
-                    filter = filter.And(x => x.IssueDate <= dateToLocal);
-                }
-            }
-
-            var result = await _unitOfWork.TableRepository<TbSalesQuote>().GetPageAsync(
-                criteriaModel.PageNumber,
-                criteriaModel.PageSize,
-                filter,
-                orderBy: q => q.OrderByDescending(x => x.IssueDate));
-
-            var dtos = _mapper.MapList<TbSalesQuote, SalesQuoteDto>(result.Items);
-
-            return new PaginatedDataModel<SalesQuoteDto>(
-                dtos,
-                result.TotalRecords,
-                criteriaModel.PageNumber,
-                criteriaModel.PageSize);
-        }
-
-        public async Task<OperationResult> SalesQuoteHandlerAsync(SalesQuoteDto dto, List<IFormFile> attachments, SaveActionType submitAction)
+        #region Command methods 
+        public async Task<OperationResult> SaveAsync(SalesQuoteDto dto, List<IFormFile> attachments, SaveActionType submitAction)
         {
             try
             {
@@ -157,13 +93,12 @@ namespace BL.Services.Sales.SalesQuote
                 }
 
                 // Validate items if approving
-                if (submitAction == SaveActionType.Approve && (dto.Items?.Any() != true))
+                if (dto.Items?.Any() != true)
                 {
-                    return OperationResult.FailureResult(NotifiAndAlertsResources.SalesQuote_CannotApproveWithoutItems);
+                    return OperationResult.FailureResult(NotifiAndAlertsResources.MustHaveAtLeastOneItem);
                 }
 
-                // Determine and set status
-                dto.Status = DetermineStatus(submitAction);
+                await _unitOfWork.BeginTransactionAsync();
 
                 OperationResult result = new OperationResult();
 
@@ -174,7 +109,22 @@ namespace BL.Services.Sales.SalesQuote
                     result = await UpdateAsync(dto, attachments);
 
                 if (!result.Success)
+                {
+                    _unitOfWork.Rollback();
                     return result;
+                }
+
+                if (submitAction == SaveActionType.Approve)
+                {
+                    var approveResult = await ApproveAsync(result.Id);
+                    if (!approveResult.Success)
+                    {
+                        _unitOfWork.Rollback();
+                        return approveResult;
+                    }
+                }
+
+                await _unitOfWork.CommitAsync();
 
                 // Return proper message
                 string msg = submitAction == SaveActionType.Draft
@@ -185,63 +135,37 @@ namespace BL.Services.Sales.SalesQuote
             }
             catch (Exception ex)
             {
+                _unitOfWork.Rollback();
                 _logger.Error("Error while subimit InventoryCount", ex);
                 return OperationResult.FailureResult(NotifiAndAlertsResources.General_UnexpectedError);
             }
         }
 
-        public async Task<SalesQuoteDto> FindWithDetailsAsync(Guid id)
-        {
-            var dto = new SalesQuoteDto();
-
-            var salesQuote = await _unitOfWork.Repository<TbSalesQuote>().FindAsync(a => a.Id == id);
-
-            if (salesQuote == null)
-                throw new NotFoundException("sales qoute not found.", _logger);
-
-            dto = _mapper.MapModel<TbSalesQuote, SalesQuoteDto>(salesQuote);
-
-            var items = await _unitOfWork.TableRepository<TbSalesQuoteItem>().GetAsync(a => a.SalesQuoteId == id);
-            dto.Items = _mapper.MapList<TbSalesQuoteItem, SalesQuoteItemDto>(items).ToList();
-
-            var attachments = await _unitOfWork.TableRepository<TbAttachment>()
-                .GetAsync(a => a.ReferenceId == id);
-
-            dto.Attachments = _mapper.MapList<TbAttachment, AttachmentDto>(attachments).ToList();
-
-            return dto;
-        }
-        // Approve existing draft
-
         public async Task<OperationResult> ApproveAsync(Guid id)
         {
             try
             {
-                await _unitOfWork.BeginTransactionAsync();
 
                 var salesQuote = await _unitOfWork.Repository<TbSalesQuote>().FindAsyncNoTracking(x => x.Id == id);
 
                 if (salesQuote == null)
                     return OperationResult.FailureResult(ErpResources.SalesQuote_NotFound);
 
-                if (salesQuote.Status != DocumentStatus.Draft)
+                if (salesQuote.Status != ExtendedDocumentStatus.Draft)
                     return OperationResult.FailureResult(ErpResources.SalesQuote_OnlyDraftCanBeApproved);
 
-                salesQuote.Status = DocumentStatus.Approved;
+                salesQuote.Status = ExtendedDocumentStatus.Approved;
                 await _unitOfWork.TableRepository<TbSalesQuote>().UpdateAsync(salesQuote);
-
-                await _unitOfWork.CommitAsync();
 
                 return OperationResult.SuccessResult(ErpResources.SalesQuote_ApprovedSuccess);
             }
             catch (Exception ex)
             {
-                _unitOfWork.Rollback();
                 _logger.Error(ex, "Error in ApproveAsync for Sales quote");
                 return OperationResult.FailureResult(ErpResources.SalesQuote_ApprovedFailed);
             }
         }
-        public async Task<OperationResult> CreateSalesInvoiceFromQuoteAsync(Guid id)
+        public async Task<OperationResult> ConvertToInvoiceAsync(Guid id)
         {
             try
             {
@@ -252,10 +176,10 @@ namespace BL.Services.Sales.SalesQuote
                 if (salesQuote == null)
                     return OperationResult.FailureResult(ErpResources.SalesQuote_NotFound);
 
-                if (salesQuote.Status == DocumentStatus.Invoiced)
+                if (salesQuote.Status == ExtendedDocumentStatus.Invoiced)
                     return OperationResult.FailureResult(ErpResources.SalesQuote_CannotApproveConverted);
 
-                salesQuote.Status = DocumentStatus.Invoiced;
+                salesQuote.Status = ExtendedDocumentStatus.Invoiced;
                 await _unitOfWork.TableRepository<TbSalesQuote>().UpdateAsync(salesQuote);
 
                 // now create copy of sales quote to sales Invoice
@@ -263,7 +187,7 @@ namespace BL.Services.Sales.SalesQuote
 
                 salesInvoice.Id = Guid.Empty;
                 salesInvoice.Status = DocumentStatus.Draft;
-                salesInvoice.SupplyDateUtc = DateTime.UtcNow;
+                salesInvoice.SupplyDateUtc = salesQuote.IssueDateUtc;
                 salesInvoice.ReferenceCode = await _referenceCodeSequenceService.GenerateAsync(ReferenceCodeType.SalesInvoice);
                 salesInvoice.RemainingAmountToPay = salesQuote.NetTotal;
                 salesInvoice.ConvertedFromSalesQuoteId = salesQuote.Id;
@@ -306,7 +230,7 @@ namespace BL.Services.Sales.SalesQuote
             catch (Exception ex)
             {
                 _unitOfWork.Rollback();
-                _logger.Error(ex, "Error in ApproveAsync for PO");
+                _logger.Error(ex, "Error in ConvertToInvoiceAsync for sales quote");
                 return OperationResult.FailureResult(ErpResources.SalesQuote_ConvertToInvoiceFailed);
             }
         }
@@ -315,35 +239,37 @@ namespace BL.Services.Sales.SalesQuote
         {
             try
             {
-                await _unitOfWork.BeginTransactionAsync();
-
-                var customer = await _unitOfWork.TableRepository<TbCustomer>().FindByIdAsync(dto.CustomerId);
-
-                var entity = _mapper.MapModel<SalesQuoteDto, TbSalesQuote>(dto);
-                entity.ReferenceCode = await GenerateNextReferenceCodeAsync();
-                entity.CustomerName = customer.Name; // Snapshot of customer name
-                entity.CustomerVATNumber = customer?.VATNumber; // Snapshot of customer VAT number
-
                 //  Calculate totals using reusable method
                 await CalculateItemTotals(dto);
 
-                var result = await _unitOfWork.TableRepository<TbSalesQuote>().CreateAsync(entity);
+                var salesQuoteEntity = _mapper.MapModel<SalesQuoteDto, TbSalesQuote>(dto);
 
-                if (dto.Items != null && dto.Items.Any())
-                {
-                    foreach (var item in dto.Items)
-                    {
-                        item.SalesQuoteId = result.Id;
-                    }
+                // Transform Local → UTC 
+                var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+                salesQuoteEntity.IssueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.IssueDate, orgTimeZone);
+                salesQuoteEntity.DueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.DueDate, orgTimeZone);
 
-                    var itemEntities = _mapper.MapList<SalesQuoteItemDto, TbSalesQuoteItem>(dto.Items);
-                    await _unitOfWork.TableRepository<TbSalesQuoteItem>().AddRangeAsync(itemEntities);
-                }
+
+                var customer = await _unitOfWork.TableRepository<TbCustomer>().FindByIdAsync(dto.CustomerId);
+                if (customer == null)
+                    return OperationResult.FailureResult(ErpResources.CustomerNotFound);
+
+                salesQuoteEntity.ReferenceCode = await _referenceCodeSequenceService.GenerateAsync(ReferenceCodeType.SalesQuote);
+                salesQuoteEntity.CustomerName = customer.Name; // Snapshot of customer name
+                salesQuoteEntity.CustomerVATNumber = customer?.VATNumber; // Snapshot of customer VAT number
+
+                var salesQuoteResult = await _unitOfWork.TableRepository<TbSalesQuote>().CreateAsync(salesQuoteEntity);
+
+                foreach (var item in dto.Items)
+                    item.SalesQuoteId = salesQuoteResult.Id;
+
+                var itemEntities = _mapper.MapList<SalesQuoteItemDto, TbSalesQuoteItem>(dto.Items);
+                await _unitOfWork.TableRepository<TbSalesQuoteItem>().AddRangeAsync(itemEntities);
 
                 // prepare the dto for upload attachments
                 var uploadAttachmentDto = new UploadAttachmentsDto
                 {
-                    ReferenceId = result.Id,
+                    ReferenceId = salesQuoteResult.Id,
                     ReferenceType = AttachmentReferenceType.SalesQuote,
                     ExistingAttachments = dto.Attachments,
                     NewAttachments = attachments,
@@ -351,21 +277,16 @@ namespace BL.Services.Sales.SalesQuote
                 };
 
                 var attachmentResult = await _attachmentService.UploadAttachmentsAsync(uploadAttachmentDto);
-
                 if (!attachmentResult.Success)
-                {
-                    _unitOfWork.Rollback();
-                    return attachmentResult;
-                }
+                    return OperationResult.FailureResult(attachmentResult.Message);
 
                 await _unitOfWork.CommitAsync();
 
-                return OperationResult.SuccessResult();
+                return OperationResult.SuccessResult(id: salesQuoteResult.Id);
             }
             catch (Exception ex)
             {
-                _unitOfWork.Rollback();
-                _logger.Error("Error while creating Purchase Order", ex);
+                _logger.Error("Error while creating Sales Quote", ex);
                 throw;
             }
         }
@@ -375,62 +296,193 @@ namespace BL.Services.Sales.SalesQuote
 
             try
             {
-                await _unitOfWork.BeginTransactionAsync();
-
-
-
                 // first check if he try to update approved Sales Quote
-                var oldSQ = await _unitOfWork.TableRepository<TbSalesQuote>().FindAsyncNoTracking(a => a.Id == dto.Id);
+                var oldSalesQuote = await _unitOfWork.TableRepository<TbSalesQuote>().FindAsyncNoTracking(a => a.Id == dto.Id);
 
-                if (oldSQ.Status == DocumentStatus.Approved)
+                if (oldSalesQuote.Status == ExtendedDocumentStatus.Approved)
                     return OperationResult.FailureResult(ErpResources.SalesQuote_CannotEditApprovedSQ);
-
-                var entity = _mapper.MapModel<SalesQuoteDto, TbSalesQuote>(dto);
 
                 //  Calculate totals using reusable method
                 await CalculateItemTotals(dto);
 
+                var salesQuoteEntity = _mapper.MapModel<SalesQuoteDto, TbSalesQuote>(dto);
+
+                // Transform Local → UTC 
+                var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+                salesQuoteEntity.IssueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.IssueDate, orgTimeZone);
+                salesQuoteEntity.DueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.DueDate, orgTimeZone);
+
                 //get the customer for snapshot data
                 var customer = await _unitOfWork.TableRepository<TbCustomer>().FindByIdAsync(dto.CustomerId);
-                entity.CustomerName = customer.Name; // Snapshot of customer name
-                entity.CustomerVATNumber = customer?.VATNumber; // Snapshot of customer VAT number
+                if (customer == null)
+                    return OperationResult.FailureResult(ErpResources.CustomerNotFound);
 
-                var result = await _unitOfWork.TableRepository<TbSalesQuote>().UpdateAsync(entity);
+                salesQuoteEntity.CustomerName = customer.Name; // Snapshot of customer name
+                salesQuoteEntity.CustomerVATNumber = customer?.VATNumber; // Snapshot of customer VAT number
 
-                await SyncItems(result.Id, dto.Items);
+                var salesQuoteResult = await _unitOfWork.TableRepository<TbSalesQuote>().UpdateAsync(salesQuoteEntity);
+
+                await SyncItems(salesQuoteResult.Id, dto.Items);
 
 
                 // prepare the dto for upload attachments
                 var uploadAttachmentDto = new UploadAttachmentsDto
                 {
-                    ReferenceId = result.Id,
+                    ReferenceId = salesQuoteResult.Id,
                     ReferenceType = AttachmentReferenceType.SalesQuote,
                     ExistingAttachments = dto.Attachments,
                     NewAttachments = attachments,
                     UploadPath = UploadFolders.SalesQuotes.Attachments
                 };
 
-
                 var attachmentResult = await _attachmentService.UploadAttachmentsAsync(uploadAttachmentDto);
-
                 if (!attachmentResult.Success)
-                {
-                    _unitOfWork.Rollback();
-                    return attachmentResult;
-                }
+                    return OperationResult.FailureResult(attachmentResult.Message);
 
-                await _unitOfWork.CommitAsync();
-
-                return OperationResult.SuccessResult();
+                return OperationResult.SuccessResult(id: salesQuoteResult.Id);
             }
             catch (Exception ex)
             {
-                _unitOfWork.Rollback();
-                _logger.Error("Error while updating Purchase Order", ex);
+                _logger.Error("Error while updating Sales Quote", ex);
                 throw;
             }
-
         }
+        #endregion
+
+
+        #region Query methods 
+        public async Task<PaginatedDataModel<SalesQuoteDto>> GetPageAsync(SalesQuoteSearchDto criteriaModel)
+        {
+            if (criteriaModel == null)
+                throw new ArgumentNullException(nameof(criteriaModel));
+
+            if (criteriaModel.PageNumber < 1)
+                throw new ArgumentOutOfRangeException(nameof(criteriaModel.PageNumber), ValidationResources.PageNumberGreaterThanZero);
+
+            if (criteriaModel.PageSize < 1 || criteriaModel.PageSize > 100)
+                throw new ArgumentOutOfRangeException(nameof(criteriaModel.PageSize), ValidationResources.PageSizeRange);
+
+            // Get Organization TimeZone 
+            var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+
+            var searchModel = criteriaModel as SalesQuoteSearchDto;
+
+            Expression<Func<TbSalesQuote, bool>> filter = x => x.IsDeleted == false;
+
+            if (searchModel != null)
+            {
+
+                if (searchModel.WarehouseId.HasValue)
+                {
+                    filter = filter.And(x => x.WarehouseId == searchModel.WarehouseId.Value);
+                }
+
+                if (searchModel.Status.HasValue)
+                {
+                    filter = filter.And(x => x.Status == searchModel.Status.Value);
+                }
+
+                if (!string.IsNullOrWhiteSpace(searchModel.ReferenceCode))
+                {
+                    var refTerm = searchModel.ReferenceCode.Trim().ToLower();
+                    filter = filter.And(x => x.ReferenceCode != null && x.ReferenceCode.ToLower().Contains(refTerm));
+                }
+
+                if (!string.IsNullOrWhiteSpace(searchModel.SearchTerm))
+                {
+                    var term = searchModel.SearchTerm.Trim().ToLower();
+                    filter = filter.And(x =>
+                        (x.CustomerName != null && x.CustomerName.ToLower().Contains(term)));
+                }
+
+                if (searchModel.StartDate.HasValue)
+                {
+                    var startUtc = TimeZoneInfo.ConvertTimeToUtc(searchModel.StartDate.Value.Date, orgTimeZone);
+                    filter = filter.And(x => x.IssueDateUtc >= startUtc);
+                }
+
+                if (searchModel.EndDate.HasValue)
+                {
+                    var endUtc = TimeZoneInfo.ConvertTimeToUtc(searchModel.EndDate.Value.Date.AddDays(1).AddTicks(-1), orgTimeZone);
+                    filter = filter.And(x => x.IssueDateUtc <= endUtc);
+                }
+            }
+
+            var result = await _unitOfWork.TableRepository<TbSalesQuote>().GetPageAsync(
+                criteriaModel.PageNumber,
+                criteriaModel.PageSize,
+                filter,
+                orderBy: q => q.OrderByDescending(x => x.IssueDateUtc));
+
+            var dtos = _mapper.MapList<TbSalesQuote, SalesQuoteDto>(result.Items);
+
+            //  Transform UTC → Local 
+            foreach (var dto in dtos)
+            {
+                dto.IssueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.IssueDate, orgTimeZone);
+                dto.DueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.DueDate, orgTimeZone);
+            }
+
+            return new PaginatedDataModel<SalesQuoteDto>(
+                dtos,
+                result.TotalRecords,
+                criteriaModel.PageNumber,
+                criteriaModel.PageSize);
+        }
+
+        public async Task<SalesQuotePreviewDto> GetPreviewAsync(Guid salesQuoteId)
+        {
+            // STEP 1: Get Order because the othe is depend on the order
+            var salesQuote = await _unitOfWork.Repository<VwSalesQuoteDetail>().FindAsyncNoTracking(a => a.Id == salesQuoteId);
+
+            if (salesQuote == null)
+                throw new NotFoundException("Sales Quotes details not found.", _logger);
+
+            var salesQuoteDto = _mapper.MapModel<VwSalesQuoteDetail, VwSalesQuoteDetailDto>(salesQuote);
+
+            //  Transform UTC → Local 
+            var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+            salesQuoteDto.IssueDate = TimeZoneInfo.ConvertTimeFromUtc(salesQuoteDto.IssueDate, orgTimeZone);
+            salesQuoteDto.DueDate = TimeZoneInfo.ConvertTimeFromUtc(salesQuoteDto.DueDate, orgTimeZone);
+
+
+            // STEP 2: Items و Attachments 
+            var items = await _unitOfWork.TableRepository<TbSalesQuoteItem>().GetAsync(a => a.SalesQuoteId == salesQuoteId && !a.IsDeleted);
+
+            var attachments = await _unitOfWork.TableRepository<TbAttachment>().GetAsync(a => a.ReferenceId == salesQuoteId && !a.IsDeleted);
+
+            return new SalesQuotePreviewDto
+            {
+                SalesQuote = salesQuoteDto,
+                Items = _mapper.MapList<TbSalesQuoteItem, SalesQuoteItemDto>(items).ToList(),
+                Attachments = _mapper.MapList<TbAttachment, AttachmentDto>(attachments).ToList()
+            };
+        }
+        public async Task<SalesQuoteDto> FindWithDetailsByIdAsync(Guid id)
+        {
+            var dto = new SalesQuoteDto();
+
+            var salesQuote = await _unitOfWork.TableRepository<TbSalesQuote>().FindAsync(a => a.Id == id);
+
+            if (salesQuote == null)
+                throw new NotFoundException("sales qoute not found.", _logger);
+
+            dto = _mapper.MapModel<TbSalesQuote, SalesQuoteDto>(salesQuote);
+
+            var items = await _unitOfWork.TableRepository<TbSalesQuoteItem>().GetAsync(a => a.SalesQuoteId == id);
+            dto.Items = _mapper.MapList<TbSalesQuoteItem, SalesQuoteItemDto>(items).ToList();
+
+            var attachments = await _unitOfWork.TableRepository<TbAttachment>()
+                .GetAsync(a => a.ReferenceId == id);
+
+            dto.Attachments = _mapper.MapList<TbAttachment, AttachmentDto>(attachments).ToList();
+
+            return dto;
+        }
+        #endregion
+
+
+        #region Helper Methods
 
         private async Task SyncItems(Guid salesQuoteId, List<SalesQuoteItemDto> newItems)
         {
@@ -555,11 +607,9 @@ namespace BL.Services.Sales.SalesQuote
                 }
 
 
-                if (item.TaxId != Guid.Empty && taxes.TryGetValue(item.TaxId, out var tax))
+                if (item.TaxId.HasValue && item.TaxId != Guid.Empty && taxes.TryGetValue(item.TaxId.Value, out var tax))
                 {
                     item.TaxRate = tax.Rate;      // Snapshot at time of invoice
-                    item.TaxType = tax.Type;      // Snapshot at time of invoice
-
 
                     // Calculate tax amount
                     if (item.IsTaxIncluded)
@@ -602,36 +652,7 @@ namespace BL.Services.Sales.SalesQuote
             dto.NetTotal = netTotal;
 
         }
+        #endregion
 
-        private DocumentStatus DetermineStatus(SaveActionType submitAction)
-        {
-            return submitAction switch
-            {
-                SaveActionType.Draft => DocumentStatus.Draft,
-                SaveActionType.Approve => DocumentStatus.Approved,
-                _ => throw new ArgumentException("Invalid submit action.", nameof(submitAction))
-            };
-        }
-        public async Task<string> GenerateNextReferenceCodeAsync()
-        {
-            var prefix = $"{ReferenceCodePrefixes.SalesQuote}{ReferenceCodePrefixes.Separator}";
-
-            var existing = (await _unitOfWork.Repository<TbPurchaseInvoice>()
-                .GetAsync(a => a.ReferenceCode.StartsWith(prefix)))
-                .OrderByDescending(t => t.CreatedDateUtc)
-                .FirstOrDefault();
-
-            int nextNumber = 1;
-            if (existing != null && !string.IsNullOrWhiteSpace(existing.ReferenceCode))
-            {
-                var parts = existing.ReferenceCode.Split(ReferenceCodePrefixes.Separator);
-                if (parts.Length >= 2 && int.TryParse(parts.Last(), out int parsed))
-                {
-                    nextNumber = parsed + 1;
-                }
-            }
-
-            return $"{ReferenceCodePrefixes.SalesQuote}{ReferenceCodePrefixes.Separator}{nextNumber:D4}";
-        }
     }
 }

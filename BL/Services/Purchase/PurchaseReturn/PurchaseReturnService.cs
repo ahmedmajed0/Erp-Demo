@@ -8,8 +8,8 @@ using BL.Contracts.Services.Purchase.PurchaseReturn;
 using BL.Contracts.Services.ReferenceCodeSequence;
 using BL.Extensions;
 using BL.Services.Base;
+using Common.Enumerations;
 using Common.Enumerations.CommonEntities;
-using Common.Enumerations.Purchase.PurchaseInvoice;
 using Common.Enumerations.Purchase.PurchaseOrder;
 using Common.Enumerations.Purchase.PurchaseReturn;
 using Common.Enumerations.ReferenceCodeCounter;
@@ -183,10 +183,11 @@ namespace BL.Services.Purchase.PurchaseReturn
 
 
                 // Validate items if approving
-                if (submitAction == SaveActionType.Approve && (dto.Items?.Any() != true))
+                if (dto.Items?.Any() != true)
                 {
-                    return OperationResult.FailureResult(ErpResources.PurchaseReturnInvoice_CannotApproveWithoutItems);
+                    return OperationResult.FailureResult(NotifiAndAlertsResources.MustHaveAtLeastOneItem);
                 }
+
 
                 OperationResult result = new OperationResult();
 
@@ -222,14 +223,14 @@ namespace BL.Services.Purchase.PurchaseReturn
                 // Return proper message
                 string successMessage = submitAction == SaveActionType.Draft
                     ? NotifiAndAlertsResources.PurchaseReturn_SavedAsDraft
-                    : NotifiAndAlertsResources.PurchaseReturn_Approved;
+                    : NotifiAndAlertsResources.ReturnApprovedSuccessfully;
 
                 return OperationResult.SuccessResult(successMessage);
             }
             catch (Exception ex)
             {
                 _unitOfWork.Rollback();
-                _logger.Error(ex, "Error in PurchaseReturnHandlerAsync");
+                _logger.Error(ex, "Error in purchase return SaveAsync");
                 return OperationResult.FailureResult(NotifiAndAlertsResources.General_UnexpectedError);
             }
         }
@@ -243,10 +244,10 @@ namespace BL.Services.Purchase.PurchaseReturn
                 var purchaseReturn = await _unitOfWork.TableRepository<TbPurchaseReturn>().FindAsync(x => x.Id == id);
 
                 if (purchaseReturn == null)
-                    return OperationResult.FailureResult(ErpResources.PurchaseInvoice_NotFound);
+                    return OperationResult.FailureResult(ErpResources.PurchaseReturn_NotFound);
 
                 if (purchaseReturn.Status != DocumentStatus.Draft)
-                    return OperationResult.FailureResult(ErpResources.PurchaseInvoice_OnlyDraftCanBeApproved);
+                    return OperationResult.FailureResult(ErpResources.PurchaseReturn_OnlyDraftCanBeApproved);
 
                 purchaseReturn.Status = DocumentStatus.Approved;
                 await _unitOfWork.TableRepository<TbPurchaseReturn>().UpdateAsync(purchaseReturn);
@@ -256,22 +257,27 @@ namespace BL.Services.Purchase.PurchaseReturn
 
                 var inventoryResult = await _inventoryService.DeductReturnedItemsToInventoryAsync(purchaseReturn.WarehouseId, itemsDtos);
                 if (!inventoryResult.Success)
+                {
+                    _unitOfWork.Rollback();
                     return OperationResult.FailureResult(inventoryResult.Message);
+                }
 
                 var journalResult = await _purchaseJournalService.CreatePurchaseReturnEntryAsync(id);
-
                 if (!journalResult.Success)
+                {
+                    _unitOfWork.Rollback();
                     return OperationResult.FailureResult(journalResult.Message);
+                }
 
                 await _unitOfWork.CommitAsync();
 
-                return OperationResult.SuccessResult(ErpResources.PurchaseInvoice_ApprovedSuccess);
+                return OperationResult.SuccessResult(NotifiAndAlertsResources.ReturnApprovedSuccessfully);
             }
             catch (Exception ex)
             {
                 _unitOfWork.Rollback();
-                _logger.Error(ex, "Error in ApproveAsync for Purchase Invoice");
-                return OperationResult.FailureResult(ErpResources.PurchaseInvoice_ApprovedFailed);
+                _logger.Error(ex, "Error in ApproveAsync for Purchase return");
+                return OperationResult.FailureResult(ErpResources.PurchaseReturn_ApprovedFailed);
             }
         }
 
@@ -340,7 +346,7 @@ namespace BL.Services.Purchase.PurchaseReturn
             }
             catch (Exception ex)
             {
-                _logger.Error("Error while creating Purchase Invoice", ex);
+                _logger.Error("Error while creating Purchase return", ex);
                 throw;
             }
         }
@@ -350,7 +356,6 @@ namespace BL.Services.Purchase.PurchaseReturn
 
             try
             {
-                // first check if he try to update approved Pi
                 var oldPurchaseReturn = await _unitOfWork.TableRepository<TbPurchaseReturn>().FindAsyncNoTracking(a => a.Id == dto.Id);
 
                 if (oldPurchaseReturn == null)
@@ -390,7 +395,7 @@ namespace BL.Services.Purchase.PurchaseReturn
             }
         }
 
-        public new async Task<PurchaseReturnDto> FindByIdAsync(Guid id)
+        public async Task<PurchaseReturnDto> FindWithDetailsByIdAsync(Guid id)
         {
             var dto = new PurchaseReturnDto();
 
@@ -400,12 +405,12 @@ namespace BL.Services.Purchase.PurchaseReturn
                 throw new NotFoundException("Purchase invoice not found.", _logger);
 
             dto = _mapper.MapModel<TbPurchaseReturn, PurchaseReturnDto>(purchaseReturn);
+
             //  Transform UTC → Local 
             var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
             dto.ReturnDate = TimeZoneInfo.ConvertTimeFromUtc(dto.ReturnDate, orgTimeZone);
 
-            var items = await _unitOfWork.TableRepository<TbPurchaseReturnItem>()
-                .GetAsync(a => a.PurchaseReturnId == id);
+            var items = await _unitOfWork.TableRepository<TbPurchaseReturnItem>().GetAsync(a => a.PurchaseReturnId == id);
             dto.Items = _mapper.MapList<TbPurchaseReturnItem, PurchaseReturnItemDto>(items).ToList();
 
             return dto;

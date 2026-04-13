@@ -1,4 +1,5 @@
-﻿@section Styles {
+﻿@using Common.Enumerations
+@section Styles {
     <link href="~/Dashboard/assets/vendor/css/shared.css" rel="stylesheet" />
     <link rel="stylesheet" href="~/Dashboard/assets/vendor/css/invoice-print.css" />
 }
@@ -243,7 +244,7 @@
                                 class="btn btn-outline-secondary d-grid w-100 waves-effect">
                             @ActionsResources.Print
                         </button>
-                        @if (Model.PurchaseOrder.Status == PurchaseOrderStatus.Draft)
+                        @if (Model.PurchaseOrder.Status == ExtendedDocumentStatus.Draft)
                         {
                             <a asp-controller="PurchaseOrders"
                                asp-action="Edit"

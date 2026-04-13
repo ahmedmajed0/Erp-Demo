@@ -16,12 +16,15 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.Supplier
     public class SuppliersController : DashboardController
     {
         private readonly ISupplierService _supplierService;
+        private readonly ISupplierBalanceQueryService _supplierBalanceQueryService;
         public SuppliersController(
             ISupplierService supplierService,
-            Serilog.ILogger logger)
+            Serilog.ILogger logger,
+            ISupplierBalanceQueryService supplierBalanceQueryService)
             : base(logger)
         {
             _supplierService = supplierService;
+            _supplierBalanceQueryService = supplierBalanceQueryService;
         }
 
         /// <summary>
@@ -46,7 +49,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Purchase.Supplier
                 }
 
 
-                var result = await _supplierService.GetPageAsync(criteria);
+                var result = await _supplierBalanceQueryService.GetPageAsync(criteria);
 
                 if (result == null || !result.Items.Any())
                 {

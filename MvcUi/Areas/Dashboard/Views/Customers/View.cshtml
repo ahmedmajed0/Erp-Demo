@@ -1,8 +1,9 @@
 ﻿
+@using Common.Enumerations
 @using Common.Enumerations.Payment
-@using Common.Enumerations.Purchase.PurchaseInvoice
 @using Common.StaticClasses
-@model Shared.DTOs.Customer.CustomerStatementDto
+@using Shared.DTOs.Sales.Customer
+@model CustomerOverviewDto
 
 @section Styles {
     <link rel="stylesheet" href="~/Dashboard/assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css" />
@@ -236,26 +237,26 @@
                         <div class="d-flex align-items-center flex-column">
                             <img class="img-fluid rounded mb-4" src="~/Dashboard/assets/img/avatars/10.png" height="120" width="120" alt="User avatar" />
                             <div class="user-info text-center">
-                                <h5>@(Model?.Customer?.Name ?? "N/A")</h5>
-                                <span class="badge bg-label-success rounded-pill">@(Model?.Customer?.IsBusinessCustomer == true ? "Business" : "Individual")</span>
+                                <h5>@(Model?.CustomerWithBalance?.Name ?? "N/A")</h5>
+                                <span class="badge bg-label-success rounded-pill">@(Model?.CustomerWithBalance?.IsBusinessCustomer == true ? "Business" : "Individual")</span>
                             </div>
                         </div>
                     </div>
                     
                     <div class="d-flex justify-content-center flex-wrap my-6 gap-0 gap-md-3 gap-lg-4">
-                        <div class="d-flex align-items-center gap-4 p-3 rounded border @(Model?.Customer?.Balance > 0 ? "border-success bg-success-subtle" : Model?.Customer?.Balance < 0 ? "border-danger bg-danger-subtle" : "border-secondary bg-secondary-subtle")">
+                        <div class="d-flex align-items-center gap-4 p-3 rounded border @(Model?.CustomerWithBalance?.Balance > 0 ? "border-success bg-success-subtle" : Model?.CustomerWithBalance?.Balance < 0 ? "border-danger bg-danger-subtle" : "border-secondary bg-secondary-subtle")">
                             <div class="avatar">
-                                <div class="avatar-initial @(Model?.Customer?.Balance > 0 ? "bg-success" : Model?.Customer?.Balance < 0 ? "bg-danger" : "bg-secondary") rounded">
+                                <div class="avatar-initial @(Model?.CustomerWithBalance?.Balance > 0 ? "bg-success" : Model?.CustomerWithBalance?.Balance < 0 ? "bg-danger" : "bg-secondary") rounded">
                                     <i class="fas fa-wallet icon-24px"></i>
                                 </div>
                             </div>
                             <div class="text-center">
                                 <h6 class="mb-1 text-muted">@ErpResources.CurrentBalance</h6>
-                                <h4 class="mb-0 @(Model?.Customer?.Balance > 0 ? "text-success" : Model?.Customer?.Balance < 0 ? "text-danger" : "text-secondary")">
-                                    @(Model?.Customer?.Balance.ToString("N2") ?? "0.00")
+                                <h4 class="mb-0 @(Model?.CustomerWithBalance?.Balance > 0 ? "text-success" : Model?.CustomerWithBalance?.Balance < 0 ? "text-danger" : "text-secondary")">
+                                    @(Model?.CustomerWithBalance?.Balance.ToString("N2") ?? "0.00")
                                 </h4>
-                                <small class="@(Model?.Customer?.Balance > 0 ? "text-success" : Model?.Customer?.Balance < 0 ? "text-danger" : "text-secondary")">
-                                    @(Model?.Customer?.Balance > 0 ? @ErpResources.CreditBalanceFriendly : Model?.Customer?.Balance < 0 ? @ErpResources.DebitBalanceFriendly : @ErpResources.ZeroBalanceFriendly)
+                                <small class="@(Model?.CustomerWithBalance?.Balance > 0 ? "text-success" : Model?.CustomerWithBalance?.Balance < 0 ? "text-danger" : "text-secondary")">
+                                    @(Model?.CustomerWithBalance?.Balance > 0 ? @ErpResources.CreditBalanceFriendly : Model?.CustomerWithBalance?.Balance < 0 ? @ErpResources.DebitBalanceFriendly : @ErpResources.ZeroBalanceFriendly)
                                 </small>
                             </div>
                         </div>
@@ -266,47 +267,47 @@
                         <ul class="list-unstyled mb-6">
                             <li class="mb-2">
                                 <span class="h6">@ErpResources.ReferenceCode:</span>
-                                <span>@(Model?.Customer?.ReferenceCode ?? "N/A")</span>
+                                <span>@(Model?.CustomerWithBalance?.ReferenceCode ?? "N/A")</span>
                             </li>
                             <li class="mb-2">
                                 <span class="h6">@ErpResources.Email:</span>
-                                <span>@(Model?.Customer?.Email ?? "N/A")</span>
+                                <span>@(Model?.CustomerWithBalance?.Email ?? "N/A")</span>
                             </li>
                             <li class="mb-2">
                                 <span class="h6">@ErpResources.Phone:</span>
-                                <span>@(Model?.Customer?.Phone ?? "N/A")</span>
+                                <span>@(Model?.CustomerWithBalance?.Phone ?? "N/A")</span>
                             </li>
-                            @if (!string.IsNullOrEmpty(Model?.Customer?.BusinessName))
+                            @if (!string.IsNullOrEmpty(Model?.CustomerWithBalance?.BusinessName))
                             {
                                 <li class="mb-2">
                                     <span class="h6">@ErpResources.BusinessName:</span>
-                                    <span>@Model.Customer.BusinessName</span>
+                                    <span>@Model.CustomerWithBalance.BusinessName</span>
                                 </li>
                             }
-                            @if (!string.IsNullOrEmpty(Model?.Customer?.VATNumber))
+                            @if (!string.IsNullOrEmpty(Model?.CustomerWithBalance?.VATNumber))
                             {
                                 <li class="mb-2">
                                     <span class="h6">@ErpResources.VATNumber:</span>
-                                    <span>@Model.Customer.VATNumber</span>
+                                    <span>@Model.CustomerWithBalance.VATNumber</span>
                                 </li>
                             }
-                            @if (!string.IsNullOrEmpty(Model?.Customer?.WebsiteURL))
+                            @if (!string.IsNullOrEmpty(Model?.CustomerWithBalance?.WebsiteURL))
                             {
                                 <li class="mb-2">
                                     <span class="h6">@ErpResources.WebsiteURL:</span>
-                                    <span><a href="@Model.Customer.WebsiteURL" target="_blank">@Model.Customer.WebsiteURL</a></span>
+                                    <span><a href="@Model.CustomerWithBalance.WebsiteURL" target="_blank">@Model.CustomerWithBalance.WebsiteURL</a></span>
                                 </li>
                             }
                             <li class="mb-2">
                                 <span class="h6">@FormResources.CreationDate:</span>
-                                <span>@(Model?.Customer?.CreatedDateUtc.ToString("d") ?? "N/A")</span>
+                                <span>@(Model?.CustomerWithBalance?.CreatedDateUtc.ToString("d") ?? "N/A")</span>
                             </li>
                         </ul>
                         <div class="d-flex justify-content-center">
-                            <a href="/Dashboard/Customers/Edit/@Model?.Customer?.Id" class="btn btn-primary me-4">
+                            <a href="/Dashboard/Customers/Edit/@Model?.CustomerWithBalance?.Id" class="btn btn-primary me-4">
                                 <i class="fas fa-edit me-1"></i>@ActionsResources.Edit
                             </a>
-                            <a href="/Dashboard/SalesInvoices/Create?customerId=@Model?.Customer?.Id" class="btn btn-success">
+                            <a href="/Dashboard/SalesInvoices/Create?customerId=@Model?.CustomerWithBalance?.Id" class="btn btn-success">
                                 <i class="fas fa-plus me-1"></i>@ErpResources.NewInvoice
                             </a>
                         </div>
@@ -355,7 +356,7 @@
                             </button>
                             <ul class="dropdown-menu" id="exportButtons"></ul>
                         </div>
-                        <a class="btn btn-success" href="/Dashboard/SalesInvoices/Create?customerId=@Model?.Customer?.Id">
+                        <a class="btn btn-success" href="/Dashboard/SalesInvoices/Create?customerId=@Model?.CustomerWithBalance?.Id">
                             <i class="fas fa-plus me-1"></i>@ErpResources.NewInvoice
                         </a>
                     </div>
@@ -478,7 +479,7 @@
                                     </button>
                                     <ul class="dropdown-menu" id="salesReturnsExportButtons"></ul>
                                 </div>
-                                <a class="btn btn-success" href="/Dashboard/SalesReturns/Create?customerId=@Model?.Customer?.Id">
+                                <a class="btn btn-success" href="/Dashboard/SalesReturns/Create?customerId=@Model?.CustomerWithBalance?.Id">
                                     <i class="fas fa-plus me-1"></i>@ErpResources.NewSalesReturn
                                 </a>
                             </div>
@@ -584,7 +585,7 @@
                                     </button>
                                     <ul class="dropdown-menu" id="customerVouchersExportButtons"></ul>
                                 </div>
-                                <a class="btn btn-success" href="/Dashboard/CustomerPaymentVouchers/Create?customerId=@Model?.Customer?.Id">
+                                <a class="btn btn-success" href="/Dashboard/CustomerPaymentVouchers/Create?customerId=@Model?.CustomerWithBalance?.Id">
                                     <i class="fas fa-plus me-1"></i>@ErpResources.NewCustomerVoucher
                                 </a>
                             </div>
@@ -683,8 +684,8 @@
             payment: '@StatusFilterPrefix.PaymentStatusPrefix',
             purchase: '@StatusFilterPrefix.PurchaseStatusPrefix'
         };
-        window.CUSTOMER_ID = '@Model?.Customer?.Id';
+        window.CUSTOMER_ID = '@Model?.CustomerWithBalance?.Id';
     </script>
-    <script src="~/Pages/Customers/CustomerView.js" asp-append-version="true"></script>
+    <script src="~/Pages/Sales/Customer/View.js" asp-append-version="true"></script>
 }
 

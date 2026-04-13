@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Sales.SalesQuote;
-using Shared.DTOs.Sales.SearchDto;
+using Shared.DTOs.Sales.Search;
 using Shared.GeneralModels;
 using Shared.GeneralModels.PaginationModels;
 using Ui.Areas.Client.Controllers.Base;
@@ -14,12 +14,15 @@ namespace Ui.Areas.Dashboard.ApisControllers.Sales.SalesQuote
     public class SalesQuotesController : DashboardController
     {
         private readonly ISalesQuoteService _salesQuoteService;
+        private readonly ISalesQuoteDocumentService _salesQuoteDocumentServic;
         public SalesQuotesController(
             Serilog.ILogger logger,
-            ISalesQuoteService salesQuoteService)
+            ISalesQuoteService salesQuoteService,
+            ISalesQuoteDocumentService salesQuoteDocumentServic)
             : base(logger)
         {
             _salesQuoteService = salesQuoteService;
+            _salesQuoteDocumentServic = salesQuoteDocumentServic;
         }
 
 
@@ -28,7 +31,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Sales.SalesQuote
         /// </summary>
         /// <param name="criteria">Search criteria including pagination parameters.</param>
         [HttpGet("search")]
-        public async Task<IActionResult> SearchAsync([FromQuery] SalesSearchDto criteria)
+        public async Task<IActionResult> SearchAsync([FromQuery] SalesQuoteSearchDto criteria)
         {
             try
             {
@@ -97,6 +100,23 @@ namespace Ui.Areas.Dashboard.ApisControllers.Sales.SalesQuote
             }
         }
 
+        /// <summary>
+        /// Download pdf for  sales quote by ID.
+        /// </summary>
+        [HttpGet("download/{id}")]
+        public async Task<IActionResult> DownloadPurchaseOrder(Guid id)
+        {
+            try
+            {
+                var result = await _salesQuoteDocumentServic.GeneratePdfAsync(id);
+                return File(result.PdfBytes, result.ContentType, result.FileName);
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
+        }
+
 
         /// <summary>
         /// Convert Sales Quote To Sales Invoice  by  ID.
@@ -113,7 +133,7 @@ namespace Ui.Areas.Dashboard.ApisControllers.Sales.SalesQuote
                         Message = NotifiAndAlertsResources.InvalidInputAlert
                     });
 
-                var result = await _salesQuoteService.CreateSalesInvoiceFromQuoteAsync(id);
+                var result = await _salesQuoteService.ConvertToInvoiceAsync(id);
                 if (!result.Success)
                     return BadRequest(new ResponseModel<string>
                     {

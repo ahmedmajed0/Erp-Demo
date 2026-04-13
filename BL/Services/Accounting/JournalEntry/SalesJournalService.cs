@@ -1,6 +1,6 @@
 ﻿using BL.Contracts.IMapper;
 using BL.Contracts.Services.Accounting.JournalEntry;
-using BL.Contracts.Services.Customer;
+using BL.Contracts.Services.Sales.Customer;
 using Common.Enumerations.Accounting;
 using Common.Enumerations.CustomerPaymentVoucher;
 using Common.Enumerations.Product;
@@ -214,7 +214,7 @@ namespace BL.Services.Accounting.JournalEntry
                 await _unitOfWork.TableRepository<TbJournalEntryLine>().AddRangeAsync(lines);
 
                 // ✅ تحديث رصيد العميل
-                await _customerBalanceService.UpdateCustomerBalance(receivableLine);
+                await _customerBalanceService.UpdateCustomerBalanceAsync(receivableLine);
 
                 await _unitOfWork.CommitAsync();
 
@@ -382,7 +382,7 @@ namespace BL.Services.Accounting.JournalEntry
                 lines.Add(receivableReductionLine);
 
                 // ✅ تحديث رصيد العميل (تقليل)
-                await _customerBalanceService.UpdateCustomerBalance(receivableReductionLine);
+                await _customerBalanceService.UpdateCustomerBalanceAsync(receivableReductionLine);
 
 
                 // 6️⃣ قيد COGS & Inventory (للمنتجات المخزنية فقط)
@@ -494,7 +494,7 @@ namespace BL.Services.Accounting.JournalEntry
                 lines.Add(receivableReductionLine);
 
                 // ✅ تحديث رصيد العميل (ينقص)
-                await _customerBalanceService.UpdateCustomerBalance(receivableReductionLine);
+                await _customerBalanceService.UpdateCustomerBalanceAsync(receivableReductionLine);
 
 
                 await _unitOfWork.TableRepository<TbJournalEntryLine>().AddRangeAsync(lines);
@@ -569,7 +569,7 @@ namespace BL.Services.Accounting.JournalEntry
                 lines.Add(receivableIncreaseLine);
 
                 // ✅ تحديث رصيد العميل (يزيد)
-                await _customerBalanceService.UpdateCustomerBalance(receivableIncreaseLine);
+                await _customerBalanceService.UpdateCustomerBalanceAsync(receivableIncreaseLine);
 
 
                 // Credit: Cash / Bank

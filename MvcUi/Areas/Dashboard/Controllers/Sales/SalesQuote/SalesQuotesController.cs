@@ -1,8 +1,7 @@
-﻿using BL.Contracts.Services.Customer;
-using BL.Contracts.Services.Organization;
+﻿using BL.Contracts.Services.Organization;
 using BL.Contracts.Services.PaymentTerm;
 using BL.Contracts.Services.Product;
-using BL.Contracts.Services.Purchase.PurchaseOrder;
+using BL.Contracts.Services.Sales.Customer;
 using BL.Contracts.Services.Sales.SalesQuote;
 using BL.Contracts.Services.Tax;
 using BL.Contracts.Services.Warehouse;
@@ -18,13 +17,11 @@ namespace Ui.Areas.Dashboard.Controllers.Sales.SalesQuote
     public class SalesQuotesController : DashboardController
     {
         private readonly ISalesQuoteService _salesQuoteService;
-        private readonly ISalesQuoteQueryService _queryService;
         private readonly IWarehouseService _warehouseService;
         private readonly ICustomerService _customerService;
         private readonly IPaymentTermService _paymentTermService;
         private readonly ITaxService _taxService;
         private readonly IVwProductService _vwProductService;
-        private readonly IOrganizationService _organizationService;
         public SalesQuotesController(
             ISalesQuoteService salesQuoteService,
             Serilog.ILogger logger,
@@ -32,9 +29,7 @@ namespace Ui.Areas.Dashboard.Controllers.Sales.SalesQuote
             ICustomerService customerService,
             ITaxService taxService,
             IPaymentTermService paymentTermService,
-            IVwProductService vwProductService,
-            IOrganizationService organizationService,
-            ISalesQuoteQueryService queryService)
+            IVwProductService vwProductService)
             : base(logger)
         {
             _salesQuoteService = salesQuoteService;
@@ -43,8 +38,6 @@ namespace Ui.Areas.Dashboard.Controllers.Sales.SalesQuote
             _taxService = taxService;
             _paymentTermService = paymentTermService;
             _vwProductService = vwProductService;
-            _organizationService = organizationService;
-            _queryService = queryService;
         }
         public IActionResult Index()
         {
@@ -61,8 +54,6 @@ namespace Ui.Areas.Dashboard.Controllers.Sales.SalesQuote
                 Products = await _vwProductService.GetAllAsync(),
                 PaymentTerms = await _paymentTermService.GetAllAsync()
             };
-
-            dto.SalesQuote.ReferenceCode = await _salesQuoteService.GenerateNextReferenceCodeAsync();
 
             return View(dto);
         }
@@ -81,7 +72,7 @@ namespace Ui.Areas.Dashboard.Controllers.Sales.SalesQuote
                 };
 
 
-                dto.SalesQuote = await _salesQuoteService.FindWithDetailsAsync(id.Value);
+                dto.SalesQuote = await _salesQuoteService.FindWithDetailsByIdAsync(id.Value);
                 // Set DefaultTaxId from the first item's tax (or most common tax)
                 dto.SalesQuote.DefaultTaxId = dto.SalesQuote.Items.FirstOrDefault()?.TaxId;
 
@@ -97,7 +88,7 @@ namespace Ui.Areas.Dashboard.Controllers.Sales.SalesQuote
         {
             try
             {
-                var dto = await _queryService.GetSalesQuotePreviewAsync(id);
+                var dto = await _salesQuoteService.GetPreviewAsync(id);
 
                 return View(dto);
             }
@@ -126,7 +117,7 @@ namespace Ui.Areas.Dashboard.Controllers.Sales.SalesQuote
 
             try
             {
-                var result = await _salesQuoteService.SalesQuoteHandlerAsync(dto.SalesQuote, attachments, submitAction);
+                var result = await _salesQuoteService.SaveAsync(dto.SalesQuote, attachments, submitAction);
                 if (result.Success)
                 {
                     TempData["SuccessMessage"] = result.Message ?? NotifiAndAlertsResources.SavedSuccessfully;

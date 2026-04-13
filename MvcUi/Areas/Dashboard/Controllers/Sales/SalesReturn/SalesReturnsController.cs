@@ -1,9 +1,11 @@
-﻿using BL.Contracts.Services.Sales.SalesReturn;
+﻿using BL.Contracts.Services.Sales.SalesInvoice;
+using BL.Contracts.Services.Sales.SalesReturn;
 using Common.Enumerations.Purchase.PurchaseOrder;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Sales.SalesReturn;
 using Ui.Areas.Client.Controllers.Base;
+using Ui.Areas.Dashboard.ViewModels.Sales.SalesReturn;
 
 namespace Ui.Areas.Dashboard.Controllers.Sales.SalesReturn
 {
@@ -11,15 +13,15 @@ namespace Ui.Areas.Dashboard.Controllers.Sales.SalesReturn
     public class SalesReturnsController : DashboardController
     {
         private readonly ISalesReturnService _salesReturnService;
-        private readonly ISalesReturnQueryService _salesReturnQueryService;
+        private readonly ISalesInvoiceService _salesInvoiceService;
         public SalesReturnsController(
-            ISalesReturnService salesReturnService,
             Serilog.ILogger logger,
-            ISalesReturnQueryService salesReturnQueryService)
+            ISalesReturnService salesReturnService,
+            ISalesInvoiceService salesInvoiceService)
             : base(logger)
         {
             _salesReturnService = salesReturnService;
-            _salesReturnQueryService = salesReturnQueryService;
+            _salesInvoiceService = salesInvoiceService;
         }
         public IActionResult Index()
         {
@@ -30,7 +32,7 @@ namespace Ui.Areas.Dashboard.Controllers.Sales.SalesReturn
         {
             try
             {
-                var dto = await _salesReturnQueryService.GetSalesReturnePreviewAsync(id);
+                var dto = await _salesReturnService.GetPreviewAsync(id);
 
                 return View(dto);
             }
@@ -40,11 +42,27 @@ namespace Ui.Areas.Dashboard.Controllers.Sales.SalesReturn
             }
         }
 
-        public async Task<IActionResult> Create(Guid salesInvoiceId)
+        public async Task<IActionResult> Create(Guid? salesInvoiceId)
         {
             try
             {
-                var formDto = await _salesReturnService.PrepareInvoiceForReturnAsync(salesInvoiceId);
+                SalesReturnFormViewModel formDto;
+
+                if (salesInvoiceId.HasValue)
+                {
+                    formDto = await BuildFormViewModelAsync(salesInvoiceId.Value);
+                }
+                else
+                {
+                    formDto = new SalesReturnFormViewModel
+                    {
+                        SalesReturn = new SalesReturnDto
+                        {
+                            Items = new List<SalesReturnItemDto>()
+                        }
+                    };
+                }
+
                 return View(formDto);
             }
             catch (Exception ex)
@@ -53,14 +71,13 @@ namespace Ui.Areas.Dashboard.Controllers.Sales.SalesReturn
             }
         }
 
-        public async Task<IActionResult> Edit(Guid salesReturnId)
+        public async Task<IActionResult> Edit(Guid id)
         {
             try
             {
-                var formDto = new SalesReturnFormDto();
-                formDto.SalesReturn = await _salesReturnService.FindWithDetailsAsync(salesReturnId);
-                formDto.OriginalInvoiceDetails = await _salesReturnQueryService.GetInvoiceDetailsAsync(formDto.SalesReturn.OriginalInvoiceId);
-                return View(nameof(Create), formDto);
+                var salesReturn = await _salesReturnService.FindWithDetailsByIdAsync(id);
+                var viewModel = await BuildFormViewModelAsync(salesReturn.OriginalInvoiceId, salesReturn, currentReturnId: id);
+                return View(nameof(Create), viewModel);
             }
             catch (Exception ex)
             {
@@ -75,14 +92,16 @@ namespace Ui.Areas.Dashboard.Controllers.Sales.SalesReturn
         {
             if (!ModelState.IsValid)
             {
-                var formDto = await _salesReturnService.PrepareInvoiceForReturnAsync(dto.OriginalInvoiceId);
                 TempData["ErrorMessage"] = ValidationResources.ValidationError;
-                return View(nameof(Create), formDto);
+                return View(nameof(Create), await BuildFormViewModelAsync(
+                    dto.OriginalInvoiceId,
+                    dto,
+                    currentReturnId: dto.Id == Guid.Empty ? null : dto.Id));
             }
 
             try
             {
-                var result = await _salesReturnService.SalesReturnHandlerAsync(dto, attachments, submitAction);
+                var result = await _salesReturnService.SaveAsync(dto, attachments, submitAction);
                 if (result.Success)
                 {
                     TempData["SuccessMessage"] = result.Message ?? NotifiAndAlertsResources.SavedSuccessfully;
@@ -96,9 +115,33 @@ namespace Ui.Areas.Dashboard.Controllers.Sales.SalesReturn
                 TempData["ErrorMessage"] = NotifiAndAlertsResources.SaveFailed;
             }
 
-            var formDtoOnError = await _salesReturnService.PrepareInvoiceForReturnAsync(dto.OriginalInvoiceId);
+            return View(nameof(Create), await BuildFormViewModelAsync(
+                dto.OriginalInvoiceId,
+                dto,
+                currentReturnId: dto.Id == Guid.Empty ? null : dto.Id));
+        }
 
-            return View(nameof(Create), formDtoOnError);
+
+        // ── Helper ────────────────────────────────────────────────────────────────
+        private async Task<SalesReturnFormViewModel> BuildFormViewModelAsync(
+            Guid invoiceId,
+            SalesReturnDto existingReturn = null,
+            Guid? currentReturnId = null)
+        {
+            var invoiceDetails = await _salesInvoiceService.GetReturnableItemsPreviewAsync(invoiceId, currentReturnId);
+
+            return new SalesReturnFormViewModel
+            {
+                OriginalInvoiceDetails = invoiceDetails,
+                SalesReturn = existingReturn ?? new SalesReturnDto
+                {
+                    OriginalInvoiceId = invoiceDetails.Invoice.Id,
+                    CustomerId = invoiceDetails.Invoice.CustomerId,
+                    WarehouseId = invoiceDetails.Invoice.WarehouseId,
+                    OrganizationId = invoiceDetails.Invoice.OrganizationId,
+                    Items = new List<SalesReturnItemDto>()
+                }
+            };
         }
     }
 }

@@ -126,7 +126,10 @@ namespace BL.Mapper
                 .ReverseMap()
                 .ForMember(dest => dest.ReturnDateUtc, opt => opt.MapFrom(src => src.ReturnDate));
 
-            CreateMap<TbPurchaseReturnUsage, PurchaseReturnUsageDto>().ReverseMap();
+            CreateMap<TbPurchaseReturnUsage, PurchaseReturnUsageDto>()
+                .ForMember(dest => dest.UsedDate, opt => opt.MapFrom(src => src.UsedDateUtc))
+                .ReverseMap()
+                .ForMember(dest => dest.UsedDateUtc, opt => opt.MapFrom(src => src.UsedDate));
 
             /**********************************************************************************************/
         }

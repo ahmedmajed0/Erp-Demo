@@ -349,6 +349,15 @@ namespace Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to من فضلك اختر العميل.
+        /// </summary>
+        public static string CustomerRequired {
+            get {
+                return ResourceManager.GetString("CustomerRequired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to صيغة التاريخ غير صحيحة..
         /// </summary>
         public static string DateTimeFormat {

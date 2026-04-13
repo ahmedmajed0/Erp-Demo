@@ -6,7 +6,6 @@ using Domains.Entities.Base;
 using Domains.Entities.Category;
 using Domains.Entities.CommonEntities;
 using Domains.Entities.Currency;
-using Domains.Entities.Customer;
 using Domains.Entities.CustomerPaymentVoucher;
 using Domains.Entities.Inventory;
 using Domains.Entities.Inventory.InventoryCount;
@@ -20,6 +19,7 @@ using Domains.Entities.Purchase.PurchaseReturn;
 using Domains.Entities.Purchase.Supplier;
 using Domains.Entities.Purchase.SupplierPayment;
 using Domains.Entities.ReferenceCodeSequence;
+using Domains.Entities.Sales.Customer;
 using Domains.Entities.Sales.SalesInvoice;
 using Domains.Entities.Sales.SalesQuote;
 using Domains.Entities.Sales.SalesReturn;
@@ -43,7 +43,6 @@ using Domains.Procedures.Reports.Operational.Supplier;
 using Domains.Procedures.Supplier;
 using Domains.Views.Accounting.ChartOfAccount;
 using Domains.Views.Accounting.JournalEntry;
-using Domains.Views.Customer;
 using Domains.Views.CustomerPaymentVoucher;
 using Domains.Views.Inventory;
 using Domains.Views.Inventory.InventoryCount;
@@ -55,12 +54,12 @@ using Domains.Views.Purchase.PurchaseReturn;
 using Domains.Views.Purchase.Supplier;
 using Domains.Views.Purchase.SupplierPayment;
 using Domains.Views.Reports.Operational.Stock;
+using Domains.Views.Sales.Customer;
 using Domains.Views.Sales.SalesInvoice;
 using Domains.Views.Sales.SalesQuote;
 using Domains.Views.Sales.SalesReturn;
 using Domains.Views.Warehouse;
 using Domains.Views.Warehouse.WarehouseTransfer;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -158,7 +157,6 @@ namespace DAL.ApplicationContext
         public virtual DbSet<VwCustomerPaymentDetail> VwCustomerPaymentDetails { get; set; }
         public virtual DbSet<VwCustomerPayment> VwCustomerPayments { get; set; }
         public virtual DbSet<VwSalesReturnDetail> VwSalesReturnDetails { get; set; }
-        public virtual DbSet<VwSalesReturn> VwSalesReturns { get; set; }
         public virtual DbSet<VwJournalEntry> VwJournalEntries { get; set; }
         public virtual DbSet<VwCustomersWithBalance> VwCustomersWithBalances { get; set; }
         public virtual DbSet<VwSupplierWithBalance> VwSupplierWithBalances { get; set; }
@@ -581,6 +579,11 @@ namespace DAL.ApplicationContext
                       .HasForeignKey(uc => uc.CustomerId)
                       .OnDelete(DeleteBehavior.Restrict);
 
+
+                entity.HasIndex(a => new { a.OrganizationId, a.IsDeleted, a.IssueDateUtc, a.ReferenceCode });
+
+                entity.HasIndex(a => new { a.OrganizationId, a.ReferenceCode }).IsUnique();
+
             });
 
             modelBuilder.Entity<TbSalesQuote>(entity =>
@@ -601,6 +604,10 @@ namespace DAL.ApplicationContext
                       .HasForeignKey(uc => uc.CustomerId)
                       .OnDelete(DeleteBehavior.Restrict);
 
+                entity.HasIndex(a => new { a.OrganizationId, a.IsDeleted, a.IssueDateUtc, a.ReferenceCode });
+
+                entity.HasIndex(a => new { a.OrganizationId, a.ReferenceCode }).IsUnique();
+
             });
             
             modelBuilder.Entity<TbPurchaseOrder>(entity =>
@@ -620,7 +627,7 @@ namespace DAL.ApplicationContext
                       .HasForeignKey(uc => uc.SupplierId)
                       .OnDelete(DeleteBehavior.Restrict);
 
-                entity.HasIndex(a => new { a.OrganizationId, a.IsDeleted, a.IssueDateUtc });
+                entity.HasIndex(a => new { a.OrganizationId, a.IsDeleted, a.IssueDateUtc, a.ReferenceCode });
 
                 entity.HasIndex(a => new { a.OrganizationId, a.ReferenceCode }).IsUnique();
             });           
@@ -676,6 +683,10 @@ namespace DAL.ApplicationContext
                       .HasForeignKey(uc => uc.OriginalInvoiceId)
                       .OnDelete(DeleteBehavior.Restrict);
 
+                entity.HasIndex(a => new { a.OrganizationId, a.IsDeleted, a.ReturnDateUtc, a.ReferenceCode });
+
+                entity.HasIndex(a => new { a.OrganizationId, a.ReferenceCode }).IsUnique();
+
             });
             
 
@@ -729,6 +740,8 @@ namespace DAL.ApplicationContext
                       .WithMany(a => a.SalesReturnItems)
                       .HasForeignKey(uc => uc.OriginalInvoiceItemId)
                       .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasIndex(a => new { a.SalesReturnId, a.IsDeleted });
 
             });
             
@@ -798,6 +811,8 @@ namespace DAL.ApplicationContext
                       .HasForeignKey(uc => uc.TaxId)
                       .OnDelete(DeleteBehavior.Restrict);
 
+                entity.HasIndex(a => new { a.SalesInvoiceId, a.IsDeleted });
+
             });
 
             modelBuilder.Entity<TbSalesQuoteItem>(entity =>
@@ -840,8 +855,6 @@ namespace DAL.ApplicationContext
                       .HasForeignKey(uc => uc.TaxId)
                       .OnDelete(DeleteBehavior.Restrict);
 
-
-
             });
 
 
@@ -866,6 +879,12 @@ namespace DAL.ApplicationContext
                 entity.HasOne(a => a.Organization)
                       .WithMany(a => a.Customers)
                       .HasForeignKey(uc => uc.OrganizationId);
+
+                entity.HasIndex(p => new { p.OrganizationId, p.Status, p.IsDeleted })
+                  .HasDatabaseName("IX_TbCustomers_Org_Status_IsDeleted");
+
+                entity.HasIndex(p => new { p.OrganizationId, p.IsDeleted, p.CreatedDateUtc })
+                      .HasDatabaseName("IX_TbCustomers_Org_IsDeleted_CreatedDate");
 
             });
             
@@ -1147,7 +1166,6 @@ namespace DAL.ApplicationContext
             modelBuilder.Entity<VwCustomerPaymentDetail>().HasNoKey().ToView("VwCustomerPaymentDetails");
             modelBuilder.Entity<VwCustomerPayment>().HasNoKey().ToView("VwCustomerPayments");
             modelBuilder.Entity<VwSalesReturnDetail>().HasNoKey().ToView("VwSalesReturnDetails");
-            modelBuilder.Entity<VwSalesReturn>().HasNoKey().ToView("VwSalesReturns");
             modelBuilder.Entity<VwJournalEntry>().HasNoKey().ToView("VwJournalEntries");
             modelBuilder.Entity<VwCustomersWithBalance>().HasNoKey().ToView("VwCustomersWithBalances");
             modelBuilder.Entity<VwSupplierWithBalance>().HasNoKey().ToView("VwSupplierWithBalances");

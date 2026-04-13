@@ -12,7 +12,6 @@ using BL.Contracts.Services.Accounting.OpeningBalance;
 using BL.Contracts.Services.Attachment;
 using BL.Contracts.Services.Category;
 using BL.Contracts.Services.Client;
-using BL.Contracts.Services.Customer;
 using BL.Contracts.Services.CustomerPaymentVoucher;
 using BL.Contracts.Services.Inventory;
 using BL.Contracts.Services.Inventory.InventoryCount;
@@ -34,6 +33,7 @@ using BL.Contracts.Services.Reports.Operational.Purchase;
 using BL.Contracts.Services.Reports.Operational.Sales;
 using BL.Contracts.Services.Reports.Operational.Stock;
 using BL.Contracts.Services.Reports.Operational.Supplier;
+using BL.Contracts.Services.Sales.Customer;
 using BL.Contracts.Services.Sales.SalesInvoice;
 using BL.Contracts.Services.Sales.SalesQuote;
 using BL.Contracts.Services.Sales.SalesReturn;
@@ -57,7 +57,6 @@ using BL.Services.Accounting.OpeningBalance;
 using BL.Services.Attachment;
 using BL.Services.Category;
 using BL.Services.Client;
-using BL.Services.Customer;
 using BL.Services.CustomerPaymentVoucher;
 using BL.Services.GeneralService;
 using BL.Services.GeneralService.CMS;
@@ -82,6 +81,7 @@ using BL.Services.Reports.Operational.Purchase;
 using BL.Services.Reports.Operational.Sales;
 using BL.Services.Reports.Operational.Stock;
 using BL.Services.Reports.Operational.Supplier;
+using BL.Services.Sales.Customer;
 using BL.Services.Sales.SalesInvoice;
 using BL.Services.Sales.SalesQuote;
 using BL.Services.Sales.SalesReturn;
@@ -257,13 +257,12 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 //Supplier
 builder.Services.AddScoped<ISupplierService, SupplierService>();
 builder.Services.AddScoped<ISupplierBalanceService, SupplierBalanceService>();
+builder.Services.AddScoped<ISupplierBalanceQueryService, SupplierBalanceQueryService>();
 
 //Customer
 builder.Services.AddScoped<ICustomerService, CustomerService>();
 builder.Services.AddScoped<ICustomerBalanceService, CustomerBalanceService>();
-builder.Services.AddScoped<ICustomerStatementService, CustomerStatementService>();
-builder.Services.AddScoped<IVwCustomersWithBalanceService, VwCustomersWithBalanceService>();
-builder.Services.AddScoped<ISpGetCustomerFinancialSummaryService, SpGetCustomerFinancialSummaryService>();
+builder.Services.AddScoped<ICustomerBalanceQueryService, CustomerBalanceQueryService>();
 
 
 
@@ -296,25 +295,17 @@ builder.Services.AddScoped<IPurchaseReturnUsageService, PurchaseReturnUsageServi
 
 //Sqles Quotes
 builder.Services.AddScoped<ISalesQuoteService, SalesQuoteService>();
-builder.Services.AddScoped<IVwSalesQuoteDetailService, VwSalesQuoteDetailService>();
-builder.Services.AddScoped<ISalesQuoteQueryService, SalesQuoteQueryService>();
-builder.Services.AddScoped<ISalesQuoteItemService, SalesQuoteItemService>();
+builder.Services.AddScoped<ISalesQuoteDocumentService, SalesQuoteDocumentService>();
 
 
 //Sales Invoice
 builder.Services.AddScoped<ISalesInvoiceService, SalesInvoiceService>();
-builder.Services.AddScoped<ISalesInvoiceItemService, SalesInvoiceItemService>();
-builder.Services.AddScoped<IVwSalesInvoiceDetailService, VwSalesInvoiceDetailService>();
-builder.Services.AddScoped<ISalesInvoiceQueryService, SalesInvoiceQueryService>();
+builder.Services.AddScoped<ISalesInvoiceDocumentService, SalesInvoiceDocumentService>();
 builder.Services.AddScoped<ISalesInvoiceFinancialService, SalesInvoiceFinancialService>();
 
 // Sales Return
 builder.Services.AddScoped<ISalesReturnService, SalesReturnService>();
-builder.Services.AddScoped<ISalesReturnItemService, SalesReturnItemService>();
 builder.Services.AddScoped<ISalesReturnUsageService, SalesReturnUsageService>();
-builder.Services.AddScoped<IVwSalesReturnDetailService, VwSalesReturnDetailService>();
-builder.Services.AddScoped<ISalesReturnQueryService, SalesReturnQueryService>();
-builder.Services.AddScoped<IVwSalesReturnService, VwSalesReturnService>();
 
 
 

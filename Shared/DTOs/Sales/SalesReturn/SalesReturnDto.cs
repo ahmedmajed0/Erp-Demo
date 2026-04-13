@@ -1,30 +1,25 @@
 ﻿using Common.Enumerations.Purchase.PurchaseReturn;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
+using Resources;
 using Shared.DTOs.Base;
-using Shared.DTOs.Purchase.PurchaseReturn;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.ComponentModel.DataAnnotations;
 
 namespace Shared.DTOs.Sales.SalesReturn
 {
     public class SalesReturnDto : BaseDto
     {
         public Guid OrganizationId { get; set; }
-
-        // 🔗 ربط بالفاتورة الأصلية
         public Guid OriginalInvoiceId { get; set; }
-
+        [Required(ErrorMessageResourceName = "CustomerRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         public Guid CustomerId { get; set; }
+        [Required(ErrorMessageResourceName = "WarehouseRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         public Guid WarehouseId { get; set; }
 
         // CustomerSnap shot data
         [ValidateNever]
         public string CustomerName { get; set; } = null!;
         [ValidateNever]
-        public string? CustomerVATNumber { get; set; }
+        public string? CustomerVATNumber { get; set; } 
 
         public InvoiceReturnStatus Status { get; set; }
 

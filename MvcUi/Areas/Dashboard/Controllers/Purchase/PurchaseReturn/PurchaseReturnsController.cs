@@ -4,7 +4,6 @@ using Common.Enumerations.Purchase.PurchaseOrder;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.Purchase.PurchaseReturn;
-using Shared.DTOs.Sales.SalesReturn;
 using Ui.Areas.Client.Controllers.Base;
 using Ui.Areas.Dashboard.ViewModels.Purchase.PurchaseReturn;
 
@@ -66,18 +65,24 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseReturn
 
                 return View(formDto);
             }
-            catch (Exception ex) { return HandleException(ex); }
+            catch (Exception ex) 
+            {
+                return HandleException(ex);
+            }
         }
 
         public async Task<IActionResult> Edit(Guid id)
         {
             try
             {
-                var purchaseReturn = await _purchaseReturnService.FindByIdAsync(id);
+                var purchaseReturn = await _purchaseReturnService.FindWithDetailsByIdAsync(id);
                 var viewModel = await BuildFormViewModelAsync(purchaseReturn.OriginalInvoiceId,purchaseReturn,currentReturnId: id);
                 return View(nameof(Create), viewModel);
             }
-            catch (Exception ex) { return HandleException(ex); }
+            catch (Exception ex)
+            {
+                return HandleException(ex);
+            }
         }
 
 
@@ -123,8 +128,7 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseReturn
             PurchaseReturnDto existingReturn = null,
             Guid? currentReturnId = null)
         {
-            var invoiceDetails = await _purchaseInvoiceService
-                .GetReturnableItemsPreviewAsync(invoiceId, currentReturnId);
+            var invoiceDetails = await _purchaseInvoiceService.GetReturnableItemsPreviewAsync(invoiceId, currentReturnId);
 
             return new PurchaseReturnFormViewModel
             {

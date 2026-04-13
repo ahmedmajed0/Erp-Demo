@@ -1,11 +1,5 @@
-﻿using Common.Enumerations.Purchase.PurchaseInvoice;
-using Common.Enumerations.Purchase.PurchaseOrder;
+﻿using Common.Enumerations;
 using Common.Extensions;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Shared.DTOs.Purchase.PurchaseOrder
 {
@@ -16,7 +10,7 @@ namespace Shared.DTOs.Purchase.PurchaseOrder
         public Guid WarehouseId { get; set; }
         public string WarehouseNameAr { get; set; } = null!;
         public string WarehouseNameEn { get; set; } = null!;
-        public PurchaseOrderStatus Status { get; set; }
+        public ExtendedDocumentStatus Status { get; set; }
         public string StatusText => Status.GetLocalizedName();
         public DateTime IssueDate { get; set; }
         public DateTime DueDate { get; set; }

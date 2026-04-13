@@ -1,9 +1,9 @@
 ﻿using Domains.Contracts;
 using Domains.Entities.Accounting.ChartOfAccount;
 using Domains.Entities.Base;
-using Domains.Entities.Customer;
 using Domains.Entities.Organization;
 using Domains.Entities.Purchase.Supplier;
+using Domains.Entities.Sales.Customer;
 using System;
 using System.Collections.Generic;
 using System.Linq;

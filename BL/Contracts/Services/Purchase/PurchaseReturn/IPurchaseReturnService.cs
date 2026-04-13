@@ -11,14 +11,19 @@ namespace BL.Contracts.Services.Purchase.PurchaseReturn
 {
     public interface IPurchaseReturnService : IBaseService<TbPurchaseReturn, PurchaseReturnDto>
     {
-        Task<PaginatedDataModel<PurchaseReturnDto>> GetPageAsync(PurchaseReturnSearchDto criteriaModel);
+        #region Command methods 
         Task<OperationResult> SaveAsync(PurchaseReturnDto dto, List<IFormFile> attachments, SaveActionType submitAction);
-        new Task<PurchaseReturnDto> FindByIdAsync(Guid id);
         Task<OperationResult> ApproveAsync(Guid id);
         new Task<OperationResult> DeleteAsync(Guid id);
+        #endregion
 
-        //Custom
+
+        #region Query methods 
+        Task<PaginatedDataModel<PurchaseReturnDto>> GetPageAsync(PurchaseReturnSearchDto criteriaModel);
         Task<PurchaseReturnPreviewDto> GetPreviewAsync(Guid returnId);
+        Task<PurchaseReturnDto> FindWithDetailsByIdAsync(Guid id);
+        #endregion
+
 
     }
 }

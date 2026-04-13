@@ -4,11 +4,12 @@ $(document).ready(() => {
         tbodyId: 'dataTableBody',
         apiBase: '/api/Suppliers',
         extraQueryParams: () => ({
-            referenceCode: ($('#supplierCodeInput').val() || '').trim()
+            referenceCode: ($('#supplierCodeInput').val() || '').trim(),
+            status: ($('#statusFilter').val() || '').trim(),
         }),
         reportTitle: 'Suppliers Report',
         exportFilename: 'Suppliers',
-        printLabel: 'طباعة',
+        printLabel: resources.printBtn,
         noDataMessage: resources.suppliersEmptyTitle,
         noDataSubtext: resources.adjustSearchOrFilter,
         noDataIcon: 'fas fa-truck',
@@ -21,7 +22,8 @@ $(document).ready(() => {
         },
         isSearchingFn: () => {
             return $('#searchInput').val().trim() !== '' ||
-                $('#supplierCodeInput').val().trim() !== '';
+                $('#supplierCodeInput').val().trim() !== '' ||
+                $('#statusFilter').val().trim() !== '';
         },
 
         renderRow(supplier, index, rowNumber) {
@@ -180,6 +182,13 @@ $(document).ready(() => {
     $('#clearFiltersBtn').on('click', function () {
         $('#searchInput').val('');
         $('#supplierCodeInput').val('');
+        $('#statusFilter').val('');
+
+        if ($('#statusFilter').data('selectpicker')) {
+            $('#statusFilter').selectpicker('val', '');
+        } else {
+            $('#statusFilter').val('');
+        }
 
         if (window.suppliersPagination?.currentState) {
             window.suppliersPagination.currentState.searchTerm = '';

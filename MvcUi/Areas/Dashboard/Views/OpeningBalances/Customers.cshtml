@@ -3,6 +3,7 @@
 *@
 @using Common.StaticClasses
 @using Shared.DTOs.Accounting.OpeningBalance.Customer
+@using Shared.DTOs.Sales.Customer
 @model CustomerOpeningBalancesFormDto
 @{
     ViewData["Title"] = ErpResources.CustomerOpeningBalances;
@@ -139,7 +140,7 @@
                                             <td>
                                                 <select asp-for="OpeningBalancesRequest.Items[@i].CustomerId" class="form-select form-select-sm select2" data-placeholder="@ErpResources.SelectCustomer">
                                                     <option value="">@ErpResources.SelectCustomer</option>
-                                                    @foreach (var c in (Model.Customers ?? Enumerable.Empty<Shared.DTOs.Customer.CustomerDto>()))
+                                                    @foreach (var c in (Model.Customers ?? Enumerable.Empty<CustomerDto>()))
                                                     {
                                                         <option value="@c.Id">@c.Name</option>
                                                     }
@@ -164,7 +165,7 @@
                                         <td>
                                             <select name="OpeningBalancesRequest.Items[0].CustomerId" class="form-select form-select-sm select2" data-placeholder="@ErpResources.SelectCustomer">
                                                 <option value="">@ErpResources.SelectCustomer</option>
-                                                @foreach (var c in (Model.Customers ?? Enumerable.Empty<Shared.DTOs.Customer.CustomerDto>()))
+                                                @foreach (var c in (Model.Customers ?? Enumerable.Empty<CustomerDto>()))
                                                 {
                                                     <option value="@c.Id">@c.Name</option>
                                                 }
@@ -190,7 +191,7 @@
                                 <td>
                                     <select name="OpeningBalancesRequest.Items[INDEX].CustomerId" class="form-select form-select-sm select2" data-placeholder="@ErpResources.SelectCustomer">
                                         <option value="">@ErpResources.SelectCustomer</option>
-                                        @foreach (var c in (Model.Customers ?? Enumerable.Empty<Shared.DTOs.Customer.CustomerDto>()))
+                                        @foreach (var c in (Model.Customers ?? Enumerable.Empty<CustomerDto>()))
                                         {
                                             <option value="@c.Id">@c.Name</option>
                                         }

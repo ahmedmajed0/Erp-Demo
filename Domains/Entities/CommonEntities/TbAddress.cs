@@ -1,5 +1,5 @@
 ﻿using Domains.Entities.Base;
-using Domains.Entities.Customer;
+using Domains.Entities.Sales.Customer;
 
 namespace Domains.Entities.CommonEntities
 {

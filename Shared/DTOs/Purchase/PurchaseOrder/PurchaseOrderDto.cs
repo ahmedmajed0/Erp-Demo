@@ -1,4 +1,4 @@
-﻿using Common.Enumerations.Purchase.PurchaseOrder;
+﻿using Common.Enumerations;
 using Common.Extensions;
 using Common.Validation;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
@@ -20,7 +20,7 @@ namespace Shared.DTOs.Purchase.PurchaseOrder
         [Required(ErrorMessageResourceName = "WarehouseRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         [NotEmptyGuid(ErrorMessageResourceName = "WarehouseRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         public Guid WarehouseId { get; set; }
-        public PurchaseOrderStatus Status { get; set; }
+        public ExtendedDocumentStatus Status { get; set; }
         public string StatusText  => Status.GetLocalizedName();
 
         [Required(ErrorMessageResourceName = "IssueDateRequired", ErrorMessageResourceType = typeof(ValidationResources))]

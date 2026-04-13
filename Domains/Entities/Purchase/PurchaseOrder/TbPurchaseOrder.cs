@@ -1,4 +1,4 @@
-﻿using Common.Enumerations.Purchase.PurchaseOrder;
+﻿using Common.Enumerations;
 using Domains.Contracts;
 using Domains.Entities.Base;
 using Domains.Entities.Organization;
@@ -16,7 +16,7 @@ namespace Domains.Entities.Purchase.PurchaseOrder
         // SupplierSnap shot data
         public string SupplierName { get; set; } = null!;
         public string? SupplierVATNumber { get; set; }
-        public PurchaseOrderStatus Status { get; set; }
+        public ExtendedDocumentStatus Status { get; set; }
         public DateTime IssueDateUtc { get; set; }
         public DateTime DueDateUtc { get; set; }
         public string ReferenceCode { get; set; } = null!;

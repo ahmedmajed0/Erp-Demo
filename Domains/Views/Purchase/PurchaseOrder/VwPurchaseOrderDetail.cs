@@ -1,4 +1,4 @@
-﻿using Common.Enumerations.Purchase.PurchaseOrder;
+﻿using Common.Enumerations;
 using Domains.Contracts;
 
 namespace Domains.Views.Purchase.PurchaseOrder
@@ -10,7 +10,7 @@ namespace Domains.Views.Purchase.PurchaseOrder
         public Guid WarehouseId { get; set; }
         public string WarehouseNameAr { get; set; } = null!;
         public string WarehouseNameEn { get; set; } = null!;
-        public PurchaseOrderStatus Status { get; set; }
+        public ExtendedDocumentStatus Status { get; set; }
         public DateTime IssueDateUtc { get; set; }
         public DateTime DueDateUtc { get; set; }
         public string ReferenceCode { get; set; } = null!;

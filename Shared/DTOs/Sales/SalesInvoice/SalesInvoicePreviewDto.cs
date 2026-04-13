@@ -10,8 +10,6 @@ namespace Shared.DTOs.Sales.SalesInvoice
         public List<SalesInvoiceItemDto> Items { get; set; } = new List<SalesInvoiceItemDto>();
         public List<AttachmentDto> Attachments { get; set; } = new List<AttachmentDto>();
 
-        //For Payments
-        public CustomerPaymentVoucherDto CustomerPaymentVoucher { get; set; } = new();
         public IEnumerable<VwCustomerPaymentDetailDto> CustomerPayments { get; set; } = new List<VwCustomerPaymentDetailDto>();
         public IEnumerable<SalesReturnUsageDto> SalesReturnUsages { get; set; } = new List<SalesReturnUsageDto>();
     }

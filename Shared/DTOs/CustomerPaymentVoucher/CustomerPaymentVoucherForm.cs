@@ -1,5 +1,5 @@
 ﻿using Shared.DTOs.Accounting.ChartOfAccount;
-using Shared.DTOs.Customer;
+using Shared.DTOs.Sales.Customer;
 
 namespace Shared.DTOs.CustomerPaymentVoucher
 {

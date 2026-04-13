@@ -1,4 +1,5 @@
-﻿using Common.Enumerations.Purchase.PurchaseInvoice;
+﻿using Common.Enumerations;
+using Common.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,7 +15,8 @@ namespace Shared.DTOs.Sales.SalesQuote
         public Guid WarehouseId { get; set; }
         public string WarehouseNameAr { get; set; } = null!;
         public string WarehouseNameEn { get; set; } = null!;
-        public DocumentStatus Status { get; set; }
+        public ExtendedDocumentStatus Status { get; set; }
+        public string StatusText => Status.GetLocalizedName();
         public DateTime IssueDate { get; set; }
         public DateTime DueDate { get; set; }
         public string ReferenceCode { get; set; } = null!;

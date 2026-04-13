@@ -1,5 +1,5 @@
-﻿using Common.Enumerations.Payment;
-using Common.Enumerations.Purchase.PurchaseInvoice;
+﻿using Common.Enumerations;
+using Common.Enumerations.Payment;
 using Common.Extensions;
 using Common.Validation;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
@@ -25,7 +25,7 @@ namespace Shared.DTOs.Sales.SalesInvoice
         [Required(ErrorMessageResourceName = "WarehouseRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         [NotEmptyGuid(ErrorMessageResourceName = "WarehouseRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         public Guid WarehouseId { get; set; }
-        [Required(ErrorMessageResourceName = "SupplierRequired", ErrorMessageResourceType = typeof(ValidationResources))]
+        [Required(ErrorMessageResourceName = "CustomerRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         public Guid CustomerId { get; set; }
 
         // CustomerSnap shot data
@@ -35,7 +35,6 @@ namespace Shared.DTOs.Sales.SalesInvoice
         public string? CustomerVATNumber { get; set; }
 
         public DocumentStatus Status { get; set; }
-        public string StatusText => Status.GetLocalizedName();
         [Required(ErrorMessageResourceName = "IssueDateRequired", ErrorMessageResourceType = typeof(ValidationResources))]
         public DateTime IssueDate { get; set; }
         [Required(ErrorMessageResourceName = "DueDateRequired", ErrorMessageResourceType = typeof(ValidationResources))]
@@ -45,7 +44,6 @@ namespace Shared.DTOs.Sales.SalesInvoice
         [ValidateNever]
         public string ReferenceCode { get; set; } = null!;
         public Guid? ConvertedFromSalesQuoteId { get; set; }      // Link to original SQ
-        public string? Description { get; set; }
         public string? Notes { get; set; }
 
         public decimal SubTotal { get; set; }
@@ -54,7 +52,14 @@ namespace Shared.DTOs.Sales.SalesInvoice
         public decimal NetTotal { get; set; }
         public decimal RemainingAmountToPay { get; set; }
         public PaymentStatus PaymentStatus { get; set; }
+
+
+        //  Formatted Properties 
+        public string StatusText => Status.GetLocalizedName();
         public string PaymentStatusText => PaymentStatus.GetLocalizedName();
+        public string IssueDateFormatted => IssueDate.ToString("yyyy-MM-dd");
+        public string DueDateFormatted => DueDate.ToString("yyyy-MM-dd");
+        public string SupplyDateFormatted => SupplyDate.ToString("yyyy-MM-dd");
 
         public List<SalesInvoiceItemDto> Items { get; set; } = new List<SalesInvoiceItemDto>();
         public List<AttachmentDto> Attachments { get; set; } = new List<AttachmentDto>();

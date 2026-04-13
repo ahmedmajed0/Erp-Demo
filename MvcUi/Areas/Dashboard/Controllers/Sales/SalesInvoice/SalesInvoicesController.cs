@@ -1,62 +1,43 @@
-﻿using BL.Contracts.Services.Accounting.ChartOfAccount;
-using BL.Contracts.Services.Customer;
-using BL.Contracts.Services.Organization;
-using BL.Contracts.Services.PaymentTerm;
+﻿using BL.Contracts.Services.PaymentTerm;
 using BL.Contracts.Services.Product;
-using BL.Contracts.Services.Purchase.PurchaseInvoice;
-using BL.Contracts.Services.Purchase.PurchaseReturn;
-using BL.Contracts.Services.Purchase.SupplierPayment;
+using BL.Contracts.Services.Sales.Customer;
 using BL.Contracts.Services.Sales.SalesInvoice;
 using BL.Contracts.Services.Tax;
 using BL.Contracts.Services.Warehouse;
 using Common.Enumerations.Purchase.PurchaseOrder;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
-using Shared.DTOs.Sales.SalesInvoice;
+using Shared.DTOs.CustomerPaymentVoucher;
 using Ui.Areas.Client.Controllers.Base;
+using Ui.Areas.Dashboard.ViewModels.Sales.SalesInvoice;
 
 namespace Ui.Areas.Dashboard.Controllers.Sales.SalesInvoice
 {
     [Area("Dashboard")]
     public class SalesInvoicesController : DashboardController
     {
-        private readonly ISalesInvoiceService _salesInvoiceService;
-        private readonly ISalesInvoiceQueryService _salesInvoiceQueryService;
-        private readonly IPurchaseReturnUsageService _purchaseReturnUsageService;
-        private readonly IWarehouseService _warehouseService;
-        private readonly ICustomerService _customerService;
-        private readonly IPaymentTermService _paymentTermService;
         private readonly ITaxService _taxService;
-        private readonly IChartOfAccountService _chartOfAccountService;
-        private readonly IVwSupplierPaymentDetailService _vwSupplierPaymentDetailService;
+        private readonly ICustomerService _customerService;
+        private readonly IWarehouseService _warehouseService;
         private readonly IVwProductService _vwProductService;
-        private readonly IOrganizationService _organizationService;
+        private readonly IPaymentTermService _paymentTermService;
+        private readonly ISalesInvoiceService _salesInvoiceService;
         public SalesInvoicesController(
-            ISalesInvoiceService salesInvoiceService,
-            ISalesInvoiceQueryService salesInvoiceQueryService,
-            IPurchaseReturnUsageService purchaseReturnUsageService,
             Serilog.ILogger logger,
-            IWarehouseService warehouseService,
-            ICustomerService customerService,
             ITaxService taxService,
-            IPaymentTermService paymentTermService,
+            ICustomerService customerService,
+            IWarehouseService warehouseService,
             IVwProductService vwProductService,
-            IOrganizationService organizationService,
-            IChartOfAccountService chartOfAccountService,
-            IVwSupplierPaymentDetailService vwSupplierPaymentDetailService)
+            IPaymentTermService paymentTermService,
+            ISalesInvoiceService salesInvoiceService)
             : base(logger)
         {
-            _salesInvoiceQueryService = salesInvoiceQueryService;
-            _salesInvoiceService = salesInvoiceService;
-            _purchaseReturnUsageService = purchaseReturnUsageService;
-            _warehouseService = warehouseService;
-            _customerService = customerService;
             _taxService = taxService;
-            _paymentTermService = paymentTermService;
+            _customerService = customerService;
+            _warehouseService = warehouseService;
             _vwProductService = vwProductService;
-            _organizationService = organizationService;
-            _chartOfAccountService = chartOfAccountService;
-            _vwSupplierPaymentDetailService = vwSupplierPaymentDetailService;
+            _paymentTermService = paymentTermService;
+            _salesInvoiceService = salesInvoiceService;
         }
         public IActionResult Index()
         {
@@ -65,7 +46,7 @@ namespace Ui.Areas.Dashboard.Controllers.Sales.SalesInvoice
 
         public async Task<IActionResult> Create()
         {
-            var dto = new SalesInvoiceFormDto
+            var viewModel = new SalesInvoiceFormViewModel
             {
                 Warehouses = await _warehouseService.GetAllAsync(),
                 Customers = await _customerService.GetAllAsync(),
@@ -74,16 +55,14 @@ namespace Ui.Areas.Dashboard.Controllers.Sales.SalesInvoice
                 PaymentTerms = await _paymentTermService.GetAllAsync()
             };
 
-            dto.SalesInvoice.ReferenceCode = await _salesInvoiceService.GenerateNextReferenceCodeAsync();
-
-            return View(dto);
+            return View(viewModel);
         }
 
         public async Task<IActionResult> Edit(Guid id)
         {
             try
             {
-                var dto = new SalesInvoiceFormDto
+                var viewModel = new SalesInvoiceFormViewModel
                 {
                     Warehouses = await _warehouseService.GetAllAsync(),
                     Customers = await _customerService.GetAllAsync(),
@@ -93,11 +72,11 @@ namespace Ui.Areas.Dashboard.Controllers.Sales.SalesInvoice
                 };
 
 
-                dto.SalesInvoice = await _salesInvoiceService.FindWithDetailsAsync(id);
+                viewModel.SalesInvoice = await _salesInvoiceService.FindWithDetailsByIdAsync(id);
                 // Set DefaultTaxId from the first item's tax (or most common tax)
-                dto.SalesInvoice.DefaultTaxId = dto.SalesInvoice.Items.FirstOrDefault()?.TaxId;
+                viewModel.SalesInvoice.DefaultTaxId = viewModel.SalesInvoice.Items.FirstOrDefault()?.TaxId;
 
-                return View(nameof(Create), dto);
+                return View(nameof(Create), viewModel);
             }
             catch (Exception ex)
             {
@@ -109,8 +88,18 @@ namespace Ui.Areas.Dashboard.Controllers.Sales.SalesInvoice
         {
             try
             {
-                var dto = await _salesInvoiceQueryService.GetSalesInvoicePreviewAsync(id);
-                return View(dto);
+                var preview = await _salesInvoiceService.GetPreviewAsync(id);
+
+                var viewModel = new SalesInvoicePageViewModel
+                {
+                    Preview = preview,
+                    CustomerPayment = new CustomerPaymentVoucherDto
+                    {
+                        SalesInvoiceIds = new List<Guid> { id },
+                        CustomerId = preview.Invoice.CustomerId
+                    }
+                };
+                return View(viewModel);
             }
             catch (Exception ex)
             {
@@ -120,26 +109,26 @@ namespace Ui.Areas.Dashboard.Controllers.Sales.SalesInvoice
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Save(SalesInvoiceFormDto dto, List<IFormFile> attachments, SaveActionType submitAction)
+        public async Task<IActionResult> Save(SalesInvoiceFormViewModel viewModel, List<IFormFile> attachments, SaveActionType submitAction)
         {
             if (!ModelState.IsValid)
             {
                 // Repopulate lookup data before returning the view 
-                dto.Warehouses = await _warehouseService.GetAllAsync();
-                dto.Customers = await _customerService.GetAllAsync();
-                dto.Taxes = await _taxService.GetAllAsync();
-                dto.PaymentTerms = await _paymentTermService.GetAllAsync();
-                dto.Products = await _vwProductService.GetAllAsync();
+                viewModel.Warehouses = await _warehouseService.GetAllAsync();
+                viewModel.Customers = await _customerService.GetAllAsync();
+                viewModel.Taxes = await _taxService.GetAllAsync();
+                viewModel.PaymentTerms = await _paymentTermService.GetAllAsync();
+                viewModel.Products = await _vwProductService.GetAllAsync();
 
 
 
                 TempData["ErrorMessage"] = ValidationResources.ValidationError;
-                return View(nameof(Create), dto);
+                return View(nameof(Create), viewModel);
             }
 
             try
             {
-                var result = await _salesInvoiceService.SalesInvoiceHandlerAsync(dto.SalesInvoice, attachments, submitAction);
+                var result = await _salesInvoiceService.SaveAsync(viewModel.SalesInvoice, attachments, submitAction);
                 if (result.Success)
                 {
                     TempData["SuccessMessage"] = result.Message ?? NotifiAndAlertsResources.SavedSuccessfully;
@@ -154,13 +143,13 @@ namespace Ui.Areas.Dashboard.Controllers.Sales.SalesInvoice
             }
 
             // If we reach here, something failed; repopulate lookup data before redisplaying form
-            dto.Warehouses = await _warehouseService.GetAllAsync();
-            dto.Customers = await _customerService.GetAllAsync();
-            dto.Taxes = await _taxService.GetAllAsync();
-            dto.PaymentTerms = await _paymentTermService.GetAllAsync();
-            dto.Products = await _vwProductService.GetAllAsync();
+            viewModel.Warehouses = await _warehouseService.GetAllAsync();
+            viewModel.Customers = await _customerService.GetAllAsync();
+            viewModel.Taxes = await _taxService.GetAllAsync();
+            viewModel.PaymentTerms = await _paymentTermService.GetAllAsync();
+            viewModel.Products = await _vwProductService.GetAllAsync();
 
-            return View(nameof(Create), dto);
+            return View(nameof(Create), viewModel);
         }
     }
 }

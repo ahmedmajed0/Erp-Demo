@@ -1,10 +1,10 @@
-﻿using Common.Enumerations.Payment;
-using Common.Enumerations.Purchase.PurchaseInvoice;
+﻿using Common.Enumerations;
+using Common.Enumerations.Payment;
 using Domains.Contracts;
 using Domains.Entities.Base;
-using Domains.Entities.Customer;
 using Domains.Entities.CustomerPaymentVoucher;
 using Domains.Entities.Organization;
+using Domains.Entities.Sales.Customer;
 using Domains.Entities.Sales.SalesReturn;
 using Domains.Entities.Warehouse;
 
@@ -21,13 +21,11 @@ namespace Domains.Entities.Sales.SalesInvoice
         public string CustomerName { get; set; } = null!;
         public string? CustomerVATNumber { get; set; }
 
-        public DocumentStatus Status { get; set; }
         public DateTime IssueDateUtc { get; set; }
         public DateTime DueDateUtc { get; set; }
         public DateTime SupplyDateUtc { get; set; }
         public string ReferenceCode { get; set; } = null!;
         public Guid? ConvertedFromSalesQuoteId { get; set; }      // Link to original SQ
-        public string? Description { get; set; }
         public string? Notes { get; set; }
 
         public decimal SubTotal { get; set; }
@@ -35,6 +33,7 @@ namespace Domains.Entities.Sales.SalesInvoice
         public decimal TotalDiscount { get; set; }
         public decimal NetTotal { get; set; }
         public decimal RemainingAmountToPay { get; set; }
+        public DocumentStatus Status { get; set; }
         public PaymentStatus PaymentStatus { get; set; }
 
         //Relations

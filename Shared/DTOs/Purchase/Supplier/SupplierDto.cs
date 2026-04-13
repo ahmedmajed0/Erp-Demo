@@ -21,9 +21,5 @@ namespace Shared.DTOs.Purchase.Supplier
         public decimal OpeningBalance { get; set; } = 0;
         [ValidateNever]
         public string ReferenceCode { get; set; } = null!; // SUP-0001
-        public ActivationStatus Status { get; set; }
-
-        //  Formatted Properties 
-        public string StatusText => Status.GetLocalizedName();
     }
 }

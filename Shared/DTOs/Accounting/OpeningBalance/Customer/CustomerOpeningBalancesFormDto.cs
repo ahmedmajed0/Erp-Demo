@@ -1,5 +1,5 @@
 ﻿using Shared.DTOs.Accounting.ChartOfAccount;
-using Shared.DTOs.Customer;
+using Shared.DTOs.Sales.Customer;
 using System;
 using System.Collections.Generic;
 using System.Linq;

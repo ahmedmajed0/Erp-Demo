@@ -77,9 +77,9 @@
     </style>
 }
 
-@using Common.Enumerations.Purchase.PurchaseInvoice
-@using Resources
+@using Common.Enumerations
 @using Common.StaticClasses
+@using Resources
 @model Shared.DTOs.Sales.SalesQuote.SalesQuotePreviewDto
 
 <div class="container-xxl flex-grow-1 container-p-y">
@@ -264,7 +264,7 @@
                 <div class="card-body">
                     <div class="d-flex mb-4">
                         <button type="button" id="salesQuotePrintBtn" class="btn btn-outline-secondary d-grid w-100 waves-effect">@ActionsResources.Print</button>
-                        @if (Model.SalesQuote.Status == DocumentStatus.Draft)
+                        @if (Model.SalesQuote.Status == ExtendedDocumentStatus.Draft)
                         {
                             <a asp-controller="SalesQuotes" asp-action="Edit" asp-route-id="@Model.SalesQuote.Id" class="btn btn-outline-secondary d-grid w-100 waves-effect"> @ActionsResources.Edit </a>
                         }

@@ -87,7 +87,7 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseOrder
                     PaymentTerms = await _paymentTermService.GetAllAsync()
                 };
 
-                viewModel.PurchaseOrder = await _purchaseOrderService.FindByIdAsync(id);
+                viewModel.PurchaseOrder = await _purchaseOrderService.GetByIdAsync(id);
                 // Set DefaultTaxId from the first item's tax (or most common tax)
                 viewModel.PurchaseOrder.DefaultTaxId = viewModel.PurchaseOrder.Items.FirstOrDefault()?.TaxId;
 

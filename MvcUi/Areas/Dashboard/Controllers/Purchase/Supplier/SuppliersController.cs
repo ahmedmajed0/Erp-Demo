@@ -10,12 +10,15 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.Supplier
     public class SuppliersController : DashboardController
     {
         private readonly ISupplierService _supplierService;
+        private readonly ISupplierBalanceQueryService _supplierBalanceQueryService;
         public SuppliersController(
             ISupplierService supplierService,
-            Serilog.ILogger logger)
+            Serilog.ILogger logger,
+            ISupplierBalanceQueryService supplierBalanceQueryService)
             : base(logger)
         {
             _supplierService = supplierService;
+            _supplierBalanceQueryService = supplierBalanceQueryService;
         }
 
         public IActionResult Index()
@@ -53,10 +56,10 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.Supplier
         {
             try
             {
-                var dto = new SupplierStatementDto
+                var dto = new SupplierOverviewDto
                 {
-                    Supplier = await _supplierService.GetSupplierWithBalanceByIdAsync(id),
-                    FinancialSummary = await _supplierService.GetFinancialSummaryAsync(id)
+                    SupplierWithBalance = await _supplierBalanceQueryService.GetSupplierWithBalanceByIdAsync(id),
+                    FinancialSummary = await _supplierBalanceQueryService.GetFinancialSummaryAsync(id)
                 };
                 return View(dto);
             }
@@ -86,9 +89,7 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.Supplier
                     return RedirectToAction(nameof(Index));
                 }
                 else
-                {
                     TempData["ErrorMessage"] = result.Message ?? NotifiAndAlertsResources.SaveFailed;
-                }
             }
             catch (Exception ex)
             {

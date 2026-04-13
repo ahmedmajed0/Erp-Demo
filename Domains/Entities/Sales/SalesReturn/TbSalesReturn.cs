@@ -1,9 +1,9 @@
-﻿using Common.Enumerations.Purchase.PurchaseInvoice;
+﻿using Common.Enumerations;
 using Common.Enumerations.Purchase.PurchaseReturn;
 using Domains.Contracts;
 using Domains.Entities.Base;
-using Domains.Entities.Customer;
 using Domains.Entities.Organization;
+using Domains.Entities.Sales.Customer;
 using Domains.Entities.Sales.SalesInvoice;
 using Domains.Entities.Warehouse;
 
@@ -13,26 +13,26 @@ namespace Domains.Entities.Sales.SalesReturn
     {
         public Guid OrganizationId { get; set; }
 
-        // 🔗 ربط بالفاتورة الأصلية
+        // Original Sales Invoice
         public Guid OriginalInvoiceId { get; set; }
 
         public Guid CustomerId { get; set; }
         public Guid WarehouseId { get; set; }
 
-        // CustomerSnap shot data
+        // Customer Snap shot data
         public string CustomerName { get; set; } = null!;
         public string? CustomerVATNumber { get; set; }
+        public string CustomerReferenceCode { get; set; } = null!;
 
         public DocumentStatus Status { get; set; }
         public InvoiceReturnStatus ReturnStatus { get; set; }
 
         public DateTime ReturnDateUtc { get; set; }
-        public string ReferenceCode { get; set; } = null!; // PR-2024-001
+        public string ReferenceCode { get; set; } = null!; 
 
-        public string? Reason { get; set; } // سبب الإرجاع
+        public string? Reason { get; set; } 
         public string? Notes { get; set; }
 
-        // المبالغ (كلها سالبة!)
         public decimal SubTotal { get; set; }
         public decimal TotalTax { get; set; }
         public decimal TotalDiscount { get; set; }

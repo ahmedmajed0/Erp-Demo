@@ -525,4 +525,13 @@
   <data name="PaymentFailed" xml:space="preserve">
     <value>Payment failed</value>
   </data>
+  <data name="MustHaveAtLeastOneItem" xml:space="preserve">
+    <value>Must have at least one item.</value>
+  </data>
+  <data name="SalesReturn_SavedAsDraft" xml:space="preserve">
+    <value>Sales return has been saved as draft</value>
+  </data>
+  <data name="ReturnApprovedSuccessfully" xml:space="preserve">
+    <value>Return has been approved successfully</value>
+  </data>
 </root>

@@ -1,4 +1,5 @@
-﻿using BL.Contracts.IMapper;
+﻿using BL.Contracts.GeneralService.DateTimeSettings;
+using BL.Contracts.IMapper;
 using BL.Contracts.Services.CustomerPaymentVoucher;
 using BL.Contracts.Services.Sales.SalesInvoice;
 using BL.Contracts.Services.Sales.SalesReturn;
@@ -6,6 +7,7 @@ using BL.Services.Base;
 using Common.Enumerations.CustomerPaymentVoucher;
 using Common.Enumerations.Payment;
 using Common.Enumerations.Purchase.PurchaseReturn;
+using DAL.Contracts.Sass.Context;
 using DAL.Contracts.UnitOfWork;
 using Domains.Entities.Sales.SalesInvoice;
 using Domains.Entities.Sales.SalesReturn;
@@ -22,6 +24,8 @@ namespace BL.Services.Sales.SalesReturn
         private readonly ILogger _logger;
         private readonly IBaseMapper _mapper;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ITimeZoneService _timeZoneService;
+        private readonly IRequestContextService _requestContext;
         private readonly ISalesInvoiceFinancialService _salesInvoiceFinancialService;
         private readonly ICustomerPaymentVoucherService _customerPaymentVoucherService;
 
@@ -31,6 +35,8 @@ namespace BL.Services.Sales.SalesReturn
             ILogger logger,
             IBaseMapper mapper,
             IUnitOfWork unitOfWork,
+            ITimeZoneService timeZoneService,
+            IRequestContextService requestContext,
             ISalesInvoiceFinancialService salesInvoiceFinancialService,
             ICustomerPaymentVoucherService customerPaymentVoucherService)
             : base(unitOfWork.TableRepository<TbSalesReturnUsage>(), mapper)
@@ -38,6 +44,8 @@ namespace BL.Services.Sales.SalesReturn
             _logger = logger;
             _mapper = mapper;
             _unitOfWork = unitOfWork;
+            _requestContext = requestContext;
+            _timeZoneService = timeZoneService;
             _salesInvoiceFinancialService = salesInvoiceFinancialService;
             _customerPaymentVoucherService = customerPaymentVoucherService;
         }
@@ -46,13 +54,12 @@ namespace BL.Services.Sales.SalesReturn
         {
             try
             {
-                await _unitOfWork.BeginTransactionAsync();
 
                 var salesReturn = await _unitOfWork.TableRepository<TbSalesReturn>().FindByIdAsync(dto.SalesReturnId);
 
                 // Validation
                 if (salesReturn.AvailableBalance < dto.CreditAmount)
-                    return OperationResult.FailureResult("المبلغ المطلوب أكبر من الرصيد المتاح");
+                    return OperationResult.FailureResult(ErpResources.InsufficientBalance);
 
 
 
@@ -64,6 +71,8 @@ namespace BL.Services.Sales.SalesReturn
                     salesReturn.ReturnStatus = InvoiceReturnStatus.PartiallyUsed;
                 else if (salesReturn.AvailableBalance == 0)
                     salesReturn.ReturnStatus = InvoiceReturnStatus.FullyUsed;
+
+                await _unitOfWork.BeginTransactionAsync();
 
                 await _unitOfWork.TableRepository<TbSalesReturn>().UpdateAsync(salesReturn);
 
@@ -89,7 +98,7 @@ namespace BL.Services.Sales.SalesReturn
                     UsageType = InvoiceReturnUsageType.ApplyToInvoice,
                     ReferenceId = salesReturn.OriginalInvoiceId,
                     UsedAmount = dto.CreditAmount,
-                    UsedDate = DateTime.Now
+                    UsedDateUtc = DateTime.UtcNow
                 };
 
                 await _unitOfWork.TableRepository<TbSalesReturnUsage>().CreateAsync(usage);
@@ -111,8 +120,6 @@ namespace BL.Services.Sales.SalesReturn
         {
             try
             {
-                await _unitOfWork.BeginTransactionAsync();
-
                 var salesReturn = await _unitOfWork.TableRepository<TbSalesReturn>().FindByIdAsync(dto.SalesReturnId);
 
                 // Update return balance
@@ -121,27 +128,26 @@ namespace BL.Services.Sales.SalesReturn
 
                 // Validation
                 if (salesReturn.AvailableBalance < dto.TotalAmount)
-                    return OperationResult.FailureResult(ErpResources.PurchaseReturn_CashRefundExceedsAvailableBalance);
+                    return OperationResult.FailureResult(ErpResources.Return_CashRefundExceedsAvailableBalance);
 
-
-
-                //  إنشاء سند قبض من المورد
-                var paymentVoucher = new CustomerPaymentVoucherDto
+                var customerPayment = new CustomerPaymentVoucherDto
                 {
                     CustomerId = salesReturn.CustomerId,
                     AccountId = dto.AccountId,
                     TotalAmount = dto.TotalAmount,
                     PaymentDate = dto.PaymentDate,
-                    Description = dto.Description ?? $"{ErpResources.CashRefundFromPurchaseReturn} {salesReturn.ReferenceCode}",
+                    Description = dto.Description ?? $"{ErpResources.CashRefundFromSalesReturn} {salesReturn.ReferenceCode}",
                     Type = CustomerVoucherType.Refund,
                     PayOldFirst = false,
                     SalesInvoiceIds = new List<Guid>
-                {
-                    salesReturn.OriginalInvoiceId,
-                }
+                    {
+                        salesReturn.OriginalInvoiceId,
+                    }
                 };
 
-                var paymentVoucherResult = await _customerPaymentVoucherService.CreateAsync(paymentVoucher);
+                await _unitOfWork.BeginTransactionAsync();
+
+                var customerPaymentResult = await _customerPaymentVoucherService.CreateAsync(customerPayment);
 
                 //update purchase return available balance
                 salesReturn.AvailableBalance = salesReturn.NetTotal - totalUsedBalance - dto.TotalAmount;
@@ -152,9 +158,9 @@ namespace BL.Services.Sales.SalesReturn
                 {
                     SalesReturnId = dto.SalesReturnId,
                     UsageType = InvoiceReturnUsageType.RefundCash,
-                    ReferenceId = paymentVoucherResult.Id,  //  ربط بسند القبض
+                    ReferenceId = customerPaymentResult.Id,  // Link with customer payment
                     UsedAmount = dto.TotalAmount,
-                    UsedDate = DateTime.Now
+                    UsedDateUtc = DateTime.UtcNow
                 };
 
                 await _unitOfWork.TableRepository<TbSalesReturnUsage>().CreateAsync(usage);
@@ -166,7 +172,7 @@ namespace BL.Services.Sales.SalesReturn
             catch (Exception ex)
             {
                 _unitOfWork.Rollback();
-                _logger.Error("Error in RefundToCustomerAsync: {Message}", ex.Message);
+                _logger.Error($"Error in RefundToCustomerAsync: Message:{ex.Message}");
                 throw;
             }
 
@@ -178,11 +184,19 @@ namespace BL.Services.Sales.SalesReturn
             {
                 var usages = await _unitOfWork.TableRepository<TbSalesReturnUsage>().GetAsync(u => u.ReferenceId == invoiceId && u.UsageType == InvoiceReturnUsageType.ApplyToInvoice);
                 var usageDtos = _mapper.MapList<TbSalesReturnUsage, SalesReturnUsageDto>(usages);
+
+                // Get Organization TimeZone 
+                var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+
+                //  Transform UTC → Local 
+                foreach (var dto in usageDtos)
+                    dto.UsedDate = TimeZoneInfo.ConvertTimeFromUtc(dto.UsedDate, orgTimeZone);
+
                 return usageDtos;
             }
             catch (Exception ex)
             {
-                _logger.Error("Error in GetUsagesByInvoiceAsync: {Message}", ex.Message);
+                _logger.Error($"Error in GetUsagesByInvoiceAsync: Message:{ex.Message}");
                 throw;
             }
         }
@@ -193,11 +207,19 @@ namespace BL.Services.Sales.SalesReturn
             {
                 var usages = await _unitOfWork.TableRepository<TbSalesReturnUsage>().GetAsync(u => u.SalesReturnId == salesReturnId);
                 var usageDtos = _mapper.MapList<TbSalesReturnUsage, SalesReturnUsageDto>(usages);
+
+                // Get Organization TimeZone 
+                var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+
+                //  Transform UTC → Local 
+                foreach (var dto in usageDtos)
+                    dto.UsedDate = TimeZoneInfo.ConvertTimeFromUtc(dto.UsedDate, orgTimeZone);
+
                 return usageDtos;
             }
             catch (Exception ex)
             {
-                _logger.Error("Error in GetUsagesBySalesReturnIdAsync: {Message}", ex.Message);
+                _logger.Error($"Error in GetUsagesBySalesReturnIdAsync: Message: {ex.Message}");
                 throw;
             }
         }
@@ -211,7 +233,7 @@ namespace BL.Services.Sales.SalesReturn
             }
             catch (Exception ex)
             {
-                _logger.Error("Error in GetTotalUsedAmountBySalesReturnIdAsync: {Message}", ex.Message);
+                _logger.Error($"Error in GetTotalUsedAmountBySalesReturnIdAsync: Message: {ex.Message}");
                 throw;
             }
         }

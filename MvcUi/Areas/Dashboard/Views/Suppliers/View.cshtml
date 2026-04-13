@@ -1,4 +1,4 @@
-﻿@model SupplierStatementDto
+﻿@model SupplierOverviewDto
 
 @section Styles {
     @await Html.PartialAsync("_DataTableStyles")
@@ -114,15 +114,15 @@
 
                     <!-- Balance -->
                     <div class="d-flex align-items-center justify-content-between rounded-3 p-3 mb-4"
-                         style="background-color: @(Model?.Supplier?.Balance > 0 ? "#2e7d32" : Model?.Supplier?.Balance < 0 ? "#c62828" : "#546e7a");">
+                         style="background-color: @(Model?.SupplierWithBalance?.Balance > 0 ? "#2e7d32" : Model?.SupplierWithBalance?.Balance < 0 ? "#c62828" : "#546e7a");">
                         <div>
                             <div class="text-white fw-semibold mb-1">@ErpResources.CurrentBalance</div>
                             <h4 class="mb-0 text-white">
-                                @(Model?.Supplier?.Balance.ToString("N2") ?? "0.00")
+                                @(Model?.SupplierWithBalance?.Balance.ToString("N2") ?? "0.00")
                             </h4>
                             <small class="text-white" style="opacity:0.85;">
-                                @(Model?.Supplier?.Balance > 0 ? ErpResources.CreditBalanceFriendly
-                                                                : Model?.Supplier?.Balance < 0 ? ErpResources.DebitBalanceFriendly
+                                @(Model?.SupplierWithBalance?.Balance > 0 ? ErpResources.CreditBalanceFriendly
+                                                                : Model?.SupplierWithBalance?.Balance < 0 ? ErpResources.DebitBalanceFriendly
                                                                 : ErpResources.ZeroBalanceFriendly)
                             </small>
                         </div>
@@ -136,39 +136,39 @@
                     <ul class="list-unstyled mb-4">
                         <li class="d-flex justify-content-between align-items-center py-2 border-bottom">
                             <span class="text-muted small">@ErpResources.SupplierName</span>
-                            <span class="fw-semibold small">@(Model?.Supplier?.Name ?? "—")</span>
+                            <span class="fw-semibold small">@(Model?.SupplierWithBalance?.Name ?? "—")</span>
                         </li>
                         <li class="d-flex justify-content-between align-items-center py-2 border-bottom">
                             <span class="text-muted small">@ErpResources.ReferenceCode</span>
-                            <span class="fw-semibold small">@(Model?.Supplier?.ReferenceCode ?? "—")</span>
+                            <span class="fw-semibold small">@(Model?.SupplierWithBalance?.ReferenceCode ?? "—")</span>
                         </li>
                         <li class="d-flex justify-content-between align-items-center py-2 border-bottom">
                             <span class="text-muted small">@ErpResources.Phone</span>
-                            <span class="fw-semibold small">@(Model?.Supplier?.Phone ?? "—")</span>
+                            <span class="fw-semibold small">@(Model?.SupplierWithBalance?.Phone ?? "—")</span>
                         </li>
                         <li class="d-flex justify-content-between align-items-center py-2 border-bottom">
                             <span class="text-muted small">@ErpResources.Email</span>
-                            <span class="fw-semibold small">@(Model?.Supplier?.Email ?? "—")</span>
+                            <span class="fw-semibold small">@(Model?.SupplierWithBalance?.Email ?? "—")</span>
                         </li>
-                        @if (!string.IsNullOrEmpty(Model?.Supplier?.BusinessName))
+                        @if (!string.IsNullOrEmpty(Model?.SupplierWithBalance?.BusinessName))
                         {
                             <li class="d-flex justify-content-between align-items-center py-2 border-bottom">
                                 <span class="text-muted small">@ErpResources.BusinessName</span>
-                                <span class="fw-semibold small">@Model.Supplier.BusinessName</span>
+                                <span class="fw-semibold small">@Model.SupplierWithBalance.BusinessName</span>
                             </li>
                         }
-                        @if (!string.IsNullOrEmpty(Model?.Supplier?.VATNumber))
+                        @if (!string.IsNullOrEmpty(Model?.SupplierWithBalance?.VATNumber))
                         {
                             <li class="d-flex justify-content-between align-items-center py-2 border-bottom">
                                 <span class="text-muted small">@ErpResources.VATNumber</span>
-                                <span class="fw-semibold small">@Model.Supplier.VATNumber</span>
+                                <span class="fw-semibold small">@Model.SupplierWithBalance.VATNumber</span>
                             </li>
                         }
-                        @if (!string.IsNullOrEmpty(Model?.Supplier?.WebsiteURL))
+                        @if (!string.IsNullOrEmpty(Model?.SupplierWithBalance?.WebsiteURL))
                         {
                             <li class="d-flex justify-content-between align-items-center py-2">
                                 <span class="text-muted small">@ErpResources.WebsiteURL</span>
-                                <a href="@Model.Supplier.WebsiteURL" target="_blank" class="small">
+                                <a href="@Model.SupplierWithBalance.WebsiteURL" target="_blank" class="small">
                                     <i class="fas fa-external-link-alt me-1"></i>@ErpResources.VisitSupplierWebsite
                                 </a>
                             </li>
@@ -177,7 +177,7 @@
 
                     <!-- Actions -->
                     <div class="d-flex gap-2">
-                        <a href="/Dashboard/Suppliers/Edit/@Model?.Supplier?.Id" class="btn btn-primary flex-grow-1">
+                        <a href="/Dashboard/Suppliers/Edit/@Model?.SupplierWithBalance?.Id" class="btn btn-primary flex-grow-1">
                             <i class="fas fa-edit me-1"></i>@ActionsResources.Edit
                         </a>
                         <button type="button" class="btn btn-info flex-grow-1"
@@ -229,7 +229,7 @@
                             </button>
                             <ul class="dropdown-menu" id="purchaseInvoicesExportButtons"></ul>
                         </div>
-                        <a class="btn btn-success" href="/Dashboard/PurchaseInvoices/Create?supplierId=@Model?.Supplier?.Id">
+                        <a class="btn btn-success" href="/Dashboard/PurchaseInvoices/Create?supplierId=@Model?.SupplierWithBalance?.Id">
                                 <i class="fas fa-plus me-1"></i>@ErpResources.AddPurchaseInvoice
                         </a>
                     </div>
@@ -332,7 +332,7 @@
                             </button>
                             <ul class="dropdown-menu" id="purchaseReturnsExportButtons"></ul>
                         </div>
-                        <a class="btn btn-success" href="/Dashboard/PurchaseReturns/Create?supplierId=@Model?.Supplier?.Id">
+                        <a class="btn btn-success" href="/Dashboard/PurchaseReturns/Create?supplierId=@Model?.SupplierWithBalance?.Id">
                                 <i class="fas fa-plus me-1"></i>@ErpResources.AddPurchaseReturn
                         </a>
                     </div>
@@ -434,7 +434,7 @@
                             </button>
                             <ul class="dropdown-menu" id="supplierVouchersExportButtons"></ul>
                         </div>
-                        <a class="btn btn-success" href="/Dashboard/SupplierPaymentVouchers/Create?supplierId=@Model?.Supplier?.Id">
+                        <a class="btn btn-success" href="/Dashboard/SupplierPaymentVouchers/Create?supplierId=@Model?.SupplierWithBalance?.Id">
                                 <i class="fas fa-plus me-1"></i>@ErpResources.AddSupplierPayment
                         </a>
                     </div>
@@ -537,12 +537,12 @@
             <div class="modal-body">
                 <!-- Current Balance -->
                 <div class="rounded-3 p-3 mb-4 text-white"
-                     style="background-color: @(Model?.Supplier?.Balance > 0 ? "#2e7d32" : Model?.Supplier?.Balance < 0 ? "#c62828" : "#546e7a");">
+                     style="background-color: @(Model?.SupplierWithBalance?.Balance > 0 ? "#2e7d32" : Model?.SupplierWithBalance?.Balance < 0 ? "#c62828" : "#546e7a");">
                     <div class="small mb-1" style="opacity:0.85;"> @ErpResources.CurrentBalance </div>
-                    <h4 class="mb-0 text-white">@(Model?.Supplier?.Balance.ToString("N2") ?? "0.00")</h4>
+                    <h4 class="mb-0 text-white">@(Model?.SupplierWithBalance?.Balance.ToString("N2") ?? "0.00")</h4>
                     <small class="text-white" style="opacity:0.85;">
-                        @(Model?.Supplier?.Balance > 0 ? ErpResources.CreditBalanceFriendly
-                                                : Model?.Supplier?.Balance < 0 ? ErpResources.DebitBalanceFriendly
+                        @(Model?.SupplierWithBalance?.Balance > 0 ? ErpResources.CreditBalanceFriendly
+                                                : Model?.SupplierWithBalance?.Balance < 0 ? ErpResources.DebitBalanceFriendly
                                                 : ErpResources.ZeroBalanceFriendly)
                     </small>
                 </div>
@@ -828,9 +828,9 @@
             payment: '@StatusFilterPrefix.PaymentStatusPrefix',
             purchase: '@StatusFilterPrefix.PurchaseStatusPrefix'
         };
-        window.SUPPLIER_ID = '@Model?.Supplier?.Id';
-        window.CURRENT_BALANCE = @(Model?.Supplier?.Balance ?? 0);
-        window.SUPPLIER_NAME = '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(Model?.Supplier?.Name ?? ""))';
+        window.SUPPLIER_ID = '@Model?.SupplierWithBalance?.Id';
+        window.CURRENT_BALANCE = @(Model?.SupplierWithBalance?.Balance ?? 0);
+        window.SUPPLIER_NAME = '@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(Model?.SupplierWithBalance?.Name ?? ""))';
 
 
 

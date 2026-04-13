@@ -82,7 +82,7 @@ namespace Ui.Areas.Dashboard.Controllers.Purchase.PurchaseInvoice
                     PaymentTerms = await _paymentTermService.GetAllAsync()
                 };
 
-                viewModel.PurchaseInvoice = await _purchaseInvoiceService.FindByIdAsync(id);
+                viewModel.PurchaseInvoice = await _purchaseInvoiceService.FindWithDetailsByIdAsync(id);
                 // Set DefaultTaxId from the first item's tax (or most common tax)
                 viewModel.PurchaseInvoice.DefaultTaxId = viewModel.PurchaseInvoice.Items.FirstOrDefault()?.TaxId;
 

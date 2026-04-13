@@ -1,6 +1,6 @@
 ﻿using BL.Contracts.Services.Accounting.ChartOfAccount;
-using BL.Contracts.Services.Customer;
 using BL.Contracts.Services.CustomerPaymentVoucher;
+using BL.Contracts.Services.Sales.Customer;
 using Microsoft.AspNetCore.Mvc;
 using Resources;
 using Shared.DTOs.CustomerPaymentVoucher;

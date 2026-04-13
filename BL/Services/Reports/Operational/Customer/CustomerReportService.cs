@@ -1,23 +1,15 @@
 ﻿using BL.Contracts.IMapper;
 using BL.Contracts.Services.Reports.Operational.Customer;
-using DAL.Contracts.Repositories;
 using DAL.Contracts.Sass.Context;
 using DAL.Contracts.UnitOfWork;
-using Domains.Entities.Customer;
 using Domains.Procedures.Reports.Operational.Customer;
 using Microsoft.Data.SqlClient;
 using Resources;
 using Serilog;
-using Shared.DTOs.Customer;
 using Shared.DTOs.Reports.Operational.Customer;
 using Shared.GeneralModels.PaginationModels;
 using Shared.GeneralModels.SearchCriteriaModels;
-using System;
-using System.Collections.Generic;
 using System.Data;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BL.Services.Reports.Operational.Customer
 {
