@@ -43,21 +43,20 @@ namespace Shared.GeneralModels.Permissions
 
         // This will be used on the controller
 
-        public static class Subscription
+        public static class PurchaseInvoices
         {
-            public const string View = $"{PermissionKeyWord.Permission}.Subscription.View";
-            public const string Save = $"{PermissionKeyWord.Permission}.Subscription.Save";
-            public const string Delete = $"{PermissionKeyWord.Permission}.Subscription.Delete";
-            public const string Approve = $"{PermissionKeyWord.Permission}.Subscription.Approve";
+            public const string View = $"{PermissionKeyWord.Permission}.PurchaseInvoices.View";
+            public const string Save = $"{PermissionKeyWord.Permission}.PurchaseInvoices.Save";
+            public const string Delete = $"{PermissionKeyWord.Permission}.PurchaseInvoices.Delete";
+            public const string Approve = $"{PermissionKeyWord.Permission}.PurchaseInvoices.Approve";
         }
 
-
-        public static class Plan
+        public static class PurchaseOrders
         {
-            public const string View = $"{PermissionKeyWord.Permission}.Plan.View";
-            public const string Save = $"{PermissionKeyWord.Permission}.Plan.Save";
-            public const string Delete = $"{PermissionKeyWord.Permission}.Plan.Delete";
-            public const string Approve = $"{PermissionKeyWord.Permission}.Plan.Approve";
+            public const string View = $"{PermissionKeyWord.Permission}.PurchaseOrders.View";
+            public const string Save = $"{PermissionKeyWord.Permission}.PurchaseOrders.Save";
+            public const string Delete = $"{PermissionKeyWord.Permission}.PurchaseOrders.Delete";
+            public const string Approve = $"{PermissionKeyWord.Permission}.PurchaseOrders.Approve";
         }
     }
 }

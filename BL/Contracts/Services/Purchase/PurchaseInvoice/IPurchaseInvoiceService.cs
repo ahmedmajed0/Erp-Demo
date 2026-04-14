@@ -22,7 +22,6 @@ namespace BL.Contracts.Services.Purchase.PurchaseInvoice
         Task<PurchaseInvoiceDto> FindWithDetailsByIdAsync(Guid id);
 
         Task<PurchaseInvoicePreviewDto> GetPreviewAsync(Guid purchaseInvoiceId, bool includePaymentsAndReturns = true);
-        Task<PurchaseInvoicePreviewDto> GetReturnableItemsPreviewAsync(Guid invoiceId, Guid? currentReturnId = null);
         #endregion
 
 

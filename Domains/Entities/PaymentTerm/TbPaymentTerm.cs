@@ -1,17 +1,9 @@
-﻿using Domains.Contracts;
-using Domains.Entities.Base;
-using Domains.Entities.Purchase.PurchaseInvoice;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Domains.Entities.Base;
 
 namespace Domains.Entities.PaymentTerm
 {
-    public class TbPaymentTerm : BaseEntity , IOrganizationScoped
+    public class TbPaymentTerm : BaseEntity 
     {
-        public Guid OrganizationId { get; set; }
         public string NameAr { get; set; } = null!;
         public string NameEn { get; set; } = null!;
         public int DueAfterDays { get; set; }

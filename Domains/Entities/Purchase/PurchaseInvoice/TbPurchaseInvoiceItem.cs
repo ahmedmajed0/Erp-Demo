@@ -2,7 +2,6 @@
 using Common.Enumerations.Product;
 using Domains.Entities.Base;
 using Domains.Entities.Product;
-using Domains.Entities.Purchase.PurchaseReturn;
 using Domains.Entities.Tax;
 
 namespace Domains.Entities.Purchase.PurchaseInvoice
@@ -40,6 +39,5 @@ namespace Domains.Entities.Purchase.PurchaseInvoice
         public virtual TbTax? Tax { get; set; }
         public virtual TbProduct? Product { get; set; }
         public virtual TbPurchaseInvoice? PurchaseInvoice { get; set; }
-        public virtual ICollection<TbPurchaseReturnItem> PurchaseReturnItems { get; set; } = new HashSet<TbPurchaseReturnItem>();
     }
 }

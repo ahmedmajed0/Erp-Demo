@@ -34,17 +34,14 @@ namespace BL.Services.ReferenceCodeSequence
             try
             {
                 var prefix = type.GetPrefix();
+                var userTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.UserId);
 
-                // === التعديل الوحيد هنا ===
-                var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
-
-                // لو التوقيت مش متعدى، دي مشكلة إعدادية أساسية، والعمارة لازم تقف
-                if (orgTimeZone == null)
+                if (userTimeZone == null)
                 {
                     throw new InvalidOperationException("Time zone is not configured for this organization.");
                 }
 
-                var currentYear = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, orgTimeZone).Year;
+                var currentYear = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, userTimeZone).Year;
 
                 var counter = await _unitOfWork
                     .TableRepository<TbReferenceCodeSequence>()
@@ -74,7 +71,6 @@ namespace BL.Services.ReferenceCodeSequence
             }
             catch (Exception ex)
             {
-                // الـ catch بتاعك الأصلي هيلقى الاستثناء ده ويسجله ويرميه تاني
                 _logger.Error(ex, $"Error generating reference code for type {type}");
                 throw;
             }

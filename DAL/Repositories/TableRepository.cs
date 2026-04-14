@@ -3,7 +3,6 @@ using DAL.Contracts.Repositories;
 using DAL.Contracts.Sass.Context;
 using DAL.Exceptions;
 using DAL.ResultModels;
-using Domains.Contracts;
 using Domains.Entities.Base;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
@@ -27,21 +26,6 @@ namespace DAL.Repositories
             _logger = logger ?? throw new ArgumentNullException(nameof(logger), "Logger instance cannot be null.");
         }
 
-        // this section for applying the organization filter only for the table implement this interface (IOrganizationScoped)
-        private IQueryable<T> ApplyOrganizationFilter(IQueryable<T> query)
-        {
-            if (typeof(IOrganizationScoped).IsAssignableFrom(typeof(T)))
-            {
-                var orgId = _requestContext.OrganizationId;
-
-                return query.Where(e => ((IOrganizationScoped)e).OrganizationId == orgId);
-            }
-
-            return query;
-        }
-
-
-
 
         /// <summary>
         /// Retrieves all active entities (IsDeleted == false).
@@ -53,7 +37,6 @@ namespace DAL.Repositories
                 //return await DbSet.AsNoTracking().Where(e => e.IsDeleted == false).ToListAsync();
 
                 var query = DbSet.AsNoTracking().Where(e => e.IsDeleted == false);
-                query = ApplyOrganizationFilter(query); //  Apply Organization filter
                 return await query.ToListAsync();
             }
             catch (Exception ex)
@@ -71,8 +54,6 @@ namespace DAL.Repositories
             try
             {
                 IQueryable<T> query = DbSet.AsNoTracking();
-
-                query = ApplyOrganizationFilter(query);
 
                 query = query.Where(e => e.IsDeleted == false);
 
@@ -100,9 +81,6 @@ namespace DAL.Repositories
             try
             {
                 IQueryable<T> query = DbSet.AsNoTracking();
-
-                //Apply Organization Filter
-                query = ApplyOrganizationFilter(query);
 
                 // Apply the filter if it exists
                 if (filter != null)
@@ -189,12 +167,6 @@ namespace DAL.Repositories
             {
                 var id = Guid.NewGuid();
 
-                // if this entity has this scope add it 
-                if (model is IOrganizationScoped scoped)
-                {
-                    scoped.OrganizationId = _requestContext.OrganizationId;
-                }
-
                 model.Id = id;
                 model.CreatedDateUtc = DateTime.UtcNow;
                 model.CreatedBy = _requestContext.UserId;
@@ -229,12 +201,6 @@ namespace DAL.Repositories
 
                 if (existingEntity == null)
                     throw new DataAccessException($"Entity with key {model.Id} not found.", _logger);
-
-                // Copy OrgId if entity is scoped
-                if (existingEntity is IOrganizationScoped existingScoped &&  model is IOrganizationScoped modelScoped)
-                {
-                    modelScoped.OrganizationId = existingScoped.OrganizationId;
-                }
 
                 model.UpdatedDateUtc = DateTime.UtcNow;
                 model.UpdatedBy = _requestContext.UserId;
@@ -356,12 +322,6 @@ namespace DAL.Repositories
                     entity.CreatedDateUtc = utcNow;
                     entity.CreatedBy = _requestContext.UserId;
                     entity.IsDeleted = false;
-
-                    // Copy OrgId if entity is scoped
-                    if (entity is IOrganizationScoped scoped)
-                    {
-                        scoped.OrganizationId = _requestContext.OrganizationId;
-                    }
                 }
 
                 DbSet.AddRange(entities);

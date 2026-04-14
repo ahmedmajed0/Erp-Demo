@@ -5,16 +5,12 @@ using BL.Contracts.Services.Accounting.JournalEntry;
 using BL.Contracts.Services.Attachment;
 using BL.Contracts.Services.Inventory;
 using BL.Contracts.Services.Purchase.PurchaseInvoice;
-using BL.Contracts.Services.Purchase.PurchaseReturn;
-using BL.Contracts.Services.Purchase.SupplierPayment;
 using BL.Contracts.Services.ReferenceCodeSequence;
 using BL.Extensions;
 using BL.Services.Base;
 using Common.Enumerations;
 using Common.Enumerations.Attachment;
-using Common.Enumerations.CommonEntities;
 using Common.Enumerations.Payment;
-using Common.Enumerations.Purchase.PurchaseOrder;
 using Common.Enumerations.ReferenceCodeCounter;
 using Common.StaticClasses;
 using DAL.Contracts.Sass.Context;
@@ -23,7 +19,6 @@ using DAL.Exceptions;
 using Domains.Entities.Attachment;
 using Domains.Entities.Product;
 using Domains.Entities.Purchase.PurchaseInvoice;
-using Domains.Entities.Purchase.PurchaseReturn;
 using Domains.Entities.Purchase.Supplier;
 using Domains.Entities.Tax;
 using Domains.Entities.Unit;
@@ -51,8 +46,6 @@ namespace BL.Services.Purchase.PurchaseInvoice
         private readonly IFileUploadService _fileUploadService;
         private readonly IRequestContextService _requestContext; 
         private readonly IPurchaseJournalService _purchaseJournalService;
-        private readonly IVwSupplierPaymentDetailService _paymentService;
-        private readonly IPurchaseReturnUsageService _returnUsageService;
         private readonly IReferenceCodeSequenceService _referenceCodeSequenceService;
 
         public PurchaseInvoiceService(
@@ -65,8 +58,6 @@ namespace BL.Services.Purchase.PurchaseInvoice
             IFileUploadService fileUploadService,
             IRequestContextService requestContext,
             IPurchaseJournalService purchaseJournalService,
-            IVwSupplierPaymentDetailService paymentService,
-            IPurchaseReturnUsageService returnUsageService,
             IReferenceCodeSequenceService referenceCodeSequenceService)
             : base(unitOfWork.TableRepository<TbPurchaseInvoice>(), mapper)
         {
@@ -74,12 +65,10 @@ namespace BL.Services.Purchase.PurchaseInvoice
             _mapper = mapper;
             _unitOfWork = unitOfWork;
             _requestContext = requestContext;
-            _paymentService = paymentService;
             _timeZoneService = timeZoneService;
             _inventoryService = inventoryService;
             _attachmentService = attachmentService;
             _fileUploadService = fileUploadService;
-            _returnUsageService = returnUsageService;
             _purchaseJournalService = purchaseJournalService;
             _referenceCodeSequenceService = referenceCodeSequenceService;
         }
@@ -288,10 +277,10 @@ namespace BL.Services.Purchase.PurchaseInvoice
                 var purchaseInvoiceEntity = _mapper.MapModel<PurchaseInvoiceDto, TbPurchaseInvoice>(dto);
 
                 // Transform Local → UTC 
-                var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
-                purchaseInvoiceEntity.IssueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.IssueDate, orgTimeZone);
-                purchaseInvoiceEntity.DueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.DueDate, orgTimeZone);
-                purchaseInvoiceEntity.SupplyDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.SupplyDate, orgTimeZone);
+                var userTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.UserId);
+                purchaseInvoiceEntity.IssueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.IssueDate, userTimeZone);
+                purchaseInvoiceEntity.DueDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.DueDate, userTimeZone);
+                purchaseInvoiceEntity.SupplyDateUtc = TimeZoneInfo.ConvertTimeToUtc(dto.SupplyDate, userTimeZone);
 
                 var supplier = await _unitOfWork.TableRepository<TbSupplier>().FindByIdAsync(dto.SupplierId);
                 if (supplier == null)
@@ -351,7 +340,7 @@ namespace BL.Services.Purchase.PurchaseInvoice
 
 
             // Get Organization TimeZone 
-            var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+            var userTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.UserId);
 
             var searchModel = criteriaModel as PurchaseInvoiceSearchDto;
 
@@ -388,13 +377,13 @@ namespace BL.Services.Purchase.PurchaseInvoice
 
                 if (searchModel.StartDate.HasValue)
                 {
-                    var startUtc = TimeZoneInfo.ConvertTimeToUtc(searchModel.StartDate.Value.Date, orgTimeZone);
+                    var startUtc = TimeZoneInfo.ConvertTimeToUtc(searchModel.StartDate.Value.Date, userTimeZone);
                     filter = filter.And(x => x.IssueDateUtc >= startUtc);
                 }
 
                 if (searchModel.EndDate.HasValue)
                 {
-                    var endUtc = TimeZoneInfo.ConvertTimeToUtc(searchModel.EndDate.Value.Date.AddDays(1).AddTicks(-1), orgTimeZone);
+                    var endUtc = TimeZoneInfo.ConvertTimeToUtc(searchModel.EndDate.Value.Date.AddDays(1).AddTicks(-1), userTimeZone);
                     filter = filter.And(x => x.IssueDateUtc <= endUtc);
                 }
             }
@@ -410,9 +399,9 @@ namespace BL.Services.Purchase.PurchaseInvoice
             //  Transform UTC → Local 
             foreach (var dto in dtos)
             {
-                dto.IssueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.IssueDate, orgTimeZone);
-                dto.DueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.DueDate, orgTimeZone);
-                dto.SupplyDate = TimeZoneInfo.ConvertTimeFromUtc(dto.SupplyDate, orgTimeZone);
+                dto.IssueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.IssueDate, userTimeZone);
+                dto.DueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.DueDate, userTimeZone);
+                dto.SupplyDate = TimeZoneInfo.ConvertTimeFromUtc(dto.SupplyDate, userTimeZone);
             }
 
             return new PaginatedDataModel<PurchaseInvoiceDto>(
@@ -432,14 +421,14 @@ namespace BL.Services.Purchase.PurchaseInvoice
                 var dtos =  _mapper.MapList<TbPurchaseInvoice, PurchaseInvoiceDto>(entities.OrderByDescending(a => a.DueDateUtc).ThenByDescending(a => a.ReferenceCode));
 
                 // Get Organization TimeZone 
-                var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
+                var userTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.UserId);
 
                 //  Transform UTC → Local 
                 foreach (var dto in dtos)
                 {
-                    dto.IssueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.IssueDate, orgTimeZone);
-                    dto.DueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.DueDate, orgTimeZone);
-                    dto.SupplyDate = TimeZoneInfo.ConvertTimeFromUtc(dto.SupplyDate, orgTimeZone);
+                    dto.IssueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.IssueDate, userTimeZone);
+                    dto.DueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.DueDate, userTimeZone);
+                    dto.SupplyDate = TimeZoneInfo.ConvertTimeFromUtc(dto.SupplyDate, userTimeZone);
                 }
 
                 return dtos;
@@ -463,10 +452,10 @@ namespace BL.Services.Purchase.PurchaseInvoice
             dto = _mapper.MapModel<TbPurchaseInvoice, PurchaseInvoiceDto>(purchaseInvoice);
 
             //  Transform UTC → Local 
-            var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
-            dto.IssueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.IssueDate, orgTimeZone);
-            dto.DueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.DueDate, orgTimeZone);
-            dto.SupplyDate = TimeZoneInfo.ConvertTimeFromUtc(dto.SupplyDate, orgTimeZone);
+            var userTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.UserId);
+            dto.IssueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.IssueDate, userTimeZone);
+            dto.DueDate = TimeZoneInfo.ConvertTimeFromUtc(dto.DueDate, userTimeZone);
+            dto.SupplyDate = TimeZoneInfo.ConvertTimeFromUtc(dto.SupplyDate, userTimeZone);
 
             var items = await _unitOfWork.TableRepository<TbPurchaseInvoiceItem>().GetAsync(a => a.PurchaseInvoiceId == id);
             dto.Items = _mapper.MapList<TbPurchaseInvoiceItem, PurchaseInvoiceItemDto>(items).ToList();
@@ -486,10 +475,10 @@ namespace BL.Services.Purchase.PurchaseInvoice
                 var purchaseInvoiceDto = _mapper.MapModel<VwPurchaseInvoiceDetail, VwPurchaseInvoiceDetailDto>(invoice);
 
                 //  Transform UTC → Local 
-                var orgTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.OrganizationId);
-                purchaseInvoiceDto.IssueDate = TimeZoneInfo.ConvertTimeFromUtc(purchaseInvoiceDto.IssueDate, orgTimeZone);
-                purchaseInvoiceDto.DueDate = TimeZoneInfo.ConvertTimeFromUtc(purchaseInvoiceDto.DueDate, orgTimeZone);
-                purchaseInvoiceDto.SupplyDate = TimeZoneInfo.ConvertTimeFromUtc(purchaseInvoiceDto.SupplyDate, orgTimeZone);
+                var userTimeZone = await _timeZoneService.GetOrganizationTimeZoneAsync(_requestContext.UserId);
+                purchaseInvoiceDto.IssueDate = TimeZoneInfo.ConvertTimeFromUtc(purchaseInvoiceDto.IssueDate, userTimeZone);
+                purchaseInvoiceDto.DueDate = TimeZoneInfo.ConvertTimeFromUtc(purchaseInvoiceDto.DueDate, userTimeZone);
+                purchaseInvoiceDto.SupplyDate = TimeZoneInfo.ConvertTimeFromUtc(purchaseInvoiceDto.SupplyDate, userTimeZone);
 
                 var items = await _unitOfWork.TableRepository<TbPurchaseInvoiceItem>().GetAsync(a => a.PurchaseInvoiceId == invoiceId && !a.IsDeleted);
                 var itemsDtos = _mapper.MapList<TbPurchaseInvoiceItem, PurchaseInvoiceItemDto>(items).ToList();
@@ -517,53 +506,6 @@ namespace BL.Services.Purchase.PurchaseInvoice
                 _logger.Error($"Error while preparing the previw model for invoice {invoiceId}");
                 throw;
             }
-        }
-
-        public async Task<PurchaseInvoicePreviewDto> GetReturnableItemsPreviewAsync(Guid invoiceId, Guid? currentReturnId = null)
-        {
-            var originalInvoiceDetails = await GetPreviewAsync(invoiceId, includePaymentsAndReturns: false);
-
-            foreach (var item in originalInvoiceDetails.Items)
-            {
-                var oldReturnedItems = await _unitOfWork
-                    .TableRepository<TbPurchaseReturnItem>()
-                    .GetAsync(x => x.OriginalInvoiceItemId == item.Id
-                                && (!currentReturnId.HasValue || x.PurchaseReturnId != currentReturnId.Value));
-
-                if (oldReturnedItems != null && oldReturnedItems.Any())
-                {
-                    item.Quantity -= oldReturnedItems.Sum(x => x.ReturnedQuantity);
-
-                    if (item.IsTaxIncluded)
-                    {
-                        var gross = item.UnitPrice * item.Quantity;
-                        var taxRate = item.TaxRate / 100m;
-                        item.SubTotal = Math.Round(gross / (1 + taxRate), 2);
-                        item.TaxAmount = Math.Round(gross - item.SubTotal, 2);
-                    }
-                    else
-                    {
-                        item.SubTotal = item.UnitPrice * item.Quantity;
-                        item.TaxAmount = item.SubTotal * (item.TaxRate / 100);
-                    }
-
-                    decimal discountAmount = item.DiscountType == DiscountType.Percentage
-                        ? item.SubTotal * (item.DiscountRate / 100)
-                        : item.DiscountRate;
-
-                    item.DiscountAmount = discountAmount;
-                    item.TotalPrice = item.SubTotal + item.TaxAmount - discountAmount;
-                }
-            }
-
-            originalInvoiceDetails.Items.RemoveAll(x => x.Quantity <= 0);
-
-            originalInvoiceDetails.Invoice.SubTotal = originalInvoiceDetails.Items.Sum(x => x.SubTotal);
-            originalInvoiceDetails.Invoice.TotalTax = originalInvoiceDetails.Items.Sum(x => x.TaxAmount);
-            originalInvoiceDetails.Invoice.TotalDiscount = originalInvoiceDetails.Items.Sum(x => x.DiscountAmount);
-            originalInvoiceDetails.Invoice.NetTotal = originalInvoiceDetails.Items.Sum(x => x.TotalPrice);
-
-            return originalInvoiceDetails;
         }
 
 

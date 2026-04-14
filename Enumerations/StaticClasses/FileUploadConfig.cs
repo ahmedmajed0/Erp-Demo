@@ -14,7 +14,7 @@ namespace Common.StaticClasses
 
         public static readonly List<string> AllowedExtensions = new List<string>
         {
-            ".pdf", ".jpg", ".jpeg", ".png", ".doc", ".docx", ".xls", ".xlsx"
+            ".pdf", ".jpg",
         };
 
         public static bool IsAllowedExtension(string fileName)

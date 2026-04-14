@@ -1,5 +1,4 @@
 ﻿using BL.Contracts.Services.Base;
-using Common.Enumerations.Purchase.PurchaseOrder;
 using Domains.Entities.Accounting.JournalEntry;
 using Microsoft.AspNetCore.Http;
 using Shared.DTOs.Accounting.JournalEntry;

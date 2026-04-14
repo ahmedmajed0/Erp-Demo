@@ -10,7 +10,5 @@ namespace Common.Enumerations.Attachment
     {
         PurchaseOrder = 1,
         PurchaseInvoice = 2,
-        SalesQuote = 3,
-        SalesInvoice = 4
     }
 }

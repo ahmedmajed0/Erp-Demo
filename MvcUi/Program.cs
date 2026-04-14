@@ -6,43 +6,20 @@ using BL.Contracts.GeneralService.Permission;
 using BL.Contracts.GeneralService.RoleManagement;
 using BL.Contracts.GeneralService.UserManagement;
 using BL.Contracts.IMapper;
-using BL.Contracts.Services.Accounting.ChartOfAccount;
 using BL.Contracts.Services.Accounting.JournalEntry;
 using BL.Contracts.Services.Accounting.OpeningBalance;
 using BL.Contracts.Services.Attachment;
 using BL.Contracts.Services.Category;
-using BL.Contracts.Services.Client;
-using BL.Contracts.Services.CustomerPaymentVoucher;
 using BL.Contracts.Services.Inventory;
-using BL.Contracts.Services.Inventory.InventoryCount;
-using BL.Contracts.Services.Organization;
-using BL.Contracts.Services.Package;
 using BL.Contracts.Services.PaymentTerm;
 using BL.Contracts.Services.Product;
 using BL.Contracts.Services.Purchase.PurchaseInvoice;
-using BL.Contracts.Services.Purchase.PurchaseOrder;
-using BL.Contracts.Services.Purchase.PurchaseReturn;
 using BL.Contracts.Services.Purchase.Supplier;
 using BL.Contracts.Services.Purchase.SupplierPayment;
 using BL.Contracts.Services.ReferenceCodeSequence;
-using BL.Contracts.Services.Reports.Financial.BalanceSheet;
-using BL.Contracts.Services.Reports.Financial.ProfitAndLoss;
-using BL.Contracts.Services.Reports.Financial.TrialBalance;
-using BL.Contracts.Services.Reports.Operational.Customer;
-using BL.Contracts.Services.Reports.Operational.Purchase;
-using BL.Contracts.Services.Reports.Operational.Sales;
-using BL.Contracts.Services.Reports.Operational.Stock;
-using BL.Contracts.Services.Reports.Operational.Supplier;
-using BL.Contracts.Services.Sales.Customer;
-using BL.Contracts.Services.Sales.SalesInvoice;
-using BL.Contracts.Services.Sales.SalesQuote;
-using BL.Contracts.Services.Sales.SalesReturn;
-using BL.Contracts.Services.Settings;
-using BL.Contracts.Services.Subscription;
 using BL.Contracts.Services.Tax;
 using BL.Contracts.Services.Unit;
 using BL.Contracts.Services.Warehouse;
-using BL.Contracts.Services.Warehouse.WarehouseTransfer;
 using BL.GeneralService.CMS;
 using BL.GeneralService.DateTimeSettings;
 using BL.GeneralService.Permission;
@@ -51,58 +28,30 @@ using BL.GeneralService.RoleManagement;
 using BL.GeneralService.UserManagement;
 using BL.Mapper;
 using BL.Mapper.Base;
-using BL.Services.Accounting.ChartOfAccount;
 using BL.Services.Accounting.JournalEntry;
 using BL.Services.Accounting.OpeningBalance;
 using BL.Services.Attachment;
 using BL.Services.Category;
-using BL.Services.Client;
-using BL.Services.CustomerPaymentVoucher;
 using BL.Services.GeneralService;
 using BL.Services.GeneralService.CMS;
 using BL.Services.GeneralService.Notification;
 using BL.Services.Inventory;
-using BL.Services.Inventory.InventoryCount;
-using BL.Services.Organization;
-using BL.Services.Package;
 using BL.Services.PaymentTerm;
 using BL.Services.Product;
 using BL.Services.Purchase.PurchaseInvoice;
-using BL.Services.Purchase.PurchaseOrder;
-using BL.Services.Purchase.PurchaseReturn;
 using BL.Services.Purchase.Supplier;
 using BL.Services.Purchase.SupplierPayment;
 using BL.Services.ReferenceCodeSequence;
-using BL.Services.Reports.Financial.BalanceSheet;
-using BL.Services.Reports.Financial.ProfitAndLoss;
-using BL.Services.Reports.Financial.TrialBalance;
-using BL.Services.Reports.Operational.Customer;
-using BL.Services.Reports.Operational.Purchase;
-using BL.Services.Reports.Operational.Sales;
-using BL.Services.Reports.Operational.Stock;
-using BL.Services.Reports.Operational.Supplier;
-using BL.Services.Sales.Customer;
-using BL.Services.Sales.SalesInvoice;
-using BL.Services.Sales.SalesQuote;
-using BL.Services.Sales.SalesReturn;
-using BL.Services.Settings;
-using BL.Services.Subscription;
 using BL.Services.Tax;
 using BL.Services.Unit;
 using BL.Services.Warehouse;
-using BL.Services.Warehouse.WarehouseTransfer;
 using DAL.ApplicationContext;
 using DAL.Contracts.Repositories;
 using DAL.Contracts.Sass.Context;
-using DAL.Contracts.Sass.CurrentOrganization;
-using DAL.Contracts.Sass.CurrentUser;
 using DAL.Contracts.UnitOfWork;
 using DAL.Repositories;
 using DAL.Sass.Context;
-using DAL.Sass.CurrentOrganization;
-using DAL.Sass.CurrentUser;
 using DAL.UnitOfWork;
-using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
 using Domains.Identity;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -219,22 +168,13 @@ builder.Services.AddScoped(typeof(ITableRepository<>), typeof(TableRepository<>)
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 builder.Services.AddScoped(typeof(IBaseMapper), typeof(BaseMapper));
 
-// Plan Service
-builder.Services.AddScoped<IPlanService, PlanService>();
-builder.Services.AddScoped<IPlanFieldsService, PlanFieldsService>();
 
-//Subscription
-builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
-
-//Client
-builder.Services.AddScoped<IClientService, ClientService>();
 
 //Product
 builder.Services.AddScoped<IUnitService, UnitService>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IVwProductService, VwProductService>();
-builder.Services.AddScoped<ISpGetProductService, SpGetProductService>();
 
 //CMS
 builder.Services.AddScoped<ISmsService, SmsService>();
@@ -245,37 +185,22 @@ builder.Services.AddScoped<IFileUploadService, FileUploadService>();
 //DateTime Settings
 builder.Services.AddScoped<IDateTimeService, DateTimeService>();
 
-// Settings
-builder.Services.AddScoped<ISettingService, SettingService>();
-
 //Sass Service 
 builder.Services.AddScoped<IRequestContextService, RequestContextService>();
-builder.Services.AddScoped<ICurrentOrganizationService, CurrentOrganizationService>();
-builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
-
 
 //Supplier
 builder.Services.AddScoped<ISupplierService, SupplierService>();
 builder.Services.AddScoped<ISupplierBalanceService, SupplierBalanceService>();
 builder.Services.AddScoped<ISupplierBalanceQueryService, SupplierBalanceQueryService>();
 
-//Customer
-builder.Services.AddScoped<ICustomerService, CustomerService>();
-builder.Services.AddScoped<ICustomerBalanceService, CustomerBalanceService>();
-builder.Services.AddScoped<ICustomerBalanceQueryService, CustomerBalanceQueryService>();
-
 
 
 //SupplierPayments
 builder.Services.AddScoped<ISupplierPaymentService, SupplierPaymentService>();
-builder.Services.AddScoped<IVwSupplierPaymentDetailService, VwSupplierPaymentDetailService>();
-builder.Services.AddScoped<IVwSupplierPaymentService, VwSupplierPaymentService>();
 builder.Services.AddScoped<ISupplierPaymentDocumentService, SupplierPaymentDocumentService>();
 
 // Journal 
 builder.Services.AddScoped<IJournalEntryService, JournalEntryService>();
-builder.Services.AddScoped<IVwJournalEntryService, VwJournalEntryService>();
-builder.Services.AddScoped<ISalesJournalService, SalesJournalService>();
 builder.Services.AddScoped<IPurchaseJournalService, PurchaseJournalService>();
 
 
@@ -283,37 +208,6 @@ builder.Services.AddScoped<IPurchaseJournalService, PurchaseJournalService>();
 builder.Services.AddScoped<IPurchaseInvoiceService, PurchaseInvoiceService>();
 builder.Services.AddScoped<IPurchaseInvoiceDocumentService, PurchaseInvoiceDocumentService>();
 builder.Services.AddScoped<IPurchaseInvoiceFinancialService, PurchaseInvoiceFinancialService>();
-
-//Purchase Order
-builder.Services.AddScoped<IPurchaseOrderService, PurchaseOrderService>();
-builder.Services.AddScoped<IPurchaseOrderDocumentService, PurchaseOrderDocumentService>();
-
-//Purchase Returns
-builder.Services.AddScoped<IPurchaseReturnService, PurchaseReturnService>();
-builder.Services.AddScoped<IPurchaseReturnDocumentService, PurchaseReturnDocumentService>();
-builder.Services.AddScoped<IPurchaseReturnUsageService, PurchaseReturnUsageService>();
-
-//Sqles Quotes
-builder.Services.AddScoped<ISalesQuoteService, SalesQuoteService>();
-builder.Services.AddScoped<ISalesQuoteDocumentService, SalesQuoteDocumentService>();
-
-
-//Sales Invoice
-builder.Services.AddScoped<ISalesInvoiceService, SalesInvoiceService>();
-builder.Services.AddScoped<ISalesInvoiceDocumentService, SalesInvoiceDocumentService>();
-builder.Services.AddScoped<ISalesInvoiceFinancialService, SalesInvoiceFinancialService>();
-
-// Sales Return
-builder.Services.AddScoped<ISalesReturnService, SalesReturnService>();
-builder.Services.AddScoped<ISalesReturnUsageService, SalesReturnUsageService>();
-
-
-
-//Customer Payment Voucher
-builder.Services.AddScoped<IVwCustomerPaymentDetailService, VwCustomerPaymentDetailService>();
-builder.Services.AddScoped<ICustomerPaymentVoucherService, CustomerPaymentVoucherService>();
-builder.Services.AddScoped<IVwCustomerPaymentService, VwCustomerPaymentService>();
-
 
 //ReferenceCodeCounter
 builder.Services.AddScoped<IReferenceCodeSequenceService, ReferenceCodeSequenceService>();
@@ -331,44 +225,16 @@ builder.Services.AddScoped<IAttachmentService, AttachmentService>();
 builder.Services.AddScoped<ITaxService, TaxService>();
 
 //Accounting
-builder.Services.AddScoped<IChartOfAccountService, ChartOfAccountService>();
 builder.Services.AddScoped<IOpeningBalanceService, OpeningBalanceService>();
-builder.Services.AddScoped<IVwChartOfAccountService, VwChartOfAccountService>();
-builder.Services.AddScoped<IOrganizationAccountingSettingService, OrganizationAccountingSettingService>();
 
 
 //Inventories
 builder.Services.AddScoped<IInventoryService, InventoryService>();
-builder.Services.AddScoped<IInventoryCountService, InventoryCountService>();
-builder.Services.AddScoped<IVwInventoryCountService, VwInventoryCountService>();
-builder.Services.AddScoped<IVwInventoryProductService, VwInventoryProductService>();
-builder.Services.AddScoped<IInventoryCountDetailService, InventoryCountDetailService>();
-builder.Services.AddScoped<IInventoryTransactionService, InventoryTransactionService>();
-builder.Services.AddScoped<IVwInventoryCountDetailService, VwInventoryCountDetailService>();
-builder.Services.AddScoped<IVwInventoryTransactionService, VwInventoryTransactionService>();
-builder.Services.AddScoped<ISpGetInventoryTransactionService, SpGetInventoryTransactionService>();
 
 
 
 //Warehouse
 builder.Services.AddScoped<IWarehouseService, WarehouseService>();
-builder.Services.AddScoped<IVwWarehouseInventoryService, VwWarehouseInventoryService>();
-
-
-//Warehouse Transfer
-builder.Services.AddScoped<IWarehouseTransferService, WarehouseTransferService>();
-builder.Services.AddScoped<IVwWarehouseTransferService, VwWarehouseTransferService>();
-
-
-
-
-//Organization
-builder.Services.AddScoped<IOrganizationService, OrganizationService>();
-builder.Services.AddScoped<IOrganizationSizeService, OrganizationSizeService>();
-builder.Services.AddScoped<IOrganizationSectorService, OrganizationSectorService>();
-builder.Services.AddScoped<IVwOrganizationRoleService, VwOrganizationRoleService>();
-builder.Services.AddScoped<IVwOrganizationUserService, VwOrganizationUserService>();
-builder.Services.AddScoped<IOrganizationUserService, OrganizationUserService>();
 
 
 //User
@@ -387,20 +253,6 @@ builder.Services.AddScoped<IOrganizationPermissionService, OrganizationPermissio
 builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
 builder.Services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
 
-
-//Operational Reports
-builder.Services.AddScoped<IStockReportService, StockReportService>();
-builder.Services.AddScoped<ISalesReportService, SalesReportService>();
-builder.Services.AddScoped<IPurchaseReportService, PurchaseReportService>();
-builder.Services.AddScoped<ICustomerReportService, CustomerReportService>();
-builder.Services.AddScoped<ISupplierReportService, SupplierReportService>();
-
-
-
-//Financial Reports
-builder.Services.AddScoped<IProfitAndLossStatementReportService, ProfitAndLossStatementReportService>();
-builder.Services.AddScoped<IBalanceSheetService, BalanceSheetService>();
-builder.Services.AddScoped<ITrialBalanceService, TrialBalanceService>();
 
 
 

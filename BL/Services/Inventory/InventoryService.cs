@@ -2,8 +2,10 @@
 using BL.Contracts.Services.Client;
 using BL.Contracts.Services.Inventory;
 using BL.Contracts.Services.Organization;
+using BL.Contracts.Services.ReferenceCodeSequence;
 using BL.Services.Base;
 using Common.Enumerations.Inventory;
+using Common.Enumerations.ReferenceCodeCounter;
 using DAL.Contracts.UnitOfWork;
 using Domains.Entities.Inventory;
 using Domains.Entities.Product;
@@ -27,26 +29,23 @@ namespace BL.Services.Inventory
         private readonly ILogger _logger;
         private readonly IBaseMapper _mapper;
         private readonly IUnitOfWork _unitOfWork;
-        private readonly IClientService _clientService;
-        private readonly IOrganizationService _organizationService;
         private readonly IInventoryTransactionService _inventoryTransactionService;
+        private readonly IReferenceCodeSequenceService _referenceCodeSequenceService;
 
 
         public InventoryService(
             ILogger logger,
             IBaseMapper mapper,
             IUnitOfWork unitOfWork,
-            IClientService clientService,
-            IOrganizationService organizationService,
-            IInventoryTransactionService inventoryTransactionService)
+            IInventoryTransactionService inventoryTransactionService,
+            IReferenceCodeSequenceService referenceCodeSequenceService)
             : base(unitOfWork.TableRepository<TbInventory>(), mapper)
         {
             _logger = logger;
             _mapper = mapper;
             _unitOfWork = unitOfWork;
-            _clientService = clientService;
-            _organizationService = organizationService;
             _inventoryTransactionService = inventoryTransactionService;
+            _referenceCodeSequenceService = referenceCodeSequenceService;
         }
 
         public async Task<OperationResult> IncreaseQuantityAsync(EditInventoryQuantityDto dto)
@@ -61,24 +60,7 @@ namespace BL.Services.Inventory
 
                 await _unitOfWork.TableRepository<TbInventory>().UpdateAsync(inventory);
 
-
-                var lastTransaction = (await _unitOfWork.TableRepository<TbInventoryTransaction>().GetAsync(a => a.ProductId == dto.ProductId && a.WarehouseId == dto.WarehouseId))
-                                .OrderByDescending(t => t.CreatedDateUtc)
-                                .FirstOrDefault();
-
-                int nextNumber = 1;
-                decimal runningBalance = 0m;
-
-                if (lastTransaction != null && lastTransaction.ReferenceCode.StartsWith("TRN-"))
-                {
-                    var numberPart = lastTransaction.ReferenceCode.Split('-').Last();
-                    if (int.TryParse(numberPart, out int parsed))
-                    {
-                        nextNumber = parsed + 1;
-                        runningBalance = lastTransaction.RunningBalance;
-                    }
-                }
-
+                var transactionReferenceCode = await _referenceCodeSequenceService.GenerateAsync(ReferenceCodeType.InventoryTransaction);
                 var transaction = new TbInventoryTransaction
                 {
                     ProductId = dto.ProductId,
@@ -87,7 +69,7 @@ namespace BL.Services.Inventory
                     RunningBalance = runningBalance + dto.Quantity,
                     Type = InventoryTransactionType.ManualAdding,
                     CostPerUnit = product.PurchasePrice ?? 0,
-                    ReferenceCode = $"TRN-{nextNumber:D4}" // TRN-0001, TRN-0002 ...
+                    ReferenceCode = transactionReferenceCode
                 };
 
                 await _unitOfWork.TableRepository<TbInventoryTransaction>().CreateAsync(transaction);
@@ -119,21 +101,7 @@ namespace BL.Services.Inventory
                 await _unitOfWork.TableRepository<TbInventory>().UpdateAsync(inventory);
 
 
-                var lastTransaction = (await _unitOfWork.TableRepository<TbInventoryTransaction>().GetAsync(a => a.ProductId == dto.ProductId && a.WarehouseId == dto.WarehouseId))
-                .OrderByDescending(t => t.CreatedDateUtc)
-                .FirstOrDefault();
-
-                int nextNumber = 1;
-                decimal runningBalance = 0m;
-                if (lastTransaction != null && lastTransaction.ReferenceCode.StartsWith("TRN-"))
-                {
-                    var numberPart = lastTransaction.ReferenceCode.Split('-').Last();
-                    if (int.TryParse(numberPart, out int parsed))
-                    {
-                        nextNumber = parsed + 1;
-                        runningBalance = lastTransaction.RunningBalance;
-                    }
-                }
+                var transactionReferenceCode = await _referenceCodeSequenceService.GenerateAsync(ReferenceCodeType.InventoryTransaction);
 
                 var transaction = new TbInventoryTransaction
                 {
@@ -143,7 +111,7 @@ namespace BL.Services.Inventory
                     RunningBalance = runningBalance - dto.Quantity,
                     Type = InventoryTransactionType.ManualRemoving,
                     CostPerUnit = product.PurchasePrice ?? 0,
-                    ReferenceCode = $"TRN-{nextNumber:D4}" // TRN-0001, TRN-0002 ...
+                    ReferenceCode = transactionReferenceCode
                 };
 
                 await _unitOfWork.TableRepository<TbInventoryTransaction>().CreateAsync(transaction);

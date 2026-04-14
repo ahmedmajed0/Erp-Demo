@@ -26,8 +26,6 @@ namespace BL.Services.Accounting.JournalEntry
         private readonly IUnitOfWork _unitOfWork;
         private readonly IAttachmentService _attachmentService;
         private readonly IFileUploadService _fileUploadService;
-        private readonly IInventoryTransactionService _inventoryTransactionService;
-        private readonly ICustomerBalanceService _customerBalanceService;
         private readonly ISupplierBalanceService _supplierBalanceService;
 
 
@@ -37,8 +35,6 @@ namespace BL.Services.Accounting.JournalEntry
             IUnitOfWork unitOfWork,
             IAttachmentService attachmentService,
             IFileUploadService fileUploadService,
-            IInventoryTransactionService inventoryTransactionService,
-            ICustomerBalanceService customerBalanceService,
             ISupplierBalanceService supplierBalanceService)
             : base(unitOfWork.TableRepository<TbJournalEntry>(), mapper)
         {
@@ -47,8 +43,6 @@ namespace BL.Services.Accounting.JournalEntry
             _unitOfWork = unitOfWork;
             _attachmentService = attachmentService;
             _fileUploadService = fileUploadService;
-            _inventoryTransactionService = inventoryTransactionService;
-            _customerBalanceService = customerBalanceService;
             _supplierBalanceService = supplierBalanceService;
         }
 
@@ -57,49 +51,9 @@ namespace BL.Services.Accounting.JournalEntry
         {
             try
             {
+                // Hidden logic
 
-                // Validate attachments using the service
-                if (attachments != null && attachments.Count > 0)
-                {
-                    var validation = _fileUploadService.ValidateAttachments(
-                        attachments,
-                        FileUploadConfig.MaxFiles,
-                        (int)FileUploadConfig.MaxFileSizeBytes
-                    );
-
-                    if (!validation.isValid)
-                    {
-                        return OperationResult.FailureResult(validation.errorMessage);
-                    }
-                }
-
-                // Validate EntryLines if approving
-                if (dto.EntryLines?.Any() != true)
-                {
-                    return OperationResult.FailureResult(ErpResources.SalesInvoice_CannotApproveWithoutItems);
-                }
-
-                if (dto.EntryLines.Sum(a => a.Debit) != dto.EntryLines.Sum(a => a.Credit))
-                {
-                    OperationResult.FailureResult("the balance not equivlant");
-                }
-
-                OperationResult result = new OperationResult();
-
-                if (dto.Id == Guid.Empty)
-                    result = await CreateAsync(dto, attachments);
-                else
-                    result = await UpdateAsync(dto, attachments);
-
-                if (!result.Success)
-                    return result;
-
-                // Return proper message
-                string successMessage = submitAction == SaveActionType.Draft
-                    ? ErpResources.SalesInvoice_SavedAsDraft
-                    : ErpResources.SalesInvoice_Approved;
-
-                return OperationResult.SuccessResult(successMessage);
+                return OperationResult.SuccessResult();
             }
             catch (Exception ex)
             {
@@ -112,27 +66,7 @@ namespace BL.Services.Accounting.JournalEntry
         {
             try
             {
-                await _unitOfWork.BeginTransactionAsync();
-
-                var journalEntity = _mapper.MapModel<JournalEntryDto, TbJournalEntry>(dto);
-                journalEntity.ReferenceCode = await GenerateNextReferenceCodeAsync();
-
-
-                var result = await _unitOfWork.TableRepository<TbJournalEntry>().CreateAsync(journalEntity);
-
-                if (dto.EntryLines != null && dto.EntryLines.Any())
-                {
-                    foreach (var line in dto.EntryLines)
-                    {
-                        line.JournalEntryId = result.Id;
-                    }
-
-                    var linesEntities = _mapper.MapList<JournalEntryLineDto, TbJournalEntryLine>(dto.EntryLines);
-                    await _unitOfWork.TableRepository<TbJournalEntryLine>().AddRangeAsync(linesEntities);
-
-                }
-
-                await _unitOfWork.CommitAsync();
+                // Hidden logic
 
                 return OperationResult.SuccessResult();
             }
@@ -149,22 +83,7 @@ namespace BL.Services.Accounting.JournalEntry
 
             try
             {
-                // first check if he try to update approved Pi
-                var oldjournalEntry = await _unitOfWork.TableRepository<TbJournalEntry>().FindAsyncNoTracking(a => a.Id == dto.Id);
-
-                if (oldjournalEntry == null)
-                    return OperationResult.FailureResult(ErpResources.SalesInvoice_NotFound);
-
-
-                await _unitOfWork.BeginTransactionAsync();
-
-                var entity = _mapper.MapModel<JournalEntryDto, TbJournalEntry>(dto);
-
-                var result = await _unitOfWork.TableRepository<TbJournalEntry>().UpdateAsync(entity);
-
-                await SyncItems(result.Id, dto.EntryLines);
-
-                await _unitOfWork.CommitAsync();
+                // Hidden logic
 
                 return OperationResult.SuccessResult();
             }
@@ -180,21 +99,7 @@ namespace BL.Services.Accounting.JournalEntry
         {
             var dto = new JournalEntryDto();
 
-            var journalEntry = await _unitOfWork.Repository<TbJournalEntry>().FindAsync(a => a.Id == id);
-
-            if (journalEntry == null)
-                throw new NotFoundException("Sales journal Entry not found.", _logger);
-
-            dto = _mapper.MapModel<TbJournalEntry, JournalEntryDto>(journalEntry);
-
-            var lines = await _unitOfWork.Repository<TbJournalEntryLine>()
-                .GetAsync(a => a.JournalEntryId == id);
-            dto.EntryLines = _mapper.MapList<TbJournalEntryLine, JournalEntryLineDto>(lines).ToList();
-
-            //var attachments = await _unitOfWork.Repository<TbAttachment>()
-            //    .GetAsync(a => a.ReferenceId == id);
-
-            //dto.Attachments = _mapper.MapList<TbAttachment, AttachmentDto>(attachments).ToList();
+            // Hidden logic
 
             return dto;
         }
@@ -203,35 +108,7 @@ namespace BL.Services.Accounting.JournalEntry
         {
             try
             {
-                var repo = _unitOfWork.TableRepository<TbJournalEntryLine>();
-
-                // Get existing items
-                var oldLines = (await repo.GetAsync(x => x.JournalEntryId == journalEntryId)).ToList();
-
-                // Insert new items
-                var newOnes = newLines.Where(x => x.Id == Guid.Empty).ToList();
-                foreach (var line in newOnes)
-                {
-                    line.JournalEntryId = journalEntryId;
-                    var entity = _mapper.MapModel<JournalEntryLineDto, TbJournalEntryLine>(line);
-                    await repo.CreateAsync(entity);
-                }
-
-                // Update edited items
-                var updatedOnes = newLines.Where(x => x.Id != Guid.Empty).ToList();
-                foreach (var line in updatedOnes)
-                {
-                    var entity = _mapper.MapModel<JournalEntryLineDto, TbJournalEntryLine>(line);
-                    await repo.UpdateAsync(entity);
-                }
-
-                // Delete removed items
-                var deletedOnes = oldLines
-                    .Where(x => !newLines.Any(n => n.Id == x.Id))
-                    .ToList();
-
-                foreach (var del in deletedOnes)
-                    await repo.HardDeleteAsync(del.Id);
+                // Hidden logic
             }
             catch (Exception ex)
             {
@@ -241,24 +118,7 @@ namespace BL.Services.Accounting.JournalEntry
         }
         public async Task<string> GenerateNextReferenceCodeAsync()
         {
-            var prefix = $"{ReferenceCodePrefixes.JournalEntry}{ReferenceCodePrefixes.Separator}";
-
-            var existing = (await _unitOfWork.Repository<TbJournalEntry>()
-                .GetAsync(a => a.ReferenceCode.StartsWith(prefix)))
-                .OrderByDescending(t => t.CreatedDateUtc)
-                .FirstOrDefault();
-
-            int nextNumber = 1;
-            if (existing != null && !string.IsNullOrWhiteSpace(existing.ReferenceCode))
-            {
-                var parts = existing.ReferenceCode.Split(ReferenceCodePrefixes.Separator);
-                if (parts.Length >= 2 && int.TryParse(parts.Last(), out int parsed))
-                {
-                    nextNumber = parsed + 1;
-                }
-            }
-
-            return $"{ReferenceCodePrefixes.JournalEntry}{ReferenceCodePrefixes.Separator}{nextNumber:D4}";
+            return $"Hidden logic";
         }
     }
 }

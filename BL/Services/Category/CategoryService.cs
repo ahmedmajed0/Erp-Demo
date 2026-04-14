@@ -25,8 +25,6 @@ namespace BL.Services.Category
         public CategoryService(
             ILogger logger,
             IBaseMapper mapper,
-            IClientService clientService,
-            IOrganizationService organizationService,
             ITableRepository<TbCategory> baseRepository)
             : base(baseRepository, mapper)
         {

@@ -9,6 +9,5 @@ namespace Common.Enumerations.Identity
     public static class RoleType
     {
         public static string SystemAdmin = "SystemAdmin";
-        public static string Tenant = "Tenant";
     }
 }

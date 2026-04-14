@@ -1,13 +1,10 @@
 ﻿using Common.Enumerations.Accounting;
-using Domains.Contracts;
 using Domains.Entities.Base;
-using Domains.Entities.Organization;
 
 namespace Domains.Entities.Accounting.JournalEntry
 {
-    public class TbJournalEntry : BaseEntity, IOrganizationScoped
+    public class TbJournalEntry : BaseEntity
     {
-        public Guid OrganizationId { get; set; }
         public Guid ReferenceId { get; set; }
         public JournalReferenceType ReferenceType { get; set; }
         public DateTime EntryDateUtc { get; set; }
@@ -15,7 +12,6 @@ namespace Domains.Entities.Accounting.JournalEntry
         public string ReferenceCode { get; set; } = null!;
         public bool IsPosted { get; set; } = false;
 
-        public virtual TbOrganization? Organization { get; set; }
         public virtual ICollection<TbJournalEntryLine> JournalEntryLines { get; set; } = new HashSet<TbJournalEntryLine>();
     }
 }

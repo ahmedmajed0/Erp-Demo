@@ -1,18 +1,14 @@
 ﻿using Common.Enumerations;
 using Common.Enumerations.Payment;
-using Domains.Contracts;
 using Domains.Entities.Base;
-using Domains.Entities.Organization;
-using Domains.Entities.Purchase.PurchaseReturn;
 using Domains.Entities.Purchase.Supplier;
 using Domains.Entities.Purchase.SupplierPayment;
 using Domains.Entities.Warehouse;
 
 namespace Domains.Entities.Purchase.PurchaseInvoice
 {
-    public class TbPurchaseInvoice : BaseEntity , IOrganizationScoped
+    public class TbPurchaseInvoice : BaseEntity 
     {
-        public Guid OrganizationId { get; set; }
         public Guid WarehouseId { get; set; }
         public Guid SupplierId { get; set; }
 
@@ -36,10 +32,8 @@ namespace Domains.Entities.Purchase.PurchaseInvoice
 
         //Relations
         public virtual TbSupplier? Supplier { get; set; }
-        public virtual TbOrganization? Organization { get; set; }
         public virtual TbWarehouse? Warehouse { get; set; }
         public virtual ICollection<TbPurchaseInvoiceItem> PurchaseInvoiceItems { get; set; } = new HashSet<TbPurchaseInvoiceItem>();
-        public virtual ICollection<TbPurchaseReturn> PurchaseReturns { get; set; } = new HashSet<TbPurchaseReturn>();
         public virtual ICollection<TbSupplierPaymentItem> SupplierPaymentVoucherItems { get; set; } = new HashSet<TbSupplierPaymentItem>();
     }
 }

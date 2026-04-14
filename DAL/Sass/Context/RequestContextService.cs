@@ -29,21 +29,6 @@ namespace DAL.Sass.Context
                 if (!string.IsNullOrWhiteSpace(userIdStr) && Guid.TryParse(userIdStr, out var userId))
                     return userId;
 
-                return Guid.Empty; // أو ترجع UnknownUser GUID ثابت
-            }
-        }
-
-        public Guid OrganizationId
-        {
-            get
-            {
-                var context = _httpContextAccessor.HttpContext;
-
-                var orgIdStr = context?.Session?.GetString("CurrentOrganizationId");
-
-                if (!string.IsNullOrWhiteSpace(orgIdStr) && Guid.TryParse(orgIdStr, out var orgId))
-                    return orgId;
-
                 return Guid.Empty;
             }
         }

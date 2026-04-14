@@ -1,17 +1,9 @@
 ﻿using Common.Enumerations;
 using Common.Enumerations.Accounting;
-using Common.Enumerations.Inventory;
 using Common.Enumerations.Payment;
-using Common.Enumerations.Purchase.PurchaseReturn;
-using Common.Enumerations.Transfer;
 using Resources;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Linq;
 using System.Reflection;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Common.Extensions
 {
@@ -72,18 +64,6 @@ namespace Common.Extensions
         }
 
 
-        
-
-        public static string GetLocalizedName(this TransferStatus status)
-        {
-            return status switch
-            {
-                TransferStatus.InProgress => GeneralResources.InProgress,
-                TransferStatus.Cancelled => GeneralResources.Cancelled,
-                TransferStatus.Received => GeneralResources.Received,
-                _ => status.ToString()
-            };
-        }
 
         public static string GetLocalizedName(this AccountStatus status)
         {
@@ -95,29 +75,6 @@ namespace Common.Extensions
             };
         }
 
-        public static string GetLocalizedName(this InvoiceReturnStatus status)
-        {
-            return status switch
-            {
-                InvoiceReturnStatus.Unused => ErpResources.UnUsed,
-                InvoiceReturnStatus.PartiallyUsed => ErpResources.PartiallyUsed,
-                InvoiceReturnStatus.FullyUsed => ErpResources.FullyUsed,
-                _ => status.ToString()
-            };
-        }
-
-        
-        public static string GetLocalizedName(this InventoryTransactionType type)
-        {
-            return type switch
-            {
-                InventoryTransactionType.OpeningBalance => ErpResources.OpeningBalance,
-                InventoryTransactionType.Purchase => ErpResources.Purchase,
-                InventoryTransactionType.ManualAdding => ErpResources.ManualAdd,
-                InventoryTransactionType.ManualRemoving => ErpResources.ManualRemove,
-                _ => type.ToString()
-            };
-        }
 
         public static string GetLocalizedName(this DocumentStatus status)
         {
@@ -149,16 +106,6 @@ namespace Common.Extensions
                 PaymentStatus.PartiallyPaid => ErpResources.PartiallyPaid,
                 PaymentStatus.FullyPaid => ErpResources.FullyPaid,
                 _ => status.ToString()
-            };
-        }
-
-        public static string GetLocalizedName(this InventoryCountType type)
-        {
-            return type switch
-            {
-                InventoryCountType.Draft => ErpResources.Draft,
-                InventoryCountType.Approved => ErpResources.Approved,
-                _ => type.ToString()
             };
         }
     }

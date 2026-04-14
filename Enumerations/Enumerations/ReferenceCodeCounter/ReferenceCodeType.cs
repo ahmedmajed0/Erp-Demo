@@ -9,14 +9,10 @@ namespace Common.Enumerations.ReferenceCodeCounter
     public enum ReferenceCodeType
     {
         Supplier = 1,
-        Customer = 2,
-        JournalEntry = 3,
-        PurchaseOrder = 4,
-        PurchaseInvoice = 5,
-        PurchaseReturn = 6,
-        SalesInvoice = 7,
-        SupplierPayment = 8,
-        SalesQuote = 9,
-        SalesReturn = 10,
+        JournalEntry = 2,
+        PurchaseOrder = 3,
+        PurchaseInvoice = 4,
+        InventoryTransaction = 5,
+        SupplierPayment = 6,
     }
 }

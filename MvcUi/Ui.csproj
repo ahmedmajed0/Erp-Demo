@@ -21,10 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Areas\Dashboard\ApisControllers\Reports\Accounting\" />
     <Folder Include="Areas\Dashboard\Models\" />
-    <Folder Include="wwwroot\Uploads\Logo\" />
-    <Folder Include="wwwroot\Uploads\PurchaseOrders\Attachments\" />
   </ItemGroup>
 
 </Project>

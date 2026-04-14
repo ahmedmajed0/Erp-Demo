@@ -9,6 +9,5 @@ namespace DAL.Contracts.Sass.Context
     public interface IRequestContextService
     {
         Guid UserId { get; }
-        Guid OrganizationId { get; }
     }
 }
